@@ -6386,14 +6386,14 @@ window.WX = (function(){
     try{ localStorage.setItem('wx_layer', k); }catch(e){}
   }
   /* الشبكة تلحق الخريطة: لو طلعت برا المنطقة المحملة نجيب شبكة جديدة للمكان (255 نقطة، تنحفظ 3 ساعات) */
-  const STEPS = [.25, .5, .75, 1, 1.5, 2, 2.5, 3, 4, 5, 6];
+  const STEPS = [.5, .75, 1, 1.5, 2, 2.5, 3, 4, 5, 6];
   let gridT = 0, gridSeq = 0;
   const span = g => ({s:g.lat0, n:g.lat0 + (g.nLat - 1) * g.step, w:g.lon0, e:g.lon0 + (g.nLon - 1) * g.step});
   function viewBox(){ const b = map.getBounds(); return {s:Math.max(-85, b.getSouth()), n:Math.min(85, b.getNorth()), w:b.getWest(), e:b.getEast()}; }
   function needStep(v){ const latS = v.n - v.s, lonS = v.e - v.w, tall = latS >= lonS * .9, nLat = tall ? 17 : 15, nLon = tall ? 15 : 17;
     const raw = Math.max(latS / (nLat - 3), lonS / (nLon - 3)); return {step:STEPS.find(x => x >= raw) || STEPS[STEPS.length - 1], nLat, nLon}; }
   function covers(g, v, st){ const a = span(g), c = (v.w + v.e) / 2; let sh = 0; while(c + sh < a.w - 180) sh += 360; while(c + sh > a.w + 180) sh -= 360;
-    return v.s >= a.s - .2 && v.n <= a.n + .2 && v.w + sh >= a.w - .2 && v.e + sh <= a.e + .2 && g.step <= st * 2.1; }
+    return v.s >= a.s - .2 && v.n <= a.n + .2 && v.w + sh >= a.w - .2 && v.e + sh <= a.e + .2 && g.step <= Math.max(st * 2.1, 1.5); } // ما نعيد التحميل مع كل تكبير صغير
   async function followView(){
     if(!map || !data) return; const v = viewBox(), need = needStep(v);
     if(covers(G, v, need.step)) return;
@@ -6823,7 +6823,16 @@ window.WX = (function(){
         if(JSON.stringify(t).includes('name')) l.layout['text-field'] = AR;
         if(COL[l.id]){ l.paint = Object.assign({}, l.paint, {'text-color':COL[l.id], 'text-halo-color':'rgba(0,0,0,.85)', 'text-halo-width':1.4}); }
       });
-      window._wxBase = L.maplibreGL({style, attributionControl:false}).addTo(map);
+      // الجوال: دقة رسم أخف وكاش أصغر عشان ما ينفصل كرت الشاشة مع التكبير، ولو انفصل نرجّع الخريطة بروحها
+      const MOB = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+      let lost = 0;
+      const mk = () => {
+        const lay = L.maplibreGL({style, attributionControl:false, pixelRatio:Math.min(devicePixelRatio || 1, MOB ? 1.5 : 2), maxTileCacheSize:MOB ? 40 : 120, fadeDuration:0, antialias:false, refreshExpiredTiles:false}).addTo(map);
+        const gm = lay.getMaplibreMap && lay.getMaplibreMap();
+        if(gm) gm.on('webglcontextlost', () => { lost++; setTimeout(() => { try{ map.removeLayer(lay); }catch(e){} if(lost <= 2) window._wxBase = mk(); else fallback(); }, 400); });
+        return lay;
+      };
+      window._wxBase = mk();
       map.getPane('tilePane').style.zIndex = 200;
     }catch(e){ fallback(); }
   }
@@ -7151,10 +7160,13 @@ window.WX = (function(){
   if(!$('bgr')) return;
   const LIB = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
 
-  const MAX = 4096;                                   // أطول ضلع نشتغل عليه (يحمي ذاكرة الجوال)
+  // الجوالات (خصوصاً الآيفون) ذاكرتها للصفحة محدودة: صورة أصغر، والمعالج بدل كرت الشاشة، ونموذج أخف افتراضياً
+  const MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  const MAX = MOBILE ? 2048 : 4096;                   // أطول ضلع نشتغل عليه (يحمي ذاكرة الجوال)
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let model = 'isnet_fp16', lib = null, orig = null, cut = null, bg = 'none', busy = false, srcName = 'image';
-  try{ const m = localStorage.getItem('bgr_model'); if(m && m !== 'birefnet') model = m; }catch(e){}
+  let model = MOBILE ? 'isnet_quint8' : 'isnet_fp16', lib = null, orig = null, cut = null, bg = 'none', busy = false, srcName = 'image';
+  try{ const m = localStorage.getItem('bgr_model'); if(m && m !== 'birefnet' && !(MOBILE && m === 'isnet')) model = m; }catch(e){}
+  if(MOBILE){ const big = document.querySelector('#bgrQ [data-m="isnet"]'); if(big){ big.remove(); const ind = document.querySelector('#bgrQ .ind'); if(ind) ind.style.width = 'calc((100% - 8px)/2)'; } } // 176 ميقا أكبر من ذاكرة الجوال
 
   /* ---------- اختيار الدقة ---------- */
   const qBtns = [...document.querySelectorAll('#bgrQ button')];
@@ -7216,13 +7228,16 @@ window.WX = (function(){
         }
       });
       let out;
-      try{ out = await lib.removeBackground(blob, opts(navigator.gpu ? 'gpu' : 'cpu')); }
-      catch(err){ if(!navigator.gpu) throw err; status('جاري إزالة الخلفية…', .85); out = await lib.removeBackground(blob, opts('cpu')); }
+      // مهلة عشان ما يعلق للأبد لو الجوال ما قدر
+      const within = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+      const useGpu = !!navigator.gpu && !MOBILE;
+      try{ out = await within(lib.removeBackground(blob, opts(useGpu ? 'gpu' : 'cpu')), 180000); }
+      catch(err){ if(!useGpu) throw err; status('جاري إزالة الخلفية…', .85); out = await within(lib.removeBackground(blob, opts('cpu')), 180000); }
       raw = await loadBitmap(out); cut = clean ? cleanUp(raw) : raw;
       finish(t0); offlineState();
     }catch(e){
       console.warn(e);
-      status('صار خطأ: ' + (e && e.message && /fetch|network|Failed/i.test(e.message) ? 'تأكد من النت أول مرة عشان ينزل عقل الإزالة.' : 'جرب «سريع» أو صورة أصغر.'), 1, true);
+      status('صار خطأ: ' + (e && e.message === 'timeout' ? 'طوّلت واجد. جرب «سريع» أو صورة أصغر.' : e && e.message && /fetch|network|Failed/i.test(e.message) ? 'تأكد من النت أول مرة عشان ينزل عقل الإزالة.' : 'جرب «سريع» أو صورة أصغر.'), 1, true);
     }finally{ busy = false; $('bgrWork').classList.remove('busy'); }
   }
 
@@ -8058,7 +8073,7 @@ render();
 (function(){
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'];
-  const VER = '1795549746';
+  const VER = '1796028575';
   const FONTS = [['','خط التصميم'],["'Readex Pro'",'Readex Pro'],["'IBM Plex Sans Arabic'",'IBM Plex'],["'Tajawal'",'تجوّل'],["'Cairo'",'القاهرة'],["'Almarai'",'المراعي'],["'Changa'",'Changa'],["'Noto Kufi Arabic'",'نوتو كوفي'],["'Reem Kufi'",'ريم كوفي'],["'El Messiri'",'المسيري'],["'Amiri'",'أميري'],["'Noto Naskh Arabic'",'نوتو نسخ'],["'Lalezar'",'لاله زار'],["'Marhey'",'مرحي']];
   const get = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } };
   const put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
@@ -8136,7 +8151,7 @@ render();
   let cur = get();
   const chips = document.createElement('div'); chips.className = 'qsw-chips';
   const NAMES = ['شريط الاتجاه','المحراب','النجمة الثمانية','الطواف','البوصلة النحاسية','الرادار','السهم المجسّم','الحلقة الذهبية','شعاع النور','خريطة الطريق','الهلال والنجمة','ميزان الفقاعة','السجادة الذهبية','الرقم الكبير'];
-  chips.innerHTML = '<button data-v="0">الحالية</button>' + NAMES.map((n, i) => '<button data-v="' + (i + 1) + '">' + n + '</button>').join('');
+  chips.innerHTML = '<button data-v="0">الحالية</button>' + NAMES.map((n, i) => '<button data-v="' + (i + 1) + '" title="' + n + '">' + (i + 1) + '</button>').join('');
   h2.after(chips);
   const frame = document.createElement('iframe'); frame.className = 'qsw-frame'; frame.title = 'بوصلة القبلة'; frame.setAttribute('allow', 'accelerometer; gyroscope; magnetometer');
   chips.after(frame);
@@ -8158,7 +8173,7 @@ render();
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1795549746', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796028575', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
