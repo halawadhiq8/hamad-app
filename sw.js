@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rihala-cache-v30';
+const CACHE_NAME = 'rihala-cache-v31';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -52,8 +52,9 @@ self.addEventListener('fetch', function(event){
   if(url.origin !== self.location.origin) return;
 
   // ملفات التطبيق: من النت أول (عشان التحديثات)، ولو ما فيه نت من الجهاز
+  // no-cache: نتأكد من السيرفر كل مرة (بدل ما المتصفح يستخدم نسخة عمرها 10 دقايق)، وإذا ما تغيرت يرد بسرعة بدون تحميل
   event.respondWith(
-    fetch(req).then(function(networkResp){
+    fetch(new Request(req.url, {cache:'no-cache', credentials:'same-origin'})).then(function(networkResp){
       if(networkResp && networkResp.status === 200){ const clone = networkResp.clone(); caches.open(CACHE_NAME).then(function(cache){ cache.put(req, clone); }); }
       return networkResp;
     }).catch(function(){
