@@ -6095,6 +6095,7 @@ window.WX = (function(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 16..37N × 35..59.5E كل 1.5 درجة = 255 نقطة (Open-Meteo يحسب كل نقطة طلب، وحده 600 بالدقيقة)
   const GULF = {lat0:16, lon0:35, step:1.5, nLat:15, nLon:17};
+  const RADAR_MAXZ = 10, SAT_MAXZ = 11;
   let G = GULF; // الشبكة الحالية: تمشي مع الخريطة لأي مكان بالعالم
   const pad = n => String(n).padStart(2,'0');
   const MODELS = [['icon_seamless','ICON'],['ecmwf_ifs025','ECMWF'],['gfs_seamless','GFS']];
@@ -6352,13 +6353,18 @@ window.WX = (function(){
 
   /* ---------- الرادار الحي ---------- */
   async function radarOn(on){
-    if(!on){ if(radar) radar.frames.forEach(f => f.layer.setOpacity(0)); return; }
+    // نشيل طبقات الرادار من الخريطة كلها لما نطلع منه (قبل كانت تظل تحمّل بلاطات بالخلفية وتاكل الذاكرة)
+    if(!on){ if(radar) radar.frames.forEach(f => { if(map.hasLayer(f.layer)) map.removeLayer(f.layer); }); return; }
     if(!radar){
       try{
         const meta = await fetch('https://api.rainviewer.com/public/weather-maps.json').then(r => r.json());
         const past = meta.radar.past.concat(meta.radar.nowcast || []);
-        radar = {idx:0, frames:past.map(f => ({time:f.time, layer:L.tileLayer(meta.host + f.path + '/256/{z}/{x}/{y}/2/1_1.png', {opacity:0, maxNativeZoom:7, maxZoom:12, zIndex:6}).addTo(map)}))};
-        radar.show = i => { radar.idx = i; radar.frames.forEach((f, j) => f.layer.setOpacity(j === i ? .85 : 0)); const d = new Date(radar.frames[i].time * 1000);
+        radar = {idx:0, frames:past.map(f => ({time:f.time, layer:L.tileLayer(meta.host + f.path + '/256/{z}/{x}/{y}/2/1_1.png', {opacity:0, maxNativeZoom:7, maxZoom:RADAR_MAXZ, zIndex:6, updateWhenZooming:false, keepBuffer:1})}))};
+        // بس اللقطة الحالية واللي بعدها على الخريطة (قبل كانت كل اللقطات ~16 طبقة مع بعض، وكل تكبير يحمّلها كلها)
+        radar.show = i => { radar.idx = i; const n = radar.frames.length;
+          radar.frames.forEach((f, j) => { const keep = j === i || j === (i + 1) % n;
+            if(keep){ if(!map.hasLayer(f.layer)) f.layer.addTo(map); f.layer.setOpacity(j === i ? .85 : 0); }
+            else if(map.hasLayer(f.layer)) map.removeLayer(f.layer); }); const d = new Date(radar.frames[i].time * 1000);
           $('.wx-bubble').textContent = 'رصد ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); $('.wx-thumb').style.right = (i / (radar.frames.length - 1) * 100) + '%'; };
         radar.last = meta.radar.past.length - 1;
       }catch(e){ $('.wx-bubble').textContent = 'الرادار غير متاح'; return; }
@@ -6375,11 +6381,14 @@ window.WX = (function(){
     const live = k !== 'radar' && k !== 'sat';
     $('.wx-models').style.display = live ? '' : 'none';
     $('.wx-time').style.display = k === 'sat' ? 'none' : '';
-    if(k === 'sat'){ if(!satLayer) satLayer = L.tileLayer(SAT_URL(), {maxNativeZoom:9, maxZoom:12, zIndex:3}); satLayer.addTo(map); }
+    if(k === 'sat'){ if(!satLayer) satLayer = L.tileLayer(SAT_URL(), {maxNativeZoom:9, maxZoom:SAT_MAXZ, zIndex:3, updateWhenZooming:false, keepBuffer:1}); satLayer.addTo(map); }
     else if(satLayer) map.removeLayer(satLayer);
     const lg = LAYERS[k];
     $('.wx-legend').innerHTML = lg.legend ? '<span class="u">' + lg.unit + '</span>' + lg.legend.map(v => { const c = color(lg.stops, Math.max(v, lg.stops[0][0] + .01)) || [120,120,120,.5]; return '<i style="background:rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(.55, c[3]) + ')">' + v + '</i>'; }).join('') : (k === 'sat' ? '<span class="u">صورة ألوان حقيقية من القمر NOAA-20 · NASA GIBS · ' + satDate() + '</span>' : '<span class="u">مصدر الرصد: RainViewer · آخر ساعتين</span>');
     radarOn(k === 'radar');
+    // حد التكبير: الرادار دقته الأصلية تكبير 7 والقمر 9، والتكبير فوق كذا يمط البلاطات أضعاف ويخلص ذاكرة الآيفون فيطلع من التطبيق
+    const zMax = k === 'radar' ? RADAR_MAXZ : k === 'sat' ? SAT_MAXZ : 17;
+    map.setMaxZoom(zMax); if(map.getZoom() > zMax) map.setZoom(zMax, {animate:false});
     if(live){ buildTimeline(); setTime(Math.round(tIdx)); }
     drawField(); drawCities(); particlesOn(showParticles);
     if(pinMarker) setPin(pinMarker._ll);
@@ -6617,7 +6626,9 @@ window.WX = (function(){
     pane.appendChild(fieldCv); pane2.appendChild(partCv);
     cityLayer = L.layerGroup().addTo(map);
     ui();
-    map.on('moveend zoomend resize', () => { drawField(); drawCities(); buildFlow(); clearTimeout(gridT); gridT = setTimeout(followView, 700); });
+    // moveend وzoomend يطلعون مع بعض بكل تكبير، فنرسم مرة وحدة بس
+    let redrawRaf = 0;
+    map.on('moveend zoomend resize', () => { cancelAnimationFrame(redrawRaf); redrawRaf = requestAnimationFrame(() => { drawField(); drawCities(); buildFlow(); }); clearTimeout(gridT); gridT = setTimeout(followView, 700); });
     map.on('click', e => { if(clickPin){ setPin(e.latlng); if(window.wxrPlace) wxrPlace(e.latlng.lat, e.latlng.lng, true); } });
     map.on('move', updateCross);
     try{ layer = localStorage.getItem('wx_layer') || 'precip'; if(!LAYERS[layer]) layer = 'precip'; model = localStorage.getItem('wx_model') || 'gfs_seamless'; }catch(e){}
