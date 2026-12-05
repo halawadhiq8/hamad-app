@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rihala-cache-v32';
+const CACHE_NAME = 'rihala-cache-v34';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -8,7 +8,7 @@ const STATIC_HOSTS = ['cdn.jsdelivr.net', 'staticimgly.com', 'cdnjs.cloudflare.c
 // تتغير أحياناً: نعرض المحفوظ فوراً ونحدّثه بالخلفية
 const SWR_HOSTS = ['fonts.googleapis.com', 'tiles.openfreemap.org', 'server.arcgisonline.com'];
 // بيانات حية: من النت أول، ولو ما فيه نت آخر نسخة محفوظة
-const LIVE_HOSTS = ['api.open-meteo.com', 'air-quality-api.open-meteo.com', 'api.bigdatacloud.net', 'api.rainviewer.com', 'tilecache.rainviewer.com', 'gibs.earthdata.nasa.gov'];
+const LIVE_HOSTS = ['kashkoli-wx.kashkoli-wx.workers.dev', 'api.open-meteo.com', 'air-quality-api.open-meteo.com', 'api.bigdatacloud.net', 'api.rainviewer.com', 'tilecache.rainviewer.com', 'gibs.earthdata.nasa.gov'];
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png', './favicon-16.png', './favicon.ico'];
 
 self.addEventListener('install', function(event){
@@ -45,7 +45,9 @@ self.addEventListener('fetch', function(event){
     return;
   }
   if(LIVE_HOSTS.indexOf(h) !== -1){
-    event.respondWith(fetch(req).then(function(resp){ if(okResp(resp)){ const c = resp.clone(); caches.open(LIVE_CACHE).then(function(cache){ cache.put(req, c); }); } return resp; })
+    // لو الخدمة رفضت (مثلاً وصلنا الحد اليومي 429) نعرض آخر بيانات محفوظة بدل الخطأ
+    event.respondWith(fetch(req).then(function(resp){ if(okResp(resp)){ const c = resp.clone(); caches.open(LIVE_CACHE).then(function(cache){ cache.put(req, c); }); return resp; }
+      return caches.match(req, {ignoreVary:true}).then(function(hit){ return hit || resp; }); })
       .catch(function(){ return caches.match(req, {ignoreVary:true}).then(function(hit){ return hit || Response.error(); }); }));
     return;
   }
