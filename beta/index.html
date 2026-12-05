@@ -1136,6 +1136,16 @@ body:has(#tab-radar.active){overflow:hidden;}
 .tw-ic svg{width:100%; height:100%;}
 .tw-meta{display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin:12px 0 14px; padding-top:12px; border-top:1px solid var(--border);}
 .tw-meta b{color:var(--text); font-weight:400;}
+.tw-meta{align-items:center; gap:8px;}
+.tw-meta > span:first-child, .tw-meta > span:last-child{flex:1 1 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.tw-meta > span:last-child{text-align:left;}
+.tw-pr{display:inline-flex; align-items:center; gap:5px; flex:0 0 auto; padding:4px 10px 4px 9px; border-radius:999px; background:rgba(232,194,122,.1); border:1px solid rgba(232,194,122,.22); color:#E8C27A; font-size:11.5px; white-space:nowrap;}
+.tw-pr[hidden]{display:none;}
+.tw-lbl{font-style:normal;}
+@media (max-width:430px){ .tw-lbl{display:none;} .tw-pr{padding:4px 8px; gap:4px;} }
+.tw-pr svg{width:13px; height:13px; flex:none;}
+.tw-pr b{color:#F3D9A4; font-weight:600;}
+.tw-pr i{font-style:normal; font-variant-numeric:tabular-nums; color:var(--text);}
 .tw-grid .obs-st{min-height:96px;}
 .tw .obs-chart,.tw .obs-st{background:rgba(255,255,255,.035);}
 .tw-radar{margin-top:14px;}
@@ -1871,7 +1881,7 @@ body:has(#tab-radar.active){overflow:hidden;}
       <div class="tw-place"><b id="twCountry">—</b><span id="twArea"></span></div>
       <div class="tw-ic" id="twIcon"></div>
     </div>
-    <div class="tw-meta"><span>طقس اليوم · <b id="twLoc">—</b></span><span id="twUpd">—</span></div>
+    <div class="tw-meta"><span><i class="tw-lbl">طقس اليوم · </i><b id="twLoc">—</b></span><span class="tw-pr" id="twPr" hidden></span><span id="twUpd">—</span></div>
 
     <div class="obs-grid tw-grid">
       <div class="obs-st"><div class="k">جودة الهوا</div><div><div class="v" id="twAqi">—</div><div class="obs-meter"><i id="twAqiM"></i></div></div><div class="s" id="twAqiL">—</div></div>
@@ -6868,6 +6878,28 @@ window.WX = (function(){
   /* مرة وحدة: نرجّع صورة سيارتي للصورة الجديدة الافتراضية ونصفّر موضعها */
   try{ if(!localStorage.getItem('kash_hero_v2')){ localStorage.removeItem('rihala_hero_img_src'); localStorage.removeItem('rihala_hero_img_settings'); document.documentElement.style.removeProperty('--hero-img'); if(typeof applyHeroImgSettings === 'function') applyHeroImgSettings(HERO_IMG_DEFAULTS); localStorage.setItem('kash_hero_v2', '1'); } }catch(e){}
 
+  /* ---------- الصلاة القادمة (بين «طقس اليوم» و«تحديث») ---------- */
+  (function(){
+    const el = $('twPr'); if(!el) return;
+    const ORD = [['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+    const ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg>';
+    function tick(){
+      let T = null;
+      try{ T = lastPrayerTimes; if(!T){ renderPrayer(new Date()); T = lastPrayerTimes; } }catch(e){}
+      if(!T){ el.hidden = true; return; }
+      const d = new Date(), now = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+      let n = ORD.find(([k]) => T[k] != null && T[k] > now) || ORD[0];
+      if(T[n[0]] == null){ el.hidden = true; return; }
+      const left = Math.max(0, Math.ceil(((T[n[0]] - now) + 1440) % 1440)), h = Math.floor(left / 60), m = left % 60;
+      const txt = h ? h + ' س ' + m + ' د' : m + ' د';
+      el.innerHTML = ICO + '<b>' + n[1] + '</b> بعد <i>' + txt + '</i>';
+      el.setAttribute('aria-label', 'الصلاة القادمة ' + n[1] + ' بعد ' + txt);
+      el.hidden = false;
+    }
+    tick(); setInterval(tick, 15000);
+    document.addEventListener('visibilitychange', () => { if(!document.hidden) tick(); });
+  })();
+
   /* ---------- طقس اليوم ---------- */
   async function load(){
     const q = 'latitude=' + LOC.lat + '&longitude=' + LOC.lng + '&timezone=auto';
@@ -8113,7 +8145,7 @@ render();
 (function(){
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'];
-  const VER = '1796477111';
+  const VER = '1796477596';
   const FONTS = [['','خط التصميم'],["'Readex Pro'",'Readex Pro'],["'IBM Plex Sans Arabic'",'IBM Plex'],["'Tajawal'",'تجوّل'],["'Cairo'",'القاهرة'],["'Almarai'",'المراعي'],["'Changa'",'Changa'],["'Noto Kufi Arabic'",'نوتو كوفي'],["'Reem Kufi'",'ريم كوفي'],["'El Messiri'",'المسيري'],["'Amiri'",'أميري'],["'Noto Naskh Arabic'",'نوتو نسخ'],["'Lalezar'",'لاله زار'],["'Marhey'",'مرحي']];
   const get = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } };
   const put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
@@ -8376,7 +8408,7 @@ render();
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796477111', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796477596', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
