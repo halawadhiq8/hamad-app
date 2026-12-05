@@ -1463,6 +1463,38 @@ body:has(#tab-radar.active){overflow:hidden;}
 .wx-reg{position:absolute; transform:translate(-50%,-50%); white-space:nowrap; pointer-events:none; color:rgba(236,234,243,.38); font-weight:600; letter-spacing:.5px; text-shadow:0 1px 4px rgba(0,0,0,.8);}
 .wx-reg.sea{color:rgba(150,190,230,.42); font-weight:400; font-style:italic;}
 
+/* قائمة الخرائط: شبكة أيقونات مثل شاشة الآيفون، الاسم والشرح تحت كل أيقونة */
+.wx-panel .wx-lays{grid-template-columns:repeat(4,1fr); gap:14px 6px;}
+.wx-panel .wx-lay{flex-direction:column; align-items:center; gap:6px; padding:0; text-align:center; background:none; border:0;}
+.wx-panel .wx-lay .th{width:62px; height:62px; aspect-ratio:auto; border-radius:17px; border:2px solid transparent; box-shadow:0 4px 12px rgba(0,0,0,.35);}
+.wx-panel .wx-lay .th canvas{width:100%; height:100%; object-fit:cover;}
+.wx-panel .wx-lay .th::after{content:''; position:absolute; inset:0; background:rgba(0,0,0,.18);}
+.wx-panel .wx-lay .ic{width:28px; height:28px; margin:-14px 0 0 -14px; z-index:1;}
+.wx-panel .wx-lay .tx{display:flex; flex-direction:column; gap:2px; align-items:center;}
+.wx-panel .wx-lay .tx b{font-weight:600; font-size:12.5px;}
+.wx-panel .wx-lay .tx small{font-size:10px; line-height:1.4; color:var(--muted); font-weight:400; max-width:100px;}
+.wx-panel .wx-lay.on .th{border-color:#8EA2FF; box-shadow:0 0 0 3px rgba(142,162,255,.22);}
+.wx-panel .wx-lay.on .tx b{color:#AFC0FF;}
+.wx-panel .wx-sec{margin:12px 2px 8px;}
+.wx-panel .wx-ovs{flex-direction:row; flex-wrap:wrap; gap:6px;}
+.wx-panel .wx-ov{padding:7px 10px; font-size:12.5px; border-radius:99px; gap:6px;}
+.wx-panel .wx-ov svg{width:16px; height:16px;}
+
+/* شريط الألوان: الرقم وتحته وش يعني */
+.wx-legend i{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:4px 1px 5px; min-width:0; line-height:1.1;}
+.wx-legend i b{font-size:11px; font-weight:700; letter-spacing:-.2px;}
+.wx-legend i small{direction:rtl; font-size:9px !important; font-weight:700 !important; font-family:'Tajawal','SF Arabic','Noto Sans Arabic',Tahoma,sans-serif !important; font-size:8.5px; font-weight:600; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:clip; max-width:100%;}
+.wx-legend i.lt{color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.35);}
+
+/* الدولة والمنطقة بقسم الصلاة */
+.pr-place{margin:4px auto 16px; display:flex; width:max-content; align-items:center; gap:8px; max-width:88%; padding:7px 14px 7px 16px !important; padding:5px 11px 5px 12px; border-radius:14px; background:rgba(255,255,255,.045); border:1px solid var(--border); color:var(--text); transition:opacity .25s;}
+.pr-place svg{flex:none; width:16px; height:16px; color:var(--accent2);}
+.pr-place span{display:flex; flex-direction:column; min-width:0; text-align:center;}
+.pr-place b{font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.pr-place small{font-size:11.5px; font-weight:400; color:var(--muted); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.pr-place small:empty{display:none;}
+.pr-place.ld{opacity:.55;}
+
 /* ================= صحتي: أسود + ليموني على نفس الصورة المرجعية ================= */
 #tab-health{background:#000;}
 .hp{--lime:#E4FF1A; --card:#1C1C1E; --card2:#2C2C2E; --mut:#8E8E93; --or:#FF6B2C; --bl:#3D8BFF;
@@ -1740,6 +1772,7 @@ body:has(#tab-radar.active){overflow:hidden;}
 .csw-stage .segbar i{width:12px; height:14px; background:var(--ghost); transform:skewX(-8deg);}
 .csw-stage .segbar i.on{background:#1c2120;}
 @media (prefers-reduced-motion:reduce){.csw-stage .dot,.csw-stage .dot::after,.csw-stage .sweep,.csw-stage .blink{animation:none;}}
+.csw-tabs[hidden]{display:none !important;}
 
 /* ================= تبديل الواجهة الرئيسية ================= */
 #tab-home{position:relative;}
@@ -1775,7 +1808,9 @@ body:has(#tab-radar.active){overflow:hidden;}
 .qsw-chips button.on{background:var(--text); color:var(--bg); border-color:var(--text); font-weight:500;}
 .qsw-frame{display:none; width:calc(100% + 8px); margin:0 -4px; height:600px; border:0; border-radius:20px; background:#06080D;}
 .card.qsw-on .qsw-frame{display:block;}
-.card.qsw-on > *:not(h2):not(.qsw-chips):not(.qsw-frame){display:none !important;}
+.card.qsw-on > *:not(h2):not(.qsw-chips):not(.qsw-frame):not(.csw){display:none !important;}
+.card.qsw-cas .qsw-frame{display:none;}
+.card .csw[hidden]{display:none !important;}
 .pre-pill{position:fixed; z-index:1500; left:50%; bottom:calc(var(--tbh, 72px) + 14px + env(safe-area-inset-bottom)); transform:translate(-50%,20px); opacity:0; transition:opacity .35s, transform .35s; width:min(86vw,330px); padding:9px 14px 10px; border-radius:16px; background:rgba(14,16,22,.88); border:1px solid var(--border); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); font-size:12px; color:var(--text); pointer-events:none;}
 .pre-pill.on{opacity:1; transform:translate(-50%,0);}
 .pre-pill i{display:block; height:3px; border-radius:3px; background:rgba(255,255,255,.1); margin-top:7px; overflow:hidden;} .pre-pill b{display:block; height:100%; width:0; background:var(--accent); transition:width .3s;}
@@ -1890,14 +1925,12 @@ body:has(#tab-radar.active){overflow:hidden;}
 </div>
 </div>
 
-<!-- TAB: Casio -->
-<div class="tab" id="tab-casio">
-  <div class="card csw" id="cswCard">
-    <div class="csw-h"><b>Casio</b><span style="font-size:12px;color:var(--muted)">القبلة · موقعك · الصلاة الجاية</span></div>
-    <div class="csw-tabs"></div>
-    <div class="csw-watch"><div class="csw-stage"></div></div>
-    <button class="csw-cmp">تفعيل البوصلة</button>
-  </div>
+
+<!-- Casio: شكل «العدّاد» كخيار ببوصلة القبلة (قسم الصلاة) -->
+<div class="csw" id="cswCard" hidden>
+  <div class="csw-tabs" hidden></div>
+  <div class="csw-watch"><div class="csw-stage"></div></div>
+  <button class="csw-cmp">تفعيل البوصلة</button>
 </div>
 
 <!-- TAB: إزالة الخلفية -->
@@ -2904,7 +2937,6 @@ body:has(#tab-radar.active){overflow:hidden;}
 <div class="tabbar">
   <div class="tabbar-indicator" id="tabbarIndicator"></div>
   <button class="tabbtn active" data-tab="tab-home" onclick="showTab('tab-home',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5.5h4V20h3a1 1 0 0 0 1-1v-9"/></svg></span>الرئيسية</button>
-  <button class="tabbtn" data-tab="tab-casio" onclick="showTab('tab-casio',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3"/><path d="M12 9.5V12l1.6 1"/></svg></span>Casio</button>
   <button class="tabbtn" data-tab="tab-radar" onclick="showTab('tab-radar',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6.4-6.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>رادار الطقس</button>
   <button class="tabbtn" data-tab="tab-sun" onclick="showTab('tab-sun',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg></span>القمر والشمس</button>
   <button class="tabbtn" data-tab="tab-mw" onclick="showTab('tab-mw',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="currentColor" stroke="none"><path d="M12 2.5c.5 3.4 1.4 5.3 3 7 1.7 1.6 3.6 2.5 7 3-3.4.5-5.3 1.4-7 3-1.6 1.7-2.5 3.6-3 7-.5-3.4-1.4-5.3-3-7-1.7-1.6-3.6-2.5-7-3 3.4-.5 5.3-1.4 7-3 1.6-1.7 2.5-3.6 3-7z"/></svg></span>المجرة</button>
@@ -6098,18 +6130,42 @@ window.WX = (function(){
   const RADAR_MAXZ = 10, SAT_MAXZ = 11;
   let G = GULF; // الشبكة الحالية: تمشي مع الخريطة لأي مكان بالعالم
   const pad = n => String(n).padStart(2,'0');
-  const MODELS = [['icon_seamless','ICON'],['ecmwf_ifs025','ECMWF'],['gfs_seamless','GFS']];
+  // ECMWF الدقيق 9 كم وUKMO البريطاني 10 كم (الأفضل بالزخات)، وGFS وICON
+  const MODELS = [['icon_seamless','ICON'],['ecmwf_ifs','ECMWF'],['ukmo_global_deterministic_10km','UKMO'],['gfs_seamless','GFS']];
   // كم يوم يغطي كل نموذج (ICON أقصر، ECMWF الأدق لأسبوعين)
-  const DAYS = {icon_seamless:8, ecmwf_ifs025:14, gfs_seamless:14};
+  const DAYS = {icon_seamless:8, ecmwf_ifs:14, ukmo_global_deterministic_10km:7, gfs_seamless:14};
+  // صور EUMETSAT الحقيقية (القمر فوق المحيط الهندي يغطي الخليج): مطر مرصود وغيوم، كل 15 دقيقة
+  const EUM = 'https://view.eumetsat.int/geoserver/ows', EUM_MAXZ = 10;
+  const EUM_LAYERS = {obsrain:{top:'msg_iodc:h63', base:'msg_iodc:ir108', baseOp:.5}, clouds:{top:'msg_iodc:ir108', topOp:.85}};
+  const OBS = k => k === 'radar' || k === 'obsrain' || k === 'clouds', NOFIELD = k => OBS(k) || k === 'sat';
+  // القائمة المختصرة: 6 خرائط بس، وتحت كل وحدة شرح بسيط
+  const MENU = [['obsrain','كل ربع ساعة'],['precip','الأيام الجاية'],
+    ['wind','السرعة والاتجاه'],['temp','بكل منطقة']];
+  const layBtn = ([k, t]) => `<button class="wx-lay" data-k="${k}"><span class="th"><canvas data-th="${k}"></canvas>${svgI(k,'ic')}</span><span class="tx"><b>${LAYERS[k].ar}</b><small>${t}</small></span></button>`;
+  // وش يعني كل لون بالشريط (بنفس ترتيب legend)
+  const MEAN = {
+    precip:['رذاذ','خفيف','معتدل','متوسط','قوي','غزير','غزير جداً','سيول'],
+    wind:['هادي','نسيم','خفيف','معتدل','نشط','قوي','عاصف','عاصفة'],
+    temp:['تجمّد','سحتني','بارد','معتدل','دافي','حار','حار جداً','صلوخي'],
+    prob:['ضعيف جداً','ضعيف','ممكن','محتمل','مرجّح','شبه أكيد'],
+    cloud:['صافي','قليل','متفرق','متوسط','كثيف','غائم كلياً']
+  };
+  // خط Readex Pro يرسم الياء الأخيرة بدون نقاط، فكلمات الشريط بخط Tajawal (نحمّل بس حروفها، حجمه صغير)
+  try{ const ch = [...new Set(Object.values(MEAN).join('').replace(/\s/g, ''))].join('') + ' ';
+    const lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Tajawal:wght@700&display=swap&text=' + encodeURIComponent(ch); document.head.appendChild(lk); }catch(e){}
   const LAYERS = {
-    precip:{ar:'هطول الأمطار', unit:'مم/س', key:'precipitation', legend:[0,.5,1,2,4,7,10,20],
+    precip:{ar:'رادار الأمطار', unit:'مم/س', key:'precipitation', legend:[0,.5,1,2,4,7,10,20],
       stops:[[0.1,[110,168,255,0]],[0.25,[110,168,255,.75]],[0.5,[76,141,245,.85]],[1,[59,193,201,.9]],[2,[94,211,107,.9]],[4,[232,224,74,.92]],[7,[244,155,45,.92]],[10,[232,71,58,.95]],[20,[198,42,134,.95]],[40,[155,75,224,.95]]]},
     wind:{ar:'الرياح', unit:'كم/س', key:'wind_speed_10m', legend:[0,10,20,30,40,55,70,90],
       stops:[[0,[43,74,140,.55]],[10,[47,134,198,.55]],[20,[61,191,166,.58]],[30,[142,214,90,.6]],[40,[232,210,74,.62]],[55,[240,139,54,.65]],[70,[224,69,60,.68]],[90,[160,44,140,.7]]]},
-    temp:{ar:'درجة الحرارة', unit:'°م', key:'temperature_2m', legend:[-5,5,15,20,25,30,35,45],
+    temp:{ar:'الحرارة', unit:'°م', key:'temperature_2m', legend:[-5,5,15,20,25,30,35,45],
       stops:[[-10,[94,60,153,.6]],[0,[59,111,212,.6]],[10,[60,182,201,.6]],[18,[126,209,122,.6]],[24,[230,224,85,.62]],[30,[244,161,58,.64]],[36,[230,90,50,.66]],[42,[184,33,62,.68]],[50,[110,15,58,.7]]]},
     cloud:{ar:'الغيوم', unit:'%', key:'cloud_cover', legend:[0,20,40,60,80,100],
       stops:[[5,[220,226,240,0]],[30,[220,226,240,.25]],[60,[230,234,245,.5]],[100,[245,247,252,.78]]]},
+    prob:{ar:'احتمال المطر', unit:'%', key:'precipitation_probability', legend:[10,20,40,60,80,100],
+      stops:[[10,[90,140,255,0]],[20,[90,140,255,.35]],[40,[70,165,235,.55]],[60,[80,200,140,.66]],[80,[240,190,60,.76]],[100,[220,70,60,.86]]]},
+    obsrain:{ar:'الغيوم الآن', unit:'', legend:null},
+    clouds:{ar:'الغيوم الحين', unit:'', legend:null},
     radar:{ar:'رادار الأمطار', unit:'', legend:null},
     sat:{ar:'قمر اصطناعي', unit:'', legend:null}
   };
@@ -6119,6 +6175,9 @@ window.WX = (function(){
     temp:'<path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0z"/>',
     cloud:'<path d="M6.5 18a4 4 0 0 1-.5-8 5 5 0 0 1 9.6-1.5A4.5 4.5 0 0 1 17 18H6.5z"/>',
     radar:'<path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="12" r="1.2"/><path d="M3 12a9 9 0 0 1 18 0" opacity=".5"/>',
+    prob:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 16l5-5M9.8 11.3h.01M14.2 15.7h.01"/>',
+    obsrain:'<path d="M4 5l3-2 3 2-3 2zM7 7v3"/><path d="M10 15a3.5 3.5 0 0 1 .3-7 4.5 4.5 0 0 1 8.4 1.4A3.5 3.5 0 0 1 18 15"/><path d="M12 18l-1 2.5M16 18l-1 2.5"/>',
+    clouds:'<path d="M4 5l3-2 3 2-3 2zM7 7v3"/><path d="M8 19a4 4 0 0 1-.4-8 5 5 0 0 1 9.5-1.4A4.3 4.3 0 0 1 17.5 19H8z"/>',
     sat:'<path d="M9 4l-5 3v13l5-3 6 3 5-3V4l-5 3-6-3z"/><path d="M9 4v13M15 7v13"/>',
     pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>',
     hash:'<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>',
@@ -6172,21 +6231,40 @@ window.WX = (function(){
   try{ Object.keys(localStorage).filter(k => k.startsWith('wxgrid') || k.startsWith('wxdays_')).forEach(k => localStorage.removeItem(k)); }catch(e){}
   async function cGet(k, maxAge){ try{ const r = await (await caches.open(WXC)).match('/__wx/' + k); if(!r) return null; const c = await r.json(); return Date.now() - c.at < maxAge ? c.d : null; }catch(e){ return null; } }
   function cSet(k, d){ try{ caches.open(WXC).then(c => c.put('/__wx/' + k, new Response(JSON.stringify({at:Date.now(), d}), {headers:{'Content-Type':'application/json'}}))); }catch(e){} }
-  async function fetchModel(m, g = G){
-    const ck = g === GULF ? 'grid_' + m : 'grid_' + m + '_' + g.lat0 + '_' + g.lon0 + '_' + g.step + '_' + g.nLat + 'x' + g.nLon, hit = await cGet(ck, 3 * 36e5); if(hit){ hit.G = g; return uv(hit); }
+  /* التوقعات على جزئين عشان السرعة والدقة:
+     قريب = أول 3 أيام كل ساعة (يطلع على طول)، بعيد = لين آخر مدى النموذج كل 3 ساعات (يكمل بالخلفية وينضاف) */
+  const KEYS = ['temperature_2m','precipitation','precipitation_probability','wind_speed_10m','wind_direction_10m','cloud_cover'], NEAR_DAYS = 3;
+  const gKey = (m, g) => g === GULF ? 'g2_' + m : 'g2_' + m + '_' + g.lat0 + '_' + g.lon0 + '_' + g.step + '_' + g.nLat + 'x' + g.nLon;
+  function parse(arr, f){
+    let H = arr[0].hourly.time.length; while(H > 1 && arr[0].hourly.temperature_2m[H - 1] == null) H--;
+    const d = {time:arr[0].hourly.time.slice(0, H)}, n = arr.length;
+    KEYS.forEach(k => { const a = new Float32Array(H * n); arr.forEach((p, i) => { const src = p.hourly[k]; for(let h = 0; h < H; h++){ const v = src[h]; a[h * n + i] = v == null ? NaN : Math.round(v * (k === 'precipitation' ? f : 1) * 10) / 10; } }); d[k] = Array.from(a); });
+    return d;
+  }
+  async function fetchPart(m, g, near){
+    const ck = gKey(m, g) + (near ? '_n' : '_f'), hit = await cGet(ck, (near ? 1.5 : 3) * 36e5); if(hit) return hit;
     const lats = [], lons = [];
     for(let i = 0; i < g.nLat; i++) for(let j = 0; j < g.nLon; j++){ lats.push(+(g.lat0 + i * g.step).toFixed(3)); lons.push(+(((g.lon0 + j * g.step + 540) % 360) - 180).toFixed(3)); }
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats.join(',') + '&longitude=' + lons.join(',') +
-      '&hourly=temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,cloud_cover&forecast_days=' + DAYS[m] + '&temporal_resolution=hourly_3&timezone=GMT&models=' + m;
-    const arr = await fetch(url).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
-    let H = arr[0].hourly.time.length; const keys = ['temperature_2m','precipitation','wind_speed_10m','wind_direction_10m','cloud_cover'];
-    while(H > 1 && arr[0].hourly.temperature_2m[H - 1] == null) H--;
-    arr.forEach(p => Object.keys(p.hourly).forEach(k => p.hourly[k] = p.hourly[k].slice(0, H)));
-    const d = {time:arr[0].hourly.time};
-    keys.forEach(k => { const f = k === 'precipitation' ? 1 / 3 : 1; d[k] = new Float32Array(H * arr.length); arr.forEach((p, n) => p.hourly[k].forEach((v, h) => d[k][h * arr.length + n] = v == null ? NaN : Math.round(v * f * 10) / 10)); d[k] = Array.from(d[k]); });
-    // u/v من السرعة والاتجاه (الاتجاه = من وين تهب)
-    cSet(ck, d); d.G = g;
-    return uv(d);
+    const q = '&hourly=' + KEYS.join(',') + (near ? '&forecast_days=' + NEAR_DAYS : '&forecast_days=' + DAYS[m] + '&temporal_resolution=hourly_3') + '&timezone=GMT&models=' + m;
+    // الخدمة تقبل 255 نقطة بالطلب، فالشبكات الأكبر تنقسم لطلبات متوازية
+    const parts = []; for(let i = 0; i < lats.length; i += 255) parts.push(fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lats.slice(i, i + 255).join(',') + '&longitude=' + lons.slice(i, i + 255).join(',') + q).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(a => Array.isArray(a) ? a : [a]));
+    const arr = [].concat(...await Promise.all(parts));
+    const d = parse(arr, near ? 1 : 1 / 3); cSet(ck, d); return d;
+  }
+  function merge(nr, fr, np){
+    if(!fr) return nr; const last = nr.time[nr.time.length - 1], k0 = fr.time.findIndex(t => t > last); if(k0 < 0) return nr;
+    const d = {time:nr.time.concat(fr.time.slice(k0))}; KEYS.forEach(k => d[k] = nr[k].concat(fr[k].slice(k0 * np))); return d;
+  }
+  // يرجّع القريب بسرعة، ولما يوصل البعيد ينادي onFull بالبيانات الكاملة
+  async function fetchModel(m, g = G, onFull){
+    const nr = await fetchPart(m, g, true); nr.G = g; uv(nr);
+    fetchPart(m, g, false).then(fr => { const d = merge(nr, fr, g.nLat * g.nLon); d.G = g; uv(d); onFull && onFull(d); }).catch(() => {});
+    return nr;
+  }
+  // لما توصل البيانات الكاملة نبدلها بدون ما نغير الوقت اللي واقف عليه
+  function adopt(d, guard){
+    if(guard && !guard()) return; const keepT = times[Math.round(tIdx)]; data = d; times = d.time;
+    const i = times.indexOf(keepT); tIdx = i >= 0 ? i : Math.min(tIdx, times.length - 1); alignFine(); buildTimeline(); setTime(tIdx);
   }
 
   // u/v من السرعة والاتجاه (الاتجاه = من وين تهب)
@@ -6197,18 +6275,21 @@ window.WX = (function(){
   }
 
   /* قيمة بنقطة: ثنائي خطي بالمكان + خطي بالوقت */
-  function sample(key, lat, lon, t){
-    if(!data) return NaN; const G = data.G || GULF, N = () => G.nLat * G.nLon;
+  function sampleIn(D, G, key, lat, lon, t, len){
     let lo = lon; while(lo < G.lon0 - 180) lo += 360; while(lo > G.lon0 + 180) lo -= 360;
     const fi = (lat - G.lat0) / G.step, fj = (lo - G.lon0) / G.step;
     if(fi < 0 || fj < 0 || fi > G.nLat - 1 || fj > G.nLon - 1) return NaN;
     const i0 = Math.floor(fi), j0 = Math.floor(fj), i1 = Math.min(i0 + 1, G.nLat - 1), j1 = Math.min(j0 + 1, G.nLon - 1), di = fi - i0, dj = fj - j0;
-    const h0 = Math.floor(t), h1 = Math.min(h0 + 1, times.length - 1), dt = t - h0, A = data[key], n = N();
-    const at = h => {
-      const b = h * n, a = A[b + i0 * G.nLon + j0], c = A[b + i0 * G.nLon + j1], e = A[b + i1 * G.nLon + j0], f = A[b + i1 * G.nLon + j1];
-      return (a * (1 - dj) + c * dj) * (1 - di) + (e * (1 - dj) + f * dj) * di;
-    };
+    const h0 = Math.floor(t), h1 = Math.min(h0 + 1, len - 1), dt = t - h0, A = D[key], n = G.nLat * G.nLon;
+    const at = h => { const b = h * n, a = A[b + i0 * G.nLon + j0], c = A[b + i0 * G.nLon + j1], e = A[b + i1 * G.nLon + j0], f = A[b + i1 * G.nLon + j1];
+      return (a * (1 - dj) + c * dj) * (1 - di) + (e * (1 - dj) + f * dj) * di; };
     return at(h0) * (1 - dt) + at(h1) * dt;
+  }
+  function sample(key, lat, lon, t){
+    if(!data) return NaN;
+    // الشبكة الدقيقة (0.25°) لما تكون مقرّب، للأيام اللي فيها بيانات كل ساعة
+    if(fine && fine.off >= 0){ const tf = t + fine.off; if(tf <= fine.d.time.length - 1 && fine.d.time[Math.floor(tf)] === times[Math.floor(t)] && fine.d.time[Math.ceil(tf)] === times[Math.ceil(t)]){ const v = sampleIn(fine.d, fine.G, key, lat, lon, tf, fine.d.time.length); if(!isNaN(v)) return v; } }
+    return sampleIn(data, data.G || GULF, key, lat, lon, t, times.length);
   }
   function color(stops, v){
     if(isNaN(v) || v < stops[0][0]) return null;
@@ -6225,7 +6306,7 @@ window.WX = (function(){
     const size = map.getSize(), ctx = fieldCv.getContext('2d'); if(!size.x || !size.y) return;
     fieldCv.width = size.x; fieldCv.height = size.y; ctx.clearRect(0, 0, size.x, size.y);
     L.DomUtil.setPosition(fieldCv, map.containerPointToLayerPoint([0, 0]));
-    if(!data || layer === 'radar' || layer === 'sat') return;
+    if(!data || NOFIELD(layer)) return;
     const L0 = LAYERS[layer], cell = 6, w = Math.ceil(size.x / cell), h = Math.ceil(size.y / cell);
     low.width = w; low.height = h; const lc = low.getContext('2d'), img = lc.createImageData(w, h);
     for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
@@ -6268,7 +6349,7 @@ window.WX = (function(){
   function particlesOn(on){
     cancelAnimationFrame(pRaf); const ctx = partCv.getContext('2d'); ctx.clearRect(0, 0, partCv.width, partCv.height);
     partCv.style.display = on ? '' : 'none';
-    if(on && !reduce && layer !== 'radar' && layer !== 'sat'){ if(!parts.length) parts = Array.from({length:900}, () => seed({})); buildFlow(); stepParticles(); }
+    if(on && !reduce && !NOFIELD(layer)){ if(!parts.length) parts = Array.from({length:900}, () => seed({})); buildFlow(); stepParticles(); }
   }
 
   /* ---------- المدن وقيمها ---------- */
@@ -6280,7 +6361,7 @@ window.WX = (function(){
   function drawCities(){
     cityLayer.clearLayers(); const z = map.getZoom(); if(!showCities || z >= 7.5) return;
     const maxTier = z >= 5.5 ? 2 : 1, boxes = [];
-    const key = (layer === 'radar' || layer === 'sat') ? null : LAYERS[layer].key, bnd = map.getBounds().pad(.1);
+    const key = NOFIELD(layer) ? null : LAYERS[layer].key, bnd = map.getBounds().pad(.1);
     const free = (p, w, h, dy) => { const r = [p.x - w / 2 - 3, p.y - h - dy - 3, p.x + w / 2 + 3, p.y - dy + 3]; if(boxes.some(o => r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1])) return false; boxes.push(r); return true; };
     // نحجز مكان نقطة موقعي
     if(window.LOC){ const me = map.latLngToContainerPoint([LOC.lat, LOC.lng]); boxes.push([me.x - 9, me.y - 9, me.x + 9, me.y + 9]); }
@@ -6302,12 +6383,15 @@ window.WX = (function(){
   /* ---------- القيمة عند النقر ---------- */
   function pinText(lat, lng){
     if(layer === 'radar') return ['رادار حي', 'آخر رصد للأمطار'];
+    if(layer === 'obsrain') return ['الغيوم الآن', 'والملوّن مطر نازل'];
+    if(layer === 'clouds') return ['الغيوم الحين', 'من القمر الصناعي'];
     if(layer === 'sat') return [lat.toFixed(2) + '°, ' + lng.toFixed(2) + '°', 'صورة القمر الاصطناعي'];
     const L0 = LAYERS[layer], v = sample(L0.key, lat, lng, tIdx);
     if(isNaN(v)) return ['خارج النطاق', 'المنطقة غير مغطاة'];
     if(layer === 'precip') return [v < .1 ? 'لا هطول' : v.toFixed(1) + ' مم', 'الأمطار (ساعة)'];
     if(layer === 'wind'){ const d = sample('wind_direction_10m', lat, lng, tIdx); return [Math.round(v) + ' كم/س', 'رياح من ' + ['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(d / 45) % 8]]; }
     if(layer === 'temp') return [Math.round(v) + '°', 'الحرارة على ارتفاع 2م'];
+    if(layer === 'prob') return [Math.round(v) + '%', 'احتمال المطر'];
     return [Math.round(v) + '%', 'غطاء الغيوم'];
   }
   function setPin(ll){
@@ -6322,12 +6406,12 @@ window.WX = (function(){
   const tLocal = i => new Date(times[Math.round(i)] + 'Z');
   function buildTimeline(){
     const tr = $('.wx-track'); if(!times.length) return;
-    let html = '';
+    let html = '', lastF = -1;
     times.forEach((t, i) => {
       const d = new Date(t + 'Z'), hh = d.getHours();
-      const f = i / (times.length - 1);
-      const long = times.length > 40, every = times.length > 80 ? 3 : 1, di = Math.round((d - new Date(times[0] + 'Z')) / 864e5);
-      if(hh === 0 && f < .9 && di % every === 0) html += '<span class="day" style="right:' + (f * 100) + '%">' + (long ? d.getDate() + '/' + (d.getMonth() + 1) : d.toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long'})) + '</span>';
+      const f = i / (times.length - 1), long = times.length > 40;
+      // تواريخ موزعة بالتساوي على الشريط (أول الأيام كل ساعة فتاخذ مساحة أكبر)
+      if(hh === 0 && f < .93 && f - lastF >= .13){ lastF = f; html += '<span class="day" style="right:' + (f * 100) + '%">' + (long ? d.getDate() + '/' + (d.getMonth() + 1) : d.toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long'})) + '</span>'; }
     });
     tr.innerHTML = html + '<em class="now" style="right:' + (nowIdx() / (times.length - 1) * 100) + '%"></em>';
   }
@@ -6347,7 +6431,7 @@ window.WX = (function(){
     playing = on; $('.wx-play').innerHTML = on ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>';
     clearInterval(playTimer);
     if(!on){ setTime(Math.round(tIdx)); return; }
-    if(layer === 'radar'){ playTimer = setInterval(() => radar && radar.show((radar.idx + 1) % radar.frames.length), 600); return; }
+    if(OBS(layer)){ playTimer = setInterval(() => { const F = curFrames(); F && F.show((F.idx + 1) % F.frames.length); }, 600); return; }
     playTimer = setInterval(() => { let t = tIdx + (times.length > 60 ? .12 : .25); if(t > times.length - 1) t = nowIdx(); setTime(t, true); if(Math.abs(t - Math.round(t)) < .01) drawCities(); }, 90);
   }
 
@@ -6373,21 +6457,51 @@ window.WX = (function(){
     radar.show(radar.last);
   }
 
+  /* ---------- صور EUMETSAT: مطر مرصود وغيوم (آخر 3 ساعات، كل 15 دقيقة) ---------- */
+  const eum = {};
+  const curFrames = () => layer === 'radar' ? radar : eum[layer];
+  async function eumOn(k, on){
+    Object.keys(eum).forEach(kk => { if(on && kk === k) return; eum[kk].frames.forEach(f => [f.layer, f.base].forEach(l => { if(l && map.hasLayer(l)) map.removeLayer(l); })); });
+    if(!on) return;
+    if(!eum[k]){
+      const cfg = EUM_LAYERS[k]; let end;
+      try{ const x = await fetch('https://view.eumetsat.int/geoserver/' + cfg.top.replace(':', '/') + '/ows?service=WMS&request=GetCapabilities&version=1.3.0').then(r => r.text()); end = new Date(x.match(/<Dimension name="time"[^>]*default="([^"]+)"/)[1]); }
+      catch(e){ end = new Date(Math.floor((Date.now() - 40 * 6e4) / 9e5) * 9e5); }
+      if(layer !== k) return;
+      const N = 12, frames = [];
+      const mk = (lay, iso) => L.tileLayer.wms(EUM, {layers:lay, format:'image/png', transparent:true, version:'1.3.0', time:iso, opacity:0, zIndex:6, maxNativeZoom:7, maxZoom:EUM_MAXZ, updateWhenZooming:false, keepBuffer:1});
+      for(let i = N - 1; i >= 0; i--){ const t = new Date(end.getTime() - i * 9e5), iso = t.toISOString().replace('.000', ''); frames.push({time:t.getTime() / 1000, layer:mk(cfg.top, iso), base:cfg.base ? mk(cfg.base, iso) : null}); }
+      const o = {idx:N - 1, last:N - 1, frames};
+      o.show = i => { o.idx = i; const n = frames.length;
+        frames.forEach((f, j) => { const keep = j === i || j === (i + 1) % n;
+          [[f.base, cfg.baseOp || .5], [f.layer, cfg.topOp || .92]].forEach(([l, op]) => { if(!l) return; if(keep){ if(!map.hasLayer(l)) l.addTo(map); l.setOpacity(j === i ? op : 0); } else if(map.hasLayer(l)) map.removeLayer(l); }); });
+        const d = new Date(frames[i].time * 1000); $('.wx-bubble').textContent = 'رصد ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); $('.wx-thumb').style.right = (i / (n - 1) * 100) + '%'; };
+      eum[k] = o;
+    }
+    if(layer !== k) return;
+    $('.wx-track').innerHTML = '<span class="day" style="right:0%">قبل 3 ساعات</span><span class="day" style="right:100%">آخر رصد</span>';
+    eum[k].show(eum[k].last);
+  }
+
   /* ---------- اختيار الطبقة والنموذج ---------- */
   function setLayer(k){
     layer = k; play(false);
     root.querySelectorAll('.wx-lay').forEach(b => b.classList.toggle('on', b.dataset.k === k));
-    $('.wx-cur b').textContent = LAYERS[k].ar; $('.wx-cur small').textContent = k === 'radar' ? 'RainViewer' : k === 'sat' ? 'NASA · VIIRS' : MODELS.find(m => m[0] === model)[1];
-    const live = k !== 'radar' && k !== 'sat';
+    $('.wx-cur b').textContent = LAYERS[k].ar; $('.wx-cur small').textContent = k === 'radar' ? 'RainViewer' : k === 'sat' ? 'NASA · VIIRS' : (k === 'obsrain' || k === 'clouds') ? 'EUMETSAT · كل 15 د' : MODELS.find(m => m[0] === model)[1];
+    const live = !NOFIELD(k);
     $('.wx-models').style.display = live ? '' : 'none';
     $('.wx-time').style.display = k === 'sat' ? 'none' : '';
     if(k === 'sat'){ if(!satLayer) satLayer = L.tileLayer(SAT_URL(), {maxNativeZoom:9, maxZoom:SAT_MAXZ, zIndex:3, updateWhenZooming:false, keepBuffer:1}); satLayer.addTo(map); }
     else if(satLayer) map.removeLayer(satLayer);
     const lg = LAYERS[k];
-    $('.wx-legend').innerHTML = lg.legend ? '<span class="u">' + lg.unit + '</span>' + lg.legend.map(v => { const c = color(lg.stops, Math.max(v, lg.stops[0][0] + .01)) || [120,120,120,.5]; return '<i style="background:rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(.55, c[3]) + ')">' + v + '</i>'; }).join('') : (k === 'sat' ? '<span class="u">صورة ألوان حقيقية من القمر NOAA-20 · NASA GIBS · ' + satDate() + '</span>' : '<span class="u">مصدر الرصد: RainViewer · آخر ساعتين</span>');
-    radarOn(k === 'radar');
+    $('.wx-legend').innerHTML = lg.legend ? '<span class="u">' + lg.unit + '</span>' + lg.legend.map((v, i) => { const c = color(lg.stops, Math.max(v, lg.stops[0][0] + .01)) || [120,120,120,.5], a = Math.max(.85, c[3]);
+        // نص فاتح على الألوان الغامقة وغامق على الفاتحة
+        const lum = (.299 * c[0] + .587 * c[1] + .114 * c[2]) * a + 20 * (1 - a), dark = lum < 140;
+        return '<i class="' + (dark ? 'lt' : '') + '" style="background:rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')"><b>' + v + '</b>' + (MEAN[k] ? '<small>' + MEAN[k][i] + '</small>' : '') + '</i>'; }).join('') : (k === 'sat' ? '<span class="u">صورة ألوان حقيقية من القمر NOAA-20 · NASA GIBS · ' + satDate() + '</span>' : '<span class="u">مصدر الرصد: RainViewer · آخر ساعتين</span>');
+    radarOn(k === 'radar'); eumOn(k, k === 'obsrain' || k === 'clouds');
+    if(k === 'obsrain' || k === 'clouds') $('.wx-legend').innerHTML = '<span class="u" style="flex:1;text-align:center">' + (k === 'obsrain' ? 'غيوم حقيقية من القمر الصناعي، والملوّن مطر نازل فعلياً' : 'غيوم حقيقية من القمر الصناعي، ليل ونهار') + '</span>';
     // حد التكبير: الرادار دقته الأصلية تكبير 7 والقمر 9، والتكبير فوق كذا يمط البلاطات أضعاف ويخلص ذاكرة الآيفون فيطلع من التطبيق
-    const zMax = k === 'radar' ? RADAR_MAXZ : k === 'sat' ? SAT_MAXZ : 17;
+    const zMax = k === 'radar' ? RADAR_MAXZ : k === 'sat' ? SAT_MAXZ : (k === 'obsrain' || k === 'clouds') ? EUM_MAXZ : 17;
     map.setMaxZoom(zMax); if(map.getZoom() > zMax) map.setZoom(zMax, {animate:false});
     if(live){ buildTimeline(); setTime(Math.round(tIdx)); }
     drawField(); drawCities(); particlesOn(showParticles);
@@ -6413,16 +6527,39 @@ window.WX = (function(){
       g = {lat0:+lat0.toFixed(3), lon0:+lon0.toFixed(3), step:st, nLat:need.nLat, nLon:need.nLon}; }
     const my = ++gridSeq, keepT = times[Math.round(tIdx)];
     $('.wx-load').classList.add('on');
-    try{ const d = await fetchModel(model, g); if(my !== gridSeq) return; G = g; data = d; times = d.time;
+    try{ const mm = model, d = await fetchModel(mm, g, full => adopt(full, () => my === gridSeq && G === g && model === mm)); if(my !== gridSeq) return; G = g; data = d; times = d.time; alignFine();
       const i = times.indexOf(keepT); tIdx = i >= 0 ? i : nowIdx(); setLayer(layer); }
     catch(e){ $('.wx-bubble').textContent = String(e.message) === '429' ? 'وصلنا حد الخدمة المجانية، جرب بعد شوي' : 'تعذر تحميل توقعات هالمنطقة'; }
     if(my === gridSeq) $('.wx-load').classList.remove('on');
   }
 
+  /* شبكة دقيقة 0.25° (حوالي 25 كم) للمنطقة اللي تشوفها لما تقرّب: أول 3 أيام كل ساعة */
+  let fine = null, fineSeq = 0;
+  function alignFine(){ if(fine) fine.off = fine.d.time.indexOf(times[0]); }
+  let fineWait = 0;
+  async function followFine(){
+    if(!map || !data) return;
+    if(map.getZoom() < 7.25){ if(fine){ fine = null; drawField(); buildFlow(); } return; }
+    if(Date.now() < fineWait) return;
+    // الخدمة المجانية تحسب كل نقطة طلب، فنحدّ النقاط (≈200) ونكبّر الخطوة إذا الشاشة واسعة
+    const v = viewBox(), MAXP = 200, base = map.getZoom() >= 8.75 ? .1 : .25;
+    const st = Math.max(base, +(Math.ceil(Math.sqrt((v.n - v.s + .2) * (v.e - v.w + .2) / MAXP) / .025) * .025).toFixed(3)), pad = st;
+    if(fine && v.s >= fine.G.lat0 && v.n <= fine.G.lat0 + (fine.G.nLat - 1) * fine.G.step && v.w >= fine.G.lon0 && v.e <= fine.G.lon0 + (fine.G.nLon - 1) * fine.G.step && fine.model === model && fine.G.step <= st + 1e-6) return;
+    let nLat = Math.ceil((v.n - v.s + 2 * pad) / st) + 1, nLon = Math.ceil((v.e - v.w + 2 * pad) / st) + 1;
+    if(nLat * nLon > MAXP * 1.3){ const k = Math.sqrt(MAXP / (nLat * nLon)); nLat = Math.max(4, Math.floor(nLat * k)); nLon = Math.max(4, Math.floor(MAXP / nLat)); }
+    const cLat = (v.s + v.n) / 2, cLon = (v.w + v.e) / 2;
+    const g = {lat0:+(Math.floor((cLat - (nLat - 1) / 2 * st) / st) * st).toFixed(3), lon0:+(Math.floor((cLon - (nLon - 1) / 2 * st) / st) * st).toFixed(3), step:st, nLat, nLon};
+    const my = ++fineSeq, mm = model;
+    try{ const d = await fetchPart(mm, g, true); if(my !== fineSeq || mm !== model) return; uv(d);
+      let hourly = d.time.length; fine = {G:g, d, model:mm, hourly, off:d.time.indexOf(times[0])}; drawField(); drawCities(); buildFlow(); if(pinMarker) setPin(pinMarker._ll); }
+    catch(e){ if(String(e.message) === '429') fineWait = Date.now() + 90e3; }
+  }
+
   async function setModel(m){
     model = m; root.querySelectorAll('.wx-models button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
     $('.wx-load').classList.add('on');
-    try{ data = await fetchModel(m); times = data.time; }catch(e){ $('.wx-bubble').textContent = String(e.message) === '429' ? 'وصلنا حد الخدمة المجانية، جرب بعد شوي' : 'تعذر تحميل التوقعات'; }
+    fine = null; const my = ++gridSeq;
+    try{ data = await fetchModel(m, G, d => adopt(d, () => my === gridSeq && model === m)); times = data.time; }catch(e){ $('.wx-bubble').textContent = String(e.message) === '429' ? 'وصلنا حد الخدمة المجانية، جرب بعد شوي' : 'تعذر تحميل التوقعات'; }
     $('.wx-load').classList.remove('on');
     if(!times.length) return;
     if(!setModel.done){ tIdx = nowIdx(); setModel.done = true; }
@@ -6436,17 +6573,13 @@ window.WX = (function(){
       <button class="wx-cur" aria-label="طبقات الطقس"><span><b>هطول الأمطار</b><small>GFS</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
       <div class="wx-panel" hidden>
         <div class="wx-ph"><b>${svgI('sat','hi')}خرائط الطقس</b><button class="wx-x" aria-label="إغلاق">✕</button></div>
-        <div class="wx-sec">الأقمار الصناعية والرادار</div>
-        <div class="wx-lays">${['sat','radar'].map(k => `<button class="wx-lay" data-k="${k}"><span class="th"><canvas data-th="${k}"></canvas>${svgI(k,'ic')}</span>${LAYERS[k].ar}</button>`).join('')}</div>
-        <div class="wx-sec">عناصر الطقس</div>
-        <div class="wx-lays">${['precip','wind','temp','cloud'].map(k => `<button class="wx-lay" data-k="${k}"><span class="th"><canvas data-th="${k}"></canvas>${svgI(k,'ic')}</span>${LAYERS[k].ar}</button>`).join('')}</div>
-        <div class="wx-sec">تراكيب فوق الخريطة</div>
+        <div class="wx-lays">${MENU.map(layBtn).join('')}</div>
+        <div class="wx-sec">يظهر على الخريطة</div>
         <div class="wx-ovs">
           <button class="wx-ov on" data-o="cities">${svgI('pin')}المناطق</button>
           <button class="wx-ov on" data-o="values">${svgI('hash')}قيم المناطق</button>
           <button class="wx-ov on" data-o="parts">${svgI('wind')}جسيمات الرياح</button>
-          <button class="wx-ov" data-o="cross">${svgI('cross')}علامة التصويب</button>
-          <button class="wx-ov on" data-o="pin">${svgI('tap')}النقطة عند النقر</button>
+          <button class="wx-ov on" data-o="pin">${svgI('tap')}القيمة عند اللمس</button>
         </div>
       </div>
       <button class="wx-15" aria-label="توقعات 16 يوم"><b>16</b><span>يوم</span></button>
@@ -6472,16 +6605,16 @@ window.WX = (function(){
       if(o === 'pin'){ clickPin = on; if(!on && pinMarker){ map.removeLayer(pinMarker); pinMarker = null; } }
     });
     $('.wx-play').onclick = () => play(!playing);
-    $('.wx-now').onclick = () => { play(false); if(layer === 'radar' && radar) radar.show(radar.last); else setTime(nowIdx()); };
+    $('.wx-now').onclick = () => { play(false); const F = curFrames(); if(OBS(layer)){ if(F) F.show(F.last); } else setTime(nowIdx()); };
     // السحب على الشريط
     const tl = $('.wx-tl');
     const scrub = e => {
       const r = tl.getBoundingClientRect(), f = Math.max(0, Math.min(1, (r.right - e.clientX) / r.width));
-      if(layer === 'radar'){ if(radar){ play(false); radar.show(Math.round(f * (radar.frames.length - 1))); } return; }
+      if(OBS(layer)){ const F = curFrames(); if(F){ play(false); F.show(Math.round(f * (F.frames.length - 1))); } return; }
       if(playing) play(false); setTime(f * (times.length - 1), true);
     };
     tl.addEventListener('pointerdown', e => { e.stopPropagation(); tl.setPointerCapture(e.pointerId); scrub(e); tl.onpointermove = scrub; });
-    tl.addEventListener('pointerup', () => { tl.onpointermove = null; if(layer !== 'radar') setTime(Math.round(tIdx)); });
+    tl.addEventListener('pointerup', () => { tl.onpointermove = null; if(!OBS(layer)) setTime(Math.round(tIdx)); });
     play(false);
   }
 
@@ -6525,8 +6658,15 @@ window.WX = (function(){
         c.drawImage(t, 0, 0); put('radar', cv);
       }catch(e){ put('radar', dark); }
     })();
+    // صور EUMETSAT المصغرة: آخر صورة للمنطقة نفسها
+    const mx = lon => lon * 20037508.34 / 180, my = lat => Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137;
+    const eumThumb = (lays, ops) => Promise.all(lays.map(l => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);
+      im.src = EUM + '?service=WMS&version=1.3.0&request=GetMap&format=image/png&transparent=true&styles=&crs=EPSG:3857&width=' + TH.w + '&height=' + TH.h + '&layers=' + l + '&bbox=' + [mx(TH.lon0), my(TH.lat0), mx(TH.lon1), my(TH.lat1)].join(','); })))
+      .then(ims => { const cv = document.createElement('canvas'); cv.width = TH.w; cv.height = TH.h; const c = cv.getContext('2d'); c.drawImage(dark, 0, 0); ims.forEach((im, i) => { if(im){ c.globalAlpha = ops[i]; c.drawImage(im, 0, 0, TH.w, TH.h); } }); c.globalAlpha = 1; return cv; });
+    eumThumb(['msg_iodc:ir108', 'msg_iodc:h63'], [.5, 1]).then(cv => put('obsrain', cv));
+    eumThumb(['msg_iodc:ir108'], [.85]).then(cv => put('clouds', cv));
     if(!data) return;
-    ['precip','wind','temp','cloud'].forEach(k => {
+    ['precip','prob','wind','temp','cloud'].forEach(k => {
       const L0 = LAYERS[k], cell = 4, w = TH.w / cell, h = TH.h / cell, lo = document.createElement('canvas'); lo.width = w; lo.height = h;
       const lc = lo.getContext('2d'), img = lc.createImageData(w, h);
       for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
@@ -6613,13 +6753,13 @@ window.WX = (function(){
       // نروح للظهر بذاك اليوم على الخريطة
       const target = new Date(b.dataset.t + 'T12:00').getTime(); let best = 0;
       times.forEach((t, i) => { if(Math.abs(new Date(t + 'Z') - target) < Math.abs(new Date(times[best] + 'Z') - target)) best = i; });
-      if(layer === 'radar' || layer === 'sat') setLayer('precip');
+      if(NOFIELD(layer)) setLayer('precip');
       play(false); setTime(best); pnl.hidden = true;
     });
   }
 
   function init(m, rootEl){
-    map = m; root = rootEl;
+    map = m; root = rootEl; try{ localStorage.setItem('wx_used', Date.now()); }catch(e){}
     const pane = map.createPane('wxField'); pane.style.zIndex = 350; pane.style.pointerEvents = 'none';
     const pane2 = map.createPane('wxParts'); pane2.style.zIndex = 360; pane2.style.pointerEvents = 'none';
     fieldCv = document.createElement('canvas'); fieldCv.className = 'wx-field leaflet-zoom-hide'; partCv = document.createElement('canvas'); partCv.className = 'wx-parts leaflet-zoom-hide';
@@ -6628,13 +6768,15 @@ window.WX = (function(){
     ui();
     // moveend وzoomend يطلعون مع بعض بكل تكبير، فنرسم مرة وحدة بس
     let redrawRaf = 0;
-    map.on('moveend zoomend resize', () => { cancelAnimationFrame(redrawRaf); redrawRaf = requestAnimationFrame(() => { drawField(); drawCities(); buildFlow(); }); clearTimeout(gridT); gridT = setTimeout(followView, 700); });
+    map.on('moveend zoomend resize', () => { cancelAnimationFrame(redrawRaf); redrawRaf = requestAnimationFrame(() => { drawField(); drawCities(); buildFlow(); }); clearTimeout(gridT); gridT = setTimeout(() => { followView(); followFine(); }, 600); });
     map.on('click', e => { if(clickPin){ setPin(e.latlng); if(window.wxrPlace) wxrPlace(e.latlng.lat, e.latlng.lng, true); } });
     map.on('move', updateCross);
-    try{ layer = localStorage.getItem('wx_layer') || 'precip'; if(!LAYERS[layer]) layer = 'precip'; model = localStorage.getItem('wx_model') || 'gfs_seamless'; }catch(e){}
+    try{ layer = localStorage.getItem('wx_layer') || 'precip'; if(!MENU.some(m => m[0] === layer)) layer = 'precip'; model = localStorage.getItem('wx_model') || 'ecmwf_ifs'; if(model === 'ecmwf_ifs025') model = 'ecmwf_ifs'; if(!DAYS[model]) model = 'ecmwf_ifs'; }catch(e){}
     setModel(model);
   }
-  return {init, refresh: () => { map && map.invalidateSize(); drawField(); drawCities(); buildFlow(); }, pause: () => { play(false); cancelAnimationFrame(pRaf); }, resume: () => particlesOn(showParticles)};
+  // نسخة مسبقة لتوقعات الخليج (الجزء القريب) لو الرادار انفتح آخر أسبوع، عشان يفتح فوراً
+  function prefetch(){ try{ if(Date.now() - (+localStorage.getItem('wx_used') || 0) > 7 * 864e5 || !navigator.onLine) return; let m = localStorage.getItem('wx_model') || 'ecmwf_ifs'; if(!DAYS[m]) m = 'ecmwf_ifs'; fetchPart(m, GULF, true).catch(() => {}); }catch(e){} }
+  return {prefetch, init, refresh: () => { map && map.invalidateSize(); drawField(); drawCities(); buildFlow(); }, pause: () => { play(false); cancelAnimationFrame(pRaf); }, resume: () => particlesOn(showParticles)};
 })();
 
 /* ================= كشكولي · الرئيسية (طقس اليوم) + رادار الطقس + أدوات ================= */
@@ -6679,6 +6821,22 @@ window.WX = (function(){
     db[key] = p; try{ localStorage.setItem(PLACE_K, JSON.stringify(db)); }catch(e){}
     return fix(p);
   };
+  /* الدولة والمنطقة جنب «مواعيد الصلاة اليوم» (نفس إطار رادار الطقس) */
+  (function(){
+    const t = document.getElementById('p-fajr'), h2 = t && t.closest('.card') && t.closest('.card').querySelector('h2'); if(!h2) return;
+    const el = document.createElement('div'); el.className = 'pr-place ld';
+    el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span><b>—</b><small></small></span>';
+    h2.after(el); // سطر بروحه بالنص، والمواقيت تنزل تحته
+    let last = '';
+    async function upd(){
+      const k = LOC.lat.toFixed(2) + ',' + LOC.lng.toFixed(2); if(k === last) return; last = k;
+      el.classList.add('ld');
+      try{ const p = await kashPlace(LOC.lat, LOC.lng); el.querySelector('b').textContent = p.country; el.querySelector('small').textContent = p.area; }
+      catch(e){ el.querySelector('b').textContent = LOC.lat.toFixed(2) + '°, ' + LOC.lng.toFixed(2) + '°'; el.querySelector('small').textContent = ''; last = ''; }
+      el.classList.remove('ld');
+    }
+    upd(); setInterval(() => { if(document.getElementById('tab-prayer').classList.contains('active')) upd(); }, 3000);
+  })();
   async function homePlace(){
     try{
       const p = await kashPlace(LOC.lat, LOC.lng);
@@ -6784,16 +6942,26 @@ window.WX = (function(){
   /* خريطة تفصيلية مجانية (OpenFreeMap + MapLibre) بأسماء عربية، ولو فشلت نرجع للخريطة البسيطة */
   const CDN = 'https://cdn.jsdelivr.net/npm/';
   const loadJs = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+  // نحمّل مكتبة الخريطة التفصيلية وستايلها مرة وحدة (وبالخلفية بعد ما يفتح التطبيق، عشان الرادار يفتح بسرعة)
+  let mapLibs = null;
+  function loadMapLibs(){
+    if(mapLibs) return mapLibs;
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = CDN + 'maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(css);
+    mapLibs = Promise.all([
+      fetch('https://tiles.openfreemap.org/styles/dark').then(r => r.json()),
+      fetch('https://tiles.openfreemap.org/styles/liberty').then(r => r.json()).catch(() => null),
+      loadJs(CDN + 'maplibre-gl@4.7.1/dist/maplibre-gl.js').then(() => loadJs(CDN + '@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js'))
+    ]).then(([style, lib]) => { try{ maplibregl.setRTLTextPlugin(CDN + '@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js', true); }catch(e){} return [style, lib]; });
+    mapLibs.catch(() => { mapLibs = null; });
+    return mapLibs;
+  }
+  addEventListener('load', () => setTimeout(() => { if(navigator.onLine) loadMapLibs().catch(() => {}); if(window.WX && WX.prefetch) WX.prefetch(); }, 3500));
   async function detailedBase(map){
-    const fallback = () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {maxZoom:16}).addTo(map);
+    // خريطة بسيطة تطلع فوراً، والتفصيلية تحل محلها أول ما تجهز
+    let ras = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {maxZoom:16}).addTo(map);
+    const fallback = () => { if(!ras || !map.hasLayer(ras)) ras = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {maxZoom:16}).addTo(map); };
     try{
-      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = CDN + 'maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(css);
-      const [style, lib] = await Promise.all([
-        fetch('https://tiles.openfreemap.org/styles/dark').then(r => r.json()),
-        fetch('https://tiles.openfreemap.org/styles/liberty').then(r => r.json()).catch(() => null),
-        loadJs(CDN + 'maplibre-gl@4.7.1/dist/maplibre-gl.js')]);
-      await loadJs(CDN + '@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js');
-      try{ maplibregl.setRTLTextPlugin(CDN + '@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js', true); }catch(e){}
+      const [style0, lib0] = await loadMapLibs(), style = JSON.parse(JSON.stringify(style0)), lib = lib0 && JSON.parse(JSON.stringify(lib0));
       // نضيف المعالم (مطاعم، مستشفيات، مطارات، محطات) من ستايل liberty بألوان داكنة
       if(lib){
         const pois = lib.layers.filter(l => /^poi_|^airport$/.test(l.id) && l.source === 'openmaptiles');
@@ -6840,6 +7008,7 @@ window.WX = (function(){
       const mk = () => {
         const lay = L.maplibreGL({style, attributionControl:false, pixelRatio:Math.min(devicePixelRatio || 1, MOB ? 1.5 : 2), maxTileCacheSize:MOB ? 40 : 120, fadeDuration:0, antialias:false, refreshExpiredTiles:false}).addTo(map);
         const gm = lay.getMaplibreMap && lay.getMaplibreMap();
+        if(gm) gm.once('idle', () => { if(ras && map.hasLayer(ras)) setTimeout(() => { if(ras){ map.removeLayer(ras); ras = null; } }, 150); });
         if(gm) gm.on('webglcontextlost', () => { lost++; setTimeout(() => { try{ map.removeLayer(lay); }catch(e){} if(lost <= 2) window._wxBase = mk(); else fallback(); }, 400); });
         return lay;
       };
@@ -7920,7 +8089,110 @@ window.healthRender = function(){ S = load(); render(); };
 render();
 })();
 
-/* ================= Casio: 5 شاشات ساعة بالرئيسية (القبلة، التاريخ، موقعك، الصلاة الجاية) ================= */
+/* ================= تبديل الواجهة الرئيسية: الأصلية أو تصاميم 3D المرقمة (1..7) ================= */
+(function(){
+  const home = document.getElementById('tab-home'); if(!home) return;
+  const FILES = ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'];
+  const VER = '1796472886';
+  const FONTS = [['','خط التصميم'],["'Readex Pro'",'Readex Pro'],["'IBM Plex Sans Arabic'",'IBM Plex'],["'Tajawal'",'تجوّل'],["'Cairo'",'القاهرة'],["'Almarai'",'المراعي'],["'Changa'",'Changa'],["'Noto Kufi Arabic'",'نوتو كوفي'],["'Reem Kufi'",'ريم كوفي'],["'El Messiri'",'المسيري'],["'Amiri'",'أميري'],["'Noto Naskh Arabic'",'نوتو نسخ'],["'Lalezar'",'لاله زار'],["'Marhey'",'مرحي']];
+  const get = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } };
+  const put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
+  let cur = +get('kash_home_v', 0) || 0, dispose = null, seq = 0;
+
+  // الزر العايم
+  const btn = document.createElement('button'); btn.className = 'hsw-btn'; btn.setAttribute('aria-label', 'تغيير الواجهة الرئيسية');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span></span>';
+  home.prepend(btn);
+  const host = document.createElement('div'); host.className = 'h3d-host'; host.hidden = true; home.appendChild(host);
+
+  // الورقة: الأصلية + 1..7 + الخط والحجم
+  const sh = document.createElement('div'); sh.className = 'hsw-sheet'; sh.hidden = true;
+  sh.innerHTML = '<div class="hsw-bg"></div><div class="hsw-p"><div class="hsw-h"><b>الواجهة الرئيسية</b><button class="hsw-x" aria-label="إغلاق">✕</button></div>' +
+    '<div class="hsw-g">' + ['الأصلية'].concat(FILES.map((f, i) => String(i + 1))).map((n, i) => '<button data-v="' + i + '"' + (i ? '' : ' class="orig"') + '>' + n + '</button>').join('') + '</div>' +
+    '<div class="hsw-t"><label>الخط <select class="hsw-ff">' + FONTS.map(([v, n]) => '<option value="' + v.replace(/"/g, '&quot;') + '">' + n + '</option>').join('') + '</select></label>' +
+    '<label>الحجم <input type="range" class="hsw-fz" min="80" max="135" step="5"><output></output></label></div><p class="hsw-n">الخط والحجم يتحفظون لكل واجهة لحالها. الواجهات 1 إلى 7 تحتاج نت أول مرة بس.</p></div>';
+  document.body.appendChild(sh);
+  const ff = sh.querySelector('.hsw-ff'), fz = sh.querySelector('.hsw-fz'), fo = sh.querySelector('output');
+  const open = () => { syncSheet(); sh.hidden = false; requestAnimationFrame(() => sh.classList.add('on')); };
+  const close = () => { sh.classList.remove('on'); setTimeout(() => sh.hidden = true, 300); };
+  btn.onclick = open; sh.querySelector('.hsw-bg').onclick = close; sh.querySelector('.hsw-x').onclick = close;
+  sh.querySelectorAll('.hsw-g button').forEach(b => b.onclick = () => { setView(+b.dataset.v); syncSheet(); });
+  function syncSheet(){
+    sh.querySelectorAll('.hsw-g button').forEach(b => b.classList.toggle('on', +b.dataset.v === cur));
+    ff.value = get('h3d_ff_' + (cur - 1), ''); fz.value = get('h3d_fz_' + (cur - 1), '100'); fo.textContent = fz.value + '%';
+    ff.disabled = fz.disabled = !cur; sh.querySelector('.hsw-t').classList.toggle('off', !cur);
+  }
+  function applyTypo(){ if(!cur) return; const i = cur - 1; put('h3d_ff_' + i, ff.value); put('h3d_fz_' + i, fz.value); fo.textContent = fz.value + '%';
+    if(ff.value) host.style.setProperty('--ff', ff.value + ', sans-serif'); else host.style.removeProperty('--ff'); host.style.setProperty('--fz', +fz.value / 100); }
+  ff.onchange = applyTypo; fz.oninput = applyTypo;
+
+  // تحميل المكتبات مرة وحدة
+  let libs = null;
+  const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  function loadLibs(){
+    if(libs) return libs;
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap';
+    document.head.appendChild(l);
+    libs = Promise.all([window.adhan ? 0 : js('https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js'), window.SunCalc ? 0 : js('https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js')]);
+    return libs;
+  }
+  const fit = () => { if(host.hidden) return; const top = host.getBoundingClientRect().top, tb = document.querySelector('.tabbar'); host.style.height = Math.max(420, innerHeight - Math.max(0, top) - (tb ? tb.offsetHeight : 0)) + 'px'; };
+  addEventListener('resize', fit);
+
+  async function mount(){
+    const my = ++seq; unmount(false);
+    if(!cur) return;
+    host.innerHTML = '<div class="h3d-load">يحمّل الواجهة ' + cur + '…</div>';
+    try{
+      await loadLibs(); const mod = await import('./home3d/' + FILES[cur - 1] + '.js?v=' + VER);
+      if(my !== seq) return; host.innerHTML = ''; fit(); applyTypo();
+      dispose = await mod.mount(host);
+    }catch(e){ if(my === seq) host.innerHTML = '<div class="h3d-load">تعذر تحميل الواجهة. تأكد من النت وجرب مرة ثانية.</div>'; }
+  }
+  function unmount(clear = true){ if(dispose){ try{ dispose(); }catch(e){} dispose = null; } if(clear) host.innerHTML = ''; }
+  function setView(v){
+    cur = v; put('kash_home_v', v);
+    home.classList.toggle('h3d-on', !!v); host.hidden = !v; btn.querySelector('span').textContent = v ? v : '';
+    if(v){ fit(); if(home.classList.contains('active')) mount(); } else { ++seq; unmount(); }
+  }
+  // نوقف الرسم لما تطلع من الرئيسية ونرجعه لما ترجع
+  const _show = window.showTab;
+  window.showTab = showTab = function(id, b){ _show(id, b); if(id === 'tab-home'){ if(cur && !dispose) setTimeout(mount, 30); } else if(dispose){ ++seq; unmount(); } };
+  document.addEventListener('visibilitychange', () => { if(document.hidden && dispose){ ++seq; unmount(); } else if(!document.hidden && cur && home.classList.contains('active') && !dispose) mount(); });
+  setView(cur);
+})();
+
+/* ================= بوصلة القبلة: الحالية أو أحد التصاميم الـ 14 (تختار بالرقم) ================= */
+(function(){
+  const comp = document.getElementById('qCompass'); if(!comp) return;
+  const card = comp.closest('.card'), h2 = card.querySelector('h2');
+  const N = 14, CAS = 99, get = () => { try{ return +(localStorage.getItem('kash_qibla_v') || 0) || 0; }catch(e){ return 0; } };
+  let cur = get();
+  const chips = document.createElement('div'); chips.className = 'qsw-chips';
+  const NAMES = ['شريط الاتجاه','المحراب','النجمة الثمانية','الطواف','البوصلة النحاسية','الرادار','السهم المجسّم','الحلقة الذهبية','شعاع النور','خريطة الطريق','الهلال والنجمة','ميزان الفقاعة','السجادة الذهبية','الرقم الكبير'];
+  chips.innerHTML = '<button data-v="0">الحالية</button><button data-v="' + CAS + '">Casio</button>' + NAMES.map((n, i) => '<button data-v="' + (i + 1) + '" title="' + n + '">' + (i + 1) + '</button>').join('');
+  h2.after(chips);
+  const frame = document.createElement('iframe'); frame.className = 'qsw-frame'; frame.title = 'بوصلة القبلة'; frame.setAttribute('allow', 'accelerometer; gyroscope; magnetometer');
+  chips.after(frame);
+  const cas = document.getElementById('cswCard'); if(cas) frame.after(cas);
+  function setV(v, load){
+    cur = v; try{ localStorage.setItem('kash_qibla_v', v); }catch(e){}
+    chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
+    card.classList.toggle('qsw-on', !!v); card.classList.toggle('qsw-cas', v === CAS);
+    if(cas){ cas.hidden = v !== CAS; if(v === CAS && window.cswShow) requestAnimationFrame(window.cswShow); }
+    // نحمّل الصفحة بس لما يكون قسم الصلاة مفتوح (عشان ما تشتغل بالخلفية)
+    if(v && v !== CAS && load !== false){ const src = './qibla/index.html#' + v; if(frame.getAttribute('src') !== src) frame.setAttribute('src', src); }
+    if(!v || v === CAS) frame.removeAttribute('src');
+    const b = chips.querySelector('.on'); if(b && b.scrollIntoView) b.scrollIntoView({inline:'center', block:'nearest'});
+  }
+  chips.onclick = e => { const b = e.target.closest('button'); if(b) setV(+b.dataset.v); };
+  const _show = window.showTab;
+  window.showTab = showTab = function(id, b){ _show(id, b); if(id === 'tab-prayer'){ if(cur && cur !== CAS && !frame.getAttribute('src')) setV(cur); else if(cur === CAS && window.cswShow) requestAnimationFrame(window.cswShow); } else if(frame.getAttribute('src')) frame.removeAttribute('src'); };
+  setV(cur, document.getElementById('tab-prayer').classList.contains('active'));
+})();
+
+/* ================= Casio: شكل «العدّاد» كخيار ببوصلة القبلة (قسم الصلاة) ================= */
 (function(){
   const card = document.getElementById('cswCard'); if(!card) return;
   const stage = card.querySelector('.csw-stage'), watch = card.querySelector('.csw-watch');
@@ -8033,12 +8305,12 @@ render();
   ];
   
   
-  let cur = 0; try{ cur = +(localStorage.getItem('casio_v') || 0) % V.length; }catch(e){}
+  let cur = 3; // «العدّاد» بس
   const fit = () => { if(watch.clientWidth) stage.style.transform = 'scale(' + (watch.clientWidth / 736) + ')'; };
   const tabs = card.querySelector('.csw-tabs');
   tabs.innerHTML = V.map((v, i) => '<button>' + v.name + '</button>').join('');
   function show(i){
-    cur = i; try{ localStorage.setItem('casio_v', i); }catch(e){}
+    cur = i;
     tabs.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === i));
     stage.innerHTML = V[i].build();
     const bar = stage.querySelector('[data-f=bar]'); if(bar) bar.innerHTML = '<i></i>'.repeat(30);
@@ -8077,114 +8349,14 @@ render();
   addEventListener('resize', fit);
   if(window.ResizeObserver) new ResizeObserver(fit).observe(watch);
   show(cur);
-  setInterval(() => { if(document.getElementById('tab-casio').classList.contains('active')) tick(); }, 1000);
-})();
-
-/* ================= تبديل الواجهة الرئيسية: الأصلية أو تصاميم 3D المرقمة (1..7) ================= */
-(function(){
-  const home = document.getElementById('tab-home'); if(!home) return;
-  const FILES = ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'];
-  const VER = '1796028913';
-  const FONTS = [['','خط التصميم'],["'Readex Pro'",'Readex Pro'],["'IBM Plex Sans Arabic'",'IBM Plex'],["'Tajawal'",'تجوّل'],["'Cairo'",'القاهرة'],["'Almarai'",'المراعي'],["'Changa'",'Changa'],["'Noto Kufi Arabic'",'نوتو كوفي'],["'Reem Kufi'",'ريم كوفي'],["'El Messiri'",'المسيري'],["'Amiri'",'أميري'],["'Noto Naskh Arabic'",'نوتو نسخ'],["'Lalezar'",'لاله زار'],["'Marhey'",'مرحي']];
-  const get = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } };
-  const put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
-  let cur = +get('kash_home_v', 0) || 0, dispose = null, seq = 0;
-
-  // الزر العايم
-  const btn = document.createElement('button'); btn.className = 'hsw-btn'; btn.setAttribute('aria-label', 'تغيير الواجهة الرئيسية');
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span></span>';
-  home.prepend(btn);
-  const host = document.createElement('div'); host.className = 'h3d-host'; host.hidden = true; home.appendChild(host);
-
-  // الورقة: الأصلية + 1..7 + الخط والحجم
-  const sh = document.createElement('div'); sh.className = 'hsw-sheet'; sh.hidden = true;
-  sh.innerHTML = '<div class="hsw-bg"></div><div class="hsw-p"><div class="hsw-h"><b>الواجهة الرئيسية</b><button class="hsw-x" aria-label="إغلاق">✕</button></div>' +
-    '<div class="hsw-g">' + ['الأصلية'].concat(FILES.map((f, i) => String(i + 1))).map((n, i) => '<button data-v="' + i + '"' + (i ? '' : ' class="orig"') + '>' + n + '</button>').join('') + '</div>' +
-    '<div class="hsw-t"><label>الخط <select class="hsw-ff">' + FONTS.map(([v, n]) => '<option value="' + v.replace(/"/g, '&quot;') + '">' + n + '</option>').join('') + '</select></label>' +
-    '<label>الحجم <input type="range" class="hsw-fz" min="80" max="135" step="5"><output></output></label></div><p class="hsw-n">الخط والحجم يتحفظون لكل واجهة لحالها. الواجهات 1 إلى 7 تحتاج نت أول مرة بس.</p></div>';
-  document.body.appendChild(sh);
-  const ff = sh.querySelector('.hsw-ff'), fz = sh.querySelector('.hsw-fz'), fo = sh.querySelector('output');
-  const open = () => { syncSheet(); sh.hidden = false; requestAnimationFrame(() => sh.classList.add('on')); };
-  const close = () => { sh.classList.remove('on'); setTimeout(() => sh.hidden = true, 300); };
-  btn.onclick = open; sh.querySelector('.hsw-bg').onclick = close; sh.querySelector('.hsw-x').onclick = close;
-  sh.querySelectorAll('.hsw-g button').forEach(b => b.onclick = () => { setView(+b.dataset.v); syncSheet(); });
-  function syncSheet(){
-    sh.querySelectorAll('.hsw-g button').forEach(b => b.classList.toggle('on', +b.dataset.v === cur));
-    ff.value = get('h3d_ff_' + (cur - 1), ''); fz.value = get('h3d_fz_' + (cur - 1), '100'); fo.textContent = fz.value + '%';
-    ff.disabled = fz.disabled = !cur; sh.querySelector('.hsw-t').classList.toggle('off', !cur);
-  }
-  function applyTypo(){ if(!cur) return; const i = cur - 1; put('h3d_ff_' + i, ff.value); put('h3d_fz_' + i, fz.value); fo.textContent = fz.value + '%';
-    if(ff.value) host.style.setProperty('--ff', ff.value + ', sans-serif'); else host.style.removeProperty('--ff'); host.style.setProperty('--fz', +fz.value / 100); }
-  ff.onchange = applyTypo; fz.oninput = applyTypo;
-
-  // تحميل المكتبات مرة وحدة
-  let libs = null;
-  const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-  function loadLibs(){
-    if(libs) return libs;
-    const l = document.createElement('link'); l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap';
-    document.head.appendChild(l);
-    libs = Promise.all([window.adhan ? 0 : js('https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js'), window.SunCalc ? 0 : js('https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js')]);
-    return libs;
-  }
-  const fit = () => { if(host.hidden) return; const top = host.getBoundingClientRect().top, tb = document.querySelector('.tabbar'); host.style.height = Math.max(420, innerHeight - Math.max(0, top) - (tb ? tb.offsetHeight : 0)) + 'px'; };
-  addEventListener('resize', fit);
-
-  async function mount(){
-    const my = ++seq; unmount(false);
-    if(!cur) return;
-    host.innerHTML = '<div class="h3d-load">يحمّل الواجهة ' + cur + '…</div>';
-    try{
-      await loadLibs(); const mod = await import('./home3d/' + FILES[cur - 1] + '.js?v=' + VER);
-      if(my !== seq) return; host.innerHTML = ''; fit(); applyTypo();
-      dispose = await mod.mount(host);
-    }catch(e){ if(my === seq) host.innerHTML = '<div class="h3d-load">تعذر تحميل الواجهة. تأكد من النت وجرب مرة ثانية.</div>'; }
-  }
-  function unmount(clear = true){ if(dispose){ try{ dispose(); }catch(e){} dispose = null; } if(clear) host.innerHTML = ''; }
-  function setView(v){
-    cur = v; put('kash_home_v', v);
-    home.classList.toggle('h3d-on', !!v); host.hidden = !v; btn.querySelector('span').textContent = v ? v : '';
-    if(v){ fit(); if(home.classList.contains('active')) mount(); } else { ++seq; unmount(); }
-  }
-  // نوقف الرسم لما تطلع من الرئيسية ونرجعه لما ترجع
-  const _show = window.showTab;
-  window.showTab = showTab = function(id, b){ _show(id, b); if(id === 'tab-home'){ if(cur && !dispose) setTimeout(mount, 30); } else if(dispose){ ++seq; unmount(); } };
-  document.addEventListener('visibilitychange', () => { if(document.hidden && dispose){ ++seq; unmount(); } else if(!document.hidden && cur && home.classList.contains('active') && !dispose) mount(); });
-  setView(cur);
-})();
-
-/* ================= بوصلة القبلة: الحالية أو أحد التصاميم الـ 14 (تختار بالرقم) ================= */
-(function(){
-  const comp = document.getElementById('qCompass'); if(!comp) return;
-  const card = comp.closest('.card'), h2 = card.querySelector('h2');
-  const N = 14, get = () => { try{ return +(localStorage.getItem('kash_qibla_v') || 0) || 0; }catch(e){ return 0; } };
-  let cur = get();
-  const chips = document.createElement('div'); chips.className = 'qsw-chips';
-  const NAMES = ['شريط الاتجاه','المحراب','النجمة الثمانية','الطواف','البوصلة النحاسية','الرادار','السهم المجسّم','الحلقة الذهبية','شعاع النور','خريطة الطريق','الهلال والنجمة','ميزان الفقاعة','السجادة الذهبية','الرقم الكبير'];
-  chips.innerHTML = '<button data-v="0">الحالية</button>' + NAMES.map((n, i) => '<button data-v="' + (i + 1) + '" title="' + n + '">' + (i + 1) + '</button>').join('');
-  h2.after(chips);
-  const frame = document.createElement('iframe'); frame.className = 'qsw-frame'; frame.title = 'بوصلة القبلة'; frame.setAttribute('allow', 'accelerometer; gyroscope; magnetometer');
-  chips.after(frame);
-  function setV(v, load){
-    cur = v; try{ localStorage.setItem('kash_qibla_v', v); }catch(e){}
-    chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
-    card.classList.toggle('qsw-on', !!v);
-    // نحمّل الصفحة بس لما يكون قسم الصلاة مفتوح (عشان ما تشتغل بالخلفية)
-    if(v && load !== false){ const src = './qibla/index.html#' + v; if(frame.getAttribute('src') !== src) frame.setAttribute('src', src); }
-    if(!v) frame.removeAttribute('src');
-    const b = chips.querySelector('.on'); if(b && b.scrollIntoView) b.scrollIntoView({inline:'center', block:'nearest'});
-  }
-  chips.onclick = e => { const b = e.target.closest('button'); if(b) setV(+b.dataset.v); };
-  const _show = window.showTab;
-  window.showTab = showTab = function(id, b){ _show(id, b); if(id === 'tab-prayer'){ if(cur && !frame.getAttribute('src')) setV(cur); } else if(frame.getAttribute('src')) frame.removeAttribute('src'); };
-  setV(cur, document.getElementById('tab-prayer').classList.contains('active'));
+  setInterval(() => { if(!card.hidden && card.offsetParent) tick(); }, 1000);
+  window.cswShow = () => { fit(); tick(); };
 })();
 
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796028913', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796472886', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
