@@ -1463,6 +1463,21 @@ body:has(#tab-radar.active){overflow:hidden;}
 .wx-reg{position:absolute; transform:translate(-50%,-50%); white-space:nowrap; pointer-events:none; color:rgba(236,234,243,.38); font-weight:600; letter-spacing:.5px; text-shadow:0 1px 4px rgba(0,0,0,.8);}
 .wx-reg.sea{color:rgba(150,190,230,.42); font-weight:400; font-style:italic;}
 
+/* قائمة الخرائط المختصرة: صف لكل خريطة مع شرح بسيط */
+.wx-panel .wx-lays{grid-template-columns:1fr; gap:6px;}
+.wx-panel .wx-lay{flex-direction:row; align-items:center; gap:12px; padding:6px; border-radius:14px; border:1px solid transparent; background:rgba(255,255,255,.025);}
+.wx-panel .wx-lay .th{flex:0 0 64px; width:64px; border-radius:10px; border:0;}
+.wx-panel .wx-lay .ic{width:22px; height:22px; margin:-11px 0 0 -11px;}
+.wx-panel .wx-lay .tx{display:flex; flex-direction:column; gap:2px; min-width:0;}
+.wx-panel .wx-lay .tx b{font-weight:600; font-size:14px;}
+.wx-panel .wx-lay .tx small{font-size:11.5px; line-height:1.45; color:var(--muted); font-weight:400;}
+.wx-panel .wx-lay.on{border-color:rgba(142,162,255,.5); background:rgba(70,84,150,.2);}
+.wx-panel .wx-lay.on .th{box-shadow:none;}
+.wx-panel .wx-sec{margin:12px 2px 6px;}
+.wx-panel .wx-ovs{flex-direction:row; flex-wrap:wrap; gap:6px;}
+.wx-panel .wx-ov{padding:7px 10px; font-size:12.5px; border-radius:99px; gap:6px;}
+.wx-panel .wx-ov svg{width:16px; height:16px;}
+
 /* ================= صحتي: أسود + ليموني على نفس الصورة المرجعية ================= */
 #tab-health{background:#000;}
 .hp{--lime:#E4FF1A; --card:#1C1C1E; --card2:#2C2C2E; --mut:#8E8E93; --or:#FF6B2C; --bl:#3D8BFF;
@@ -6106,19 +6121,23 @@ window.WX = (function(){
   const EUM = 'https://view.eumetsat.int/geoserver/ows', EUM_MAXZ = 10;
   const EUM_LAYERS = {obsrain:{top:'msg_iodc:h63', base:'msg_iodc:ir108', baseOp:.5}, clouds:{top:'msg_iodc:ir108', topOp:.85}};
   const OBS = k => k === 'radar' || k === 'obsrain' || k === 'clouds', NOFIELD = k => OBS(k) || k === 'sat';
+  // القائمة المختصرة: 6 خرائط بس، وتحت كل وحدة شرح بسيط
+  const MENU = [['obsrain','المطر النازل الحين، يتحدث كل ربع ساعة'],['precip','كمية المطر المتوقعة بالساعات والأيام الجاية'],['prob','شكثر احتمال إن المطر ينزل بكل منطقة'],
+    ['clouds','صورة الغيوم الحقيقية من القمر الصناعي'],['wind','سرعة الرياح واتجاهها'],['temp','درجة الحرارة المتوقعة']];
+  const layBtn = ([k, t]) => `<button class="wx-lay" data-k="${k}"><span class="th"><canvas data-th="${k}"></canvas>${svgI(k,'ic')}</span><span class="tx"><b>${LAYERS[k].ar}</b><small>${t}</small></span></button>`;
   const LAYERS = {
-    precip:{ar:'هطول الأمطار', unit:'مم/س', key:'precipitation', legend:[0,.5,1,2,4,7,10,20],
+    precip:{ar:'مطر متوقع', unit:'مم/س', key:'precipitation', legend:[0,.5,1,2,4,7,10,20],
       stops:[[0.1,[110,168,255,0]],[0.25,[110,168,255,.75]],[0.5,[76,141,245,.85]],[1,[59,193,201,.9]],[2,[94,211,107,.9]],[4,[232,224,74,.92]],[7,[244,155,45,.92]],[10,[232,71,58,.95]],[20,[198,42,134,.95]],[40,[155,75,224,.95]]]},
     wind:{ar:'الرياح', unit:'كم/س', key:'wind_speed_10m', legend:[0,10,20,30,40,55,70,90],
       stops:[[0,[43,74,140,.55]],[10,[47,134,198,.55]],[20,[61,191,166,.58]],[30,[142,214,90,.6]],[40,[232,210,74,.62]],[55,[240,139,54,.65]],[70,[224,69,60,.68]],[90,[160,44,140,.7]]]},
-    temp:{ar:'درجة الحرارة', unit:'°م', key:'temperature_2m', legend:[-5,5,15,20,25,30,35,45],
+    temp:{ar:'الحرارة', unit:'°م', key:'temperature_2m', legend:[-5,5,15,20,25,30,35,45],
       stops:[[-10,[94,60,153,.6]],[0,[59,111,212,.6]],[10,[60,182,201,.6]],[18,[126,209,122,.6]],[24,[230,224,85,.62]],[30,[244,161,58,.64]],[36,[230,90,50,.66]],[42,[184,33,62,.68]],[50,[110,15,58,.7]]]},
     cloud:{ar:'الغيوم', unit:'%', key:'cloud_cover', legend:[0,20,40,60,80,100],
       stops:[[5,[220,226,240,0]],[30,[220,226,240,.25]],[60,[230,234,245,.5]],[100,[245,247,252,.78]]]},
     prob:{ar:'احتمال المطر', unit:'%', key:'precipitation_probability', legend:[10,20,40,60,80,100],
       stops:[[10,[90,140,255,0]],[20,[90,140,255,.35]],[40,[70,165,235,.55]],[60,[80,200,140,.66]],[80,[240,190,60,.76]],[100,[220,70,60,.86]]]},
-    obsrain:{ar:'مطر مرصود', unit:'', legend:null},
-    clouds:{ar:'غيوم مباشرة', unit:'', legend:null},
+    obsrain:{ar:'مطر الحين', unit:'', legend:null},
+    clouds:{ar:'الغيوم الحين', unit:'', legend:null},
     radar:{ar:'رادار الأمطار', unit:'', legend:null},
     sat:{ar:'قمر اصطناعي', unit:'', legend:null}
   };
@@ -6336,14 +6355,15 @@ window.WX = (function(){
   /* ---------- القيمة عند النقر ---------- */
   function pinText(lat, lng){
     if(layer === 'radar') return ['رادار حي', 'آخر رصد للأمطار'];
-    if(layer === 'obsrain') return ['مطر مرصود', 'من القمر الصناعي'];
-    if(layer === 'clouds') return ['غيوم مباشرة', 'من القمر الصناعي'];
+    if(layer === 'obsrain') return ['مطر الحين', 'من القمر الصناعي'];
+    if(layer === 'clouds') return ['الغيوم الحين', 'من القمر الصناعي'];
     if(layer === 'sat') return [lat.toFixed(2) + '°, ' + lng.toFixed(2) + '°', 'صورة القمر الاصطناعي'];
     const L0 = LAYERS[layer], v = sample(L0.key, lat, lng, tIdx);
     if(isNaN(v)) return ['خارج النطاق', 'المنطقة غير مغطاة'];
     if(layer === 'precip') return [v < .1 ? 'لا هطول' : v.toFixed(1) + ' مم', 'الأمطار (ساعة)'];
     if(layer === 'wind'){ const d = sample('wind_direction_10m', lat, lng, tIdx); return [Math.round(v) + ' كم/س', 'رياح من ' + ['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(d / 45) % 8]]; }
     if(layer === 'temp') return [Math.round(v) + '°', 'الحرارة على ارتفاع 2م'];
+    if(layer === 'prob') return [Math.round(v) + '%', 'احتمال المطر'];
     return [Math.round(v) + '%', 'غطاء الغيوم'];
   }
   function setPin(ll){
@@ -6522,17 +6542,16 @@ window.WX = (function(){
       <button class="wx-cur" aria-label="طبقات الطقس"><span><b>هطول الأمطار</b><small>GFS</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
       <div class="wx-panel" hidden>
         <div class="wx-ph"><b>${svgI('sat','hi')}خرائط الطقس</b><button class="wx-x" aria-label="إغلاق">✕</button></div>
-        <div class="wx-sec">الأقمار الصناعية والرادار</div>
-        <div class="wx-lays">${['obsrain','clouds','radar','sat'].map(k => `<button class="wx-lay" data-k="${k}"><span class="th"><canvas data-th="${k}"></canvas>${svgI(k,'ic')}</span>${LAYERS[k].ar}</button>`).join('')}</div>
-        <div class="wx-sec">عناصر الطقس</div>
-        <div class="wx-lays">${['precip','prob','wind','temp','cloud'].map(k => `<button class="wx-lay" data-k="${k}"><span class="th"><canvas data-th="${k}"></canvas>${svgI(k,'ic')}</span>${LAYERS[k].ar}</button>`).join('')}</div>
-        <div class="wx-sec">تراكيب فوق الخريطة</div>
+        <div class="wx-sec">المطر</div>
+        <div class="wx-lays">${MENU.slice(0, 3).map(layBtn).join('')}</div>
+        <div class="wx-sec">الجو</div>
+        <div class="wx-lays">${MENU.slice(3).map(layBtn).join('')}</div>
+        <div class="wx-sec">يظهر على الخريطة</div>
         <div class="wx-ovs">
           <button class="wx-ov on" data-o="cities">${svgI('pin')}المناطق</button>
           <button class="wx-ov on" data-o="values">${svgI('hash')}قيم المناطق</button>
           <button class="wx-ov on" data-o="parts">${svgI('wind')}جسيمات الرياح</button>
-          <button class="wx-ov" data-o="cross">${svgI('cross')}علامة التصويب</button>
-          <button class="wx-ov on" data-o="pin">${svgI('tap')}النقطة عند النقر</button>
+          <button class="wx-ov on" data-o="pin">${svgI('tap')}القيمة عند اللمس</button>
         </div>
       </div>
       <button class="wx-15" aria-label="توقعات 16 يوم"><b>16</b><span>يوم</span></button>
@@ -6724,7 +6743,7 @@ window.WX = (function(){
     map.on('moveend zoomend resize', () => { cancelAnimationFrame(redrawRaf); redrawRaf = requestAnimationFrame(() => { drawField(); drawCities(); buildFlow(); }); clearTimeout(gridT); gridT = setTimeout(() => { followView(); followFine(); }, 600); });
     map.on('click', e => { if(clickPin){ setPin(e.latlng); if(window.wxrPlace) wxrPlace(e.latlng.lat, e.latlng.lng, true); } });
     map.on('move', updateCross);
-    try{ layer = localStorage.getItem('wx_layer') || 'precip'; if(!LAYERS[layer]) layer = 'precip'; model = localStorage.getItem('wx_model') || 'ecmwf_ifs'; if(model === 'ecmwf_ifs025') model = 'ecmwf_ifs'; if(!DAYS[model]) model = 'ecmwf_ifs'; }catch(e){}
+    try{ layer = localStorage.getItem('wx_layer') || 'precip'; if(!MENU.some(m => m[0] === layer)) layer = 'precip'; model = localStorage.getItem('wx_model') || 'ecmwf_ifs'; if(model === 'ecmwf_ifs025') model = 'ecmwf_ifs'; if(!DAYS[model]) model = 'ecmwf_ifs'; }catch(e){}
     setModel(model);
   }
   // نسخة مسبقة لتوقعات الخليج (الجزء القريب) لو الرادار انفتح آخر أسبوع، عشان يفتح فوراً
@@ -8190,7 +8209,7 @@ render();
 (function(){
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'];
-  const VER = '1796464960';
+  const VER = '1796465801';
   const FONTS = [['','خط التصميم'],["'Readex Pro'",'Readex Pro'],["'IBM Plex Sans Arabic'",'IBM Plex'],["'Tajawal'",'تجوّل'],["'Cairo'",'القاهرة'],["'Almarai'",'المراعي'],["'Changa'",'Changa'],["'Noto Kufi Arabic'",'نوتو كوفي'],["'Reem Kufi'",'ريم كوفي'],["'El Messiri'",'المسيري'],["'Amiri'",'أميري'],["'Noto Naskh Arabic'",'نوتو نسخ'],["'Lalezar'",'لاله زار'],["'Marhey'",'مرحي']];
   const get = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } };
   const put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
@@ -8290,7 +8309,7 @@ render();
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796464960', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796465801', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
