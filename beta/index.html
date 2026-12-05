@@ -2413,6 +2413,44 @@ body:has(#tab-radar.active){overflow:hidden;}
 #tab-kashta .chk{flex:none; align-items:stretch; cursor:default;}
 #tab-kashta h2{margin:0;}
 
+/* الأقسام الفرعية داخل كشوتي */
+.kt-subbar{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; box-sizing:border-box; width:100%; margin:0 0 14px; padding:4px; background:var(--card); border:1px solid var(--border); border-radius:14px; position:relative; z-index:2;}
+.kt-subbar button{min-width:0; min-height:44px; font:600 12px/1.25 'Readex Pro',sans-serif; color:var(--muted); background:none; border:0; border-radius:10px; padding:6px 2px; cursor:pointer; white-space:normal; transition:background .2s,color .2s;}
+.kt-subbar button.on{background:var(--accent); color:#15161b;}
+#tab-kashta > .kt[hidden], #ktCk[hidden]{display:none !important;}
+/* التشيك ليست */
+.ck-w{font-family:'Readex Pro',sans-serif; color:var(--text);}
+.ck-chips{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 0 12px; padding-bottom:2px;}
+.ck-chips::-webkit-scrollbar{display:none;}
+.ck-chip{flex:none; display:flex; align-items:center; gap:6px; height:36px; padding:0 13px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--text); font:500 13.5px 'Readex Pro',sans-serif; cursor:pointer;}
+.ck-chip small{font-size:11px; color:var(--muted);}
+.ck-chip.on{border-color:var(--accent); background:color-mix(in srgb,var(--accent) 14%,var(--card));}
+.ck-chip.on small{color:var(--accent2);}
+.ck-chip.add{color:var(--accent2); border-style:dashed;}
+.ck-card{background:var(--card); border:1px solid var(--border); border-radius:18px; padding:16px;}
+.ck-hd{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;}
+.ck-hd b{font-size:17px;} .ck-hd span{font-size:12.5px; color:var(--muted);}
+.ck-bar{height:6px; border-radius:6px; background:var(--card2); overflow:hidden; margin-bottom:8px;}
+.ck-bar i{display:block; height:100%; background:var(--good); border-radius:6px; transition:width .35s;}
+.ck-row{display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--border);}
+.ck-box{flex:none; width:26px; height:26px; border-radius:8px; border:1.6px solid var(--muted); background:none; display:grid; place-items:center; padding:0; cursor:pointer;}
+.ck-box svg{width:17px; height:17px; fill:none; stroke:#15161b; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round;}
+.ck-row.ok .ck-box{background:var(--good); border-color:var(--good);}
+.ck-t{flex:1; font-size:14.5px; cursor:pointer;}
+.ck-row.ok .ck-t{color:var(--muted); text-decoration:line-through; text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent);}
+.ck-del{flex:none; width:30px; height:30px; border:0; background:none; color:var(--muted); font-size:13px; border-radius:8px; cursor:pointer;}
+.ck-add{display:flex; gap:8px; margin-top:12px;}
+.ck-add input{flex:1; min-width:0; height:42px; padding:0 12px; border-radius:12px; border:1px solid var(--border); background:var(--card2); color:var(--text); font:15px 'Readex Pro',sans-serif;}
+.ck-add button{width:46px; height:42px; border-radius:12px; border:0; background:var(--accent); color:#15161b; font:600 22px 'Readex Pro',sans-serif; cursor:pointer;}
+.ck-act{display:flex; flex-wrap:wrap; gap:6px; margin-top:14px;}
+.ck-act button{flex:1; min-width:96px; height:36px; border-radius:10px; border:1px solid var(--border); background:none; color:var(--text); font:500 12.5px 'Readex Pro',sans-serif; cursor:pointer;}
+.ck-act button:disabled{opacity:.4;}
+.ck-act button.bad{color:var(--bad);}
+.ck-empty{color:var(--muted); font-size:13.5px; text-align:center; padding:14px 0; margin:0;}
+.ck-note{color:var(--muted); font-size:12px; text-align:center; margin:12px 0 0;}
+#tab-kashta > .kt-subbar{width:auto; margin:0 16px 14px;}
+#tab-kashta > .ck-w{padding:0 16px 120px;}
+
 </style>
 </head>
 <body>
@@ -8749,7 +8787,7 @@ render();
 (function(){
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'];
-  const VER = '1796501769';
+  const VER = '1796502866';
   const FONTS = [['','خط التصميم'],["'Readex Pro'",'Readex Pro'],["'IBM Plex Sans Arabic'",'IBM Plex'],["'Tajawal'",'تجوّل'],["'Cairo'",'القاهرة'],["'Almarai'",'المراعي'],["'Changa'",'Changa'],["'Noto Kufi Arabic'",'نوتو كوفي'],["'Reem Kufi'",'ريم كوفي'],["'El Messiri'",'المسيري'],["'Amiri'",'أميري'],["'Noto Naskh Arabic'",'نوتو نسخ'],["'Lalezar'",'لاله زار'],["'Marhey'",'مرحي']];
   const get = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } };
   const put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
@@ -9881,16 +9919,11 @@ window.AID = {
       ${meta ? `<div class="meta">${meta}</div>` : ''}</div>`;
   }
   function tiles(){
-    const cf = js('rihala_coord_folders') || [], sd = js('rihala_storage');
-    const nC = cf.reduce((a, f) => a + ((f.locations || []).length), 0);
-    const nS = sd && sd.sections ? sd.sections.reduce((a, s) => a + ((s.items || []).length), 0) : 0;
     const mDone = D.majla.filter(x => x.done).length, mAll = D.majla.length;
     const qT = D.qatta.reduce((a, p) => a + num(p.paid), 0);
     const plan = D.plan.slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''));
     const go = (D.trip && D.trip.go) || (plan[0] && plan[0].time);
     return `
-      <div class="tile" data-act="coords"><div class="ib">${svg('coord')}</div><div><div class="n">إحداثياتي</div><div class="s">${nC ? nC + ' موقع محفوظ' : 'احفظ مواقعك'}</div></div></div>
-      <div class="tile" data-act="storage"><div class="ib">${svg('store')}</div><div><div class="n">مخزني</div><div class="s">${nS ? nS + ' غرض بالعدّة' : 'رتّب عدّتك'}</div></div></div>
       <div class="tile" data-act="majla"><div class="ib">${svg('majla')}</div><div><div class="n">الماجلة</div><div class="s">${mAll ? mDone + ' من ' + mAll + ' جاهز' : 'أضف أغراض الماجلة'}</div>${mAll ? `<div class="bar"><i style="width:${Math.round(mDone / mAll * 100)}%"></i></div>` : ''}</div></div>
       <div class="tile" data-act="qatta"><div class="ib">${svg('qatta')}</div><div><div class="n">القطية</div><div class="s">${D.qatta.length ? kd(qT) + ' د.ك · ' + D.qatta.length + ' أشخاص' : 'قسّم المصاريف'}</div></div></div>
       <div class="tile w" data-act="plan"><div class="ib">${svg('plan')}</div><div><div class="n">خطة الرحلة</div><div class="s">${plan.length ? plan.length + ' محطات' + (go ? ' · طلعة ' + hm12(go) : '') : 'رتّب محطات الطريق'}</div></div></div>`;
@@ -10035,11 +10068,83 @@ window.AID = {
     }
     if(id === 'tab-kashta') render();
   };
-  ['tab-coords', 'tab-storage'].forEach(id => {
-    const t = document.getElementById(id); if(!t) return;
-    const b = document.createElement('button'); b.className = 'kt-back'; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>رجوع لكشوتي';
-    b.onclick = () => goToTab('tab-kashta'); t.prepend(b);
+  /* ---------- الأقسام الفرعية: الكشتات والرحلات · مخزني · إحداثياتي · التشيك ليست ----------
+     مخزني وإحداثياتي باقين بنفس صفحاتهم وبياناتهم (rihala_storage / rihala_coord_folders)، بس صار يوصلهم من هني */
+  const SUBS = [['trips', 'الكشتات والرحلات'], ['storage', 'مخزني'], ['coords', 'إحداثياتي'], ['check', 'التشيك ليست']];
+  let sub = 'trips';
+  const ktTab = document.getElementById('tab-kashta');
+  const ck = document.createElement('div'); ck.className = 'ck-w'; ck.id = 'ktCk'; ck.hidden = true; ktTab.appendChild(ck);
+  function bar(){
+    const b = document.createElement('div'); b.className = 'kt-subbar';
+    b.innerHTML = SUBS.map(([k, t]) => `<button data-sub="${k}">${t}</button>`).join('');
+    b.onclick = e => { const x = e.target.closest('[data-sub]'); if(x) openSub(x.dataset.sub); };
+    return b;
+  }
+  const bars = [];
+  [['tab-kashta', ktTab], ['tab-storage', document.getElementById('tab-storage')], ['tab-coords', document.getElementById('tab-coords')]].forEach(([id, t]) => { if(t){ const b = bar(); t.prepend(b); bars.push(b); } });
+  const mark = () => bars.forEach(b => b.querySelectorAll('[data-sub]').forEach(x => x.classList.toggle('on', x.dataset.sub === sub)));
+  function openSub(k){
+    sub = k; mark();
+    if(k === 'storage') return goToTab('tab-storage');
+    if(k === 'coords') return goToTab('tab-coords');
+    root.hidden = k !== 'trips'; ck.hidden = k !== 'check';
+    if(k === 'check') drawCk();
+    if(!document.getElementById('tab-kashta').classList.contains('active')) goToTab('tab-kashta');
+    else window.scrollTo({top:0, behavior:'smooth'});
+  }
+  /* زر «كشوتي» بالشريط يفتح آخر قسم فرعي كان مفتوح؛ وإذا انفتح مخزني أو إحداثياتي من مكان ثاني يتحدد قسمه */
+  const _show2 = window.showTab;
+  window.showTab = showTab = function(id, btn){
+    if(id === 'tab-coords') sub = 'coords'; else if(id === 'tab-storage') sub = 'storage';
+    else if(id === 'tab-kashta' && (sub === 'coords' || sub === 'storage')){ sub = 'trips'; root.hidden = false; ck.hidden = true; }
+    mark(); _show2(id, btn);
+  };
+
+  /* ---------- التشيك ليست ---------- */
+  const CK = 'kash_check_v1';
+  const START = [
+    ['قبل الطلعة', ['بنزين فل', 'ضغط التواير والسبير', 'ماي شرب', 'شاحن الجوال وباور بانك', 'الهوية والليسن', 'خبّر أحد وين رايح']],
+    ['السيارة', ['الجك والمفتاح', 'حبل سحب وشكال', 'منفاخ تواير', 'كيبل اشتراك', 'لوح تغريز', 'زيت وماي رديتر']],
+    ['الأمان', ['شنطة إسعافات أولية', 'طفاية حريق', 'كشاف وبطاريات', 'بوصلة أو جي بي إس', 'ملابس دافية', 'واقي شمس ونظارة']]
+  ];
+  let C;
+  try{ C = JSON.parse(localStorage.getItem(CK) || 'null'); }catch(e){}
+  if(!C || !Array.isArray(C.lists)) C = {cur:0, lists:START.map(([n, a]) => ({n, items:a.map(t => ({t, d:false}))}))};
+  const saveCk = () => { try{ localStorage.setItem(CK, JSON.stringify(C)); }catch(e){} drawCk(); };
+  function drawCk(){
+    if(C.cur >= C.lists.length) C.cur = 0;
+    const L = C.lists[C.cur];
+    const chips = C.lists.map((l, i) => { const d = l.items.filter(x => x.d).length; return `<button class="ck-chip ${i === C.cur ? 'on' : ''}" data-l="${i}">${esc(l.n)}<small>${d}/${l.items.length}</small></button>`; }).join('') + '<button class="ck-chip add" data-new>+ قائمة</button>';
+    let body = '<p class="ck-empty">ما فيه قوائم. أضف قائمة جديدة.</p>';
+    if(L){
+      const d = L.items.filter(x => x.d).length, all = L.items.length, pc = all ? Math.round(d / all * 100) : 0;
+      body = `<div class="ck-card">
+        <div class="ck-hd"><b>${esc(L.n)}</b><span>${all ? (d === all ? 'كل شي جاهز' : d + ' من ' + all) : 'فاضية'}</span></div>
+        <div class="ck-bar"><i style="width:${pc}%"></i></div>
+        <div class="ck-items">${L.items.map((x, i) => `<div class="ck-row ${x.d ? 'ok' : ''}"><button class="ck-box" data-i="${i}" aria-label="${x.d ? 'شيل الصح' : 'صح'}">${x.d ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</button><span class="ck-t" data-i="${i}">${esc(x.t)}</span><button class="ck-del" data-d="${i}" aria-label="حذف">✕</button></div>`).join('') || '<p class="ck-empty">القائمة فاضية. أضف أول غرض تحت.</p>'}</div>
+        <div class="ck-add"><input data-t placeholder="أضف غرض…" enterkeyhint="done"><button data-a aria-label="أضف">+</button></div>
+        <div class="ck-act"><button data-reset ${d ? '' : 'disabled'}>شيل كل الصح</button><button data-ren>غيّر الاسم</button><button data-rm class="bad">احذف القائمة</button></div>
+      </div>`;
+    }
+    ck.innerHTML = `<div class="ck-chips">${chips}</div>${body}<p class="ck-note">القوائم محفوظة بجهازك. اضغط على الغرض عشان تحط عليه صح.</p>`;
+    const inp = ck.querySelector('[data-t]');
+    if(inp) inp.onkeydown = e => { if(e.key === 'Enter') addIt(); };
+  }
+  function addIt(){ const i = ck.querySelector('[data-t]'); const v = i && i.value.trim(); if(!v) return i && i.focus(); C.lists[C.cur].items.push({t:v, d:false}); saveCk(); const n = ck.querySelector('[data-t]'); n && n.focus(); }
+  ck.addEventListener('click', e => {
+    const q = s => e.target.closest(s);
+    let x;
+    if((x = q('[data-l]'))){ C.cur = +x.dataset.l; return saveCk(); }
+    if(q('[data-new]')){ const n = prompt('اسم القائمة الجديدة', ''); if(n && n.trim()){ C.lists.push({n:n.trim(), items:[]}); C.cur = C.lists.length - 1; saveCk(); } return; }
+    const L = C.lists[C.cur]; if(!L) return;
+    if((x = q('[data-i]'))){ const it = L.items[x.dataset.i]; it.d = !it.d; return saveCk(); }
+    if((x = q('[data-d]'))){ L.items.splice(+x.dataset.d, 1); return saveCk(); }
+    if(q('[data-a]')) return addIt();
+    if(q('[data-reset]')){ L.items.forEach(it => it.d = false); return saveCk(); }
+    if(q('[data-ren]')){ const n = prompt('اسم القائمة', L.n); if(n && n.trim()){ L.n = n.trim(); saveCk(); } return; }
+    if(q('[data-rm]')){ if(confirm('تحذف قائمة «' + L.n + '» بكل أغراضها؟')){ C.lists.splice(C.cur, 1); C.cur = 0; saveCk(); } }
   });
+  mark();
 
   render();
   window.kashtaRender = render;
@@ -10048,7 +10153,7 @@ window.AID = {
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796501769', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796502866', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg'].map(f => './kashta/' + f), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
