@@ -6098,9 +6098,14 @@ window.WX = (function(){
   const RADAR_MAXZ = 10, SAT_MAXZ = 11;
   let G = GULF; // الشبكة الحالية: تمشي مع الخريطة لأي مكان بالعالم
   const pad = n => String(n).padStart(2,'0');
-  const MODELS = [['icon_seamless','ICON'],['ecmwf_ifs025','ECMWF'],['gfs_seamless','GFS']];
+  // ECMWF الدقيق 9 كم وUKMO البريطاني 10 كم (الأفضل بالزخات)، وGFS وICON
+  const MODELS = [['icon_seamless','ICON'],['ecmwf_ifs','ECMWF'],['ukmo_global_deterministic_10km','UKMO'],['gfs_seamless','GFS']];
   // كم يوم يغطي كل نموذج (ICON أقصر، ECMWF الأدق لأسبوعين)
-  const DAYS = {icon_seamless:8, ecmwf_ifs025:14, gfs_seamless:14};
+  const DAYS = {icon_seamless:8, ecmwf_ifs:14, ukmo_global_deterministic_10km:7, gfs_seamless:14};
+  // صور EUMETSAT الحقيقية (القمر فوق المحيط الهندي يغطي الخليج): مطر مرصود وغيوم، كل 15 دقيقة
+  const EUM = 'https://view.eumetsat.int/geoserver/ows', EUM_MAXZ = 10;
+  const EUM_LAYERS = {obsrain:{top:'msg_iodc:h63', base:'msg_iodc:ir108', baseOp:.5}, clouds:{top:'msg_iodc:ir108', topOp:.85}};
+  const OBS = k => k === 'radar' || k === 'obsrain' || k === 'clouds', NOFIELD = k => OBS(k) || k === 'sat';
   const LAYERS = {
     precip:{ar:'هطول الأمطار', unit:'مم/س', key:'precipitation', legend:[0,.5,1,2,4,7,10,20],
       stops:[[0.1,[110,168,255,0]],[0.25,[110,168,255,.75]],[0.5,[76,141,245,.85]],[1,[59,193,201,.9]],[2,[94,211,107,.9]],[4,[232,224,74,.92]],[7,[244,155,45,.92]],[10,[232,71,58,.95]],[20,[198,42,134,.95]],[40,[155,75,224,.95]]]},
@@ -6110,6 +6115,10 @@ window.WX = (function(){
       stops:[[-10,[94,60,153,.6]],[0,[59,111,212,.6]],[10,[60,182,201,.6]],[18,[126,209,122,.6]],[24,[230,224,85,.62]],[30,[244,161,58,.64]],[36,[230,90,50,.66]],[42,[184,33,62,.68]],[50,[110,15,58,.7]]]},
     cloud:{ar:'الغيوم', unit:'%', key:'cloud_cover', legend:[0,20,40,60,80,100],
       stops:[[5,[220,226,240,0]],[30,[220,226,240,.25]],[60,[230,234,245,.5]],[100,[245,247,252,.78]]]},
+    prob:{ar:'احتمال المطر', unit:'%', key:'precipitation_probability', legend:[10,20,40,60,80,100],
+      stops:[[10,[90,140,255,0]],[20,[90,140,255,.35]],[40,[70,165,235,.55]],[60,[80,200,140,.66]],[80,[240,190,60,.76]],[100,[220,70,60,.86]]]},
+    obsrain:{ar:'مطر مرصود', unit:'', legend:null},
+    clouds:{ar:'غيوم مباشرة', unit:'', legend:null},
     radar:{ar:'رادار الأمطار', unit:'', legend:null},
     sat:{ar:'قمر اصطناعي', unit:'', legend:null}
   };
@@ -6119,6 +6128,9 @@ window.WX = (function(){
     temp:'<path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0z"/>',
     cloud:'<path d="M6.5 18a4 4 0 0 1-.5-8 5 5 0 0 1 9.6-1.5A4.5 4.5 0 0 1 17 18H6.5z"/>',
     radar:'<path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="12" r="1.2"/><path d="M3 12a9 9 0 0 1 18 0" opacity=".5"/>',
+    prob:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 16l5-5M9.8 11.3h.01M14.2 15.7h.01"/>',
+    obsrain:'<path d="M4 5l3-2 3 2-3 2zM7 7v3"/><path d="M10 15a3.5 3.5 0 0 1 .3-7 4.5 4.5 0 0 1 8.4 1.4A3.5 3.5 0 0 1 18 15"/><path d="M12 18l-1 2.5M16 18l-1 2.5"/>',
+    clouds:'<path d="M4 5l3-2 3 2-3 2zM7 7v3"/><path d="M8 19a4 4 0 0 1-.4-8 5 5 0 0 1 9.5-1.4A4.3 4.3 0 0 1 17.5 19H8z"/>',
     sat:'<path d="M9 4l-5 3v13l5-3 6 3 5-3V4l-5 3-6-3z"/><path d="M9 4v13M15 7v13"/>',
     pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>',
     hash:'<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>',
@@ -6174,8 +6186,8 @@ window.WX = (function(){
   function cSet(k, d){ try{ caches.open(WXC).then(c => c.put('/__wx/' + k, new Response(JSON.stringify({at:Date.now(), d}), {headers:{'Content-Type':'application/json'}}))); }catch(e){} }
   /* التوقعات على جزئين عشان السرعة والدقة:
      قريب = أول 3 أيام كل ساعة (يطلع على طول)، بعيد = لين آخر مدى النموذج كل 3 ساعات (يكمل بالخلفية وينضاف) */
-  const KEYS = ['temperature_2m','precipitation','wind_speed_10m','wind_direction_10m','cloud_cover'], NEAR_DAYS = 3;
-  const gKey = (m, g) => g === GULF ? 'grid_' + m : 'grid_' + m + '_' + g.lat0 + '_' + g.lon0 + '_' + g.step + '_' + g.nLat + 'x' + g.nLon;
+  const KEYS = ['temperature_2m','precipitation','precipitation_probability','wind_speed_10m','wind_direction_10m','cloud_cover'], NEAR_DAYS = 3;
+  const gKey = (m, g) => g === GULF ? 'g2_' + m : 'g2_' + m + '_' + g.lat0 + '_' + g.lon0 + '_' + g.step + '_' + g.nLat + 'x' + g.nLon;
   function parse(arr, f){
     let H = arr[0].hourly.time.length; while(H > 1 && arr[0].hourly.temperature_2m[H - 1] == null) H--;
     const d = {time:arr[0].hourly.time.slice(0, H)}, n = arr.length;
@@ -6186,10 +6198,11 @@ window.WX = (function(){
     const ck = gKey(m, g) + (near ? '_n' : '_f'), hit = await cGet(ck, (near ? 1.5 : 3) * 36e5); if(hit) return hit;
     const lats = [], lons = [];
     for(let i = 0; i < g.nLat; i++) for(let j = 0; j < g.nLon; j++){ lats.push(+(g.lat0 + i * g.step).toFixed(3)); lons.push(+(((g.lon0 + j * g.step + 540) % 360) - 180).toFixed(3)); }
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats.join(',') + '&longitude=' + lons.join(',') + '&hourly=' + KEYS.join(',') +
-      (near ? '&forecast_days=' + NEAR_DAYS : '&forecast_days=' + DAYS[m] + '&temporal_resolution=hourly_3') + '&timezone=GMT&models=' + m;
-    const arr = await fetch(url).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
-    const d = parse(Array.isArray(arr) ? arr : [arr], near ? 1 : 1 / 3); cSet(ck, d); return d;
+    const q = '&hourly=' + KEYS.join(',') + (near ? '&forecast_days=' + NEAR_DAYS : '&forecast_days=' + DAYS[m] + '&temporal_resolution=hourly_3') + '&timezone=GMT&models=' + m;
+    // الخدمة تقبل 255 نقطة بالطلب، فالشبكات الأكبر تنقسم لطلبات متوازية
+    const parts = []; for(let i = 0; i < lats.length; i += 255) parts.push(fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lats.slice(i, i + 255).join(',') + '&longitude=' + lons.slice(i, i + 255).join(',') + q).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(a => Array.isArray(a) ? a : [a]));
+    const arr = [].concat(...await Promise.all(parts));
+    const d = parse(arr, near ? 1 : 1 / 3); cSet(ck, d); return d;
   }
   function merge(nr, fr, np){
     if(!fr) return nr; const last = nr.time[nr.time.length - 1], k0 = fr.time.findIndex(t => t > last); if(k0 < 0) return nr;
@@ -6246,7 +6259,7 @@ window.WX = (function(){
     const size = map.getSize(), ctx = fieldCv.getContext('2d'); if(!size.x || !size.y) return;
     fieldCv.width = size.x; fieldCv.height = size.y; ctx.clearRect(0, 0, size.x, size.y);
     L.DomUtil.setPosition(fieldCv, map.containerPointToLayerPoint([0, 0]));
-    if(!data || layer === 'radar' || layer === 'sat') return;
+    if(!data || NOFIELD(layer)) return;
     const L0 = LAYERS[layer], cell = 6, w = Math.ceil(size.x / cell), h = Math.ceil(size.y / cell);
     low.width = w; low.height = h; const lc = low.getContext('2d'), img = lc.createImageData(w, h);
     for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
@@ -6289,7 +6302,7 @@ window.WX = (function(){
   function particlesOn(on){
     cancelAnimationFrame(pRaf); const ctx = partCv.getContext('2d'); ctx.clearRect(0, 0, partCv.width, partCv.height);
     partCv.style.display = on ? '' : 'none';
-    if(on && !reduce && layer !== 'radar' && layer !== 'sat'){ if(!parts.length) parts = Array.from({length:900}, () => seed({})); buildFlow(); stepParticles(); }
+    if(on && !reduce && !NOFIELD(layer)){ if(!parts.length) parts = Array.from({length:900}, () => seed({})); buildFlow(); stepParticles(); }
   }
 
   /* ---------- المدن وقيمها ---------- */
@@ -6301,7 +6314,7 @@ window.WX = (function(){
   function drawCities(){
     cityLayer.clearLayers(); const z = map.getZoom(); if(!showCities || z >= 7.5) return;
     const maxTier = z >= 5.5 ? 2 : 1, boxes = [];
-    const key = (layer === 'radar' || layer === 'sat') ? null : LAYERS[layer].key, bnd = map.getBounds().pad(.1);
+    const key = NOFIELD(layer) ? null : LAYERS[layer].key, bnd = map.getBounds().pad(.1);
     const free = (p, w, h, dy) => { const r = [p.x - w / 2 - 3, p.y - h - dy - 3, p.x + w / 2 + 3, p.y - dy + 3]; if(boxes.some(o => r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1])) return false; boxes.push(r); return true; };
     // نحجز مكان نقطة موقعي
     if(window.LOC){ const me = map.latLngToContainerPoint([LOC.lat, LOC.lng]); boxes.push([me.x - 9, me.y - 9, me.x + 9, me.y + 9]); }
@@ -6323,6 +6336,8 @@ window.WX = (function(){
   /* ---------- القيمة عند النقر ---------- */
   function pinText(lat, lng){
     if(layer === 'radar') return ['رادار حي', 'آخر رصد للأمطار'];
+    if(layer === 'obsrain') return ['مطر مرصود', 'من القمر الصناعي'];
+    if(layer === 'clouds') return ['غيوم مباشرة', 'من القمر الصناعي'];
     if(layer === 'sat') return [lat.toFixed(2) + '°, ' + lng.toFixed(2) + '°', 'صورة القمر الاصطناعي'];
     const L0 = LAYERS[layer], v = sample(L0.key, lat, lng, tIdx);
     if(isNaN(v)) return ['خارج النطاق', 'المنطقة غير مغطاة'];
@@ -6368,7 +6383,7 @@ window.WX = (function(){
     playing = on; $('.wx-play').innerHTML = on ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>';
     clearInterval(playTimer);
     if(!on){ setTime(Math.round(tIdx)); return; }
-    if(layer === 'radar'){ playTimer = setInterval(() => radar && radar.show((radar.idx + 1) % radar.frames.length), 600); return; }
+    if(OBS(layer)){ playTimer = setInterval(() => { const F = curFrames(); F && F.show((F.idx + 1) % F.frames.length); }, 600); return; }
     playTimer = setInterval(() => { let t = tIdx + (times.length > 60 ? .12 : .25); if(t > times.length - 1) t = nowIdx(); setTime(t, true); if(Math.abs(t - Math.round(t)) < .01) drawCities(); }, 90);
   }
 
@@ -6394,21 +6409,48 @@ window.WX = (function(){
     radar.show(radar.last);
   }
 
+  /* ---------- صور EUMETSAT: مطر مرصود وغيوم (آخر 3 ساعات، كل 15 دقيقة) ---------- */
+  const eum = {};
+  const curFrames = () => layer === 'radar' ? radar : eum[layer];
+  async function eumOn(k, on){
+    Object.keys(eum).forEach(kk => { if(on && kk === k) return; eum[kk].frames.forEach(f => [f.layer, f.base].forEach(l => { if(l && map.hasLayer(l)) map.removeLayer(l); })); });
+    if(!on) return;
+    if(!eum[k]){
+      const cfg = EUM_LAYERS[k]; let end;
+      try{ const x = await fetch('https://view.eumetsat.int/geoserver/' + cfg.top.replace(':', '/') + '/ows?service=WMS&request=GetCapabilities&version=1.3.0').then(r => r.text()); end = new Date(x.match(/<Dimension name="time"[^>]*default="([^"]+)"/)[1]); }
+      catch(e){ end = new Date(Math.floor((Date.now() - 40 * 6e4) / 9e5) * 9e5); }
+      if(layer !== k) return;
+      const N = 12, frames = [];
+      const mk = (lay, iso) => L.tileLayer.wms(EUM, {layers:lay, format:'image/png', transparent:true, version:'1.3.0', time:iso, opacity:0, zIndex:6, maxNativeZoom:7, maxZoom:EUM_MAXZ, updateWhenZooming:false, keepBuffer:1});
+      for(let i = N - 1; i >= 0; i--){ const t = new Date(end.getTime() - i * 9e5), iso = t.toISOString().replace('.000', ''); frames.push({time:t.getTime() / 1000, layer:mk(cfg.top, iso), base:cfg.base ? mk(cfg.base, iso) : null}); }
+      const o = {idx:N - 1, last:N - 1, frames};
+      o.show = i => { o.idx = i; const n = frames.length;
+        frames.forEach((f, j) => { const keep = j === i || j === (i + 1) % n;
+          [[f.base, cfg.baseOp || .5], [f.layer, cfg.topOp || .92]].forEach(([l, op]) => { if(!l) return; if(keep){ if(!map.hasLayer(l)) l.addTo(map); l.setOpacity(j === i ? op : 0); } else if(map.hasLayer(l)) map.removeLayer(l); }); });
+        const d = new Date(frames[i].time * 1000); $('.wx-bubble').textContent = 'رصد ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); $('.wx-thumb').style.right = (i / (n - 1) * 100) + '%'; };
+      eum[k] = o;
+    }
+    if(layer !== k) return;
+    $('.wx-track').innerHTML = '<span class="day" style="right:0%">قبل 3 ساعات</span><span class="day" style="right:100%">آخر رصد</span>';
+    eum[k].show(eum[k].last);
+  }
+
   /* ---------- اختيار الطبقة والنموذج ---------- */
   function setLayer(k){
     layer = k; play(false);
     root.querySelectorAll('.wx-lay').forEach(b => b.classList.toggle('on', b.dataset.k === k));
-    $('.wx-cur b').textContent = LAYERS[k].ar; $('.wx-cur small').textContent = k === 'radar' ? 'RainViewer' : k === 'sat' ? 'NASA · VIIRS' : MODELS.find(m => m[0] === model)[1];
-    const live = k !== 'radar' && k !== 'sat';
+    $('.wx-cur b').textContent = LAYERS[k].ar; $('.wx-cur small').textContent = k === 'radar' ? 'RainViewer' : k === 'sat' ? 'NASA · VIIRS' : (k === 'obsrain' || k === 'clouds') ? 'EUMETSAT · كل 15 د' : MODELS.find(m => m[0] === model)[1];
+    const live = !NOFIELD(k);
     $('.wx-models').style.display = live ? '' : 'none';
     $('.wx-time').style.display = k === 'sat' ? 'none' : '';
     if(k === 'sat'){ if(!satLayer) satLayer = L.tileLayer(SAT_URL(), {maxNativeZoom:9, maxZoom:SAT_MAXZ, zIndex:3, updateWhenZooming:false, keepBuffer:1}); satLayer.addTo(map); }
     else if(satLayer) map.removeLayer(satLayer);
     const lg = LAYERS[k];
     $('.wx-legend').innerHTML = lg.legend ? '<span class="u">' + lg.unit + '</span>' + lg.legend.map(v => { const c = color(lg.stops, Math.max(v, lg.stops[0][0] + .01)) || [120,120,120,.5]; return '<i style="background:rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(.55, c[3]) + ')">' + v + '</i>'; }).join('') : (k === 'sat' ? '<span class="u">صورة ألوان حقيقية من القمر NOAA-20 · NASA GIBS · ' + satDate() + '</span>' : '<span class="u">مصدر الرصد: RainViewer · آخر ساعتين</span>');
-    radarOn(k === 'radar');
+    radarOn(k === 'radar'); eumOn(k, k === 'obsrain' || k === 'clouds');
+    if(k === 'obsrain' || k === 'clouds') $('.wx-legend').innerHTML = '<span class="u" style="flex:1;text-align:center">' + (k === 'obsrain' ? 'مطر نازل فعلياً، مرصود من القمر الصناعي' : 'غيوم حقيقية من القمر الصناعي، ليل ونهار') + '</span>';
     // حد التكبير: الرادار دقته الأصلية تكبير 7 والقمر 9، والتكبير فوق كذا يمط البلاطات أضعاف ويخلص ذاكرة الآيفون فيطلع من التطبيق
-    const zMax = k === 'radar' ? RADAR_MAXZ : k === 'sat' ? SAT_MAXZ : 17;
+    const zMax = k === 'radar' ? RADAR_MAXZ : k === 'sat' ? SAT_MAXZ : (k === 'obsrain' || k === 'clouds') ? EUM_MAXZ : 17;
     map.setMaxZoom(zMax); if(map.getZoom() > zMax) map.setZoom(zMax, {animate:false});
     if(live){ buildTimeline(); setTime(Math.round(tIdx)); }
     drawField(); drawCities(); particlesOn(showParticles);
@@ -6443,19 +6485,23 @@ window.WX = (function(){
   /* شبكة دقيقة 0.25° (حوالي 25 كم) للمنطقة اللي تشوفها لما تقرّب: أول 3 أيام كل ساعة */
   let fine = null, fineSeq = 0;
   function alignFine(){ if(fine) fine.off = fine.d.time.indexOf(times[0]); }
+  let fineWait = 0;
   async function followFine(){
     if(!map || !data) return;
     if(map.getZoom() < 7.25){ if(fine){ fine = null; drawField(); buildFlow(); } return; }
-    const v = viewBox(), st = .25, pad = st;
-    if(fine && v.s >= fine.G.lat0 && v.n <= fine.G.lat0 + (fine.G.nLat - 1) * st && v.w >= fine.G.lon0 && v.e <= fine.G.lon0 + (fine.G.nLon - 1) * st && fine.model === model) return;
+    if(Date.now() < fineWait) return;
+    // الخدمة المجانية تحسب كل نقطة طلب، فنحدّ النقاط (≈200) ونكبّر الخطوة إذا الشاشة واسعة
+    const v = viewBox(), MAXP = 200, base = map.getZoom() >= 8.75 ? .1 : .25;
+    const st = Math.max(base, +(Math.ceil(Math.sqrt((v.n - v.s + .2) * (v.e - v.w + .2) / MAXP) / .025) * .025).toFixed(3)), pad = st;
+    if(fine && v.s >= fine.G.lat0 && v.n <= fine.G.lat0 + (fine.G.nLat - 1) * fine.G.step && v.w >= fine.G.lon0 && v.e <= fine.G.lon0 + (fine.G.nLon - 1) * fine.G.step && fine.model === model && fine.G.step <= st + 1e-6) return;
     let nLat = Math.ceil((v.n - v.s + 2 * pad) / st) + 1, nLon = Math.ceil((v.e - v.w + 2 * pad) / st) + 1;
-    if(nLat * nLon > 255){ const k = Math.sqrt(255 / (nLat * nLon)); nLat = Math.max(4, Math.floor(nLat * k)); nLon = Math.max(4, Math.floor(255 / nLat)); }
+    if(nLat * nLon > MAXP * 1.3){ const k = Math.sqrt(MAXP / (nLat * nLon)); nLat = Math.max(4, Math.floor(nLat * k)); nLon = Math.max(4, Math.floor(MAXP / nLat)); }
     const cLat = (v.s + v.n) / 2, cLon = (v.w + v.e) / 2;
     const g = {lat0:+(Math.floor((cLat - (nLat - 1) / 2 * st) / st) * st).toFixed(3), lon0:+(Math.floor((cLon - (nLon - 1) / 2 * st) / st) * st).toFixed(3), step:st, nLat, nLon};
     const my = ++fineSeq, mm = model;
     try{ const d = await fetchPart(mm, g, true); if(my !== fineSeq || mm !== model) return; uv(d);
       let hourly = d.time.length; fine = {G:g, d, model:mm, hourly, off:d.time.indexOf(times[0])}; drawField(); drawCities(); buildFlow(); if(pinMarker) setPin(pinMarker._ll); }
-    catch(e){}
+    catch(e){ if(String(e.message) === '429') fineWait = Date.now() + 90e3; }
   }
 
   async function setModel(m){
@@ -6477,9 +6523,9 @@ window.WX = (function(){
       <div class="wx-panel" hidden>
         <div class="wx-ph"><b>${svgI('sat','hi')}خرائط الطقس</b><button class="wx-x" aria-label="إغلاق">✕</button></div>
         <div class="wx-sec">الأقمار الصناعية والرادار</div>
-        <div class="wx-lays">${['sat','radar'].map(k => `<button class="wx-lay" data-k="${k}"><span class="th"><canvas data-th="${k}"></canvas>${svgI(k,'ic')}</span>${LAYERS[k].ar}</button>`).join('')}</div>
+        <div class="wx-lays">${['obsrain','clouds','radar','sat'].map(k => `<button class="wx-lay" data-k="${k}"><span class="th"><canvas data-th="${k}"></canvas>${svgI(k,'ic')}</span>${LAYERS[k].ar}</button>`).join('')}</div>
         <div class="wx-sec">عناصر الطقس</div>
-        <div class="wx-lays">${['precip','wind','temp','cloud'].map(k => `<button class="wx-lay" data-k="${k}"><span class="th"><canvas data-th="${k}"></canvas>${svgI(k,'ic')}</span>${LAYERS[k].ar}</button>`).join('')}</div>
+        <div class="wx-lays">${['precip','prob','wind','temp','cloud'].map(k => `<button class="wx-lay" data-k="${k}"><span class="th"><canvas data-th="${k}"></canvas>${svgI(k,'ic')}</span>${LAYERS[k].ar}</button>`).join('')}</div>
         <div class="wx-sec">تراكيب فوق الخريطة</div>
         <div class="wx-ovs">
           <button class="wx-ov on" data-o="cities">${svgI('pin')}المناطق</button>
@@ -6512,16 +6558,16 @@ window.WX = (function(){
       if(o === 'pin'){ clickPin = on; if(!on && pinMarker){ map.removeLayer(pinMarker); pinMarker = null; } }
     });
     $('.wx-play').onclick = () => play(!playing);
-    $('.wx-now').onclick = () => { play(false); if(layer === 'radar' && radar) radar.show(radar.last); else setTime(nowIdx()); };
+    $('.wx-now').onclick = () => { play(false); const F = curFrames(); if(OBS(layer)){ if(F) F.show(F.last); } else setTime(nowIdx()); };
     // السحب على الشريط
     const tl = $('.wx-tl');
     const scrub = e => {
       const r = tl.getBoundingClientRect(), f = Math.max(0, Math.min(1, (r.right - e.clientX) / r.width));
-      if(layer === 'radar'){ if(radar){ play(false); radar.show(Math.round(f * (radar.frames.length - 1))); } return; }
+      if(OBS(layer)){ const F = curFrames(); if(F){ play(false); F.show(Math.round(f * (F.frames.length - 1))); } return; }
       if(playing) play(false); setTime(f * (times.length - 1), true);
     };
     tl.addEventListener('pointerdown', e => { e.stopPropagation(); tl.setPointerCapture(e.pointerId); scrub(e); tl.onpointermove = scrub; });
-    tl.addEventListener('pointerup', () => { tl.onpointermove = null; if(layer !== 'radar') setTime(Math.round(tIdx)); });
+    tl.addEventListener('pointerup', () => { tl.onpointermove = null; if(!OBS(layer)) setTime(Math.round(tIdx)); });
     play(false);
   }
 
@@ -6565,8 +6611,15 @@ window.WX = (function(){
         c.drawImage(t, 0, 0); put('radar', cv);
       }catch(e){ put('radar', dark); }
     })();
+    // صور EUMETSAT المصغرة: آخر صورة للمنطقة نفسها
+    const mx = lon => lon * 20037508.34 / 180, my = lat => Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137;
+    const eumThumb = (lays, ops) => Promise.all(lays.map(l => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);
+      im.src = EUM + '?service=WMS&version=1.3.0&request=GetMap&format=image/png&transparent=true&styles=&crs=EPSG:3857&width=' + TH.w + '&height=' + TH.h + '&layers=' + l + '&bbox=' + [mx(TH.lon0), my(TH.lat0), mx(TH.lon1), my(TH.lat1)].join(','); })))
+      .then(ims => { const cv = document.createElement('canvas'); cv.width = TH.w; cv.height = TH.h; const c = cv.getContext('2d'); c.drawImage(dark, 0, 0); ims.forEach((im, i) => { if(im){ c.globalAlpha = ops[i]; c.drawImage(im, 0, 0, TH.w, TH.h); } }); c.globalAlpha = 1; return cv; });
+    eumThumb(['msg_iodc:ir108', 'msg_iodc:h63'], [.5, 1]).then(cv => put('obsrain', cv));
+    eumThumb(['msg_iodc:ir108'], [.85]).then(cv => put('clouds', cv));
     if(!data) return;
-    ['precip','wind','temp','cloud'].forEach(k => {
+    ['precip','prob','wind','temp','cloud'].forEach(k => {
       const L0 = LAYERS[k], cell = 4, w = TH.w / cell, h = TH.h / cell, lo = document.createElement('canvas'); lo.width = w; lo.height = h;
       const lc = lo.getContext('2d'), img = lc.createImageData(w, h);
       for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
@@ -6653,7 +6706,7 @@ window.WX = (function(){
       // نروح للظهر بذاك اليوم على الخريطة
       const target = new Date(b.dataset.t + 'T12:00').getTime(); let best = 0;
       times.forEach((t, i) => { if(Math.abs(new Date(t + 'Z') - target) < Math.abs(new Date(times[best] + 'Z') - target)) best = i; });
-      if(layer === 'radar' || layer === 'sat') setLayer('precip');
+      if(NOFIELD(layer)) setLayer('precip');
       play(false); setTime(best); pnl.hidden = true;
     });
   }
@@ -6671,11 +6724,11 @@ window.WX = (function(){
     map.on('moveend zoomend resize', () => { cancelAnimationFrame(redrawRaf); redrawRaf = requestAnimationFrame(() => { drawField(); drawCities(); buildFlow(); }); clearTimeout(gridT); gridT = setTimeout(() => { followView(); followFine(); }, 600); });
     map.on('click', e => { if(clickPin){ setPin(e.latlng); if(window.wxrPlace) wxrPlace(e.latlng.lat, e.latlng.lng, true); } });
     map.on('move', updateCross);
-    try{ layer = localStorage.getItem('wx_layer') || 'precip'; if(!LAYERS[layer]) layer = 'precip'; model = localStorage.getItem('wx_model') || 'gfs_seamless'; }catch(e){}
+    try{ layer = localStorage.getItem('wx_layer') || 'precip'; if(!LAYERS[layer]) layer = 'precip'; model = localStorage.getItem('wx_model') || 'ecmwf_ifs'; if(model === 'ecmwf_ifs025') model = 'ecmwf_ifs'; if(!DAYS[model]) model = 'ecmwf_ifs'; }catch(e){}
     setModel(model);
   }
   // نسخة مسبقة لتوقعات الخليج (الجزء القريب) لو الرادار انفتح آخر أسبوع، عشان يفتح فوراً
-  function prefetch(){ try{ if(Date.now() - (+localStorage.getItem('wx_used') || 0) > 7 * 864e5 || !navigator.onLine) return; const m = localStorage.getItem('wx_model') || 'gfs_seamless'; fetchPart(m, GULF, true).catch(() => {}); }catch(e){} }
+  function prefetch(){ try{ if(Date.now() - (+localStorage.getItem('wx_used') || 0) > 7 * 864e5 || !navigator.onLine) return; let m = localStorage.getItem('wx_model') || 'ecmwf_ifs'; if(!DAYS[m]) m = 'ecmwf_ifs'; fetchPart(m, GULF, true).catch(() => {}); }catch(e){} }
   return {prefetch, init, refresh: () => { map && map.invalidateSize(); drawField(); drawCities(); buildFlow(); }, pause: () => { play(false); cancelAnimationFrame(pRaf); }, resume: () => particlesOn(showParticles)};
 })();
 
@@ -8137,7 +8190,7 @@ render();
 (function(){
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'];
-  const VER = '1796460574';
+  const VER = '1796464960';
   const FONTS = [['','خط التصميم'],["'Readex Pro'",'Readex Pro'],["'IBM Plex Sans Arabic'",'IBM Plex'],["'Tajawal'",'تجوّل'],["'Cairo'",'القاهرة'],["'Almarai'",'المراعي'],["'Changa'",'Changa'],["'Noto Kufi Arabic'",'نوتو كوفي'],["'Reem Kufi'",'ريم كوفي'],["'El Messiri'",'المسيري'],["'Amiri'",'أميري'],["'Noto Naskh Arabic'",'نوتو نسخ'],["'Lalezar'",'لاله زار'],["'Marhey'",'مرحي']];
   const get = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } };
   const put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
@@ -8237,7 +8290,7 @@ render();
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796460574', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796464960', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
