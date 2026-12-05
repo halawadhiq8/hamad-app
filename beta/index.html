@@ -1763,6 +1763,7 @@ body:has(#tab-radar.active){overflow:hidden;}
 .csw-stage .segbar i{width:12px; height:14px; background:var(--ghost); transform:skewX(-8deg);}
 .csw-stage .segbar i.on{background:#1c2120;}
 @media (prefers-reduced-motion:reduce){.csw-stage .dot,.csw-stage .dot::after,.csw-stage .sweep,.csw-stage .blink{animation:none;}}
+.csw-tabs[hidden]{display:none !important;}
 
 /* ================= تبديل الواجهة الرئيسية ================= */
 #tab-home{position:relative;}
@@ -1798,7 +1799,9 @@ body:has(#tab-radar.active){overflow:hidden;}
 .qsw-chips button.on{background:var(--text); color:var(--bg); border-color:var(--text); font-weight:500;}
 .qsw-frame{display:none; width:calc(100% + 8px); margin:0 -4px; height:600px; border:0; border-radius:20px; background:#06080D;}
 .card.qsw-on .qsw-frame{display:block;}
-.card.qsw-on > *:not(h2):not(.qsw-chips):not(.qsw-frame){display:none !important;}
+.card.qsw-on > *:not(h2):not(.qsw-chips):not(.qsw-frame):not(.csw){display:none !important;}
+.card.qsw-cas .qsw-frame{display:none;}
+.card .csw[hidden]{display:none !important;}
 .pre-pill{position:fixed; z-index:1500; left:50%; bottom:calc(var(--tbh, 72px) + 14px + env(safe-area-inset-bottom)); transform:translate(-50%,20px); opacity:0; transition:opacity .35s, transform .35s; width:min(86vw,330px); padding:9px 14px 10px; border-radius:16px; background:rgba(14,16,22,.88); border:1px solid var(--border); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); font-size:12px; color:var(--text); pointer-events:none;}
 .pre-pill.on{opacity:1; transform:translate(-50%,0);}
 .pre-pill i{display:block; height:3px; border-radius:3px; background:rgba(255,255,255,.1); margin-top:7px; overflow:hidden;} .pre-pill b{display:block; height:100%; width:0; background:var(--accent); transition:width .3s;}
@@ -1913,14 +1916,12 @@ body:has(#tab-radar.active){overflow:hidden;}
 </div>
 </div>
 
-<!-- TAB: Casio -->
-<div class="tab" id="tab-casio">
-  <div class="card csw" id="cswCard">
-    <div class="csw-h"><b>Casio</b><span style="font-size:12px;color:var(--muted)">القبلة · موقعك · الصلاة الجاية</span></div>
-    <div class="csw-tabs"></div>
-    <div class="csw-watch"><div class="csw-stage"></div></div>
-    <button class="csw-cmp">تفعيل البوصلة</button>
-  </div>
+
+<!-- Casio: شكل «العدّاد» كخيار ببوصلة القبلة (قسم الصلاة) -->
+<div class="csw" id="cswCard" hidden>
+  <div class="csw-tabs" hidden></div>
+  <div class="csw-watch"><div class="csw-stage"></div></div>
+  <button class="csw-cmp">تفعيل البوصلة</button>
 </div>
 
 <!-- TAB: إزالة الخلفية -->
@@ -2927,7 +2928,6 @@ body:has(#tab-radar.active){overflow:hidden;}
 <div class="tabbar">
   <div class="tabbar-indicator" id="tabbarIndicator"></div>
   <button class="tabbtn active" data-tab="tab-home" onclick="showTab('tab-home',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5.5h4V20h3a1 1 0 0 0 1-1v-9"/></svg></span>الرئيسية</button>
-  <button class="tabbtn" data-tab="tab-casio" onclick="showTab('tab-casio',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3"/><path d="M12 9.5V12l1.6 1"/></svg></span>Casio</button>
   <button class="tabbtn" data-tab="tab-radar" onclick="showTab('tab-radar',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6.4-6.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>رادار الطقس</button>
   <button class="tabbtn" data-tab="tab-sun" onclick="showTab('tab-sun',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg></span>القمر والشمس</button>
   <button class="tabbtn" data-tab="tab-mw" onclick="showTab('tab-mw',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="currentColor" stroke="none"><path d="M12 2.5c.5 3.4 1.4 5.3 3 7 1.7 1.6 3.6 2.5 7 3-3.4.5-5.3 1.4-7 3-1.6 1.7-2.5 3.6-3 7-.5-3.4-1.4-5.3-3-7-1.7-1.6-3.6-2.5-7-3 3.4-.5 5.3-1.4 7-3 1.6-1.7 2.5-3.6 3-7z"/></svg></span>المجرة</button>
@@ -8064,7 +8064,110 @@ window.healthRender = function(){ S = load(); render(); };
 render();
 })();
 
-/* ================= Casio: 5 شاشات ساعة بالرئيسية (القبلة، التاريخ، موقعك، الصلاة الجاية) ================= */
+/* ================= تبديل الواجهة الرئيسية: الأصلية أو تصاميم 3D المرقمة (1..7) ================= */
+(function(){
+  const home = document.getElementById('tab-home'); if(!home) return;
+  const FILES = ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'];
+  const VER = '1796472071';
+  const FONTS = [['','خط التصميم'],["'Readex Pro'",'Readex Pro'],["'IBM Plex Sans Arabic'",'IBM Plex'],["'Tajawal'",'تجوّل'],["'Cairo'",'القاهرة'],["'Almarai'",'المراعي'],["'Changa'",'Changa'],["'Noto Kufi Arabic'",'نوتو كوفي'],["'Reem Kufi'",'ريم كوفي'],["'El Messiri'",'المسيري'],["'Amiri'",'أميري'],["'Noto Naskh Arabic'",'نوتو نسخ'],["'Lalezar'",'لاله زار'],["'Marhey'",'مرحي']];
+  const get = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } };
+  const put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
+  let cur = +get('kash_home_v', 0) || 0, dispose = null, seq = 0;
+
+  // الزر العايم
+  const btn = document.createElement('button'); btn.className = 'hsw-btn'; btn.setAttribute('aria-label', 'تغيير الواجهة الرئيسية');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span></span>';
+  home.prepend(btn);
+  const host = document.createElement('div'); host.className = 'h3d-host'; host.hidden = true; home.appendChild(host);
+
+  // الورقة: الأصلية + 1..7 + الخط والحجم
+  const sh = document.createElement('div'); sh.className = 'hsw-sheet'; sh.hidden = true;
+  sh.innerHTML = '<div class="hsw-bg"></div><div class="hsw-p"><div class="hsw-h"><b>الواجهة الرئيسية</b><button class="hsw-x" aria-label="إغلاق">✕</button></div>' +
+    '<div class="hsw-g">' + ['الأصلية'].concat(FILES.map((f, i) => String(i + 1))).map((n, i) => '<button data-v="' + i + '"' + (i ? '' : ' class="orig"') + '>' + n + '</button>').join('') + '</div>' +
+    '<div class="hsw-t"><label>الخط <select class="hsw-ff">' + FONTS.map(([v, n]) => '<option value="' + v.replace(/"/g, '&quot;') + '">' + n + '</option>').join('') + '</select></label>' +
+    '<label>الحجم <input type="range" class="hsw-fz" min="80" max="135" step="5"><output></output></label></div><p class="hsw-n">الخط والحجم يتحفظون لكل واجهة لحالها. الواجهات 1 إلى 7 تحتاج نت أول مرة بس.</p></div>';
+  document.body.appendChild(sh);
+  const ff = sh.querySelector('.hsw-ff'), fz = sh.querySelector('.hsw-fz'), fo = sh.querySelector('output');
+  const open = () => { syncSheet(); sh.hidden = false; requestAnimationFrame(() => sh.classList.add('on')); };
+  const close = () => { sh.classList.remove('on'); setTimeout(() => sh.hidden = true, 300); };
+  btn.onclick = open; sh.querySelector('.hsw-bg').onclick = close; sh.querySelector('.hsw-x').onclick = close;
+  sh.querySelectorAll('.hsw-g button').forEach(b => b.onclick = () => { setView(+b.dataset.v); syncSheet(); });
+  function syncSheet(){
+    sh.querySelectorAll('.hsw-g button').forEach(b => b.classList.toggle('on', +b.dataset.v === cur));
+    ff.value = get('h3d_ff_' + (cur - 1), ''); fz.value = get('h3d_fz_' + (cur - 1), '100'); fo.textContent = fz.value + '%';
+    ff.disabled = fz.disabled = !cur; sh.querySelector('.hsw-t').classList.toggle('off', !cur);
+  }
+  function applyTypo(){ if(!cur) return; const i = cur - 1; put('h3d_ff_' + i, ff.value); put('h3d_fz_' + i, fz.value); fo.textContent = fz.value + '%';
+    if(ff.value) host.style.setProperty('--ff', ff.value + ', sans-serif'); else host.style.removeProperty('--ff'); host.style.setProperty('--fz', +fz.value / 100); }
+  ff.onchange = applyTypo; fz.oninput = applyTypo;
+
+  // تحميل المكتبات مرة وحدة
+  let libs = null;
+  const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  function loadLibs(){
+    if(libs) return libs;
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap';
+    document.head.appendChild(l);
+    libs = Promise.all([window.adhan ? 0 : js('https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js'), window.SunCalc ? 0 : js('https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js')]);
+    return libs;
+  }
+  const fit = () => { if(host.hidden) return; const top = host.getBoundingClientRect().top, tb = document.querySelector('.tabbar'); host.style.height = Math.max(420, innerHeight - Math.max(0, top) - (tb ? tb.offsetHeight : 0)) + 'px'; };
+  addEventListener('resize', fit);
+
+  async function mount(){
+    const my = ++seq; unmount(false);
+    if(!cur) return;
+    host.innerHTML = '<div class="h3d-load">يحمّل الواجهة ' + cur + '…</div>';
+    try{
+      await loadLibs(); const mod = await import('./home3d/' + FILES[cur - 1] + '.js?v=' + VER);
+      if(my !== seq) return; host.innerHTML = ''; fit(); applyTypo();
+      dispose = await mod.mount(host);
+    }catch(e){ if(my === seq) host.innerHTML = '<div class="h3d-load">تعذر تحميل الواجهة. تأكد من النت وجرب مرة ثانية.</div>'; }
+  }
+  function unmount(clear = true){ if(dispose){ try{ dispose(); }catch(e){} dispose = null; } if(clear) host.innerHTML = ''; }
+  function setView(v){
+    cur = v; put('kash_home_v', v);
+    home.classList.toggle('h3d-on', !!v); host.hidden = !v; btn.querySelector('span').textContent = v ? v : '';
+    if(v){ fit(); if(home.classList.contains('active')) mount(); } else { ++seq; unmount(); }
+  }
+  // نوقف الرسم لما تطلع من الرئيسية ونرجعه لما ترجع
+  const _show = window.showTab;
+  window.showTab = showTab = function(id, b){ _show(id, b); if(id === 'tab-home'){ if(cur && !dispose) setTimeout(mount, 30); } else if(dispose){ ++seq; unmount(); } };
+  document.addEventListener('visibilitychange', () => { if(document.hidden && dispose){ ++seq; unmount(); } else if(!document.hidden && cur && home.classList.contains('active') && !dispose) mount(); });
+  setView(cur);
+})();
+
+/* ================= بوصلة القبلة: الحالية أو أحد التصاميم الـ 14 (تختار بالرقم) ================= */
+(function(){
+  const comp = document.getElementById('qCompass'); if(!comp) return;
+  const card = comp.closest('.card'), h2 = card.querySelector('h2');
+  const N = 14, CAS = 99, get = () => { try{ return +(localStorage.getItem('kash_qibla_v') || 0) || 0; }catch(e){ return 0; } };
+  let cur = get();
+  const chips = document.createElement('div'); chips.className = 'qsw-chips';
+  const NAMES = ['شريط الاتجاه','المحراب','النجمة الثمانية','الطواف','البوصلة النحاسية','الرادار','السهم المجسّم','الحلقة الذهبية','شعاع النور','خريطة الطريق','الهلال والنجمة','ميزان الفقاعة','السجادة الذهبية','الرقم الكبير'];
+  chips.innerHTML = '<button data-v="0">الحالية</button><button data-v="' + CAS + '">Casio</button>' + NAMES.map((n, i) => '<button data-v="' + (i + 1) + '" title="' + n + '">' + (i + 1) + '</button>').join('');
+  h2.after(chips);
+  const frame = document.createElement('iframe'); frame.className = 'qsw-frame'; frame.title = 'بوصلة القبلة'; frame.setAttribute('allow', 'accelerometer; gyroscope; magnetometer');
+  chips.after(frame);
+  const cas = document.getElementById('cswCard'); if(cas) frame.after(cas);
+  function setV(v, load){
+    cur = v; try{ localStorage.setItem('kash_qibla_v', v); }catch(e){}
+    chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
+    card.classList.toggle('qsw-on', !!v); card.classList.toggle('qsw-cas', v === CAS);
+    if(cas){ cas.hidden = v !== CAS; if(v === CAS && window.cswShow) requestAnimationFrame(window.cswShow); }
+    // نحمّل الصفحة بس لما يكون قسم الصلاة مفتوح (عشان ما تشتغل بالخلفية)
+    if(v && v !== CAS && load !== false){ const src = './qibla/index.html#' + v; if(frame.getAttribute('src') !== src) frame.setAttribute('src', src); }
+    if(!v || v === CAS) frame.removeAttribute('src');
+    const b = chips.querySelector('.on'); if(b && b.scrollIntoView) b.scrollIntoView({inline:'center', block:'nearest'});
+  }
+  chips.onclick = e => { const b = e.target.closest('button'); if(b) setV(+b.dataset.v); };
+  const _show = window.showTab;
+  window.showTab = showTab = function(id, b){ _show(id, b); if(id === 'tab-prayer'){ if(cur && cur !== CAS && !frame.getAttribute('src')) setV(cur); else if(cur === CAS && window.cswShow) requestAnimationFrame(window.cswShow); } else if(frame.getAttribute('src')) frame.removeAttribute('src'); };
+  setV(cur, document.getElementById('tab-prayer').classList.contains('active'));
+})();
+
+/* ================= Casio: شكل «العدّاد» كخيار ببوصلة القبلة (قسم الصلاة) ================= */
 (function(){
   const card = document.getElementById('cswCard'); if(!card) return;
   const stage = card.querySelector('.csw-stage'), watch = card.querySelector('.csw-watch');
@@ -8177,12 +8280,12 @@ render();
   ];
   
   
-  let cur = 0; try{ cur = +(localStorage.getItem('casio_v') || 0) % V.length; }catch(e){}
+  let cur = 3; // «العدّاد» بس
   const fit = () => { if(watch.clientWidth) stage.style.transform = 'scale(' + (watch.clientWidth / 736) + ')'; };
   const tabs = card.querySelector('.csw-tabs');
   tabs.innerHTML = V.map((v, i) => '<button>' + v.name + '</button>').join('');
   function show(i){
-    cur = i; try{ localStorage.setItem('casio_v', i); }catch(e){}
+    cur = i;
     tabs.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === i));
     stage.innerHTML = V[i].build();
     const bar = stage.querySelector('[data-f=bar]'); if(bar) bar.innerHTML = '<i></i>'.repeat(30);
@@ -8221,114 +8324,14 @@ render();
   addEventListener('resize', fit);
   if(window.ResizeObserver) new ResizeObserver(fit).observe(watch);
   show(cur);
-  setInterval(() => { if(document.getElementById('tab-casio').classList.contains('active')) tick(); }, 1000);
-})();
-
-/* ================= تبديل الواجهة الرئيسية: الأصلية أو تصاميم 3D المرقمة (1..7) ================= */
-(function(){
-  const home = document.getElementById('tab-home'); if(!home) return;
-  const FILES = ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'];
-  const VER = '1796471698';
-  const FONTS = [['','خط التصميم'],["'Readex Pro'",'Readex Pro'],["'IBM Plex Sans Arabic'",'IBM Plex'],["'Tajawal'",'تجوّل'],["'Cairo'",'القاهرة'],["'Almarai'",'المراعي'],["'Changa'",'Changa'],["'Noto Kufi Arabic'",'نوتو كوفي'],["'Reem Kufi'",'ريم كوفي'],["'El Messiri'",'المسيري'],["'Amiri'",'أميري'],["'Noto Naskh Arabic'",'نوتو نسخ'],["'Lalezar'",'لاله زار'],["'Marhey'",'مرحي']];
-  const get = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } };
-  const put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
-  let cur = +get('kash_home_v', 0) || 0, dispose = null, seq = 0;
-
-  // الزر العايم
-  const btn = document.createElement('button'); btn.className = 'hsw-btn'; btn.setAttribute('aria-label', 'تغيير الواجهة الرئيسية');
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span></span>';
-  home.prepend(btn);
-  const host = document.createElement('div'); host.className = 'h3d-host'; host.hidden = true; home.appendChild(host);
-
-  // الورقة: الأصلية + 1..7 + الخط والحجم
-  const sh = document.createElement('div'); sh.className = 'hsw-sheet'; sh.hidden = true;
-  sh.innerHTML = '<div class="hsw-bg"></div><div class="hsw-p"><div class="hsw-h"><b>الواجهة الرئيسية</b><button class="hsw-x" aria-label="إغلاق">✕</button></div>' +
-    '<div class="hsw-g">' + ['الأصلية'].concat(FILES.map((f, i) => String(i + 1))).map((n, i) => '<button data-v="' + i + '"' + (i ? '' : ' class="orig"') + '>' + n + '</button>').join('') + '</div>' +
-    '<div class="hsw-t"><label>الخط <select class="hsw-ff">' + FONTS.map(([v, n]) => '<option value="' + v.replace(/"/g, '&quot;') + '">' + n + '</option>').join('') + '</select></label>' +
-    '<label>الحجم <input type="range" class="hsw-fz" min="80" max="135" step="5"><output></output></label></div><p class="hsw-n">الخط والحجم يتحفظون لكل واجهة لحالها. الواجهات 1 إلى 7 تحتاج نت أول مرة بس.</p></div>';
-  document.body.appendChild(sh);
-  const ff = sh.querySelector('.hsw-ff'), fz = sh.querySelector('.hsw-fz'), fo = sh.querySelector('output');
-  const open = () => { syncSheet(); sh.hidden = false; requestAnimationFrame(() => sh.classList.add('on')); };
-  const close = () => { sh.classList.remove('on'); setTimeout(() => sh.hidden = true, 300); };
-  btn.onclick = open; sh.querySelector('.hsw-bg').onclick = close; sh.querySelector('.hsw-x').onclick = close;
-  sh.querySelectorAll('.hsw-g button').forEach(b => b.onclick = () => { setView(+b.dataset.v); syncSheet(); });
-  function syncSheet(){
-    sh.querySelectorAll('.hsw-g button').forEach(b => b.classList.toggle('on', +b.dataset.v === cur));
-    ff.value = get('h3d_ff_' + (cur - 1), ''); fz.value = get('h3d_fz_' + (cur - 1), '100'); fo.textContent = fz.value + '%';
-    ff.disabled = fz.disabled = !cur; sh.querySelector('.hsw-t').classList.toggle('off', !cur);
-  }
-  function applyTypo(){ if(!cur) return; const i = cur - 1; put('h3d_ff_' + i, ff.value); put('h3d_fz_' + i, fz.value); fo.textContent = fz.value + '%';
-    if(ff.value) host.style.setProperty('--ff', ff.value + ', sans-serif'); else host.style.removeProperty('--ff'); host.style.setProperty('--fz', +fz.value / 100); }
-  ff.onchange = applyTypo; fz.oninput = applyTypo;
-
-  // تحميل المكتبات مرة وحدة
-  let libs = null;
-  const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-  function loadLibs(){
-    if(libs) return libs;
-    const l = document.createElement('link'); l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap';
-    document.head.appendChild(l);
-    libs = Promise.all([window.adhan ? 0 : js('https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js'), window.SunCalc ? 0 : js('https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js')]);
-    return libs;
-  }
-  const fit = () => { if(host.hidden) return; const top = host.getBoundingClientRect().top, tb = document.querySelector('.tabbar'); host.style.height = Math.max(420, innerHeight - Math.max(0, top) - (tb ? tb.offsetHeight : 0)) + 'px'; };
-  addEventListener('resize', fit);
-
-  async function mount(){
-    const my = ++seq; unmount(false);
-    if(!cur) return;
-    host.innerHTML = '<div class="h3d-load">يحمّل الواجهة ' + cur + '…</div>';
-    try{
-      await loadLibs(); const mod = await import('./home3d/' + FILES[cur - 1] + '.js?v=' + VER);
-      if(my !== seq) return; host.innerHTML = ''; fit(); applyTypo();
-      dispose = await mod.mount(host);
-    }catch(e){ if(my === seq) host.innerHTML = '<div class="h3d-load">تعذر تحميل الواجهة. تأكد من النت وجرب مرة ثانية.</div>'; }
-  }
-  function unmount(clear = true){ if(dispose){ try{ dispose(); }catch(e){} dispose = null; } if(clear) host.innerHTML = ''; }
-  function setView(v){
-    cur = v; put('kash_home_v', v);
-    home.classList.toggle('h3d-on', !!v); host.hidden = !v; btn.querySelector('span').textContent = v ? v : '';
-    if(v){ fit(); if(home.classList.contains('active')) mount(); } else { ++seq; unmount(); }
-  }
-  // نوقف الرسم لما تطلع من الرئيسية ونرجعه لما ترجع
-  const _show = window.showTab;
-  window.showTab = showTab = function(id, b){ _show(id, b); if(id === 'tab-home'){ if(cur && !dispose) setTimeout(mount, 30); } else if(dispose){ ++seq; unmount(); } };
-  document.addEventListener('visibilitychange', () => { if(document.hidden && dispose){ ++seq; unmount(); } else if(!document.hidden && cur && home.classList.contains('active') && !dispose) mount(); });
-  setView(cur);
-})();
-
-/* ================= بوصلة القبلة: الحالية أو أحد التصاميم الـ 14 (تختار بالرقم) ================= */
-(function(){
-  const comp = document.getElementById('qCompass'); if(!comp) return;
-  const card = comp.closest('.card'), h2 = card.querySelector('h2');
-  const N = 14, get = () => { try{ return +(localStorage.getItem('kash_qibla_v') || 0) || 0; }catch(e){ return 0; } };
-  let cur = get();
-  const chips = document.createElement('div'); chips.className = 'qsw-chips';
-  const NAMES = ['شريط الاتجاه','المحراب','النجمة الثمانية','الطواف','البوصلة النحاسية','الرادار','السهم المجسّم','الحلقة الذهبية','شعاع النور','خريطة الطريق','الهلال والنجمة','ميزان الفقاعة','السجادة الذهبية','الرقم الكبير'];
-  chips.innerHTML = '<button data-v="0">الحالية</button>' + NAMES.map((n, i) => '<button data-v="' + (i + 1) + '" title="' + n + '">' + (i + 1) + '</button>').join('');
-  h2.after(chips);
-  const frame = document.createElement('iframe'); frame.className = 'qsw-frame'; frame.title = 'بوصلة القبلة'; frame.setAttribute('allow', 'accelerometer; gyroscope; magnetometer');
-  chips.after(frame);
-  function setV(v, load){
-    cur = v; try{ localStorage.setItem('kash_qibla_v', v); }catch(e){}
-    chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
-    card.classList.toggle('qsw-on', !!v);
-    // نحمّل الصفحة بس لما يكون قسم الصلاة مفتوح (عشان ما تشتغل بالخلفية)
-    if(v && load !== false){ const src = './qibla/index.html#' + v; if(frame.getAttribute('src') !== src) frame.setAttribute('src', src); }
-    if(!v) frame.removeAttribute('src');
-    const b = chips.querySelector('.on'); if(b && b.scrollIntoView) b.scrollIntoView({inline:'center', block:'nearest'});
-  }
-  chips.onclick = e => { const b = e.target.closest('button'); if(b) setV(+b.dataset.v); };
-  const _show = window.showTab;
-  window.showTab = showTab = function(id, b){ _show(id, b); if(id === 'tab-prayer'){ if(cur && !frame.getAttribute('src')) setV(cur); } else if(frame.getAttribute('src')) frame.removeAttribute('src'); };
-  setV(cur, document.getElementById('tab-prayer').classList.contains('active'));
+  setInterval(() => { if(!card.hidden && card.offsetParent) tick(); }, 1000);
+  window.cswShow = () => { fit(); tick(); };
 })();
 
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796471698', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796472071', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
