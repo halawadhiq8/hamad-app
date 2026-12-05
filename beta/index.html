@@ -1931,6 +1931,67 @@ body:has(#tab-radar.active){overflow:hidden;}
 .tabbtn[data-tab="tab-sos"] .ic{color:#FF453A;}
 .home-shortcut-btn.sos-sc .ic{color:#FF453A;}
 
+/* ===== SOS › الإسعافات الأولية ===== */
+.sosx .ai{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; display:block;}
+.sosx .ad-call{display:flex; align-items:center; gap:10px; margin:14px 0 4px; padding:12px 14px; border-radius:10px; background:var(--sos); color:#fff; text-decoration:none; font-weight:600;}
+.sosx .ad-call span{flex:1; font-size:14px;} .sosx .ad-call b{font:400 24px/1 'Black Ops One'; direction:ltr;}
+.sosx .ad-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.sosx .ad-tile{display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:start; padding:12px; background:var(--card); border:1px solid var(--ln); border-radius:10px; color:var(--tx); font-family:'Readex Pro'; cursor:pointer; position:relative;}
+.sosx .ad-tile.wide{grid-column:1 / -1;}
+.sosx .ad-tile b{font-size:14px; font-weight:600; line-height:1.35;}
+.sosx .ad-tile small{font-size:11px; color:var(--k); line-height:1.4;}
+.sosx .ad-tile:active{transform:scale(.97);}
+.sosx .ad-ic{width:38px; height:38px; display:grid; place-items:center; border-radius:8px; background:color-mix(in srgb,var(--a) 15%,transparent); color:var(--a); flex:none;}
+.sosx .ad-ic.big{width:56px; height:56px; border-radius:12px;} .sosx .ad-ic.big .ai{width:32px; height:32px;}
+.sosx .ad-bar{display:flex; align-items:center; gap:10px; margin:16px 0 6px;}
+.sosx .ad-bar b{font-size:14px; color:var(--k); font-weight:500; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.sosx .ad-back{display:inline-flex; align-items:center; gap:4px; padding:7px 12px 7px 10px; border-radius:8px; border:1px solid var(--ln); background:var(--card); color:var(--tx); font:500 13px 'Readex Pro'; cursor:pointer; flex:none;}
+.sosx .ad-back .ai{width:16px; height:16px;}
+.sosx .ad-hero{display:flex; align-items:center; gap:12px; margin:12px 0 4px;}
+.sosx .ad-hero h3{font:700 22px/1.3 'Readex Pro'; margin:0;} .sosx .ad-hero small{font-size:12px; color:var(--k);}
+.sosx .ad-when{margin-top:12px; padding:12px 14px; border-radius:10px; border:1px solid color-mix(in srgb,var(--sos) 55%,transparent); background:color-mix(in srgb,var(--sos) 9%,transparent);}
+.sosx .ad-when > b{color:var(--sos); font-size:13px;} .sosx .ad-when p{font-size:13.5px; line-height:1.7; margin:4px 0 0;}
+.sosx .ad-when .ad-call{margin:10px 0 0;}
+.sosx .ad-steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;}
+.sosx .ad-steps li{display:flex; align-items:flex-start; gap:10px; padding:12px; background:var(--card); border:1px solid var(--ln); border-radius:10px;}
+.sosx .ad-n{width:22px; height:22px; flex:none; display:grid; place-items:center; border-radius:50%; background:var(--a); color:var(--bg); font:700 12px 'Readex Pro'; margin-top:10px;}
+.sosx .ad-si{width:44px; height:44px; flex:none; display:grid; place-items:center; border-radius:10px; background:color-mix(in srgb,var(--a) 12%,transparent); color:var(--a);}
+.sosx .ad-si .ai{width:26px; height:26px;}
+.sosx .ad-steps p{margin:0; font-size:14px; line-height:1.75; flex:1;}
+.sosx .ad-note{margin-top:10px; padding:11px 13px; border-radius:10px; background:var(--card); border:1px dashed var(--ln); font-size:13px; line-height:1.7; color:var(--tx);}
+.sosx .ad-dont{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px;}
+.sosx .ad-dont li{display:flex; gap:10px; align-items:flex-start; padding:9px 12px; border-radius:10px; background:color-mix(in srgb,var(--sos) 7%,transparent);}
+.sosx .ad-dont span{color:var(--sos); flex:none;} .sosx .ad-dont .ai{width:18px; height:18px; stroke-width:2.4;}
+.sosx .ad-dont p{margin:0; font-size:13.5px; line-height:1.6;}
+.sosx .ad-strip{display:flex; gap:8px; overflow-x:auto; margin:0 -18px; padding:0 18px 4px; scrollbar-width:none;}
+.sosx .ad-strip::-webkit-scrollbar{display:none;}
+.sosx .ad-mini{flex:none; width:104px; padding:0; border:1px solid var(--ln); border-radius:10px; overflow:hidden; background:var(--card); color:var(--tx); font:500 11.5px 'Readex Pro'; cursor:pointer;}
+.sosx .ad-mini img{width:100%; height:78px; object-fit:cover; display:block;}
+.sosx .ad-mini span{display:block; padding:6px 4px;}
+.sosx .ad-src{font-size:10.5px; color:var(--k); opacity:.7; line-height:1.6; margin-top:14px; direction:ltr; text-align:left;}
+.sosx .ad-cats{display:flex; gap:6px; overflow-x:auto; margin:8px -18px 12px; padding:0 18px; scrollbar-width:none;}
+.sosx .ad-cats::-webkit-scrollbar{display:none;}
+.sosx .ad-cats button{flex:none; padding:7px 12px; border-radius:8px; border:1px solid var(--ln); background:var(--card); color:var(--k); font:500 12.5px 'Readex Pro'; cursor:pointer;}
+.sosx .ad-cats button.on{background:var(--a); border-color:var(--a); color:var(--bg);}
+.sosx .ad-list{display:flex; flex-direction:column; gap:12px;}
+.sosx .ad-an{background:var(--card); border:1px solid var(--ln); border-radius:12px; overflow:hidden;}
+.sosx .ad-ph{position:relative;} .sosx .ad-ph img{width:100%; aspect-ratio:16/10; object-fit:cover; display:block; background:#222;}
+.sosx .ad-dg{position:absolute; top:10px; right:10px; padding:4px 9px; border-radius:7px; font:600 11px 'Readex Pro'; color:#fff; background:rgba(0,0,0,.6); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);}
+.sosx .ad-dg.d3{background:#D7261E;} .sosx .ad-dg.d2{background:#E07A1F;} .sosx .ad-dg.d1{background:#9A7B1E;} .sosx .ad-dg.d0{background:#2E8B57;}
+.sosx .ad-ab{padding:12px 14px 12px; display:flex; flex-direction:column; gap:4px;}
+.sosx .ad-ab b{font-size:17px;} .sosx .ad-n2{font-size:12.5px; color:var(--k);} .sosx .ad-ab i{font-size:11.5px; color:var(--k); opacity:.75; direction:ltr; text-align:right;}
+.sosx .ad-ab p{margin:4px 0 0; font-size:13.5px; line-height:1.7;}
+.sosx .ad-need{align-self:flex-start; margin-top:4px; padding:3px 9px; border-radius:7px; font-size:11.5px; font-weight:600; border:1px solid var(--ln); color:var(--k);}
+.sosx .ad-need.serum,.sosx .ad-need.serum-rare{color:#FFB020; border-color:#FFB02066;} .sosx .ad-need.rabies{color:var(--sos); border-color:color-mix(in srgb,var(--sos) 50%,transparent);} .sosx .ad-need.none{color:var(--ok); border-color:color-mix(in srgb,var(--ok) 45%,transparent);}
+.sosx .ad-go{align-self:flex-start; display:inline-flex; align-items:center; gap:2px; margin-top:6px; padding:6px 10px; border-radius:7px; border:1px solid color-mix(in srgb,var(--a) 50%,transparent); background:none; color:var(--a); font:600 12px 'Readex Pro'; cursor:pointer;}
+.sosx .ad-go .ai{width:14px; height:14px; transform:scaleX(-1);}
+.sosx .ad-cr{font-size:9.5px; color:var(--k); opacity:.6; margin-top:6px; direction:ltr; text-align:right;}
+.sosx .ad-vx{margin-top:12px; padding:13px 14px; border-radius:10px; background:var(--card); border:1px solid var(--ln); border-right:4px solid var(--k);}
+.sosx .ad-vx.rabies{border-right-color:var(--sos);} .sosx .ad-vx.serum{border-right-color:#FFB020;} .sosx .ad-vx.none{border-right-color:var(--ok);} .sosx .ad-vx.tet{border-right-color:#5DB8FF;}
+.sosx .ad-vx b{font-size:15px;} .sosx .ad-vx p{font-size:13px; line-height:1.7; color:var(--k); margin:4px 0 6px;}
+.sosx .ad-vx ul,.sosx .ad-ref{margin:0; padding-inline-start:18px; display:flex; flex-direction:column; gap:4px; font-size:13.5px; line-height:1.6;}
+.sosx .ad-ref{font-size:11.5px; color:var(--k); direction:ltr; text-align:left; padding-inline-start:0; padding-left:16px;}
+
 .qsw-chips{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:2px -4px 12px; padding:0 4px;}
 .qsw-chips::-webkit-scrollbar{display:none;}
 .qsw-chips button{flex:none; min-width:40px; height:34px; padding:0 12px; border-radius:12px; border:1px solid var(--border); background:transparent; color:var(--muted); font:inherit; font-size:13.5px;}
@@ -2394,7 +2455,7 @@ body:has(#tab-radar.active){overflow:hidden;}
   <h1 class="sv-h">SOS</h1>
   <div class="sv-ar">الطوارئ والنجاة</div>
   <div class="sv-co" data-sv="co">—</div>
-  <div class="sub"><button class="on" data-p="emg">الطوارئ</button><button data-p="sv">لوحة النجاة</button></div>
+  <div class="sub"><button class="on" data-p="emg">الطوارئ</button><button data-p="aid">الإسعافات الأولية</button></div>
 
   <div class="pane" data-p="emg">
     <div class="sv-t">الدولة · اسحب يمين ويسار للدول الثانية</div>
@@ -2404,18 +2465,7 @@ body:has(#tab-radar.active){overflow:hidden;}
     <p class="emg-note">الأرقام من مصادر عامة، وبعض الدول أرقامها تتغير. تأكد منها أول ما توصل الدولة.</p>
   </div>
 
-  <div class="pane" data-p="sv" hidden>
-    <div class="vit">
-      <div><span data-sv="sunl">باقي على المغرب</span><b data-sv="sun">—</b><em><i data-sv="sunw" style="--w:0%"></i></em><small data-sv="suns">—</small></div>
-      <div><span>البطارية</span><b data-sv="bat">—</b><em><i data-sv="batw" style="--w:0%"></i></em><small data-sv="bats">—</small></div>
-      <div><span>دقة الـGPS</span><b data-sv="acc">—</b><em><i data-sv="accw" style="--w:0%"></i></em><small data-sv="alt">افتح الموقع</small></div>
-      <div><span data-sv="prl">الصلاة الجاية</span><b data-sv="pr">—</b><em><i data-sv="prw" style="--w:0%"></i></em><small data-sv="prs">—</small></div>
-    </div>
-    <div class="co-row"><b data-sv="co">—</b><button data-sv="copy">نسخ</button></div>
-    <button class="sos"><b>SOS</b><span>اضغط 3 ثواني وأرسل موقعك</span></button>
-    <div class="sv-t">ضروري قبل الطلعة</div>
-    <div class="chk"></div>
-  </div>
+  <div class="pane" data-p="aid" hidden></div>
 </div>
 </div>
 
@@ -8561,7 +8611,7 @@ render();
 (function(){
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'];
-  const VER = '1796495827';
+  const VER = '1796496917';
   const FONTS = [['','خط التصميم'],["'Readex Pro'",'Readex Pro'],["'IBM Plex Sans Arabic'",'IBM Plex'],["'Tajawal'",'تجوّل'],["'Cairo'",'القاهرة'],["'Almarai'",'المراعي'],["'Changa'",'Changa'],["'Noto Kufi Arabic'",'نوتو كوفي'],["'Reem Kufi'",'ريم كوفي'],["'El Messiri'",'المسيري'],["'Amiri'",'أميري'],["'Noto Naskh Arabic'",'نوتو نسخ'],["'Lalezar'",'لاله زار'],["'Marhey'",'مرحي']];
   const get = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } };
   const put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
@@ -8860,7 +8910,7 @@ render();
     const t = e.target.closest('button'); if(!t) return;
     $$('.sub button').forEach(b => b.classList.toggle('on', b === t));
     $$('.pane').forEach(p => p.hidden = p.dataset.p !== t.dataset.p);
-    if(t.dataset.p === 'sv') vitals();
+    if(t.dataset.p === 'aid' && window.aidHome) aidHome();
   };
 
   /* ---------- الطوارئ: صف الأعلام + كرت الأرقام ---------- */
@@ -8881,6 +8931,7 @@ render();
     const c = EMG.find(x => x[0] === code) || EMG[0];
     $$('.flg').forEach(f => f.classList.toggle('on', f.dataset.c === c[0]));
     $('.emg').innerHTML = card(c);
+    root.dataset.num = c[2] || c[3] || '112';
     try{ localStorage.setItem(CK, c[0]); }catch(e){}
     centre(smooth);
   }
@@ -8928,7 +8979,7 @@ render();
       locating = false;
       pos = {lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy, alt:p.coords.altitude};
       $('.rec').classList.remove('wait'); $('[data-sv="lock"]').textContent = 'GPS LOCK';
-      coords(); here(); vitals();
+      coords(); here();
     }, () => {
       locating = false; $('[data-sv="lock"]').textContent = 'GPS OFF';
       if(pos){ gpsL.textContent = 'الموقع مقفل، نستخدم آخر موقع محفوظ'; here(); }
@@ -8938,90 +8989,400 @@ render();
   const fmtCo = p => (p.lat >= 0 ? 'N ' : 'S ') + Math.abs(p.lat).toFixed(5) + '° · ' + (p.lng >= 0 ? 'E ' : 'W ') + Math.abs(p.lng).toFixed(5) + '°';
   function coords(){ if(!pos) return; $$('[data-sv="co"]').forEach(el => el.textContent = fmtCo(pos)); }
 
-  /* ---------- لوحة النجاة: بيانات حقيقية من الجهاز ---------- */
-  const hm = min => Math.floor(min / 60) + ':' + pad(Math.floor(min % 60));
-  const clock12 = d => { let h = d.getHours() % 12 || 12; return h + ':' + pad(d.getMinutes()); };
-  function sun(){
-    if(!pos || typeof getSunTimes !== 'function') return;
-    const now = new Date(), t = getSunTimes(now, pos.lat, pos.lng);
-    if(!t.sunrise || !t.sunset) return;
-    let lbl, target, sub;
-    if(now < t.sunrise){ lbl = 'باقي على الشروق'; target = t.sunrise; sub = 'الشروق ' + clock12(t.sunrise); }
-    else if(now < t.sunset){ lbl = 'باقي على المغرب'; target = t.sunset; sub = 'المغرب ' + clock12(t.sunset); }
-    else { const tm = new Date(now); tm.setDate(tm.getDate() + 1); const r = getSunTimes(tm, pos.lat, pos.lng).sunrise; lbl = 'باقي على الشروق'; target = r; sub = 'الشروق ' + clock12(r); }
-    const left = (target - now) / 6e4, span = now < t.sunrise || now >= t.sunset ? 24 * 60 - (t.sunset - t.sunrise) / 6e4 : (t.sunset - t.sunrise) / 6e4;
-    $('[data-sv="sunl"]').textContent = lbl; $('[data-sv="sun"]').textContent = hm(left); $('[data-sv="suns"]').textContent = sub;
-    $('[data-sv="sunw"]').style.setProperty('--w', Math.max(2, Math.min(100, 100 - left / span * 100)).toFixed(0) + '%');
-  }
-  function prayer(){
-    let T = window.KASH_PRAYER; try{ if(!T && typeof lastPrayerTimes !== 'undefined') T = lastPrayerTimes; }catch(e){}
-    if(!T) return;
-    const ORD = [['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
-    const n = new Date(), now = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60;
-    let best = null;
-    ORD.forEach(([k, nm]) => { if(T[k] == null) return; const left = ((T[k] - now) + 1440) % 1440; if(!best || left < best.left) best = {k, nm, left}; });
-    if(!best) return;
-    const at = T[best.k], h = Math.floor(at / 60) % 12 || 12;
-    $('[data-sv="prl"]').textContent = 'باقي على ' + best.nm;
-    $('[data-sv="pr"]').textContent = hm(Math.ceil(best.left));
-    $('[data-sv="prs"]').textContent = best.nm + ' ' + h + ':' + pad(Math.floor(at % 60));
-    $('[data-sv="prw"]').style.setProperty('--w', Math.max(2, 100 - best.left / 360 * 100).toFixed(0) + '%');
-  }
-  function vitals(){
-    sun(); prayer();
-    if(pos && pos.acc){
-      $('[data-sv="acc"]').innerHTML = Math.round(pos.acc) + '<small>م</small>';
-      $('[data-sv="accw"]').style.setProperty('--w', Math.max(5, Math.min(100, 100 - pos.acc / 2)).toFixed(0) + '%');
-      $('[data-sv="alt"]').textContent = pos.alt != null ? 'الارتفاع ' + Math.round(pos.alt) + ' م' : 'الارتفاع غير متاح';
-    }
-  }
-  if(navigator.getBattery){
-    navigator.getBattery().then(b => {
-      const u = () => { const v = Math.round(b.level * 100); $('[data-sv="bat"]').innerHTML = v + '<small>%</small>'; $('[data-sv="batw"]').style.setProperty('--w', v + '%'); $('[data-sv="bats"]').textContent = b.charging ? 'يشحن الحين' : 'خفّف الشاشة عشان تطوّل'; };
-      u(); b.addEventListener('levelchange', u); b.addEventListener('chargingchange', u);
-    }).catch(() => {});
-  } else { $('[data-sv="bats"]').textContent = 'الآيفون ما يعطي النسبة للتطبيقات'; }
-
-  /* نسخ الإحداثيات */
-  $('[data-sv="copy"]').onclick = e => {
-    if(!pos) return; const t = pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6), b = e.currentTarget;
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'تم النسخ'; setTimeout(() => b.textContent = 'نسخ', 1500); }).catch(() => prompt('الإحداثيات', t));
-  };
-
-  /* زر SOS: اضغط 3 ثواني ← يرسل موقعك لأي أحد (رسالة / واتساب) */
-  const btn = $('.sos'); let held = null, t0 = 0;
-  const stop = () => { cancelAnimationFrame(held); held = null; btn.style.setProperty('--hold', '0%'); };
-  const step = () => {
-    const p = Math.min(1, (performance.now() - t0) / 3000); btn.style.setProperty('--hold', (p * 100).toFixed(1) + '%');
-    if(p < 1){ held = requestAnimationFrame(step); return; }
-    stop(); if(navigator.vibrate) navigator.vibrate([120, 60, 120]); send();
-  };
-  btn.addEventListener('pointerdown', e => { e.preventDefault(); t0 = performance.now(); held = requestAnimationFrame(step); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, () => { if(held) stop(); }));
-  btn.addEventListener('contextmenu', e => e.preventDefault());
-  function send(){
-    const p = pos || {lat:29.3759, lng:47.9774};
-    const msg = 'أحتاج مساعدة (SOS). هذا موقعي: https://maps.google.com/?q=' + p.lat.toFixed(6) + ',' + p.lng.toFixed(6);
-    if(navigator.share) navigator.share({text: msg}).catch(() => {});
-    else location.href = 'sms:?&body=' + encodeURIComponent(msg);
-  }
-
-  /* قائمة «ضروري قبل الطلعة» تنحفظ بالجهاز */
-  const LK = 'kash_sos_chk_v1';
-  const ITEMS = ['عدة الإسعاف', 'حبل سحب + شاكل', 'إطار احتياط ومنفاخ', 'ماي احتياط', 'باور بنك وشاحن سيارة', 'كشاف + بطاريات'];
-  let done = {}; try{ done = JSON.parse(localStorage.getItem(LK) || '{}'); }catch(e){}
-  function chk(){ $('.chk').innerHTML = ITEMS.map((x, i) => `<button class="${done[i] ? 'ok' : ''}" data-i="${i}"><span class="dot">✓</span><span>${x}</span><span>${done[i] ? 'جاهز' : 'ناقص'}</span></button>`).join(''); }
-  $('.chk').onclick = e => { const b = e.target.closest('button'); if(!b) return; done[b.dataset.i] = !done[b.dataset.i]; try{ localStorage.setItem(LK, JSON.stringify(done)); }catch(e){} chk(); };
-  chk();
-
   /* الساعة الحية + تحديث لما يفتح القسم */
   setInterval(() => {
     if(!document.getElementById('tab-sos').classList.contains('active')) return;
     const n = new Date(); $('[data-sv="clock"]').textContent = pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds());
-    if(n.getSeconds() === 0){ sun(); prayer(); }
   }, 1000);
-  coords(); vitals();
-  window.sosOpen = () => { centre(false); locate(); vitals(); };
+  coords();
+  window.sosOpen = () => { centre(false); locate(); };
+})();
+
+/* ===== دليل الإسعافات الأولية — المحتوى =====
+   المراجع: إرشادات الاتحاد الدولي للصليب الأحمر والهلال الأحمر IFRC 2020، المجلس الأوروبي للإنعاش ERC 2021،
+   جمعية القلب الأمريكية AHA 2020، منظمة الصحة العالمية WHO (لدغات الأفاعي، داء الكلب، الحروق)، مراكز CDC (الكزاز، داء الكلب، الحرارة)، Mayo Clinic.
+   كل موضوع: [أيقونة, نص] للخطوات، dont = لا تسوي، call = متى تتصل بالإسعاف */
+window.AID = {
+  SRC: {
+    ifrc: 'IFRC — International First Aid, Resuscitation and Education Guidelines 2020',
+    erc: 'European Resuscitation Council Guidelines 2021',
+    aha: 'American Heart Association CPR & ECC Guidelines 2020',
+    whoSnake: 'WHO — Snakebite envenoming (fact sheet) + WHO Guidelines for the management of snakebites',
+    whoRabies: 'WHO — Rabies (fact sheet) + WHO position paper on rabies vaccines 2018',
+    whoBurn: 'WHO — Burns (fact sheet)',
+    cdcTet: 'CDC — Tetanus: wound management',
+    cdcRab: 'CDC — Rabies: post-exposure prophylaxis',
+    cdcHeat: 'CDC/NIOSH — Heat-related illnesses',
+    mayo: 'Mayo Clinic — First aid'
+  },
+  GROUPS: [['basic', 'الأساسيات'], ['bites', 'اللدغات والعضّات']],
+  TOPICS: [
+    {id:'start', g:'basic', ic:'safe', t:'أول ما توصل للمصاب', s:'تقييم سريع بأول دقيقة',
+      call:'إذا ما يرد عليك، أو ما يتنفس طبيعي، أو عنده نزيف قوي.',
+      steps:[['safe','تأكد إن المكان آمن لك وللمصاب: سيارات، نار، كهرب، أو حيوان قريب.'],
+        ['talk','كلّمه بصوت عالي وهزّ كتفه بلطف: «تسمعني؟»'],
+        ['phone','إذا ما رد: اتصل بالإسعاف أو خل أحد يتصل، وحط الجوال على السماعة الخارجية عشان تسمع التعليمات.'],
+        ['breath','ارفع ذقنه وميّل راسه لورا شوي، وشوف صدره وحس بنفَسه 10 ثواني.'],
+        ['cpr','ما يتنفس أو يشهق شهقات متقطعة؟ ابدأ الإنعاش (CPR) فوراً.'],
+        ['side','يتنفس طبيعي؟ حطّه بوضعية الإفاقة (على جنبه) وراقبه لين يوصل الإسعاف.']],
+      src:['ifrc','erc']},
+
+    {id:'cpr', g:'basic', ic:'cpr', t:'الإنعاش القلبي CPR', s:'للكبار، والفرق للأطفال',
+      call:'اتصل فوراً قبل ما تبدأ، واطلب جهاز الصدمات (AED) إذا موجود قريب.',
+      steps:[['hands','حط كعب يدك بنص الصدر (النص السفلي لعظمة القص)، واليد الثانية فوقها وشبّك أصابعك.'],
+        ['push','ذراعينك مستقيمة. اضغط بقوة وبسرعة: عمق 5 إلى 6 سم، 100 إلى 120 ضغطة بالدقيقة، وخل الصدر يرجع كامل بعد كل ضغطة.'],
+        ['breath','إذا متدرّب: 30 ضغطة بعدها نفَسين. إذا مو متدرّب: كمّل ضغطات بس بدون توقف.'],
+        ['aed','أول ما يوصل جهاز AED شغّله واتبع الصوت. لا تلمس المصاب وقت الصدمة.'],
+        ['loop','لا توقف إلا إذا وصل الإسعاف، أو صار يتنفس طبيعي، أو ما تقدر تكمّل. بدّل مع غيرك كل دقيقتين.']],
+      note:'الأطفال: نفس الطريقة بيد وحدة، والعمق ثلث الصدر (حوالي 5 سم). الرضيع: إصبعين بنص الصدر، عمق 4 سم. المتدرّب يبدأ للأطفال بـ5 أنفاس.',
+      dont:['لا توقف الضغطات أكثر من 10 ثواني.','لا تخاف من كسر ضلع، الضغط القوي ينقذ الحياة.'],
+      src:['erc','aha']},
+
+    {id:'choke', g:'basic', ic:'choke', t:'الاختناق (الغصّة)', s:'شي علق بالحلق',
+      call:'إذا فقد الوعي: اتصل وابدأ CPR فوراً.',
+      steps:[['talk','يقدر يكح أو يتكلم؟ شجّعه يكح بقوة ولا تضربه.'],
+        ['back','ما يقدر يتنفس أو يكح: ميّله لقدام واضرب 5 ضربات قوية بين لوحي الكتف بكعب يدك.'],
+        ['fist','ما طلع؟ 5 ضغطات بطن: وقّف وراه، قبضة يدك فوق السرة وتحت القفص الصدري، واسحب بقوة لداخل ولفوق.'],
+        ['loop','كرّر 5 ضربات ظهر و5 ضغطات بطن لين يطلع الشي أو يفقد الوعي.'],
+        ['hosp','بعد ضغطات البطن لازم يشوفه طبيب حتى لو صار زين.']],
+      note:'الرضيع (أقل من سنة): مدّده على ذراعك ووجهه لتحت، 5 ضربات ظهر، بعدها اقلبه و5 ضغطات صدر بإصبعين. لا تسوي ضغطات بطن للرضيع.',
+      src:['erc']},
+
+    {id:'bleed', g:'basic', ic:'drop', t:'النزيف', s:'وقف الدم بالضغط',
+      call:'نزيف قوي ما يوقف، دم يطلع بدفعات، أو المصاب شاحب ومدوّخ.',
+      steps:[['glove','إذا فيه قفازات لبسها.'],
+        ['press','اضغط مباشرة على الجرح بشاش أو قماش نظيف، ضغط قوي ومستمر 10 دقايق على الأقل.'],
+        ['layer','إذا الدم نفذ لا تشيل الشاش، حط فوقه طبقة ثانية وكمّل الضغط.'],
+        ['tq','نزيف خطير بالذراع أو الرجل ما وقف بالضغط: رباط ضاغط (تورنيكيه) 5 إلى 7 سم فوق الجرح، شدّه لين يوقف الدم، واكتب الوقت.'],
+        ['lie','مدّده ودفّه، وارفع رجوله إذا ما فيها إصابة.']],
+      dont:['لا تشيل أي جسم مغروس بالجرح، ثبّته واضغط حواليه.','لا تفك التورنيكيه بنفسك.'],
+      src:['ifrc','mayo']},
+
+    {id:'fract', g:'basic', ic:'bone', t:'الكسور والالتواءات', s:'تجبير وتثبيت',
+      call:'عظم طالع من الجلد، تشوّه واضح، إصابة بالرقبة أو الظهر أو الحوض أو الفخذ، أو الطرف بارد وأزرق.',
+      steps:[['still','خل المصاب ثابت، وثبّت المنطقة المصابة على وضعها مثل ما لقيتها.'],
+        ['splint','جبّرها بشي صلب (خشبة، كرتون، مجلة ملفوفة) يغطي المفصل اللي فوق واللي تحت الكسر، واربطها بدون شد قوي.'],
+        ['cover','كسر مع جرح: غطّ الجرح بشاش نظيف، واضغط حوالين العظم مو فوقه.'],
+        ['cold','كمادة باردة (ثلج ملفوف بقماش) 20 دقيقة تخفف الورم والألم.'],
+        ['check','بعد التجبير تأكد إن الأصابع دافية ولونها طبيعي، وإذا لا رخّي الرباط.'],
+        ['neck','تشك بإصابة الرقبة أو الظهر؟ لا تحرّكه أبداً إلا إذا فيه خطر، وثبّت راسه بيدينك.']],
+      note:'الالتواء (الملخ): راحة، ثلج 20 دقيقة كل 2 إلى 3 ساعات، رباط ضاغط، ورفع الطرف فوق مستوى القلب.',
+      dont:['لا تحاول ترجّع العظم مكانه.','لا تعطيه أكل أو شرب إذا ممكن يحتاج عملية.'],
+      src:['ifrc','mayo']},
+
+    {id:'burn', g:'basic', ic:'fire', t:'الحروق', s:'برّد 20 دقيقة',
+      call:'حرق أكبر من كف المصاب، بالوجه أو اليدين أو القدمين أو المفاصل، حرق كهربائي أو كيميائي، أو حرق عميق لونه أبيض أو أسود.',
+      steps:[['tap','برّد الحرق بماي جاري بارد أو فاتر (مو ثلج) لمدة 20 دقيقة، وكل ما بدأت أسرع أحسن.'],
+        ['ring','شيل الخواتم والساعة والملابس حول الحرق قبل ما يتورم، إلا اللي لاصق بالجلد.'],
+        ['cover','غطّه بنايلون تغليف (سلوفان) أو شاش نظيف ما يلصق.'],
+        ['warm','دفّ باقي الجسم، خصوصاً الأطفال، عشان ما يبردون من الماي.']],
+      dont:['لا ثلج، لا معجون أسنان، لا زبدة، لا زيت.','لا تفقع الفقاعات.'],
+      src:['ifrc','whoBurn']},
+
+    {id:'heat', g:'basic', ic:'sun', t:'ضربة الشمس والإجهاد الحراري', s:'أخطر شي بصيف البر',
+      call:'ضربة الشمس طوارئ: حرارة عالية مع لخبطة بالكلام، أو إغماء، أو تشنج، أو جلد حار.',
+      steps:[['shade','انقله لظل أو مكان مكيّف فوراً.'],
+        ['cool','برّده بأسرع طريقة: الأفضل يتغطّس بماي بارد لين رقبته. وإذا ما تقدر: رش ماي بارد مع هوا، وكمادات ثلج على الرقبة والإبط وأعلى الفخذ.'],
+        ['shirt','فك أو شيل الملابس الضيقة والثقيلة.'],
+        ['cup','إذا واعي ويقدر يبلع: ماي أو مشروب أملاح على دفعات صغيرة.'],
+        ['watch','الإجهاد الحراري (تعرّق شديد، دوخة، صداع، غثيان): ظل وسوائل وراحة، وإذا ما تحسّن خلال 30 دقيقة روح المستشفى.']],
+      dont:['لا تعطيه شرب إذا مو واعي.','لا تعطيه باراسيتامول أو أسبرين لضربة الشمس، ما يفيد.'],
+      src:['ifrc','cdcHeat']},
+
+    {id:'cold', g:'basic', ic:'snow', t:'انخفاض حرارة الجسم', s:'برد ليل البر والشتا',
+      call:'الرجفة وقفت، لخبطة، نعاس شديد، أو تنفس بطيء.',
+      steps:[['tent','دخّله مكان دافي بعيد عن الهوا.'],
+        ['shirt','شيل الملابس المبلولة وبدّلها بناشفة.'],
+        ['warm','لفّه ببطانيات وغطّ راسه، ورقّده على شي عازل مو على الأرض مباشرة.'],
+        ['cup','إذا واعي: مشروب دافي وحالي. لا قهوة ولا كحول.']],
+      dont:['لا تفرك جسمه.','لا تدفّيه بسرعة بماي حار أو دفاية لاصقة.'],
+      src:['ifrc','mayo']},
+
+    {id:'recov', g:'basic', ic:'side', t:'الإغماء ووضعية الإفاقة', s:'فاقد الوعي ويتنفس',
+      call:'إذا ما صحى خلال دقيقة، أو صار عنده ألم صدر أو ضيق نفس أو تشنّج.',
+      steps:[['legs','الإغماء البسيط: مدّده على ظهره وارفع رجوله حوالي 30 سم، وفك الملابس الضيقة.'],
+        ['side','فاقد الوعي ويتنفس طبيعي: اليد القريبة منك بزاوية قايمة، اليد البعيدة تحت خده، اثني ركبته البعيدة، ولفّه ناحيتك على جنبه.'],
+        ['breath','ميّل راسه لورا شوي عشان يبقى مجرى الهوا مفتوح، وخل فمه لتحت عشان يطلع أي ترجيع.'],
+        ['watch','راقب تنفسه باستمرار، وإذا وقف ابدأ CPR.']],
+      src:['erc']},
+
+    {id:'anaph', g:'basic', ic:'pen', t:'الحساسية الشديدة', s:'صدمة الحساسية بعد لسعة أو أكل',
+      call:'فوراً: تورم الوجه أو الشفايف أو الحلق، صعوبة تنفس أو صفير، دوخة أو إغماء.',
+      steps:[['pen','إذا عنده قلم أدرينالين (EpiPen) ساعده يستخدمه فوراً على جانب الفخذ الخارجي، حتى فوق الملابس.'],
+        ['sit','صعوبة تنفس: خله قاعد. دوخة: مدّده وارفع رجوله. لا تخليه يوقف أو يمشي.'],
+        ['clock','ما تحسّن خلال 5 دقايق وعنده قلم ثاني؟ استخدمه.'],
+        ['hosp','حتى لو تحسّن لازم يروح المستشفى، الأعراض ممكن ترجع.']],
+      src:['erc','mayo']},
+
+    {id:'wound', g:'basic', ic:'band', t:'الجروح والكزاز', s:'تنظيف وحماية من التلوث',
+      call:'جرح عميق أو طويل يحتاج غرز، أو ما يوقف دمه، أو بالوجه.',
+      steps:[['tap','اغسل الجرح بماي نظيف جاري 5 دقايق على الأقل وطلّع التراب.'],
+        ['soap','نظّف حواليه بصابون ونشّف، وحط مطهر خفيف إذا موجود.'],
+        ['band','غطّه بلاصق أو شاش نظيف وبدّله كل يوم.'],
+        ['syr','جرح عميق أو وسخ (تراب، صدأ، عضة) وآخر تطعيم كزاز له أكثر من 5 سنين أو ما يدري؟ روح المستشفى لجرعة الكزاز.'],
+        ['temp','راجع الطبيب إذا الاحمرار يزيد، أو طلع صديد، أو صار عنده حرارة.']],
+      src:['cdcTet','ifrc']},
+
+    {id:'snake', g:'bites', ic:'snake', t:'لدغة الأفعى', s:'كل لدغة اعتبرها خطيرة', animals:['cerastes','echis_car','echis_col','walter','naja','seasnake'],
+      call:'اتصل وروح أقرب مستشفى فيه مصل مضاد للسم بأسرع وقت.',
+      steps:[['away','ابعد عن الأفعى مسافة طولها مرتين على الأقل، ولا تحاول تمسكها أو تذبحها. صوّرها من بعيد إذا تقدر.'],
+        ['still','هدّي المصاب وخله ما يتحرك، الحركة تنشر السم.'],
+        ['ring','شيل الخواتم والساعة والحذاء الضيق قبل ما يبدأ التورم.'],
+        ['splint','ثبّت الطرف الملدوغ بجبيرة وخله تقريباً بمستوى القلب.'],
+        ['clock','اكتب وقت اللدغة، وعلّم حدود التورم بقلم كل ربع ساعة.'],
+        ['car','انقله ممدد للمستشفى، لا تخليه يمشي.']],
+      dont:['لا تجرح مكان اللدغة.','لا تمص السم.','لا تربط رباط ضاغط (تورنيكيه).','لا تحط ثلج.','لا تعطيه أعشاب أو أدوية بدون طبيب.'],
+      src:['whoSnake','ifrc']},
+
+    {id:'scorp', g:'bites', ic:'scorp', t:'لسعة العقرب', s:'الأسود والأصفر الأخطر', animals:['androct','leiurus'],
+      call:'الأطفال وكبار السن: روح المستشفى دايماً. وأي أحد عنده تعرّق شديد، ترجيع، رجفة، حركة عيون غريبة، ضيق نفس، أو خفقان.',
+      steps:[['soap','اغسل مكان اللسعة بماي وصابون.'],
+        ['cold','كمادة باردة (ثلج ملفوف بقماش) 10 دقايق، وكررها، تخفف الألم.'],
+        ['still','خل الطرف ثابت وهدّي المصاب.'],
+        ['pill','مسكّن ألم عادي (باراسيتامول) إذا يحتاج.'],
+        ['watch','راقبه 4 إلى 6 ساعات. العقرب الأسود والأصفر خطيرة، والمصل موجود بالمستشفى.']],
+      dont:['لا تجرح ولا تمص ولا تربط.'],
+      src:['whoSnake','mayo']},
+
+    {id:'bees', g:'bites', ic:'bee', t:'النحل والدبابير والنمل', s:'اللسعات والحساسية', animals:['hornet','bee','samsum'],
+      call:'علامات حساسية (تورم الوجه أو الحلق، ضيق نفس، دوخة)، أو لسعات كثيرة (أكثر من 10)، أو لسعة داخل الفم أو الحلق.',
+      steps:[['run','ابعد عن المكان بسرعة، النحل يلحق ويطلب غيره.'],
+        ['card','النحل يخلي الإبرة: شيلها بسرعة بكشط بطرف بطاقة أو ظفر.'],
+        ['soap','اغسل مكان اللسعة بماي وصابون.'],
+        ['cold','كمادة باردة وارفع الطرف.'],
+        ['pill','مضاد هيستامين أو كريم للحكة إذا موجود.'],
+        ['pen','ظهرت علامات حساسية؟ روح لقسم «الحساسية الشديدة» واتصل فوراً.']],
+      src:['mayo','ifrc']},
+
+    {id:'spider', g:'bites', ic:'spider', t:'العناكب والحريش', s:'الأرملة السوداء وأم أربعة وأربعين', animals:['widow','centipede','camelspider'],
+      call:'الأرملة السوداء: تقلصات قوية بعضلات البطن والظهر، تعرّق، أو ارتفاع الضغط. وأي لدغة مع علامات حساسية.',
+      steps:[['soap','اغسل مكان العضة بماي وصابون.'],
+        ['cold','كمادة باردة 10 دقايق وارفع الطرف.'],
+        ['pill','مسكّن ألم عادي إذا يحتاج.'],
+        ['watch','راقب المكان: إذا زاد الاحمرار أو طلع صديد روح الطبيب، وتأكد من تطعيم الكزاز.']],
+      note:'عنكبوت الجمل (أبو شبت) مو سام، بس عضته قوية وممكن تلتهب، نظّفها زين.',
+      src:['mayo']},
+
+    {id:'sea', g:'bites', ic:'wave', t:'لسعات البحر', s:'قنديل البحر وسمكة الحجر واللخمة', animals:['jelly','stonefish','lionfish','stingray','seasnake'],
+      call:'ضيق تنفس، ألم صدر، إغماء، لسعة كبيرة، أو شوكة مغروسة بعمق.',
+      steps:[['wave','طلّعه من الماي فوراً.'],
+        ['bottle','قنديل البحر: رش المكان بالخل 30 ثانية إذا موجود، أو اغسله بماي البحر (مو ماي حلو)، وشيل اللوامس بملقط أو بطرف بطاقة.'],
+        ['hot','الألم بعد قنديل البحر أو شوكة سمكة (الحجر، الأسد، اللخمة): غطّس المكان بماي حار يتحمله (حوالي 45°م) من 30 إلى 90 دقيقة، الحرارة تكسر السم.'],
+        ['hosp','الشوكة المغروسة بعمق لا تشيلها، روح المستشفى. وسمكة الحجر لها مصل خاص.'],
+        ['snake','ثعبان البحر: نفس إسعافات لدغة الأفعى بالضبط.']],
+      dont:['لا تفرك المكان.','لا تغسل قنديل البحر بماي حلو.'],
+      src:['ifrc','mayo']},
+
+    {id:'animal', g:'bites', ic:'dog', t:'عضّة الحيوانات وداء الكلب', s:'كلب، قط، ثعلب، خفاش…', animals:['dog','cat','fox','jackal','wolf','bat','camel'],
+      call:'أي عضة أو خرمشة من حيوان ثديي (كلب، قط، ثعلب، خفاش، ذيب، واوي، بعير): روح المستشفى بنفس اليوم لتطعيم داء الكلب.',
+      steps:[['tap','اغسل الجرح فوراً بماي جاري وصابون لمدة 15 دقيقة. هذي أهم خطوة وتقلل خطر داء الكلب كثير.'],
+        ['soap','بعدها حط مطهر (بوفيدون يود أو كحول) إذا موجود.'],
+        ['press','إذا ينزف اضغط عليه بقطعة نظيفة.'],
+        ['band','غطّه بشاش نظيف.'],
+        ['syr','بالمستشفى: تطعيم داء الكلب (وأحياناً مصل مناعي) وجرعة الكزاز حسب الحاجة.'],
+        ['watch','إذا الحيوان أليف ومعروف، بلّغ عنه عشان ينراقب 10 أيام (للكلب والقط) بدون ما تعرّض نفسك.']],
+      dont:['لا تأجل: داء الكلب إذا ظهرت أعراضه قاتل تقريباً دايماً، والتطعيم بعد العضة يمنعه.'],
+      src:['whoRabies','cdcRab']}
+  ],
+
+  /* دليل الحيوانات: [مفتاح الصورة, الاسم, اسم ثاني, العلمي, الفئة, الخطورة 3/2/1/0, يحتاج, ملاحظة, موضوع الإسعاف] */
+  CATS: [['all','الكل'],['snake','أفاعي'],['scorp','عقارب'],['spider','عناكب'],['insect','حشرات'],['sea','بحرية'],['mam','ثدييات'],['rep','زواحف']],
+  ANIMALS: [
+    ['cerastes','الأفعى القرناء','أم قرين','Cerastes gasperettii','snake',3,'serum','تدفن نفسها بالرمل ويطلع بس راسها، وبعضها فوق عيونها قرون صغيرة. منتشرة بالكويت والجزيرة.','snake'],
+    ['echis_car','أفعى المنشار','أم جنيب','Echis carinatus','snake',3,'serum','تحك حراشفها ببعض وتطلع صوت حفيف قبل ما تلدغ. سمها يسبب نزيف. بالصخور والرمال.','snake'],
+    ['echis_col','أفعى المنشار العربية','الأفعى الملونة','Echis coloratus','snake',3,'serum','بالجبال والوديان الصخرية بالسعودية وعُمان واليمن. سمها يسبب نزيف.','snake'],
+    ['walter','الحية السوداء','الصل الأسود','Walterinnesia','snake',3,'serum','سودا لامعة، تطلع بالليل. سمها عصبي. موجودة بالكويت والعراق والسعودية.','snake'],
+    ['naja','الكوبرا','الصل','Naja (الصورة: الكوبرا المصرية)','snake',3,'serum','ترفع راسها وتفتح رقبتها لما تحس بخطر. الكوبرا العربية بالسعودية وعُمان واليمن. سمها عصبي.','snake'],
+    ['seasnake','ثعبان البحر','','Hydrophis','sea',3,'serum','ذيله مفلطح مثل المجداف. سمه قوي جداً بس نادراً يعض. بمياه الخليج.','sea'],
+    ['androct','العقرب الأسود','أبو ذيل سمين','Androctonus crassicauda','scorp',3,'serum','أكثر عقرب يسبب إصابات بالكويت والخليج، ذيله عريض. خطير خصوصاً على الأطفال.','scorp'],
+    ['leiurus','العقرب الأصفر','صيّاد الموت','Leiurus','scorp',3,'serum','أصفر نحيف وذيله رفيع، من أخطر العقارب بالعالم.','scorp'],
+    ['widow','الأرملة السوداء','','Latrodectus','spider',2,'serum-rare','سودا لامعة وتحت بطنها علامة حمرا. لدغتها تسبب تقلصات عضلات، ونادراً قاتلة.','spider'],
+    ['camelspider','عنكبوت الجمل','أبو شبت','Solifugae','spider',0,'none','شكله مخيف وسريع، بس مو سام. عضته قوية وممكن تلتهب.','spider'],
+    ['centipede','أم أربعة وأربعين','الحريش','Scolopendra','insect',1,'none','عضتها مؤلمة جداً وتورّم، ونادراً تكون خطيرة.','spider'],
+    ['hornet','الدبور الأحمر','الدبور الشرقي','Vespa orientalis','insect',2,'none','لسعته مؤلمة ويقدر يلسع أكثر من مرة. خطير على اللي عنده حساسية.','bees'],
+    ['bee','نحل العسل','','Apis mellifera','insect',1,'none','يخلي الإبرة بالجلد. اللسعات الكثيرة أو الحساسية خطيرة.','bees'],
+    ['samsum','نمل الصمصام','النمل الأسود اللاسع','Brachyponera sennaarensis','insect',2,'none','منتشر بالخليج، لسعته تسبب حساسية شديدة عند بعض الناس.','bees'],
+    ['stonefish','سمكة الحجر','','Synanceia','sea',3,'serum','شكلها مثل الصخرة وتتمخبى بالقاع. أشواك ظهرها من أخطر السموم البحرية. لا تمشي حافي بالصخور.','sea'],
+    ['lionfish','سمكة الأسد','سمكة الديك','Pterois','sea',1,'none','أشواكها سامة ومؤلمة. لا تلمسها.','sea'],
+    ['stingray','اللخمة','الراي اللاسع','Dasyatidae','sea',1,'none','تدفن نفسها بالرمل، وبذيلها شوكة. اسحب رجولك على الرمل وأنت تمشي بالماي.','sea'],
+    ['jelly','قنديل البحر','','Scyphozoa','sea',1,'none','لوامسه تلسع حتى لو كان ميت على الساحل.','sea'],
+    ['dog','الكلاب','الضالة والأليفة','Canis familiaris','mam',2,'rabies','أكثر سبب لداء الكلب بالعالم. أي عضة أو خرمشة تحتاج تطعيم.','animal'],
+    ['cat','القطط','','Felis catus','mam',2,'rabies','العضة والخرمشة تحتاج تقييم لتطعيم داء الكلب.','animal'],
+    ['fox','الثعلب','الحصني','Vulpes vulpes','mam',2,'rabies','من أهم ناقلي داء الكلب بالبر. لا تقرب منه حتى لو شكله أليف.','animal'],
+    ['jackal','ابن آوى','الواوي','Canis aureus','mam',2,'rabies','ينقل داء الكلب.','animal'],
+    ['wolf','الذيب العربي','','Canis lupus arabs','mam',2,'rabies','ينقل داء الكلب.','animal'],
+    ['bat','الخفاش','الوطواط','Chiroptera','mam',2,'rabies','عضته ممكن ما تنشاف. أي تلامس مع خفاش يحتاج تطعيم.','animal'],
+    ['camel','البعير','','Camelus dromedarius','mam',1,'rabies','عضته قوية وتسبب إصابات. نادراً ينقل داء الكلب، والطبيب يقرر التطعيم.','animal'],
+    ['dhab','الضب','','Uromastyx','rep',0,'none','زاحف مو سام وما ينقل داء الكلب. عضته تحتاج تنظيف وكزاز بس.','wound'],
+    ['waral','الورل','','Varanus griseus','rep',0,'none','زاحف ما ينقل داء الكلب. عضته وسخة، نظّفها زين وتأكد من الكزاز.','wound']
+  ],
+  NEED: {serum:'مصل مضاد للسم', 'serum-rare':'مصل نادراً', rabies:'تطعيم داء الكلب', none:'ما يحتاج تطعيم'},
+  DANGER: ['مو سام', 'مؤلم', 'خطير', 'خطير جداً'],
+
+  VAX: [
+    {k:'rabies', t:'تحتاج تطعيم داء الكلب', d:'بعد العضة أو الخرمشة أو لحس جرح مفتوح، روح المستشفى بنفس اليوم:',
+      items:['الكلاب','القطط','الثعالب','الذياب','ابن آوى (الواوي)','الخفافيش (حتى لو العضة صغيرة أو ما تنشاف)','القرود','النمس','البعارين والمواشي (الطبيب يقرر)','أي حيوان ثديي بري']},
+    {k:'serum', t:'تحتاج مصل مضاد للسم (مو تطعيم)', d:'المصل يعطيه المستشفى بس، وكل ما أسرع أحسن:',
+      items:['الأفاعي السامة (القرناء، المنشار، الحية السوداء، الكوبرا)','ثعابين البحر','العقرب الأسود والعقرب الأصفر','سمكة الحجر','الأرملة السوداء (بالحالات الشديدة)']},
+    {k:'none', t:'ما تحتاج تطعيم داء الكلب', d:'نظّف الجرح زين وتأكد من الكزاز، وروح المستشفى إذا فيه حساسية أو أعراض شديدة:',
+      items:['النحل والدبابير والنمل','العناكب وعنكبوت الجمل','أم أربعة وأربعين','العقارب والأفاعي (تحتاج مصل بس، مو تطعيم)','الضب والورل والسحالي','الطيور','الأسماك وقنديل البحر','الفيران والجرابيع والأرانب (نادراً جداً، الطبيب يقرر)']},
+    {k:'tet', t:'الكزاز لأي جرح', d:'أي عضة أو جرح عميق أو وسخ من أي حيوان: تأكد إن تطعيم الكزاز محدّث. الجرعة المنشطة كل 10 سنين، ولو الجرح وسخ وآخر جرعة أكثر من 5 سنين تحتاج جرعة جديدة.', items:[]}
+  ]
+};
+
+/* ===== SOS › الإسعافات الأولية: مواضيع مصوّرة + دليل الحيوانات السامة بالصور + التطعيم والمصل ===== */
+(function(){
+  const A = window.AID, pane = document.querySelector('#sosRoot .pane[data-p="aid"]'); if(!A || !pane) return;
+  const CR = {"cerastes": {"a": "Zuhair Amr", "l": "CC BY 3.0"}, "echis_car": {"a": "Shantanu Kuveskar", "l": "CC BY-SA 4.0"}, "echis_col": {"a": "דוד דוד", "l": "CC BY-SA 3.0"}, "walter": {"a": "Kimo1211", "l": "CC BY 4.0"}, "androct": {"a": "Per-Anders Olsson", "l": "CC BY-SA 3.0"}, "leiurus": {"a": "Ester Inbar (user:ST or he:user:ST). More of my wo", "l": "Attribution"}, "widow": {"a": "Ken-ichi Ueda", "l": "CC BY 4.0"}, "camelspider": {"a": "NathanScientific", "l": "CC0"}, "hornet": {"a": "Charles J. Sharp", "l": "CC BY-SA 4.0"}, "bee": {"a": "Andreas Trepte", "l": "CC BY-SA 2.5"}, "samsum": {"a": "Michele Esposito", "l": "CC BY 4.0"}, "stonefish": {"a": "Karelj", "l": "CC BY-SA 3.0"}, "stingray": {"a": "User:Steven Walling", "l": "CC BY-SA 3.0"}, "jelly": {"a": "Dan90266", "l": "CC BY-SA 2.0"}, "lionfish": {"a": "Paolo Gamba from Paris, France", "l": "CC BY 2.0"}, "fox": {"a": "ClaudiaTen", "l": "CC BY-SA 4.0"}, "jackal": {"a": "Giles Laurent", "l": "CC BY-SA 4.0"}, "wolf": {"a": "Ahmad Qarmish12", "l": "CC BY-SA 4.0"}, "bat": {"a": "Lietuvos zoologijos sodas", "l": "CC BY-SA 4.0"}, "dog": {"a": "Savrose", "l": "CC BY-SA 3.0"}, "cat": {"a": "Karin Langner-Bahmann, upload von Martin Bahmann", "l": "CC BY-SA 3.0"}, "camel": {"a": "Florian Prischl", "l": "CC BY-SA 3.0"}, "dhab": {"a": "איתן פרמן", "l": "CC BY-SA 3.0"}, "waral": {"a": "Marius Burger", "l": "CC0"}, "naja": {"a": "safaritravelplus", "l": "CC0"}, "seasnake": {"a": "Aloaiza", "l": "CC BY 3.0"}, "centipede": {"a": "ערן פינקל", "l": "CC BY-SA 3.0"}};
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  /* أيقونات الخطوات (خط 24×24) */
+  const P = {
+    safe:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+    talk:'<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    phone:'<path d="M6 3h4l1.5 4.5-2.5 1.5a11 11 0 0 0 6 6l1.5-2.5L21 14v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>',
+    breath:'<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 13h15a3 3 0 1 1-3 3"/><path d="M3 17h7"/>',
+    cpr:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M7 12h3l1.5-3 2 5 1.5-2h2"/>',
+    side:'<circle cx="18" cy="8" r="2"/><path d="M3 18h18"/><path d="M15 10c-3 0-6 1-8 3l-2 5"/><path d="M15 10l-1 4 3 4"/><path d="M10 12.5l3 1.5"/>',
+    hands:'<path d="M7 14V7a1.5 1.5 0 0 1 3 0v5"/><path d="M10 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M13 11V6.5a1.5 1.5 0 0 1 3 0V13"/><path d="M16 12a1.5 1.5 0 0 1 3 0v2a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4a1.5 1.5 0 0 1 2.5-1.6L7 14"/>',
+    push:'<path d="M12 3v11"/><path d="M8 10l4 4 4-4"/><path d="M4 18c2.5 2 13.5 2 16 0"/><path d="M4 21h16"/>',
+    aed:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M13 8l-3 5h4l-3 5"/>',
+    loop:'<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/>',
+    back:'<circle cx="9" cy="5" r="2"/><path d="M9 7v7l-3 7M9 14l3 7"/><path d="M9 9l-4 3"/><path d="M13 9h4l3-2"/><path d="M15 6l2 3"/>',
+    fist:'<path d="M7 9h9a3 3 0 0 1 3 3v2a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-3a2 2 0 0 1 2-2z"/><path d="M10 9V7a1.5 1.5 0 0 1 3 0v2M13 9V7.5a1.5 1.5 0 0 1 3 0V9"/><path d="M5 13h5"/>',
+    hosp:'<path d="M4 21V8l8-5 8 5v13z"/><path d="M12 9v6M9 12h6"/><path d="M10 21v-3h4v3"/>',
+    drop:'<path d="M12 3c3 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 3-6.5 6-11z"/>',
+    glove:'<path d="M7 21v-7l-2.5-3a1.5 1.5 0 0 1 2.3-1.9L8 10V5a1.5 1.5 0 0 1 3 0v5V3.5a1.5 1.5 0 0 1 3 0V10V5a1.5 1.5 0 0 1 3 0v8a8 8 0 0 1-1 4v4z"/>',
+    press:'<rect x="4" y="15" width="16" height="5" rx="1.5"/><path d="M12 13V4"/><path d="M8 9l4 4 4-4"/>',
+    layer:'<path d="M12 4l9 4.5-9 4.5-9-4.5z"/><path d="M3 13l9 4.5 9-4.5"/><path d="M3 17l9 4.5 9-4.5"/>',
+    tq:'<rect x="7" y="3" width="10" height="18" rx="4"/><path d="M5 9h14v3H5z"/><path d="M19 10.5h2"/>',
+    lie:'<circle cx="5" cy="13" r="2"/><path d="M7 14h9l4-4"/><path d="M3 18h18"/>',
+    bone:'<path d="M8 6a2.5 2.5 0 1 0-3 3.5L14.5 19a2.5 2.5 0 1 0 3.5-3L9.5 6.5"/><path d="M8.5 5.5a2.5 2.5 0 1 1 3-1.5M18.5 15.5a2.5 2.5 0 1 1 1.5 3"/>',
+    still:'<circle cx="12" cy="5" r="2"/><path d="M12 7v7M9 21l3-7 3 7M7 10h10"/><path d="M3 4l2 2M21 4l-2 2"/>',
+    splint:'<path d="M6 3v18M18 3v18"/><path d="M9 7v10M15 7v10"/><path d="M5 7h14M5 17h14"/>',
+    cover:'<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-30 12 12)"/><path d="M10 11.5l.01 0M13 10l.01 0M11.5 13.5l.01 0M14.5 12l.01 0"/>',
+    band:'<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-30 12 12)"/><rect x="9" y="9.5" width="6" height="5" rx="1" transform="rotate(-30 12 12)"/>',
+    cold:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+    snow:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+    check:'<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6"/><path d="M11 11V9.5a1.5 1.5 0 0 1 3 0V12M14 11.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a5 5 0 0 1-4.3-2.5L4 15a1.5 1.5 0 0 1 2.5-1.5L8 15"/>',
+    neck:'<circle cx="12" cy="7" r="4"/><path d="M9 11v3h6v-3"/><path d="M6 21v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3"/><path d="M4 7h3M17 7h3"/>',
+    fire:'<path d="M12 3c.5 3 4 4.5 4 9a4 4 0 0 1-8 0c0-2 1-3 1-3 .3 1.5 1.3 2 1.3 2C10 8 12 6 12 3z"/><path d="M6 15a6 6 0 0 0 12 0"/>',
+    tap:'<path d="M4 7h9a3 3 0 0 1 3 3v1"/><path d="M4 5v4"/><path d="M8 7V4h3"/><path d="M16 14c1 1.5 2 2.7 2 3.8a2 2 0 0 1-4 0c0-1.1 1-2.3 2-3.8z"/>',
+    ring:'<circle cx="12" cy="14" r="6"/><path d="M9.5 8.5L12 4l2.5 4.5"/>',
+    warm:'<path d="M4 8c3-2 13-2 16 0v10c-3 2-13 2-16 0z"/><path d="M4 12c3 2 13 2 16 0"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    shade:'<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v7a2 2 0 0 1-4 0"/>',
+    cool:'<path d="M12 3c2.5 3.7 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2.5-5.3 5-9z"/><path d="M3 20c2-1.3 4-1.3 6 0s4 1.3 6 0 4-1.3 6 0"/>',
+    shirt:'<path d="M8 3l-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>',
+    cup:'<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M9 3v2M12 3v2"/>',
+    watch:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    tent:'<path d="M2.5 20 12 4l9.5 16z"/><path d="M12 4v16"/><path d="M9 20l3-5 3 5"/>',
+    legs:'<circle cx="4" cy="16" r="2"/><path d="M6 17h7l6-6"/><path d="M13 17l4-5"/><path d="M3 20h18"/>',
+    pen:'<rect x="9" y="2" width="6" height="14" rx="2"/><path d="M12 16v4"/><path d="M10 20h4"/><path d="M9 7h6"/>',
+    sit:'<circle cx="10" cy="4.5" r="2"/><path d="M10 7v6h6l2 7"/><path d="M10 10l4 1"/><path d="M6 20h4l-1-7"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    soap:'<rect x="4" y="9" width="16" height="10" rx="4"/><circle cx="8" cy="5" r="1.5"/><circle cx="13" cy="4" r="1"/><circle cx="17" cy="6" r="1.2"/>',
+    syr:'<path d="M18 2l4 4M20 4l-3 3"/><path d="M17 7L8 16l-3 1 1-3 9-9z"/><path d="M11 10l3 3M5 17l-3 3"/>',
+    temp:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+    snake:'<path d="M5 20h9a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/><path d="M16 6l3 2-3 2"/><circle cx="17.5" cy="7.6" r=".2" fill="currentColor"/>',
+    away:'<circle cx="7" cy="5" r="2"/><path d="M7 7l-1 6 3 3v5M6 13l-3 3"/><path d="M8 9l3 2"/><path d="M15 12h7M19 9l3 3-3 3"/>',
+    car:'<path d="M3 16l1.5-5a2 2 0 0 1 2-1.5h9l3 3.5H21v3H3z"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/><path d="M10 6h4M12 4v4"/>',
+    scorp:'<ellipse cx="12" cy="15" rx="3" ry="4.5"/><path d="M12 10.5V8a4 4 0 0 1 4-4h1l-1 3"/><path d="M9.5 13l-4-1.5M9.5 16l-4 .5M14.5 13l4-1.5M14.5 16l4 .5"/><path d="M10 19.5l-3 2M14 19.5l3 2"/>',
+    pill:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M10.2 9.6l3.8 5.6"/>',
+    bee:'<ellipse cx="12" cy="14" rx="4" ry="5.5"/><path d="M8.3 12h7.4M8.3 15.5h7.4"/><path d="M8.5 9.5C5 6 2.5 8 4 10.5S9 11 9 11M15.5 9.5C19 6 21.5 8 20 10.5S15 11 15 11"/><path d="M12 19.5v2"/>',
+    run:'<circle cx="14" cy="4" r="2"/><path d="M12 7l-3 5 4 3-2 6"/><path d="M12 7l4 4 3-1"/><path d="M9 12l-4 1"/>',
+    card:'<rect x="3" y="6" width="14" height="10" rx="2" transform="rotate(-20 10 11)"/><path d="M15 17l5 2"/><path d="M18 20l.5-3"/>',
+    spider:'<circle cx="12" cy="10" r="2.5"/><ellipse cx="12" cy="16" rx="3" ry="3.5"/><path d="M9.5 9l-3-3-3 1M14.5 9l3-3 3 1M9 13l-4-1-2 2M15 13l4-1 2 2M9.5 17l-3 1-1 3M14.5 17l3 1 1 3"/>',
+    wave:'<path d="M2 8c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M2 13c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M2 18c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>',
+    bottle:'<path d="M10 2h4v4l2 3v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9l2-3z"/><path d="M8 13h8"/>',
+    hot:'<path d="M3 12h18l-2 8H5z"/><path d="M8 3c-1 1.5 1 2.5 0 4M12 3c-1 1.5 1 2.5 0 4M16 3c-1 1.5 1 2.5 0 4"/>',
+    dog:'<path d="M5 9l-1-5 4 2h8l4-2-1 5"/><path d="M5 9v4a7 7 0 0 0 14 0V9"/><circle cx="9.5" cy="11" r=".6" fill="currentColor"/><circle cx="14.5" cy="11" r=".6" fill="currentColor"/><path d="M11 15h2l-1 1.2z"/>',
+    choke:'<circle cx="12" cy="8" r="5"/><path d="M8 21v-3a4 4 0 0 1 8 0v3"/><path d="M10 13.5l4 0"/><path d="M5 12l2 1M19 12l-2 1"/>',
+    x:'<path d="M6 6l12 12M18 6L6 18"/>', vax:'<path d="M18 2l4 4M20 4l-3 3"/><path d="M17 7L8 16l-3 1 1-3 9-9z"/><path d="M11 10l3 3M5 17l-3 3"/>',
+    book:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a2 2 0 0 0-2 2"/><path d="M20 4v14h-6"/>',
+    paw:'<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6" r="1.8"/><circle cx="15.5" cy="7" r="1.8"/><circle cx="18" cy="11" r="1.6"/><path d="M8 17a4 4 0 0 1 7-4c1.3 1.6 3 2.5 2.4 4.6-.6 2-3 1.6-4.7 1.4-1.6-.2-3.4.6-4.5-.6"/>',
+    left:'<path d="M9 6l6 6-6 6"/>'
+  };
+  const ic = k => '<svg viewBox="0 0 24 24" class="ai">' + (P[k] || P.safe) + '</svg>';
+  const num = () => { const r = document.getElementById('sosRoot'); return (r && r.dataset.num) || '112'; };
+  const callBtn = () => `<a class="ad-call" href="tel:${num().replace(/\D/g, '')}">${ic('phone')}<span>اتصل بالإسعاف</span><b>${esc(num())}</b></a>`;
+  const animal = k => A.ANIMALS.find(a => a[0] === k);
+  const credit = k => { const c = CR[k]; return c ? `<small class="ad-cr">صورة: ${esc(c.a)} · ${esc(c.l)} · ويكيميديا</small>` : ''; };
+
+  /* ---------- الصفحة الرئيسية للإسعافات ---------- */
+  function home(){
+    const tile = t => `<button class="ad-tile" data-t="${t.id}"><span class="ad-ic">${ic(t.ic)}</span><b>${esc(t.t)}</b><small>${esc(t.s)}</small></button>`;
+    pane.innerHTML = `${callBtn()}
+      ${A.GROUPS.map(([g, n]) => `<div class="sv-t">${n}</div><div class="ad-grid">${A.TOPICS.filter(t => t.g === g).map(tile).join('')}</div>`).join('')}
+      <div class="sv-t">الدلائل</div>
+      <div class="ad-grid">
+        <button class="ad-tile wide" data-v="gal"><span class="ad-ic">${ic('paw')}</span><b>دليل الحيوانات والحشرات السامة</b><small>صور حقيقية مع الأسماء والخطورة</small></button>
+        <button class="ad-tile" data-v="vax"><span class="ad-ic">${ic('vax')}</span><b>التطعيم والمصل</b><small>منو يحتاج ومنو لا</small></button>
+        <button class="ad-tile" data-v="src"><span class="ad-ic">${ic('book')}</span><b>المصادر</b><small>المراجع وحقوق الصور</small></button>
+      </div>
+      <p class="emg-note">هذا الدليل للتوعية من مصادر طبية معتمدة، وما يغني عن دورة إسعافات أولية أو رأي الطبيب. بالطوارئ اتصل بالإسعاف أول شي.</p>`;
+  }
+  const backBar = t => `<div class="ad-bar"><button class="ad-back" data-home>${ic('left')}<span>رجوع</span></button><b>${esc(t)}</b></div>`;
+
+  /* ---------- صفحة موضوع ---------- */
+  function topic(id){
+    const t = A.TOPICS.find(x => x.id === id); if(!t) return home();
+    const an = (t.animals || []).map(animal).filter(Boolean);
+    pane.innerHTML = `${backBar(t.t)}
+      <div class="ad-hero"><span class="ad-ic big">${ic(t.ic)}</span><div><h3>${esc(t.t)}</h3><small>${esc(t.s)}</small></div></div>
+      ${t.call ? `<div class="ad-when"><b>متى تتصل بالإسعاف؟</b><p>${esc(t.call)}</p>${callBtn()}</div>` : ''}
+      <div class="sv-t">الخطوات</div>
+      <ol class="ad-steps">${t.steps.map(([k, s], i) => `<li><span class="ad-n">${i + 1}</span><span class="ad-si">${ic(k)}</span><p>${esc(s)}</p></li>`).join('')}</ol>
+      ${t.note ? `<div class="ad-note">${esc(t.note)}</div>` : ''}
+      ${t.dont ? `<div class="sv-t">لا تسوي</div><ul class="ad-dont">${t.dont.map(d => `<li><span>${ic('x')}</span><p>${esc(d)}</p></li>`).join('')}</ul>` : ''}
+      ${an.length ? `<div class="sv-t">تعرّف عليها</div><div class="ad-strip">${an.map(a => `<button class="ad-mini" data-a="${a[0]}"><img src="aid/${a[0]}.jpg" alt="" loading="lazy"><span>${esc(a[1])}</span></button>`).join('')}</div>` : ''}
+      <p class="ad-src">المصدر: ${t.src.map(k => esc(A.SRC[k])).join(' · ')}</p>`;
+    pane.scrollIntoView({block:'start', behavior:'smooth'});
+  }
+
+  /* ---------- دليل الحيوانات ---------- */
+  let cat = 'all';
+  function card(a){
+    const [k, n, n2, lat, , dg, need, note, tp] = a;
+    return `<div class="ad-an" id="an-${k}"><div class="ad-ph"><img src="aid/${k}.jpg" alt="${esc(n)}" loading="lazy"><span class="ad-dg d${dg}">${A.DANGER[dg]}</span></div>
+      <div class="ad-ab"><b>${esc(n)}</b>${n2 ? `<span class="ad-n2">${esc(n2)}</span>` : ''}<i>${esc(lat)}</i>
+      <span class="ad-need ${need}">${A.NEED[need]}</span><p>${esc(note)}</p>
+      <button class="ad-go" data-t="${tp}">الإسعاف ${ic('left')}</button>${credit(k)}</div></div>`;
+  }
+  function gallery(focus){
+    pane.innerHTML = `${backBar('الحيوانات والحشرات السامة')}
+      <div class="ad-cats">${A.CATS.map(([k, n]) => `<button data-c="${k}" class="${k === cat ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="ad-list">${A.ANIMALS.filter(a => cat === 'all' || a[4] === cat).map(card).join('')}</div>`;
+    if(focus){ const el = document.getElementById('an-' + focus); if(el) setTimeout(() => el.scrollIntoView({block:'center'}), 60); }
+    else pane.scrollIntoView({block:'start'});
+  }
+
+  /* ---------- التطعيم والمصل ---------- */
+  function vax(){
+    pane.innerHTML = `${backBar('التطعيم والمصل')}
+      ${A.VAX.map(v => `<div class="ad-vx ${v.k}"><b>${esc(v.t)}</b><p>${esc(v.d)}</p>${v.items.length ? `<ul>${v.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}</div>`).join('')}
+      <p class="ad-src">المصدر: ${esc(A.SRC.whoRabies)} · ${esc(A.SRC.cdcRab)} · ${esc(A.SRC.cdcTet)}</p>`;
+    pane.scrollIntoView({block:'start'});
+  }
+  function sources(){
+    pane.innerHTML = `${backBar('المصادر')}
+      <div class="sv-t">المراجع الطبية</div><ul class="ad-ref">${Object.values(A.SRC).map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+      <div class="sv-t">حقوق الصور (ويكيميديا كومنز)</div><ul class="ad-ref">${A.ANIMALS.map(a => CR[a[0]] ? `<li>${esc(a[1])}: ${esc(CR[a[0]].a)} · ${esc(CR[a[0]].l)}</li>` : '').join('')}</ul>
+      <p class="emg-note">الأيقونات بالخطوات مرسومة للتوضيح. الصور تحت رخص المشاع الإبداعي ومحفوظة داخل التطبيق عشان تشتغل بدون نت.</p>`;
+    pane.scrollIntoView({block:'start'});
+  }
+
+  pane.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b || !pane.contains(b)) return;
+    if(b.dataset.home != null) return home();
+    if(b.dataset.t) return topic(b.dataset.t);
+    if(b.dataset.c){ cat = b.dataset.c; return gallery(); }
+    if(b.dataset.a){ cat = 'all'; return gallery(b.dataset.a); }
+    if(b.dataset.v === 'gal') return gallery();
+    if(b.dataset.v === 'vax') return vax();
+    if(b.dataset.v === 'src') return sources();
+  });
+  home();
+  window.aidHome = home;
 })();
 
 /* ===== كشوتي: الرحلة الجاية + الماجلة + القطية + خطة الرحلة، وداخله إحداثياتي ومخزني =====
@@ -9248,9 +9609,9 @@ render();
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796495827', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796496917', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
-    ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg'].map(f => './kashta/' + f), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
+    ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg'].map(f => './kashta/' + f), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
     'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap']);
   const STATIC = ['cdn.jsdelivr.net', 'staticimgly.com', 'cdnjs.cloudflare.com', 'fonts.gstatic.com'];
