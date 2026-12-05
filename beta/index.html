@@ -2376,20 +2376,20 @@ body:has(#tab-radar.active){overflow:hidden;}
 /* النوافذ */
 .kt-sh{position:fixed; inset:0; z-index:2500; background:rgba(0,0,0,.55); display:flex; align-items:flex-end; justify-content:center; opacity:0; transition:opacity .25s; font-family:'Readex Pro',sans-serif;}
 .kt-sh.on{opacity:1;}
-.kt-sh-b{width:100%; max-width:560px; max-height:88vh; display:flex; flex-direction:column; background:#10131C; color:var(--text); border:1px solid var(--border); border-bottom:0; border-radius:22px 22px 0 0; transform:translateY(30px); transition:transform .28s cubic-bezier(.2,.8,.2,1); padding-bottom:env(safe-area-inset-bottom);}
+.kt-sh-b{width:100%; max-width:560px; max-height:88vh; display:flex; flex-direction:column; background:var(--sbg,#10131C); color:var(--text); font-family:var(--sbf,'Readex Pro'),sans-serif; border:1px solid var(--border); border-bottom:0; border-radius:22px 22px 0 0; transform:translateY(30px); transition:transform .28s cubic-bezier(.2,.8,.2,1); padding-bottom:env(safe-area-inset-bottom);}
 .kt-sh.on .kt-sh-b{transform:none;}
 .kt-sh-h{display:flex; align-items:center; justify-content:space-between; padding:16px 18px 10px;}
-.kt-sh-h b{font:700 20px 'Reem Kufi',sans-serif;}
+.kt-sh-h b{font:700 21px var(--shf,'Reem Kufi'),sans-serif;}
 .kt-x{width:34px; height:34px; border-radius:50%; border:1px solid var(--border); background:var(--card2); color:var(--text); font-size:14px; cursor:pointer;}
 .kt-sh-c{overflow-y:auto; padding:4px 18px 22px; display:flex; flex-direction:column; gap:10px;}
 .kt-sh-c label{display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--muted); flex:1; min-width:0;}
 .kt-2{display:flex; gap:10px;}
-.kt-in{width:100%; min-width:0; background:var(--card2); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:11px 12px; font:400 15px 'Readex Pro',sans-serif; -webkit-appearance:none; appearance:none;}
+.kt-in{width:100%; min-width:0; background:var(--card2); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:11px 12px; font:400 15px var(--sbf,'Readex Pro'),sans-serif; -webkit-appearance:none; appearance:none;}
 .kt-in:focus{outline:none; border-color:var(--accent);}
 .kt-in.sm{flex:0 0 32%;} .kt-in.xs{width:78px; flex:none; padding:7px 8px; font-size:14px; text-align:center;}
-.kt-btn{border:0; border-radius:12px; padding:12px 16px; background:var(--accent); color:#1A1206; font:600 15px 'Readex Pro',sans-serif; cursor:pointer;}
+.kt-btn{border:0; border-radius:12px; padding:12px 16px; background:var(--accent); color:var(--act,#1A1206); font:600 15px var(--sbf,'Readex Pro'),sans-serif; cursor:pointer;}
 .kt-btn.ghost{background:none; color:var(--bad); border:1px solid var(--border); font-weight:500; font-size:13px;}
-.kt-add{display:flex; gap:8px; align-items:center; position:sticky; bottom:-22px; background:#10131C; padding:8px 0 4px;}
+.kt-add{display:flex; gap:8px; align-items:center; position:sticky; bottom:-22px; background:var(--sbg,#10131C); padding:8px 0 4px;}
 .kt-add .kt-btn{flex:none; width:46px; padding:11px 0; font-size:20px; line-height:1;}
 .kt-row{display:flex; align-items:center; gap:10px; padding:11px 2px; border-bottom:1px solid var(--border); font-size:14.5px;}
 .kt-row .kt-t{flex:1; min-width:0;}
@@ -2420,6 +2420,8 @@ body:has(#tab-radar.active){overflow:hidden;}
 .ck-chip{flex:none; display:flex; align-items:center; gap:6px; height:36px; padding:0 13px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--text); font:500 13.5px 'Readex Pro',sans-serif; cursor:pointer;}
 .ck-chip small{font-size:11px; color:var(--muted);}
 .ck-chip.on{border-color:var(--accent); background:color-mix(in srgb,var(--accent) 14%,var(--card));}
+.kt-sh .ck-w,.kt-sh .ck-w *{font-family:inherit;}
+.kt-sh .ck-card{background:var(--card);}
 .ck-chip.on small{color:var(--accent2);}
 .ck-chip.add{color:var(--accent2); border-style:dashed;}
 .ck-card{background:var(--card); border:1px solid var(--border); border-radius:18px; padding:16px;}
@@ -2429,20 +2431,32 @@ body:has(#tab-radar.active){overflow:hidden;}
 .ck-bar i{display:block; height:100%; background:var(--good); border-radius:6px; transition:width .35s;}
 .ck-row{display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--border);}
 .ck-box{flex:none; width:26px; height:26px; border-radius:8px; border:1.6px solid var(--muted); background:none; display:grid; place-items:center; padding:0; cursor:pointer;}
-.ck-box svg{width:17px; height:17px; fill:none; stroke:#15161b; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round;}
+.ck-box svg{width:17px; height:17px; fill:none; stroke:var(--act,#15161b); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round;}
 .ck-row.ok .ck-box{background:var(--good); border-color:var(--good);}
 .ck-t{flex:1; font-size:14.5px; cursor:pointer;}
 .ck-row.ok .ck-t{color:var(--muted); text-decoration:line-through; text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent);}
 .ck-del{flex:none; width:30px; height:30px; border:0; background:none; color:var(--muted); font-size:13px; border-radius:8px; cursor:pointer;}
 .ck-add{display:flex; gap:8px; margin-top:12px;}
 .ck-add input{flex:1; min-width:0; height:42px; padding:0 12px; border-radius:12px; border:1px solid var(--border); background:var(--card2); color:var(--text); font:15px 'Readex Pro',sans-serif;}
-.ck-add button{width:46px; height:42px; border-radius:12px; border:0; background:var(--accent); color:#15161b; font:600 22px 'Readex Pro',sans-serif; cursor:pointer;}
+.ck-add button{width:46px; height:42px; border-radius:12px; border:0; background:var(--accent); color:var(--act,#15161b); font:600 22px 'Readex Pro',sans-serif; cursor:pointer;}
 .ck-act{display:flex; flex-wrap:wrap; gap:6px; margin-top:14px;}
 .ck-act button{flex:1; min-width:96px; height:36px; border-radius:10px; border:1px solid var(--border); background:none; color:var(--text); font:500 12.5px 'Readex Pro',sans-serif; cursor:pointer;}
 .ck-act button:disabled{opacity:.4;}
 .ck-act button.bad{color:var(--bad);}
 .ck-empty{color:var(--muted); font-size:13.5px; text-align:center; padding:14px 0; margin:0;}
 .ck-note{color:var(--muted); font-size:12px; text-align:center; margin:12px 0 0;}
+
+/* خط سير الرحلة */
+.kt-lb{display:flex; flex-direction:column; gap:1px; font-size:12px; color:var(--muted); margin-top:4px;}
+.kt-lb small{font-size:11px; opacity:.8;}
+.kt-route{display:flex; flex-direction:column; gap:6px;}
+.kt-rs{display:flex; align-items:center; gap:6px;}
+.kt-rs .kt-in{flex:1; padding:9px 10px;}
+.kt-mv{width:30px; height:34px; flex:none; border:1px solid var(--border); background:var(--card2); color:var(--text); border-radius:9px; font-size:14px; cursor:pointer; padding:0;}
+.kt-mv:disabled{opacity:.3;}
+.kt-btn.ghost2{background:none; color:var(--accent); border:1.5px dashed var(--border); font-weight:500; font-size:13.5px; padding:10px;}
+#tab-kashta .kt-rt{font-size:12.5px; opacity:.85; margin-top:4px; line-height:1.7;}
+#tab-kashta .kt-rt i{font-style:normal; opacity:.6; margin:0 5px;}
 
 </style>
 </head>
@@ -8780,7 +8794,7 @@ render();
 (function(){
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'];
-  const VER = '1796503155';
+  const VER = '1796503512';
   const FONTS = [['','خط التصميم'],["'Readex Pro'",'Readex Pro'],["'IBM Plex Sans Arabic'",'IBM Plex'],["'Tajawal'",'تجوّل'],["'Cairo'",'القاهرة'],["'Almarai'",'المراعي'],["'Changa'",'Changa'],["'Noto Kufi Arabic'",'نوتو كوفي'],["'Reem Kufi'",'ريم كوفي'],["'El Messiri'",'المسيري'],["'Amiri'",'أميري'],["'Noto Naskh Arabic'",'نوتو نسخ'],["'Lalezar'",'لاله زار'],["'Marhey'",'مرحي']];
   const get = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } };
   const put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
@@ -9899,17 +9913,19 @@ window.AID = {
   function hero(){
     const t = D.trip, st = tripState();
     if(!t) return `<div class="hero" data-act="trip"><div class="cd"><b>+</b><small>أضف</small></div>
-      <div class="l nm">الكشتة الجاية</div><div class="d st">ما فيه رحلة مسجلة للحين</div><div class="p">سجّل رحلتك</div>
+      <div class="l nm">الرحلة</div><div class="d st">ما فيه رحلة مسجلة للحين</div><div class="p">سجّل رحلتك</div>
       <div class="meta"><span>اضغط هني وعبّ اسم الرحلة والتاريخ والوجهة</span></div></div>`;
     let cd = '<b>—</b><small>&nbsp;</small>';
     if(st){ cd = st.on ? '<b>●</b><small>بالرحلة</small>' : st.over ? '<b>✓</b><small>خلصت</small>' : st.days === 0 ? '<b>0</b><small>اليوم</small>' : `<b>${st.days}</b><small>${st.days === 1 ? 'يوم' : st.days === 2 ? 'يومين' : 'أيام'}</small>`; }
     const n = parseInt(t.nights) || 0;
     const date = st ? 'تبدأ ' + fmtDay(st.s) + (n ? ' · ' + nightsTxt(n) : '') : 'حدد تاريخ البداية';
-    const meta = [t.people ? `<span><b>${esc(t.people)}</b> أشخاص</span>` : '', t.cars ? `<span><b>${esc(t.cars)}</b> ${+t.cars === 1 ? 'سيارة' : 'سيارات'}</span>` : '', t.dinner ? `<span>العشا <b>${esc(t.dinner)}</b></span>` : ''].join('');
+    const meta = [t.people ? `<span><b>${esc(t.people)}</b> أشخاص</span>` : '', t.cars ? `<span><b>${esc(t.cars)}</b> ${+t.cars === 1 ? 'سيارة' : 'سيارات'}</span>` : ''].join('');
+    const rt = (t.route || []).filter(Boolean);
     return `<div class="hero" data-act="trip"><div class="cd">${cd}</div>
-      <div class="l nm">${esc(t.name || 'الكشتة الجاية')}</div>
+      <div class="l nm">${esc(t.name || 'الرحلة')}</div>
       <div class="d st">${date}</div>
       <div class="p">${esc(t.dest || 'الوجهة؟')}</div>
+      ${rt.length ? `<div class="kt-rt">${rt.map(esc).join('<i>←</i>')}${t.dest ? '<i>←</i>' + esc(t.dest) : ''}</div>` : ''}
       ${meta ? `<div class="meta">${meta}</div>` : ''}</div>`;
   }
   function tiles(){
@@ -9919,7 +9935,7 @@ window.AID = {
     const mDone = D.majla.filter(x => x.done).length, mAll = D.majla.length;
     const qT = D.qatta.reduce((a, p) => a + num(p.paid), 0);
     const plan = D.plan.slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-    const go = (D.trip && D.trip.go) || (plan[0] && plan[0].time);
+    const go = plan[0] && plan[0].time;
     const cl = C.lists[C.cur] || C.lists[0], cD = cl ? cl.items.filter(x => x.d).length : 0, cA = cl ? cl.items.length : 0;
     const bar = (d, a) => a ? `<div class="bar"><i style="width:${Math.round(d / a * 100)}%"></i></div>` : '';
     return `
@@ -9959,10 +9975,38 @@ window.AID = {
     root.innerHTML = (n === 22 ? '<i class="sd l"></i><i class="sd r"></i>' : '') + `<div class="k">${body}${pick}</div>`;
   }
 
-  /* ---------- النوافذ (sheet) ---------- */
+  /* ---------- النوافذ (sheet) ----------
+     ألوان وخطوط النافذة تنسحب من التصميم المختار نفسه (المربعات والعنوان) عشان تطابقه */
+  const rgb = c => { const m = String(c).match(/[\d.]+/g); return m ? m.map(Number) : null; };
+  const solid = c => { const v = rgb(c); return v && (v.length < 4 || v[3] > .6); };
+  const lum = c => { const [r, g, b] = rgb(c); return (r * 299 + g * 587 + b * 114) / 255000; };
+  function bgOf(el){
+    /* لون الخلفية الفعلي: إذا المربع شفاف شوي نخلطه مع اللي وراه */
+    const layers = [];
+    for(let e = el; e && e !== document.documentElement; e = e.parentElement){
+      const v = rgb(getComputedStyle(e).backgroundColor); if(!v || (v.length > 3 && v[3] < .02)) continue;
+      layers.push(v); if(v.length < 4 || v[3] >= .98) break;
+    }
+    let base = [21, 22, 27];
+    for(let i = layers.length - 1; i >= 0; i--){ const v = layers[i], a = v.length > 3 ? v[3] : 1; base = base.map((b, k) => Math.round(v[k] * a + b * (1 - a))); }
+    return `rgb(${base.join(',')})`;
+  }
+  function skin(){
+    const tile = root.querySelector('.tile'), h2 = root.querySelector('h2'), ib = root.querySelector('.tile .ib'), s = root.querySelector('.tile .s');
+    if(!tile) return '';
+    const cs = getComputedStyle(tile), bg = bgOf(tile), tx = cs.color; let mu = s ? getComputedStyle(s).color : tx; if(mu === tx) mu = `color-mix(in srgb,${tx} 62%,${bg})`;
+    let ac = ib ? getComputedStyle(ib).borderTopColor : '';
+    if(ib && (!solid(ac) || getComputedStyle(ib).borderTopWidth === '0px')) ac = solid(getComputedStyle(ib).backgroundColor) ? getComputedStyle(ib).backgroundColor : getComputedStyle(ib).color;
+    if(!solid(ac) || Math.abs(lum(ac) - lum(bg)) < .12) ac = tx;
+    const act = lum(ac) > .55 ? '#16130F' : '#FFFFFF';
+    const hf = h2 ? getComputedStyle(h2).fontFamily : "'Reem Kufi'", bf = getComputedStyle(tile.querySelector('.n') || tile).fontFamily;
+    return [`--sbg:${bg}`, `--text:${tx}`, `--muted:${mu}`, `--accent:${ac}`, `--accent2:${ac}`, `--act:${act}`,
+      `--card:color-mix(in srgb,${tx} 6%,${bg})`, `--card2:color-mix(in srgb,${tx} 9%,${bg})`, `--border:color-mix(in srgb,${tx} 18%,${bg})`,
+      `--shf:${hf.replace(/"/g, "'")}`, `--sbf:${bf.replace(/"/g, "'")}`].join(';');
+  }
   function sheet(title, html, mount){
     const w = document.createElement('div'); w.className = 'kt-sh';
-    w.innerHTML = `<div class="kt-sh-b"><div class="kt-sh-h"><b>${title}</b><button class="kt-x" aria-label="سكّر">✕</button></div><div class="kt-sh-c">${html}</div></div>`;
+    w.innerHTML = `<div class="kt-sh-b" style="${skin()}"><div class="kt-sh-h"><b>${title}</b><button class="kt-x" aria-label="سكّر">✕</button></div><div class="kt-sh-c">${html}</div></div>`;
     document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on'));
     const close = () => { w.classList.remove('on'); setTimeout(() => w.remove(), 280); render(); };
     w.addEventListener('click', e => { if(e.target === w || e.target.closest('.kt-x')) close(); });
@@ -9972,19 +10016,38 @@ window.AID = {
 
   function editTrip(){
     const t = D.trip || {};
-    sheet('الرحلة الجاية', `
+    sheet('الرحلة', `
       <label>اسم الرحلة<input class="kt-in" data-f="name" value="${esc(t.name)}" placeholder="مثال: كشتة الشباب"></label>
       <div class="kt-2"><label>تاريخ البداية<input class="kt-in" type="date" data-f="start" value="${esc(t.start)}"></label>
       <label>كم ليلة<input class="kt-in" type="number" inputmode="numeric" min="0" data-f="nights" value="${esc(t.nights)}"></label></div>
       <label>الوجهة<input class="kt-in" data-f="dest" value="${esc(t.dest)}" placeholder="مثال: الصبية"></label>
+      <div class="kt-lb">خط سير الرحلة<small>المناطق اللي بتمرون عليها بالترتيب</small></div>
+      <div class="kt-route" data-route></div>
+      <button class="kt-btn ghost2" data-radd>+ أضف منطقة</button>
       <div class="kt-2"><label>عدد الأشخاص<input class="kt-in" type="number" inputmode="numeric" min="0" data-f="people" value="${esc(t.people)}"></label>
       <label>عدد السيارات<input class="kt-in" type="number" inputmode="numeric" min="0" data-f="cars" value="${esc(t.cars)}"></label></div>
-      <div class="kt-2"><label>العشا<input class="kt-in" data-f="dinner" value="${esc(t.dinner)}" placeholder="مثال: كبسة"></label>
-      <label>وقت الطلعة<input class="kt-in" type="time" data-f="go" value="${esc(t.go)}"></label></div>
       <button class="kt-btn" data-save>حفظ</button>
       ${D.trip ? '<button class="kt-btn ghost" data-del>بدأت رحلة جديدة (امسح الحالية)</button>' : ''}`, (c, close) => {
+      let route = (t.route || []).slice();
+      const RB = c.querySelector('[data-route]');
+      const sync = () => { route = [...RB.querySelectorAll('[data-r]')].map(i => i.value); };
+      const drawR = () => {
+        RB.innerHTML = route.length ? route.map((r, i) => `<div class="kt-rs"><span class="kt-n">${i + 1}</span><input class="kt-in" data-r="${i}" value="${esc(r)}" placeholder="اسم المنطقة"><button class="kt-mv" data-up="${i}" aria-label="لفوق" ${i ? '' : 'disabled'}>↑</button><button class="kt-mv" data-dn="${i}" aria-label="لتحت" ${i < route.length - 1 ? '' : 'disabled'}>↓</button><button class="kt-del" data-rd="${i}" aria-label="حذف">✕</button></div>`).join('')
+          : '<p class="kt-empty">ما فيه مناطق للحين. مثال: الجهراء ← المطلاع ← الصبية</p>';
+      };
+      RB.onclick = e => {
+        const b = e.target.closest('button'); if(!b) return; sync();
+        if(b.dataset.rd != null) route.splice(+b.dataset.rd, 1);
+        else if(b.dataset.up != null){ const i = +b.dataset.up; [route[i - 1], route[i]] = [route[i], route[i - 1]]; }
+        else if(b.dataset.dn != null){ const i = +b.dataset.dn; [route[i + 1], route[i]] = [route[i], route[i + 1]]; }
+        drawR();
+      };
+      c.querySelector('[data-radd]').onclick = () => { sync(); route.push(''); drawR(); const l = RB.querySelectorAll('[data-r]'); l[l.length - 1].focus(); };
+      drawR();
       c.querySelector('[data-save]').onclick = () => {
+        sync();
         const v = {}; c.querySelectorAll('[data-f]').forEach(i => v[i.dataset.f] = i.value.trim());
+        v.route = route.map(r => r.trim()).filter(Boolean);
         D.trip = v; save(); close();
       };
       const del = c.querySelector('[data-del]');
@@ -10134,7 +10197,7 @@ window.AID = {
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796503155', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796503512', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d3-dunes','d4-compass','d5-orbit','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg'].map(f => './kashta/' + f), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
