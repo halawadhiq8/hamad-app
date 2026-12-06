@@ -148,6 +148,21 @@ body.edit .app{padding-bottom:64vh;}
 .embed .tb{display:none;}
 .embed .app{padding-bottom:40px;}
 .t7 .tb{background:linear-gradient(0deg,rgba(19,19,19,0.94),rgba(9,9,9,0.96));}
+
+/* beta 103: سحب مثل الآيفون + ضبط مكان الصورة */
+.w{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+@keyframes jw{from{rotate:-.6deg;} to{rotate:.6deg;}}
+body.jig:not(.edit) .w{animation:jw .28s ease-in-out infinite alternate;}
+body.jig:not(.edit) .w:nth-child(2n){animation-delay:-.14s;}
+.w.lift{animation:none !important; z-index:20; box-shadow:0 22px 46px rgba(0,0,0,.65); pointer-events:none; transition:none !important; opacity:.96;}
+.jdone{position:fixed; bottom:calc(env(safe-area-inset-bottom) + 22px); left:50%; transform:translateX(-50%); z-index:60; display:none; padding:9px 26px; border-radius:999px; border:0; background:var(--ac); color:#111; font:700 13px 'Readex Pro'; box-shadow:0 8px 22px rgba(0,0,0,.55); cursor:pointer;}
+body.jig .jdone, body.pan .jdone{display:block;}
+.w.photo,.w.photo .ring,.t7 .bgimg{background-position:var(--ppos,50% 50%) !important;}
+body.pan .w.photo{outline:2px solid var(--ac); outline-offset:3px; cursor:move; touch-action:none;}
+body.pan .w:not(.photo){opacity:.3; transition:opacity .25s;}
+.phint{position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:6; display:none; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:rgba(0,0,0,.62); color:#fff; font:600 11px 'Readex Pro'; white-space:nowrap; pointer-events:none; backdrop-filter:blur(6px);}
+.phint svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2;}
+body.pan .phint{display:flex;}
 </style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
 <script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
@@ -166,7 +181,8 @@ body.edit .app{padding-bottom:64vh;}
   <div class="grab"></div>
   <h4>الصورة</h4>
   <div class="ph"><label><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 8"/></svg>اختر صورة<input type="file" accept="image/*" hidden data-file></label>
-    <button data-phreset><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>الصورة الأصلية</button></div>
+    <button data-phreset><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>الصورة الأصلية</button>
+    <button data-pan><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>ضبط مكان الصورة</button></div>
   <h4>الخلفية الطوبوغرافية</h4>
   <div class="tps" data-tps></div>
   <div class="op">خفيفة<input type="range" min="0" max="60" step="2" data-op>واضحة</div>
@@ -213,7 +229,7 @@ function body(id, size){
   const now = new Date(), big = size !== 's';
   const ic = k => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
   switch(id){
-    case 'photo': return T === 3 ? `<div class="ring"></div><div class="pc">طريق العلا<small>رحلة نوفمبر ٢٠٢٦</small></div>` : `<div class="pc">طريق العلا<small>رحلة نوفمبر ٢٠٢٦</small></div>`;
+    case 'photo': return '<div class="phint"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>اسحب الصورة</div>' + (T === 3 ? `<div class="ring"></div><div class="pc">طريق العلا<small>رحلة نوفمبر ٢٠٢٦</small></div>` : `<div class="pc">طريق العلا<small>رحلة نوفمبر ٢٠٢٦</small></div>`);
     case 'clock': return `<div class="t">${ic('clock')}${now.toLocaleDateString('ar-KW', {weekday:'long'})}</div><div class="v mono" data-clock>${pad(now.getHours())}:${pad(now.getMinutes())}</div><div class="s">${now.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'})} · 26 جمادى الآخرة 1448</div>`;
     case 'weather': return `<div class="t">${ic('weather')}الطقس · الكويت</div><div class="v">18°<small>غائم جزئياً</small></div>` + (big ? `<div class="row"><div><b>23°</b><span>العظمى</span></div><div><b>14°</b><span>الصغرى</span></div><div><b>20%</b><span>مطر</span></div><div><b>48%</b><span>رطوبة</span></div></div>` : `<div class="s">العظمى 23° · الصغرى 14°</div>`);
     case 'prayer': return `<div class="t">${ic('prayer')}الصلاة القادمة</div><div class="v">العصر<small>بعد 1 س 32 د</small></div>` + (big ? `<div class="row"><div><b class="mono">5:01</b><span>الفجر</span></div><div><b class="mono">11:42</b><span>الظهر</span></div><div><b class="mono">2:32</b><span>العصر</span></div><div><b class="mono">4:52</b><span>المغرب</span></div></div>` : `<div class="s mono" style="text-align:right">2:32 م</div>`);
@@ -233,6 +249,7 @@ function render(){
   document.documentElement.style.setProperty('--tpimg', `url(assets/topo${S.tp}.jpg)`);
   document.documentElement.style.setProperty('--topo', S.op / 100);
   document.documentElement.style.setProperty('--pimg', `url("${photoURL()}")`);
+  setPos(); imgSize();
   const g = document.getElementById('grid');
   g.innerHTML = S.items.filter(i => i.on).map(i => `<div class="w ${i.size} ${i.id}" data-id="${i.id}"${i.id === 'photo' && T !== 3 ? ` style="background-image:url('${photoURL()}')"` : ''}>
     <div class="wc"><button class="h" title="اسحب"><svg viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3.4"/></svg></button>
@@ -253,7 +270,8 @@ document.addEventListener('click', e => {
   if(b.matches('[data-size]')){ it.size = NEXT[it.size]; save(); render(); return; }
   if(b.matches('[data-hide]')){ it.on = false; save(); render(); return; }
   if(b.matches('[data-tp]')){ S.tp = +b.dataset.tp; save(); render(); return; }
-  if(b.matches('[data-phreset]')){ S.photo = null; save(); render(); return; }
+  if(b.matches('[data-phreset]')){ S.photo = null; S.pos = null; save(); render(); return; }
+  if(b.matches('[data-pan]')){ panOn(); return; }
   if(b.matches('[data-reset]')){ const p = S.photo; S = fresh(); S.photo = p; save(); render(); toast('رجع الترتيب الأصلي'); return; }
   if(b.matches('[data-on]')){ const x = S.items.find(i => i.id === b.dataset.on); x.on = b.checked; if(x.on){ S.items.splice(S.items.indexOf(x), 1); S.items.push(x); } save(); render(); }
 });
@@ -261,7 +279,7 @@ document.querySelector('[data-op]').oninput = e => { S.op = +e.target.value; doc
 document.querySelector('[data-file]').onchange = e => {
   const f = e.target.files[0]; if(!f) return; const img = new Image();
   img.onload = () => { const k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); S.photo = c.toDataURL('image/jpeg', .82); URL.revokeObjectURL(img.src); save(); render(); toast('تغيّرت الصورة ✓'); };
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); S.photo = c.toDataURL('image/jpeg', .82); S.pos = null; URL.revokeObjectURL(img.src); save(); render(); setTimeout(panOn, 150); };
   img.src = URL.createObjectURL(f); e.target.value = '';
 };
 
@@ -284,6 +302,91 @@ document.addEventListener('pointerup', () => {
   S.items.sort((x, y) => (order.includes(x.id) ? order.indexOf(x.id) : 99) - (order.includes(y.id) ? order.indexOf(y.id) : 99));
   drag = null; save();
 });
+
+/* ===== beta 103: ضغطة طويلة على أي مربع وتسحبه مثل تطبيقات الآيفون + ضبط مكان الصورة ===== */
+const G = document.getElementById('grid'), B = document.body;
+const P = e => (e.touches && (e.touches[0] || e.changedTouches[0])) || (e.changedTouches && e.changedTouches[0]) || e;
+const clamp = v => Math.max(0, Math.min(100, v));
+function setPos(){ document.documentElement.style.setProperty('--ppos', (S.pos || [50, 50]).map(v => v + '%').join(' ')); }
+var IMG = {w:0, h:0}, IMGSRC = '';
+function imgSize(){ const u = photoURL(); if(u === IMGSRC) return; IMGSRC = u; const i = new Image(); i.onload = () => { IMG = {w:i.naturalWidth, h:i.naturalHeight}; }; i.src = u; }
+setPos(); imgSize();
+const jd = document.createElement('button'); jd.className = 'jdone'; jd.textContent = 'تم'; B.appendChild(jd);
+function jigOff(msg){ const pan = B.classList.contains('pan'); B.classList.remove('jig', 'pan'); save(); if(msg !== false) toast(pan ? 'انحفظ مكان الصورة ✓' : 'انحفظ الترتيب ✓'); }
+jd.addEventListener('click', e => { e.stopPropagation(); jigOff(); });
+function panOn(){
+  const ph = G.querySelector('.w.photo'); if(!ph){ toast('فعّل الصورة من القائمة أول'); return; }
+  if(B.classList.contains('edit')){ B.classList.remove('edit'); document.querySelector('.ed span').textContent = 'تعديل'; }
+  B.classList.remove('jig'); B.classList.add('pan');
+  scrollTo({top:Math.max(0, ph.getBoundingClientRect().top + scrollY - 90), behavior:'smooth'});
+  toast('اسحب الصورة فوق وتحت ويمين ويسار');
+}
+let lp = null, st = null, DR = null, PAN = null, cool = 0;
+function flip(fn){
+  const ws = [...G.children].filter(w => w !== DR.w), a = new Map(ws.map(w => [w, w.getBoundingClientRect()]));
+  fn();
+  ws.forEach(w => { const r0 = a.get(w), r1 = w.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top; if(!dx && !dy) return;
+    w.style.transition = 'none'; w.style.transform = `translate(${dx}px,${dy}px)`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { w.style.transition = 'transform .28s cubic-bezier(.2,.8,.2,1)'; w.style.transform = ''; })); });
+}
+function go(w, x, y){
+  const r = w.getBoundingClientRect(); DR = {w, dx:x - r.left, dy:y - r.top};
+  B.classList.add('jig'); w.classList.add('lift'); try{ navigator.vibrate && navigator.vibrate(12); }catch(e){}
+  place(x, y);
+}
+function place(x, y){ const w = DR.w; w.style.transform = 'none'; const r = w.getBoundingClientRect(); w.style.transform = `translate(${x - DR.dx - r.left}px,${y - DR.dy - r.top}px) scale(1.04)`; }
+function mv(x, y){
+  const now = Date.now(), el = document.elementFromPoint(x, y), over = el && el.closest('#grid .w');
+  if(over && over !== DR.w && now > cool){
+    const l = [...G.children], a = l.indexOf(DR.w), b = l.indexOf(over);
+    flip(() => G.insertBefore(DR.w, a < b ? over.nextSibling : over)); cool = now + 260;
+  }
+  if(y < 70) scrollBy(0, -10); else if(y > innerHeight - 70) scrollBy(0, 10);
+  place(x, y);
+}
+function end(){
+  const w = DR.w; w.classList.remove('lift'); w.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; w.style.transform = '';
+  setTimeout(() => { w.style.transition = ''; }, 240);
+  const order = [...G.children].map(x => x.dataset.id);
+  S.items.sort((x, y) => (order.includes(x.id) ? order.indexOf(x.id) : 99) - (order.includes(y.id) ? order.indexOf(y.id) : 99));
+  DR = null; save();
+}
+function startPan(ph, x, y){
+  const box = ph.querySelector('.ring') || ph, r = box.getBoundingClientRect();
+  if(!IMG.w){ return; }
+  const k = Math.max(r.width / IMG.w, r.height / IMG.h);
+  PAN = {x, y, ox:IMG.w * k - r.width, oy:IMG.h * k - r.height, p:[...(S.pos || [50, 50])]};
+}
+function panMove(x, y){
+  S.pos = [PAN.ox > 1 ? clamp(PAN.p[0] - (x - PAN.x) / PAN.ox * 100) : 50, PAN.oy > 1 ? clamp(PAN.p[1] - (y - PAN.y) / PAN.oy * 100) : 50].map(v => Math.round(v * 10) / 10);
+  setPos();
+}
+function down(e){
+  const t = e.target; if(t.closest('button, input, label, .sheet, .jdone, .wc, .tb')) return;
+  const p = P(e), x = p.clientX, y = p.clientY;
+  if(B.classList.contains('pan')){ const ph = t.closest('#grid .w.photo'); if(ph){ if(e.cancelable) e.preventDefault(); startPan(ph, x, y); } return; }
+  if(B.classList.contains('edit')) return;
+  const w = t.closest('#grid .w'); if(!w) return;
+  st = {x, y, w};
+  if(B.classList.contains('jig')){ if(e.cancelable) e.preventDefault(); go(w, x, y); return; }
+  clearTimeout(lp); lp = setTimeout(() => { if(st) go(st.w, st.x, st.y); }, 430);
+}
+function move(e){
+  const p = P(e), x = p.clientX, y = p.clientY;
+  if(PAN){ if(e.cancelable) e.preventDefault(); panMove(x, y); return; }
+  if(DR){ if(e.cancelable) e.preventDefault(); mv(x, y); return; }
+  if(st && Math.hypot(x - st.x, y - st.y) > 9){ clearTimeout(lp); st = null; }
+}
+function up(){ clearTimeout(lp); st = null; if(DR) end(); if(PAN){ PAN = null; save(); } }
+addEventListener('touchstart', down, {passive:false});
+addEventListener('touchmove', move, {passive:false});
+addEventListener('touchend', up); addEventListener('touchcancel', up);
+let lastTouch = 0; addEventListener('touchstart', () => lastTouch = Date.now(), {passive:true});
+addEventListener('mousedown', e => { if(e.button === 0 && Date.now() - lastTouch > 800) down(e); });
+addEventListener('mousemove', e => { if(Date.now() - lastTouch > 800) move(e); });
+addEventListener('mouseup', e => { if(Date.now() - lastTouch > 800) up(e); });
+addEventListener('contextmenu', e => { if(e.target.closest('#grid .w')) e.preventDefault(); });
+addEventListener('click', e => { if(B.classList.contains('jig') && !B.classList.contains('edit') && !e.target.closest('#grid .w, .jdone, button')) jigOff(); });
 if(Q.has('edit')) document.querySelector('.ed').click();
 </script>
 </body>
