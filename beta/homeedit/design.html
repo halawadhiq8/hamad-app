@@ -165,7 +165,9 @@ body.pan .w:not(.photo){opacity:.3; transition:opacity .25s;}
 body.pan .phint{display:flex;}
 
 /* beta 104: تكبير وتصغير الصورة */
-.pz{direction:ltr; position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 70px); z-index:60; display:none; align-items:center; gap:10px; padding:9px 14px; border-radius:999px; background:rgba(12,12,12,.82); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(10px); color:#fff; font:700 15px 'Readex Pro'; width:min(300px, calc(100vw - 40px));}
+.pz{direction:ltr; grid-column:1/-1; position:relative; z-index:7; display:none; align-items:center; gap:10px; margin:2px 0 4px; padding:8px 8px 8px 14px; border-radius:999px; background:rgba(12,12,12,.86); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(10px); color:#fff; font:700 15px 'Readex Pro';}
+.pz .pzok{width:auto; height:32px; padding:0 18px; border-radius:999px; background:var(--ac); color:#111; font:700 13px 'Readex Pro';}
+body.pan .jdone{display:none !important;}
 .pz input{flex:1; accent-color:var(--ac);}
 .pz button{width:30px; height:30px; border-radius:50%; border:0; background:rgba(255,255,255,.12); color:#fff; font:700 17px 'Readex Pro'; line-height:1; cursor:pointer;}
 body.pan .pz{display:flex;}
@@ -245,8 +247,8 @@ function body(id, size){
     case 'wind': return `<div class="t">${ic('wind')}الرياح</div><div class="v">22<small>كم/س</small></div><div class="s">من الشمال الغربي</div>`;
     case 'sun': return `<div class="t">${ic('sun')}الشروق والغروب</div><div class="row"><div><b class="mono">6:27</b><span>الشروق</span></div><div><b class="mono">4:52</b><span>الغروب</span></div><div><b>10 س 25 د</b><span>طول النهار</span></div></div>`;
     case 'moon': return `<div class="t">${ic('moon')}القمر</div><div class="v">٪38<small>أحدب</small></div><div class="s">يطلع 11:14 م</div>`;
-    case 'qibla': return `<div class="t">${ic('qibla')}القبلة</div><div class="v mono" style="text-align:right">242°</div><div class="s">جنوب غرب</div>`;
-    case 'coords': return `<div class="t">${ic('coords')}إحداثياتي</div><div class="v mono" style="font-size:19px;text-align:right">29.37590, 47.97740</div><div class="s">الكويت · شرق، مدينة الكويت</div>`;
+    case 'qibla': return `<div class="t">${ic('qibla')}القبلة</div><div class="v mono">242°</div><div class="s">جنوب غرب</div>`;
+    case 'coords': return `<div class="t">${ic('coords')}إحداثياتي</div><div class="v mono" style="font-size:19px">29.37590, 47.97740</div><div class="s">الكويت · شرق، مدينة الكويت</div>`;
     case 'trip': return `<div class="t">${ic('trip')}رحلتي القادمة</div><div class="v" style="font-size:20px">حايل ← تبوك</div><div class="s">من 11 ديسمبر إلى 13 ديسمبر · 1,420 كم</div>`;
   }
 }
@@ -265,6 +267,7 @@ function render(){
   document.querySelector('[data-op]').value = S.op;
   document.querySelector('[data-date]').textContent = new Date().toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long', day:'numeric', month:'long'});
   fitPhoto();
+  if(window.__pzReady) pzPlace();
 }
 render();
 setInterval(() => { const n = new Date(); document.querySelectorAll('[data-clock]').forEach(e => e.textContent = pad(n.getHours()) + ':' + pad(n.getMinutes())); }, 5000);
@@ -327,22 +330,26 @@ function fitPhoto(){
 addEventListener('resize', () => fitPhoto());
 setPos(); imgSize();
 const jd = document.createElement('button'); jd.className = 'jdone'; jd.textContent = 'تم'; B.appendChild(jd);
-const pz = document.createElement('div'); pz.className = 'pz'; pz.innerHTML = '<button data-zm="-1" aria-label="تصغير">−</button><input type="range" min="100" max="300" step="5" value="100" aria-label="تكبير الصورة"><button data-zm="1" aria-label="تكبير">+</button>'; B.appendChild(pz);
+const pz = document.createElement('div'); pz.className = 'pz'; pz.innerHTML = '<button data-zm="-1" aria-label="تصغير">−</button><input type="range" min="100" max="300" step="5" value="100" aria-label="تكبير الصورة"><button data-zm="1" aria-label="تكبير">+</button><button class="pzok">تم</button>';
+pz.querySelector('.pzok').addEventListener('click', e => { e.stopPropagation(); jigOff(); pz.remove(); });
+window.__pzReady = true;
+function pzPlace(){ const ph = G.querySelector('.w.photo'); if(ph && B.classList.contains('pan')) ph.after(pz); else pz.remove(); }
 const setZoom = z => { S.zoom = Math.round(Math.max(1, Math.min(3, z)) * 100) / 100; fitPhoto(); save(); };
 pz.querySelector('input').addEventListener('input', e => setZoom(+e.target.value / 100));
 pz.querySelectorAll('[data-zm]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setZoom((S.zoom || 1) + .15 * +b.dataset.zm); }));
 function jigOff(msg){ const pan = B.classList.contains('pan'); B.classList.remove('jig', 'pan'); save(); if(msg !== false) toast(pan ? 'انحفظ مكان الصورة ✓' : 'انحفظ الترتيب ✓'); }
-jd.addEventListener('click', e => { e.stopPropagation(); jigOff(); });
+jd.addEventListener('click', e => { e.stopPropagation(); jigOff(); if(typeof pz !== 'undefined') pz.remove(); });
 function panOn(){
   const ph = G.querySelector('.w.photo'); if(!ph){ toast('فعّل الصورة من القائمة أول'); return; }
   if(B.classList.contains('edit')){ B.classList.remove('edit'); document.querySelector('.ed span').textContent = 'تعديل'; }
   B.classList.remove('jig'); B.classList.add('pan');
+  pzPlace(); fitPhoto();
   scrollTo({top:Math.max(0, ph.getBoundingClientRect().top + scrollY - 90), behavior:'smooth'});
   toast('اسحب الصورة، وكبّرها من الشريط تحت أو بصبعين');
 }
 let lp = null, st = null, DR = null, PAN = null, cool = 0;
 function flip(fn){
-  const ws = [...G.children].filter(w => w !== DR.w), a = new Map(ws.map(w => [w, w.getBoundingClientRect()]));
+  const ws = [...G.children].filter(w => w !== DR.w && w.dataset.id), a = new Map(ws.map(w => [w, w.getBoundingClientRect()]));
   fn();
   ws.forEach(w => { const r0 = a.get(w), r1 = w.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top; if(!dx && !dy) return;
     w.style.transition = 'none'; w.style.transform = `translate(${dx}px,${dy}px)`;
@@ -366,7 +373,7 @@ function mv(x, y){
 function end(){
   const w = DR.w; w.classList.remove('lift'); w.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; w.style.transform = '';
   setTimeout(() => { w.style.transition = ''; }, 240);
-  const order = [...G.children].map(x => x.dataset.id);
+  const order = [...G.children].filter(x => x.dataset.id).map(x => x.dataset.id);
   S.items.sort((x, y) => (order.includes(x.id) ? order.indexOf(x.id) : 99) - (order.includes(y.id) ? order.indexOf(y.id) : 99));
   DR = null; save();
 }
