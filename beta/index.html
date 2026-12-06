@@ -3099,6 +3099,28 @@ body{padding-bottom:var(--tbh, 84px) !important;}
 .kt-mj1 .kt-mcur{width:100%; font-size:12.5px !important; padding-right:8px !important; padding-left:20px !important; background-position:left 7px center !important; text-overflow:ellipsis; direction:rtl;}
 .kt-mj1 .kt-qty{gap:3px;} .kt-mj1 .kt-qty button{width:28px; height:40px; font-size:16px;} .kt-mj1 .kt-qty .kt-in{min-width:0; padding:0 2px !important;}
 .kt-mj1 + .kt-mjn{display:block; margin:-2px 2px 0;}
+/* beta 134: أزرار الإرسال باللستة + اختيار تصميم الورقة */
+.kt-msh{display:flex; gap:6px; margin:2px 0 10px;}
+.kt-msh button{flex:1; height:44px; border-radius:12px; border:1px solid var(--border); background:var(--card2); color:var(--text); font:600 13px var(--sbf,'Readex Pro'),sans-serif; display:flex; align-items:center; justify-content:center; gap:6px; padding:0 6px;}
+.kt-msh .kt-mwa{flex:1.4; background:#25D366; border-color:#25D366; color:#062b14;}
+.kt-msh svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round;}
+.kt-pth{display:flex; gap:6px; overflow-x:auto; padding:2px 2px 8px; margin:0 -2px; scrollbar-width:none;}
+.kt-pth::-webkit-scrollbar{display:none;}
+.kt-pth button{flex:none; display:flex; align-items:center; gap:6px; height:36px; padding:0 10px 0 12px; border-radius:18px; border:1px solid var(--border); background:var(--card2); color:var(--text); font:500 12.5px var(--sbf,'Readex Pro'),sans-serif;}
+.kt-pth button i{width:18px; height:18px; border-radius:50%; border:1px solid rgba(128,128,128,.4); background-size:cover !important;}
+.kt-pth button.on{border-color:var(--accent); color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent);}
+.kt-ppr{color:var(--pk,#2f2416); font-family:var(--prf,'Amiri'),serif; overflow:hidden; isolation:isolate;}
+.kt-ppr:not(.tape)::before{content:none;} .kt-ppr.tape{overflow:visible;}
+.kt-ptopo{position:absolute; inset:0; z-index:-1; pointer-events:none; -webkit-mask:url(kashta/topo-lines.png) center top/420px; mask:url(kashta/topo-lines.png) center top/420px;}
+.kt-ppr h4{font-family:var(--ptf,'Amiri'),serif; color:var(--pt,inherit);}
+.kt-ppd{color:var(--pm,#8a6b44);}
+.kt-ppl{border-bottom-color:var(--pl,rgba(47,36,22,.28)); font-size:var(--prs,19px);} .kt-ppl.sol{border-bottom-style:solid;}
+.kt-ppn small,.kt-ppw{color:var(--pm,#8a6b44);} .kt-ppv{color:var(--pp,inherit);}
+.kt-ppt{border-top-color:var(--pl,rgba(47,36,22,.55)); font-family:var(--ptf,'Amiri'),serif;} .kt-ppt b{color:var(--pp,inherit);} .kt-ppt.s{color:var(--pm,#6b5233);}
+.kt-psec.a{color:var(--po,#6b8a3a);} .kt-psec.a b{background:var(--po,#6b8a3a);} .kt-psec.b{color:var(--pa,#b0392b);} .kt-psec.b b{background:var(--pa,#b0392b);}
+.kt-ppr.th-topo .kt-psec b,.kt-ppr.th-wadi .kt-psec b,.kt-ppr.th-chalk .kt-psec b{color:#111;}
+.kt-ppr.th-note{padding-right:40px;}
+.kt-ppr.th-map{box-shadow:0 10px 28px rgba(0,0,0,.45), inset 0 0 60px rgba(110,60,15,.5);}
 
 </style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
@@ -9454,7 +9476,7 @@ render();
   if(tbar){ const setH = () => document.documentElement.style.setProperty('--tbh', tbar.offsetHeight + 'px'); setH(); try{ new ResizeObserver(setH).observe(tbar); }catch(e){ addEventListener('resize', setH); } }
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d6-calendar','d8-solar'];   // انشالت 3 الكثبان و4 البوصلة و5 المدارات (6 Dec 2026)
-  const VER = '1796593395';
+  const VER = '1796593979';
   const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap';
   const EDIT = 8, E0 = FILES.length;   // القابلة للتعديل: القيم من E0+1 إلى E0+8 (تنعرض داخل إطار من homeedit/)
   const isEd = v => v > E0;
@@ -11671,7 +11693,19 @@ window.AID = {
 
   /* beta 129: ورقة السوق: الماجلة بشكل ورقة مكتوبة مع الأسعار، وترسلها بالواتساب */
   const PAPERI = '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 11.5h6M9 15h4"/></svg>';
-  /* beta 130: اللي انشرى فوق والنواقص تحت، والإرسال صورة للورقة نفسها */
+  /* beta 134: تصاميم الورقة (نفسها بالشاشة وبالصورة) + اللستة الطويلة تنقسم صفحات + إرسال ونسخ من اللستة نفسها */
+  const PTH = [
+    {k:'paper', n:'ورق', css:'#f4ecdb url(kashta/paper.jpg) center/cover', fill:'#f4ecdb', img:'kashta/paper.jpg', ink:'#2f2416', mute:'#8a6b44', acc:'#b0392b', ok:'#6b8a3a', line:'rgba(47,36,22,.28)', dash:1, tf:'Amiri', rf:'Amiri', rs:19, tape:1},
+    {k:'note', n:'دفتر مسطّر', css:'linear-gradient(90deg,transparent calc(100% - 30px),rgba(220,60,60,.5) calc(100% - 30px),rgba(220,60,60,.5) calc(100% - 28px),transparent calc(100% - 28px)),#fdfcf6', fill:'#fdfcf6', margin:'rgba(220,60,60,.5)', ink:'#393939', mute:'#7e7e7e', acc:'#c0392b', ok:'#2e7d4f', price:'#c0392b', line:'rgba(108,108,108,0.32)', tf:'El Messiri', rf:'Readex Pro', rs:16},
+    {k:'rcpt', n:'فاتورة', css:'#fbfbf8', fill:'#fbfbf8', ink:'#222', mute:'#777', acc:'#c0392b', ok:'#2e7d4f', line:'#aaa', dash:1, tf:'IBM Plex Sans Arabic', rf:'IBM Plex Sans Arabic', rs:15.5},
+    {k:'topo', n:'طوبو ليلي', css:'radial-gradient(120% 80% at 80% 0%,#1d2a22,#0e1310 70%)', fill:['#1d2a22', '#0e1310'], topo:'rgba(232,162,58,.28)', ink:'#ece6d8', mute:'#b9c4b6', acc:'#ff8a7a', ok:'#E8A23A', price:'#f1c983', title:'#E8A23A', line:'rgba(255,255,255,.1)', tf:'El Messiri', rf:'Readex Pro', rs:16},
+    {k:'map', n:'خريطة كنز', css:'#e8d5a9 url(kashta/paper.jpg) center/cover', blend:1, fill:'#e8d5a9', img:'kashta/paper.jpg', topo:'rgba(110,60,20,.3)', ink:'#4a2a10', mute:'#7a5a3a', acc:'#8a2a14', ok:'#5b7a2a', price:'#8a2a14', line:'rgba(74,42,16,.3)', dash:1, tf:'Reem Kufi', rf:'Noto Naskh Arabic', rs:16},
+    {k:'wadi', n:'درب الوادي', css:'linear-gradient(170deg,#1d3a26,#0f2216)', fill:['#1d3a26', '#0f2216'], topo:'rgba(190,230,170,.2)', ink:'#e6f0dd', mute:'#a9bfa0', acc:'#ff8a7a', ok:'#cfe8a9', price:'#cfe8a9', title:'#cfe8a9', line:'rgba(207,232,169,.14)', tf:'El Messiri', rf:'Readex Pro', rs:16},
+    {k:'sand', n:'رمل الصمان', css:'linear-gradient(rgba(245,228,196,.6),rgba(245,228,196,.6)),url(kashta/sand.jpg) center/cover', fill:'#f1dfbd', img:'kashta/sand.jpg', veil:'rgba(245,228,196,.6)', topo:'rgba(107,61,28,.3)', ink:'#3d2412', mute:'#7a5a3a', acc:'#8a3d12', ok:'#5b7a2a', price:'#8a3d12', title:'#6b3d1c', line:'rgba(61,36,18,.2)', tf:'Lalezar', rf:'Readex Pro', rs:16},
+    {k:'chalk', n:'سبورة', css:'#24332b radial-gradient(circle at 30% 20%,rgba(255,255,255,.07),transparent 60%)', fill:'#24332b', frame:'#7a5232', ink:'#eef2ea', mute:'#b6c4b8', acc:'#ff8a7a', ok:'#f3d98b', price:'#f7f0c6', line:'rgba(255,255,255,.16)', dash:1, tf:'Marhey', rf:'Readex Pro', rs:16}
+  ];
+  const PTK = 'kash_ppth_v1';
+  const ptGet = () => { const k = localStorage.getItem(PTK); return PTH.find(x => x.k === k) || PTH[0]; };
   const paperSplit = () => { const M = D.majla.map((x, i) => ({x, i})); return [M.filter(o => o.x.done), M.filter(o => !o.x.done)]; };
   function paperText(){
     const t = D.trip || {}, M = D.majla, n = MEMS().filter(m => m && m.n).length;
@@ -11688,85 +11722,122 @@ window.AID = {
     const dt = t.start ? new Date(t.start + 'T00:00:00').toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long', day:'numeric', month:'long'}) : '';
     return [dt, n ? cnt(n, 'عضو', 'عضوين', 'أعضاء') : '', D.majla.length ? 'النواقص ' + miss : ''].filter(Boolean).join(' · ');
   }
-  /* يرسم الورقة على صورة بنفس شكلها في التطبيق */
-  let PBG = null;
-  async function paperImage(){
+  const IMGC = {};
+  const ldImg = src => IMGC[src] || (IMGC[src] = new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; }));
+  /* يرسم الورقة صور (صفحة لكل 22 سطر) بنفس التصميم المختار */
+  async function paperImages(th){
+    th = th || ptGet();
     const t = D.trip || {}, n = MEMS().filter(m => m && m.n).length, M = D.majla, [got, miss] = paperSplit();
     const tot = M.reduce((a, x) => a + mjK(x), 0);
-    try{ await Promise.all(['700 26px Amiri', '400 19px Amiri', '600 13px "Readex Pro"', '700 17px "Readex Pro"', '400 11px "Readex Pro"'].map(f => document.fonts.load(f, 'ماجلة'))); }catch(_){}
-    if(!PBG) PBG = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = 'kashta/paper.jpg'; });
-    const S = 3, W = 360, pad = 22, RH = 34, SH = 30;
-    const H = 20 + 40 + 24 + 10 + (got.length ? SH + got.length * RH : 0) + (miss.length ? SH + miss.length * RH : 0) + (M.length ? 0 : 40) + 16 + 32 + (n > 1 ? 26 : 0) + 22;
-    const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
-    const g = cv.getContext('2d'); g.scale(S, S);
-    g.fillStyle = '#f4ecdb'; g.fillRect(0, 0, W, H);
-    if(PBG){ const k = Math.max(W / PBG.width, H / PBG.height); g.drawImage(PBG, (W - PBG.width * k) / 2, (H - PBG.height * k) / 2, PBG.width * k, PBG.height * k); }
-    const ink = '#2f2416', mute = '#8a6b44', red = '#b0392b';
-    const txt = (s, x, y, font, color, align, dir) => { g.font = font; g.fillStyle = color; g.textAlign = align || 'right'; g.direction = dir || 'rtl'; g.fillText(s, x, y); };
-    let y = 20;
-    txt('ماجلة ' + (t.name || 'الكشتة'), W / 2, y + 30, '700 26px Amiri', ink, 'center'); y += 40;
-    txt(paperMeta(), W / 2, y + 14, '400 11.5px "Readex Pro"', mute, 'center'); y += 34;
-    const sec = (label, k, color) => {
-      txt(label, W - pad, y + 20, '700 12.5px "Readex Pro"', color);
-      g.font = '700 12.5px "Readex Pro"'; const lw = g.measureText(label).width;
-      const bx = W - pad - lw - 8 - 22; g.fillStyle = color; g.beginPath(); g.roundRect ? g.roundRect(bx, y + 7, 22, 17, 8.5) : g.rect(bx, y + 7, 22, 17); g.fill();
-      txt(String(k), bx + 11, y + 20, '700 10.5px "Readex Pro"', '#fff', 'center', 'ltr');
-      g.strokeStyle = color; g.globalAlpha = .3; g.lineWidth = 1; g.beginPath(); g.moveTo(pad, y + 16); g.lineTo(bx - 8, y + 16); g.stroke(); g.globalAlpha = 1;
-      y += SH;
-    };
-    const row = x => {
-      const q = num(x.qty) || 1, pr = num(x.price), base = y + 23;
-      g.globalAlpha = x.done ? .55 : 1;
-      txt(x.t, W - pad, base, '400 19px Amiri', ink); g.font = '400 19px Amiri'; const nw = g.measureText(x.t).width;
-      if(q > 1) txt('×' + q, W - pad - nw - 6, base, '600 11px "Readex Pro"', mute, 'right', 'ltr');
-      if(x.done){ g.strokeStyle = ink; g.lineWidth = 1.6; g.beginPath(); g.moveTo(W - pad, base - 6); g.lineTo(W - pad - nw, base - 6); g.stroke(); }
-      if(x.who) txt(x.who, pad + 96, base, '400 11px "Readex Pro"', mute, 'center');
-      txt(pr ? mjS(pr * q, x.cur) : '—', pad, base, '600 13px "Readex Pro"', ink, 'left', 'ltr');
-      g.globalAlpha = 1; g.strokeStyle = 'rgba(47,36,22,.28)'; g.lineWidth = 1; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(pad, y + RH - .5); g.lineTo(W - pad, y + RH - .5); g.stroke(); g.setLineDash([]);
-      y += RH;
-    };
-    if(got.length){ sec('✓ انشرى', got.length, '#6b8a3a'); got.forEach(o => row(o.x)); }
-    if(miss.length){ sec('النواقص', miss.length, red); miss.forEach(o => row(o.x)); }
-    if(!M.length){ txt('الورقة فاضية', W / 2, y + 24, '400 16px Amiri', mute, 'center'); y += 40; }
-    y += 10; g.strokeStyle = 'rgba(47,36,22,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(pad, y); g.lineTo(W - pad, y); g.stroke(); y += 6;
-    txt('المجموع', W - pad, y + 24, '700 20px Amiri', ink); txt(tot.toFixed(3) + ' د.ك', pad, y + 22, '700 17px "Readex Pro"', ink, 'left', 'ltr'); y += 32;
-    if(n > 1){ txt('على كل واحد', W - pad, y + 18, '400 16px Amiri', '#6b5233'); txt((tot / n).toFixed(3) + ' د.ك', pad, y + 17, '700 14px "Readex Pro"', '#6b5233', 'left', 'ltr'); }
-    return new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
+    try{ await Promise.all([`700 26px "${th.tf}"`, `400 ${th.rs}px "${th.rf}"`, `700 ${th.rs}px "${th.rf}"`, '600 13px "Readex Pro"', '700 17px "Readex Pro"', '400 11px "Readex Pro"'].map(f => document.fonts.load(f, 'ماجلة 1'))); }catch(_){}
+    const [BG, TP] = await Promise.all([th.img ? ldImg(th.img) : null, th.topo ? ldImg('kashta/topo-lines.png') : null]);
+    /* الصفحات */
+    const E = [];
+    if(got.length){ E.push({s:'a', c:got.length}); got.forEach(o => E.push({x:o.x})); }
+    if(miss.length){ E.push({s:'b', c:miss.length}); miss.forEach(o => E.push({x:o.x})); }
+    const PER = 22, P = [];
+    for(let i = 0; i < E.length;){
+      const pg = E.slice(i, i + PER); i += PER;
+      if(pg.length && !pg[0].s){ const prev = [...E.slice(0, i - PER)].reverse().find(e => e.s); if(prev) pg.unshift({s:prev.s, c:prev.c, more:1}); }
+      if(pg.length && pg[pg.length - 1].s && i < E.length){ pg.pop(); i--; }
+      P.push(pg);
+    }
+    if(!P.length) P.push([]);
+    const S = 3, W = 360, pad = th.frame ? 30 : 22, RH = 34, SH = 30, out = [];
+    for(let pi = 0; pi < P.length; pi++){
+      const pg = P[pi], last = pi === P.length - 1, rows = pg.filter(e => !e.s).length, secs = pg.length - rows;
+      const H = (th.frame ? 10 : 0) + 20 + 40 + 34 + secs * SH + rows * RH + (M.length ? 0 : 40) + (last ? 16 + 32 + (n > 1 ? 26 : 0) : 6) + 22 + (th.frame ? 10 : 0);
+      const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+      const g = cv.getContext('2d'); g.scale(S, S);
+      if(Array.isArray(th.fill)){ const gr = g.createLinearGradient(W, 0, 0, H); gr.addColorStop(0, th.fill[0]); gr.addColorStop(1, th.fill[1]); g.fillStyle = gr; } else g.fillStyle = th.fill;
+      g.fillRect(0, 0, W, H);
+      if(BG){ const k = Math.max(W / BG.width, H / BG.height); if(th.blend) g.globalCompositeOperation = 'multiply'; g.drawImage(BG, (W - BG.width * k) / 2, (H - BG.height * k) / 2, BG.width * k, BG.height * k); g.globalCompositeOperation = 'source-over'; }
+      if(th.veil){ g.fillStyle = th.veil; g.fillRect(0, 0, W, H); }
+      if(TP){ const tw = 420, thh = TP.height * tw / TP.width, oc = document.createElement('canvas'); oc.width = tw * S; oc.height = thh * S;
+        const og = oc.getContext('2d'); og.drawImage(TP, 0, 0, oc.width, oc.height); og.globalCompositeOperation = 'source-in'; og.fillStyle = th.topo; og.fillRect(0, 0, oc.width, oc.height);
+        for(let yy = 0; yy < H; yy += thh) g.drawImage(oc, (W - tw) / 2, yy, tw, thh); }
+      if(th.frame){ g.strokeStyle = th.frame; g.lineWidth = 10; g.strokeRect(5, 5, W - 10, H - 10); }
+      if(th.margin){ g.fillStyle = th.margin; g.fillRect(W - 30, 0, 2, H); }
+      const ink = th.ink, mute = th.mute, R = th.margin ? W - 38 : W - pad;
+      const txt = (s, x, y, font, color, align, dir) => { g.font = font; g.fillStyle = color; g.textAlign = align || 'right'; g.direction = dir || 'rtl'; g.fillText(s, x, y); };
+      let y = 20 + (th.frame ? 10 : 0);
+      txt('ماجلة ' + (t.name || 'الكشتة'), (pad + R) / 2, y + 30, `700 26px "${th.tf}"`, th.title || ink, 'center'); y += 40;
+      txt(paperMeta() + (P.length > 1 ? ' · صفحة ' + (pi + 1) + ' من ' + P.length : ''), (pad + R) / 2, y + 14, '400 11.5px "Readex Pro"', mute, 'center'); y += 34;
+      const sec = (e) => {
+        const color = e.s === 'a' ? th.ok : th.acc, label = (e.s === 'a' ? '✓ انشرى' : 'النواقص') + (e.more ? ' (تابع)' : '');
+        txt(label, R, y + 20, '700 12.5px "Readex Pro"', color);
+        g.font = '700 12.5px "Readex Pro"'; const lw = g.measureText(label).width, bx = R - lw - 8 - 22;
+        g.fillStyle = color; g.beginPath(); if(g.roundRect) g.roundRect(bx, y + 7, 22, 17, 8.5); else g.rect(bx, y + 7, 22, 17); g.fill();
+        txt(String(e.c), bx + 11, y + 20, '700 10.5px "Readex Pro"', /^(topo|wadi|chalk)$/.test(th.k) ? '#111' : '#fff', 'center', 'ltr');
+        g.strokeStyle = color; g.globalAlpha = .3; g.lineWidth = 1; g.beginPath(); g.moveTo(pad, y + 16); g.lineTo(bx - 8, y + 16); g.stroke(); g.globalAlpha = 1;
+        y += SH;
+      };
+      const row = x => {
+        const q = num(x.qty) || 1, pr = num(x.price), base = y + 23, nf = `400 ${th.rs}px "${th.rf}"`;
+        g.globalAlpha = x.done ? .55 : 1;
+        txt(x.t, R, base, nf, ink); g.font = nf; const nw = Math.min(g.measureText(x.t).width, R - pad - 150);
+        if(q > 1) txt('×' + q, R - nw - 6, base, '600 11px "Readex Pro"', mute, 'right', 'ltr');
+        if(x.done){ g.strokeStyle = ink; g.lineWidth = 1.6; g.beginPath(); g.moveTo(R, base - 6); g.lineTo(R - nw, base - 6); g.stroke(); }
+        if(x.who) txt(x.who, pad + 104, base, '400 11px "Readex Pro"', mute, 'center');
+        txt(pr ? mjS(pr * q, x.cur) : '—', pad, base, '600 13px "Readex Pro"', th.price || ink, 'left', 'ltr');
+        g.globalAlpha = 1; g.strokeStyle = th.line; g.lineWidth = 1; if(th.dash) g.setLineDash([4, 3]); g.beginPath(); g.moveTo(pad, y + RH - .5); g.lineTo(R, y + RH - .5); g.stroke(); g.setLineDash([]);
+        y += RH;
+      };
+      pg.forEach(e => e.s ? sec(e) : row(e.x));
+      if(!M.length){ txt('الورقة فاضية', W / 2, y + 24, `400 16px "${th.rf}"`, mute, 'center'); y += 40; }
+      if(last){
+        y += 10; g.strokeStyle = ink; g.globalAlpha = .55; g.lineWidth = 2; g.beginPath(); g.moveTo(pad, y); g.lineTo(R, y); g.stroke(); g.globalAlpha = 1; y += 6;
+        txt('المجموع', R, y + 24, `700 20px "${th.tf}"`, ink); txt(tot.toFixed(3) + ' د.ك', pad, y + 22, '700 17px "Readex Pro"', th.price || ink, 'left', 'ltr'); y += 32;
+        if(n > 1){ txt('على كل واحد', R, y + 18, '400 15px "Readex Pro"', mute); txt((tot / n).toFixed(3) + ' د.ك', pad, y + 17, '700 14px "Readex Pro"', mute, 'left', 'ltr'); }
+      } else txt('تابع بالصفحة الجاية ←', (pad + R) / 2, y + 16, '400 11px "Readex Pro"', mute, 'center');
+      out.push(await new Promise(r => cv.toBlob(r, 'image/jpeg', .92)));
+    }
+    return out.filter(Boolean);
+  }
+  /* تجهيز الصور مسبقاً عشان زر المشاركة يفتح على طول (الآيفون يبي المشاركة مباشرة بعد الضغط) */
+  let SHOT = {key:'', p:null};
+  const shotKey = () => ptGet().k + '|' + JSON.stringify(D.majla.map(x => [x.t, x.price, x.qty, x.cur, x.who, x.done])) + '|' + ((D.trip || {}).name || '') + '|' + MEMS().length;
+  const shotPrep = () => { const k = shotKey(); if(SHOT.key !== k || !SHOT.p){ SHOT = {key:k, p:paperImages().catch(() => []), v:null}; SHOT.p.then(v => { if(SHOT.key === k) SHOT.v = v; }); } return SHOT.p; };
+  async function shareMajla(){
+    if(!D.majla.length) return alert('اللستة فاضية، ضيف أغراض أول.');
+    const k = shotKey(); let B = SHOT.key === k && SHOT.v; if(!B) B = await shotPrep();
+    if(!B || !B.length){ window.open('https://wa.me/?text=' + encodeURIComponent(paperText()), '_blank'); return; }
+    const F = B.map((b, i) => new File([b], B.length > 1 ? `majla-${i + 1}.jpg` : 'majla.jpg', {type:'image/jpeg'}));
+    if(navigator.canShare && navigator.canShare({files:F})){ try{ await navigator.share({files:F}); }catch(_){} return; }
+    F.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, i * 400));
+    setTimeout(() => alert(F.length > 1 ? 'نزلت ' + F.length + ' صور للورقة، أرسلها بالواتساب من الصور.' : 'نزلت صورة الورقة، أرسلها بالواتساب من الصور.'), F.length * 400 + 100);
+  }
+  function copyMajla(btn, lbl){
+    const T = paperText(), done = () => { if(btn){ btn.textContent = 'انْنسخ ✓'; setTimeout(() => btn.textContent = lbl, 1600); } };
+    if(navigator.clipboard) navigator.clipboard.writeText(T).then(done, () => alert(T)); else alert(T);
   }
   function paperList(){
     const t = D.trip || {}, n = MEMS().filter(m => m && m.n).length;
-    sheet('ورقة السوق', `<div class="kt-ppr" data-pp></div>
+    sheet('ورقة السوق', `<div class="kt-pth" data-pth>${PTH.map(x => `<button data-th="${x.k}"><i style="background:${x.css}"></i>${x.n}</button>`).join('')}</div>
+      <div class="kt-ppr" data-pp></div>
       <div class="kt-pps"><button class="kt-btn kt-wa" data-wa>أرسلها بالواتساب</button><button class="kt-btn ghost" data-cp>انسخ النص</button></div>
-      <p class="kt-pph">اضغط على أي غرض عشان تشطب عليه، واللي ينشرى يطلع فوق والنواقص تحت.</p>`, c => {
-      const P = c.querySelector('[data-pp]'); let shot = null;
-      const prep = () => { const p = paperImage().then(b => shot = b).catch(() => shot = null); return p; };
+      <p class="kt-pph">اختار التصميم من فوق. اضغط على أي غرض عشان تشطب عليه، واللي ينشرى يطلع فوق والنواقص تحت. لو اللستة طويلة تنرسل أكثر من صورة.</p>`, c => {
+      const P = c.querySelector('[data-pp]'), TH = c.querySelector('[data-pth]');
       const draw = () => {
-        const M = D.majla, tot = M.reduce((a, x) => a + mjK(x), 0), [got, miss] = paperSplit();
+        const th = ptGet(), M = D.majla, tot = M.reduce((a, x) => a + mjK(x), 0), [got, miss] = paperSplit();
+        TH.querySelectorAll('[data-th]').forEach(b => b.classList.toggle('on', b.dataset.th === th.k));
+        P.className = 'kt-ppr th-' + th.k + (th.tape ? ' tape' : '');
+        P.style.cssText = `background:${th.css};${th.blend ? 'background-blend-mode:multiply;' : ''}--pk:${th.ink};--pm:${th.mute};--pa:${th.acc};--po:${th.ok};--pp:${th.price || th.ink};--pl:${th.line};--pt:${th.title || th.ink};--ptf:'${th.tf}';--prf:'${th.rf}';--prs:${th.rs}px;${th.frame ? `border:10px solid ${th.frame};` : ''}`;
         const row = ({x, i}) => { const q = num(x.qty) || 1, pr = num(x.price);
-          return `<div class="kt-ppl ${x.done ? 'ok' : ''}" data-pi="${i}"><span class="kt-ppn">${esc(x.t)}${q > 1 ? ` <small>×${q}</small>` : ''}</span>${x.who ? `<span class="kt-ppw">${esc(x.who)}</span>` : ''}<span class="kt-ppv">${pr ? mjS(pr * q, x.cur) : '—'}</span></div>`; };
-        P.innerHTML = `<h4>ماجلة ${esc(t.name || 'الكشتة')}</h4><div class="kt-ppd">${paperMeta()}</div>
+          return `<div class="kt-ppl ${x.done ? 'ok' : ''} ${th.dash ? '' : 'sol'}" data-pi="${i}"><span class="kt-ppn">${esc(x.t)}${q > 1 ? ` <small>×${q}</small>` : ''}</span>${x.who ? `<span class="kt-ppw">${esc(x.who)}</span>` : ''}<span class="kt-ppv">${pr ? mjS(pr * q, x.cur) : '—'}</span></div>`; };
+        P.innerHTML = `${th.topo ? `<i class="kt-ptopo" style="background:${th.topo}"></i>` : ''}<h4>ماجلة ${esc(t.name || 'الكشتة')}</h4><div class="kt-ppd">${paperMeta()}</div>
           ${M.length ? (got.length ? `<div class="kt-psec a"><span>✓ انشرى</span><b>${got.length}</b></div>${got.map(row).join('')}` : '')
-            + (miss.length ? `<div class="kt-psec b"><span>النواقص</span><b>${miss.length}</b></div>${miss.map(row).join('')}` : '') : '<p class="kt-ppe">الورقة فاضية، أضف أغراض للماجلة.</p>'}
+            + (miss.length ? `<div class="kt-psec b"><span>النواقص</span><b>${miss.length}</b></div>${miss.map(row).join('')}` : '') : '<p class="kt-ppe">الورقة فاضية، ضيف أغراض للماجلة.</p>'}
           <div class="kt-ppt"><span>المجموع</span><b>${tot.toFixed(3)} <small>د.ك</small></b></div>
           ${n > 1 ? `<div class="kt-ppt s"><span>على كل واحد</span><b>${(tot / n).toFixed(3)} <small>د.ك</small></b></div>` : ''}`;
-        shot = null; prep();
+        shotPrep();
       };
       draw();
       c.onclick = async e => {
+        const tb = e.target.closest('[data-th]'); if(tb){ localStorage.setItem(PTK, tb.dataset.th); draw(); return; }
         const r = e.target.closest('[data-pi]'); if(r){ const x = D.majla[+r.dataset.pi]; if(x){ x.done = !x.done; try{ localStorage.setItem(DK, JSON.stringify(D)); }catch(_){} draw(); } return; }
-        const wa = e.target.closest('[data-wa]');
-        if(wa){
-          if(!shot) await prep();
-          if(!shot){ window.open('https://wa.me/?text=' + encodeURIComponent(paperText()), '_blank'); return; }
-          const f = new File([shot], 'majla.jpg', {type:'image/jpeg'});
-          if(navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); }catch(_){} return; }
-          const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'majla.jpg'; document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-          alert('نزلت صورة الورقة، أرسلها بالواتساب من الصور.'); return;
-        }
-        const cp = e.target.closest('[data-cp]');
-        if(cp){ const done = () => { cp.textContent = 'انْنسخ ✓'; setTimeout(() => cp.textContent = 'انسخ النص', 1600); };
-          if(navigator.clipboard) navigator.clipboard.writeText(paperText()).then(done, () => alert(paperText())); else alert(paperText()); }
+        if(e.target.closest('[data-wa]')) return shareMajla();
+        const cp = e.target.closest('[data-cp]'); if(cp) copyMajla(cp, 'انسخ النص');
       };
     });
   }
@@ -11794,7 +11865,7 @@ window.AID = {
       const $ = q => c.querySelector(q), L = $('[data-l]'), T = $('[data-t]'), P = $('[data-p]'), K = $('[data-k]'), W = $('[data-w]'), O = $('[data-ocr]'), CU = $('[data-cu]');
       const WC = $('[data-wc]'), syncW = () => { if(WC) WC.querySelectorAll('[data-wn]').forEach(b => b.classList.toggle('on', b.dataset.wn === W.value)); };
       if(WC) WC.addEventListener('click', e => { const b = e.target.closest('[data-wn]'); if(!b) return; e.stopPropagation(); W.value = W.value === b.dataset.wn ? '' : b.dataset.wn; syncW(); });
-      let cat = 0, img = '', edit = -1;
+      let cat = 0, img = '', edit = -1, shT = 0;
       const save = () => localStorage.setItem(DK, JSON.stringify(D));
       const chips = () => {
         const q = T.value.trim(), all = q ? [].concat(...MJ_CATS.map(c => c[1])).filter(x => x.includes(q)) : MJ_CATS[cat][1];
@@ -11805,15 +11876,20 @@ window.AID = {
       const reset = () => { T.value = P.value = ''; K.value = '1'; if(W.tagName === 'INPUT') W.value = ''; img = ''; edit = -1; ocrBox(''); $('[data-a]').textContent = 'أضف للماجلة'; chips(); };
       const draw = () => {
         const M = D.majla, done = M.filter(x => x.done).length, tot = M.reduce((a, x) => a + mjK(x), 0);
-        L.innerHTML = M.length ? `<div class="kt-sum"><div><small>المجموع</small><b>${tot.toFixed(3)}</b><small>د.ك</small></div><div><small>جاهز</small><b>${done} / ${M.length}</b><small>صنف</small></div></div><button class="kt-ppb" data-ppr>${PAPERI}ورقة السوق · بالأسعار</button>` +
+        L.innerHTML = M.length ? `<div class="kt-sum"><div><small>المجموع</small><b>${tot.toFixed(3)}</b><small>د.ك</small></div><div><small>جاهز</small><b>${done} / ${M.length}</b><small>صنف</small></div></div><div class="kt-msh"><button class="kt-mwa" data-mwa>أرسلها واتساب</button><button data-mcp>انسخ</button><button data-ppr>${PAPERI}التصميم</button></div>` +
           M.map((x, i) => { const q = num(x.qty) || 1, pr = num(x.price);
             return `<div class="kt-row kt-mjr ${x.done ? 'ok' : ''}"><button class="kt-ck" data-i="${i}">${x.done ? '✓' : ''}</button>
               <div class="kt-t" data-e="${i}"><b>${esc(x.t)}</b><small>${pr ? `${q} × ${mjS(pr, x.cur)} = ${mjS(pr * q, x.cur)}${x.cur && x.cur !== 'KWD' ? ` ≈ ${mjK(x).toFixed(3)} د.ك` : ' د.ك'}` : (q > 1 ? 'الكمية ' + q : 'بدون سعر')}${x.who ? ' · ' + esc(x.who) : ''}</small></div>
               ${x.img ? `<img class="kt-mji" data-v="${i}" src="${x.img}" alt="صورة السعر">` : ''}<button class="kt-del" data-d="${i}" aria-label="حذف">✕</button></div>`; }).join('')
           : '<p class="kt-empty">ما فيه أغراض للحين. اختر صنف من فوق وضيفه.</p>';
+        clearTimeout(shT); if(M.length) shT = setTimeout(shotPrep, 600);
       };
       T.oninput = chips;
-      L.addEventListener('click', e => { if(e.target.closest('[data-ppr]')){ e.stopPropagation(); onNextClose = () => { if(L.isConnected) draw(); }; paperList(); } });
+      L.addEventListener('click', e => {
+        if(e.target.closest('[data-ppr]')){ e.stopPropagation(); onNextClose = () => { if(L.isConnected) draw(); }; paperList(); return; }
+        if(e.target.closest('[data-mwa]')){ e.stopPropagation(); shareMajla(); return; }
+        const mc = e.target.closest('[data-mcp]'); if(mc){ e.stopPropagation(); copyMajla(mc, 'انسخ'); }
+      });
       $('[data-cats]').onclick = e => { const b = e.target.closest('[data-cat]'); if(!b) return; cat = +b.dataset.cat; c.querySelectorAll('[data-cat]').forEach(x => x.classList.toggle('on', x === b)); chips(); };
       $('[data-q]').onclick = e => { const b = e.target.closest('[data-pick]'); if(!b) return; T.value = b.dataset.pick; chips(); P.focus(); };
       $('[data-qm]').onclick = () => { K.value = Math.max(1, (parseInt(K.value) || 1) - 1); };
@@ -12002,7 +12078,7 @@ window.AID = {
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796593395', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796593979', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg','topo-lines.png','qatta-kwd.png'].map(f => './kashta/' + f), ['./homeedit/design.html'].concat(['photo.jpg','topo-lines.png','topo1.jpg','topo2.jpg','topo3.jpg','topo4.jpg'].map(f => './homeedit/assets/' + f)), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
