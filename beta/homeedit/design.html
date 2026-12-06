@@ -191,6 +191,15 @@ body.edit .ed{visibility:hidden;}
 .shd b{font:700 13px 'Readex Pro',sans-serif; color:var(--tx);}
 .shd .ed2{display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:999px; border:1px solid var(--ac); background:var(--ac); color:#111; font:700 13px 'Readex Pro',sans-serif; cursor:pointer;}
 .shd .ed2 svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2;}
+
+/* beta 110: ودجت القمر */
+.w .mn{display:flex; align-items:center; gap:12px; margin-top:8px;}
+.w .md{flex:0 0 auto; width:56px; height:56px; border-radius:50%; position:relative; overflow:hidden; background:#2a2a2a; box-shadow:0 0 16px rgba(240,230,200,.25), inset 0 0 12px rgba(0,0,0,.18);}
+.w.m .md,.w.l .md{width:72px; height:72px;}
+.w .md img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;}
+.w .md i{position:absolute; inset:0; border-radius:50%; background:rgba(21,21,21,.78);}
+.w .mi{min-width:0;} .w .mn .v{margin-top:0; font-size:19px; letter-spacing:0;}
+.w.s .mn{flex-direction:column; align-items:flex-start; gap:8px;}
 </style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
 <script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
@@ -268,6 +277,21 @@ function tripCap(){
   const name = esc(t.name || t.dest), dest = t.name && t.dest ? esc(t.dest) + ' · ' : '';
   return [name, dest + (d <= 0 ? 'بالرحلة الحين' : d === 1 ? 'باچر' : d === 2 ? 'بعد يومين' : 'بعد ' + d + (d <= 10 ? ' أيام' : ' يوم'))];
 }
+/* beta 110: القمر بنفس شكل قسم «القمر والشمس» (الصورة + الظل حسب الطور) */
+function moonNow(){
+  const o = {img:'', off:-38, name:'أحدب', pct:62, rise:'—', set:'—'};
+  try{
+    const P = parent.document, im = P.querySelector('.moon-photo'); if(im) o.img = im.src;
+    if(typeof parent.getMoonIllumination === 'function'){
+      const il = parent.getMoonIllumination(new Date());
+      o.off = Math.round((il.phase < .5 ? -1 : 1) * il.fraction * 1000) / 10; o.pct = Math.round(il.fraction * 100);
+      if(parent.moonPhaseNameAr) o.name = parent.moonPhaseNameAr(il.phase).ar;
+    }
+    const tx = id => { const e = P.getElementById(id); return e && e.textContent.trim(); };
+    o.rise = tx('moonRiseTime') || o.rise; o.set = tx('moonSetTime') || o.set;
+  }catch(e){}
+  return o;
+}
 function body(id, size){
   const now = new Date(), big = size !== 's';
   const ic = k => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
@@ -281,8 +305,10 @@ function body(id, size){
     case 'uv': return `<div class="t">${ic('uv')}الأشعة UV</div><div class="v">4<small>متوسط</small></div><div class="bar"><i style="width:36%"></i></div>`;
     case 'dust': return `<div class="t">${ic('dust')}الغبار</div><div class="v">187<small>µg/m³</small></div><div class="s">غبار كثيف</div>`;
     case 'wind': return `<div class="t">${ic('wind')}الرياح</div><div class="v">22<small>كم/س</small></div><div class="s">من الشمال الغربي</div>`;
-    case 'sun': return `<div class="t">${ic('sun')}الشروق والغروب</div><div class="row"><div><b class="mono">6:27</b><span>الشروق</span></div><div><b class="mono">4:52</b><span>الغروب</span></div><div><b>10 س 25 د</b><span>طول النهار</span></div></div>`;
-    case 'moon': return `<div class="t">${ic('moon')}القمر</div><div class="v">٪38<small>أحدب</small></div><div class="s">يطلع 11:14 م</div>`;
+    case 'sun': return `<div class="t">${ic('sun')}الشروق والغروب</div><div class="row"><div><b class="mono">6:27</b><span>الشروق</span></div><div><b class="mono">4:52</b><span>الغروب</span></div></div>`;
+    case 'moon': { const m = moonNow();
+      return `<div class="t">${ic('moon')}القمر</div><div class="mn"><div class="md">${m.img ? `<img src="${m.img}" alt="">` : ''}<i style="transform:translateX(${m.off}%)"></i></div><div class="mi"><div class="v">${m.name}</div><div class="s">${m.pct}٪ مضيء</div></div></div>` +
+        (big ? `<div class="row"><div><b class="mono">${m.rise}</b><span>شروق القمر</span></div><div><b class="mono">${m.set}</b><span>غروب القمر</span></div></div>` : `<div class="s">يطلع ${m.rise}</div>`); }
     case 'qibla': return `<div class="t">${ic('qibla')}القبلة</div><div class="v mono">242°</div><div class="s">جنوب غرب</div>`;
     case 'coords': return `<div class="t">${ic('coords')}إحداثياتي</div><div class="v mono" style="font-size:19px">29.37590, 47.97740</div><div class="s">الكويت · شرق، مدينة الكويت</div>`;
     case 'trip': return `<div class="t">${ic('trip')}رحلتي القادمة</div><div class="v" style="font-size:20px">حايل ← تبوك</div><div class="s">من 11 ديسمبر إلى 13 ديسمبر · 1,420 كم</div>`;
