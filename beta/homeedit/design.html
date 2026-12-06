@@ -205,6 +205,11 @@ body.edit .ed{visibility:hidden;}
 .sheet{display:none;}
 body.edit .sheet{display:block; animation:shUp .3s cubic-bezier(.2,.8,.2,1);}
 @keyframes shUp{from{transform:translateY(105%);} to{transform:none;}}
+
+/* beta 112: الخلفية ثابتة، والمربعات بس تتحرك (السكرول داخل .scr عشان الآيفون ما يمدّ الإطار) */
+html,body{overflow:hidden; overscroll-behavior:none;}
+.scr{position:fixed; inset:0; z-index:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; scrollbar-width:none;}
+.scr::-webkit-scrollbar{display:none;}
 </style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
 <script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
@@ -213,11 +218,11 @@ body.edit .sheet{display:block; animation:shUp .3s cubic-bezier(.2,.8,.2,1);}
 <div class="bgimg"></div>
 <div class="topo"></div>
 <div class="tb"><h1>Hamad Al Awadhi</h1></div>
-<div class="app">
+<div class="scr" data-scr><div class="app">
   <div class="hd"><div class="nm" style="font-size:14px"><span data-date></span></div>
     <button class="ed" data-edit><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg><span>تعديل</span></button></div>
   <div class="grid" id="grid"></div>
-</div>
+</div></div>
 
 <div class="sheet">
   <div class="shd"><b>تعديل الواجهة</b><button class="ed2" data-edit><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>تم</button></div>
@@ -238,6 +243,7 @@ body.edit .sheet{display:block; animation:shUp .3s cubic-bezier(.2,.8,.2,1);}
 <div class="toast" data-toast>انحفظ ✓</div>
 
 <script>
+var SCR = document.querySelector('[data-scr]');
 const Q = new URLSearchParams(location.search), T = +(Q.get('d') || 1), KEY = (/\/beta\//.test(location.pathname) ? 'beta:' : '') + 'he_d' + T;
 document.body.classList.add('t' + T);
 if(Q.has('embed')) document.body.classList.add('embed');
@@ -411,7 +417,7 @@ function panOn(){
   if(B.classList.contains('edit')){ B.classList.remove('edit'); document.querySelector('.ed span').textContent = 'تعديل'; }
   B.classList.remove('jig'); B.classList.add('pan');
   pzPlace(); fitPhoto();
-  scrollTo({top:Math.max(0, ph.getBoundingClientRect().top + scrollY - 90), behavior:'smooth'});
+  SCR.scrollTo({top:Math.max(0, ph.getBoundingClientRect().top + SCR.scrollTop - 90), behavior:'smooth'});
   toast('اسحب الصورة، وكبّرها من الشريط تحت أو بصبعين');
 }
 let lp = null, st = null, DR = null, PAN = null, cool = 0;
@@ -434,7 +440,7 @@ function mv(x, y){
     const l = [...G.children], a = l.indexOf(DR.w), b = l.indexOf(over);
     flip(() => G.insertBefore(DR.w, a < b ? over.nextSibling : over)); cool = now + 260;
   }
-  if(y < 70) scrollBy(0, -10); else if(y > innerHeight - 70) scrollBy(0, 10);
+  if(y < 70) SCR.scrollBy(0, -10); else if(y > innerHeight - 70) SCR.scrollBy(0, 10);
   place(x, y);
 }
 function end(){
