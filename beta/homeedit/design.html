@@ -198,7 +198,7 @@ body.edit .ed{visibility:hidden;}
 .w.m .md,.w.l .md{width:72px; height:72px;}
 .w .md img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;}
 .w .md i{position:absolute; inset:0; border-radius:50%; background:rgba(21,21,21,.78);}
-.w .mi{min-width:0;} .w .mn .v{margin-top:0; font-size:19px; letter-spacing:0;}
+.w .mnt{min-width:0;}
 .w.s .mn{flex-direction:column; align-items:center; gap:8px; text-align:center;}
 
 /* beta 111: درج التعديل ما يكون موجود أبد إلا داخل «تعديل» (آيفون كان يبينه لما تسحب لتحت) */
@@ -210,6 +210,34 @@ body.edit .sheet{display:block; animation:shUp .3s cubic-bezier(.2,.8,.2,1);}
 html,body{overflow:hidden; overscroll-behavior:none;}
 .scr{position:fixed; inset:0; z-index:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; scrollbar-width:none;}
 .scr::-webkit-scrollbar{display:none;}
+
+/* beta 114: خط وحجم لكل مربع + اسم طور القمر أخف */
+.w .wb{position:relative;}
+#grid .w.wff *:not(svg):not(svg *), #cepv .w.wff *:not(svg):not(svg *){font-family:var(--wff) !important;}
+.w .mnn{font:600 16px/1.3 'Readex Pro'; color:var(--tx);}
+.w .mnt .s{margin-top:2px;}
+.w .s [data-k="date"]+[data-k="hijri"]::before, .w .s [data-k="hi"]+[data-k="lo"]::before, .w .s [data-k="dates"]+[data-k="dist"]::before{content:' · ';}
+body.edit #grid .w:not(.photo){cursor:pointer;}
+.ce{position:fixed; inset:0; z-index:80; display:none; background:rgba(8,8,9,.96); backdrop-filter:blur(12px); overflow-y:auto; overscroll-behavior:contain;}
+.ce.on{display:block; animation:ceIn .25s ease;}
+@keyframes ceIn{from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:none;}}
+.ce-p{padding:12px 14px 40px;}
+.ce-h{position:sticky; top:-12px; z-index:3; display:flex; align-items:center; justify-content:space-between; margin:-12px -14px 12px; padding:12px 14px 10px; background:rgba(8,8,9,.96);}
+.ce-h b{font:700 15px 'Readex Pro',sans-serif; color:var(--tx);}
+.ce-ok{padding:8px 20px; border-radius:999px; border:0; background:var(--ac); color:#111; font:700 13px 'Readex Pro',sans-serif;}
+.ce-pv{margin-bottom:16px; pointer-events:none;}
+.ce-pv .w{animation:none !important; outline:0 !important;} .ce-pv .wc{display:none !important;}
+.ce h4{font:700 12px 'Noto Kufi Arabic'; color:var(--k); margin:14px 0 8px;}
+.ce-l{display:flex; flex-direction:column; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid var(--ln); overflow:hidden;}
+.ce-l label{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 14px; font:500 13px 'Readex Pro',sans-serif; color:var(--tx);}
+.ce-l label+label{border-top:1px solid var(--ln);}
+.sw{appearance:none; -webkit-appearance:none; width:44px; height:26px; border-radius:13px; background:rgba(255,255,255,.14); position:relative; transition:background .2s; flex:none; margin:0;}
+.sw::after{content:''; position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s;}
+.sw::after{box-shadow:0 1px 3px rgba(0,0,0,.4);}
+.sw:checked{background:var(--ac);} .sw:checked::after{transform:translateX(-18px); background:#111;}
+.ce .op output{min-width:38px; text-align:left; color:var(--tx);}
+.ce .rst{margin-top:16px;}
+.cehint{font:500 11.5px 'Readex Pro'; color:var(--ac); margin:-2px 0 10px; line-height:1.6;}
 </style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
 <script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
@@ -226,6 +254,7 @@ html,body{overflow:hidden; overscroll-behavior:none;}
 
 <div class="sheet">
   <div class="shd"><b>تعديل الواجهة</b><button class="ed2" data-edit><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>تم</button></div>
+  <p class="cehint">اضغط على أي مربع عشان تغيّر خطه وحجمه والمعلومات اللي فيه</p>
   <h4 class="ty-h" hidden>الخط والألوان<button type="button" data-tyrs>الأصلي</button></h4>
   <div class="ty" data-ty hidden></div>
   <h4>الصورة</h4>
@@ -310,25 +339,58 @@ function moonNow(){
 function body(id, size){
   const now = new Date(), big = size !== 's';
   const ic = k => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
+  const T_ = (k, n) => `<div class="t" data-k="t">${ic(k)}${n}</div>`;
+  const cell = (k, v, n, mono) => `<div data-k="${k}"><b${mono ? ' class="mono"' : ''}>${v}</b><span>${n}</span></div>`;
   switch(id){
     case 'photo': { const tc = tripCap(), cap = tc ? `<div class="pc">${tc[0]}<small>${tc[1]}</small></div>` : '';
       return '<div class="phint"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>اسحب الصورة</div>' + (T === 3 ? `<div class="ring"></div>${cap}` : cap); }
-    case 'clock': return `<div class="t">${ic('clock')}${now.toLocaleDateString('ar-KW', {weekday:'long'})}</div><div class="v mono" data-clock>${pad(now.getHours())}:${pad(now.getMinutes())}</div><div class="s">${now.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'})} · 26 جمادى الآخرة 1448</div>`;
-    case 'weather': return `<div class="t">${ic('weather')}الطقس · الكويت</div><div class="v">18°<small>غائم جزئياً</small></div>` + (big ? `<div class="row"><div><b>23°</b><span>العظمى</span></div><div><b>14°</b><span>الصغرى</span></div><div><b>20%</b><span>مطر</span></div><div><b>48%</b><span>رطوبة</span></div></div>` : `<div class="s">العظمى 23° · الصغرى 14°</div>`);
-    case 'prayer': return `<div class="t">${ic('prayer')}الصلاة القادمة</div><div class="v">العصر<small>بعد 1 س 32 د</small></div>` + (big ? `<div class="row"><div><b class="mono">5:01</b><span>الفجر</span></div><div><b class="mono">11:42</b><span>الظهر</span></div><div><b class="mono">2:32</b><span>العصر</span></div><div><b class="mono">4:52</b><span>المغرب</span></div></div>` : `<div class="s mono" style="text-align:right">2:32 م</div>`);
-    case 'air': return `<div class="t">${ic('air')}جودة الهوا</div><div class="v">72<small>مقبول</small></div><div class="bar"><i style="width:48%"></i></div>`;
-    case 'uv': return `<div class="t">${ic('uv')}الأشعة UV</div><div class="v">4<small>متوسط</small></div><div class="bar"><i style="width:36%"></i></div>`;
-    case 'dust': return `<div class="t">${ic('dust')}الغبار</div><div class="v">187<small>µg/m³</small></div><div class="s">غبار كثيف</div>`;
-    case 'wind': return `<div class="t">${ic('wind')}الرياح</div><div class="v">22<small>كم/س</small></div><div class="s">من الشمال الغربي</div>`;
-    case 'sun': return `<div class="t">${ic('sun')}الشروق والغروب</div><div class="row"><div><b class="mono">6:27</b><span>الشروق</span></div><div><b class="mono">4:52</b><span>الغروب</span></div></div>`;
+    case 'clock': return T_('clock', now.toLocaleDateString('ar-KW', {weekday:'long'})) + `<div class="v mono" data-clock data-k="time">${pad(now.getHours())}:${pad(now.getMinutes())}</div><div class="s"><span data-k="date">${now.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'})}</span><span data-k="hijri">26 جمادى الآخرة 1448</span></div>`;
+    case 'weather': return T_('weather', 'الطقس · الكويت') + `<div class="v"><span data-k="temp">18°</span><small data-k="cond">غائم جزئياً</small></div>` + (big ? `<div class="row">${cell('hi', '23°', 'العظمى')}${cell('lo', '14°', 'الصغرى')}${cell('rain', '20%', 'مطر')}${cell('hum', '48%', 'رطوبة')}</div>` : `<div class="s"><span data-k="hi">العظمى 23°</span><span data-k="lo">الصغرى 14°</span></div>`);
+    case 'prayer': return T_('prayer', 'الصلاة القادمة') + `<div class="v"><span data-k="name">العصر</span><small data-k="left">بعد 1 س 32 د</small></div>` + (big ? `<div class="row">${cell('fajr', '5:01', 'الفجر', 1)}${cell('dhuhr', '11:42', 'الظهر', 1)}${cell('asr', '2:32', 'العصر', 1)}${cell('maghrib', '4:52', 'المغرب', 1)}</div>` : `<div class="s mono" style="text-align:right" data-k="ntime">2:32 م</div>`);
+    case 'air': return T_('air', 'جودة الهوا') + `<div class="v"><span data-k="val">72</span><small data-k="lbl">مقبول</small></div><div class="bar" data-k="bar"><i style="width:48%"></i></div>`;
+    case 'uv': return T_('uv', 'الأشعة UV') + `<div class="v"><span data-k="val">4</span><small data-k="lbl">متوسط</small></div><div class="bar" data-k="bar"><i style="width:36%"></i></div>`;
+    case 'dust': return T_('dust', 'الغبار') + `<div class="v"><span data-k="val">187</span><small data-k="unit">µg/m³</small></div><div class="s" data-k="lbl">غبار كثيف</div>`;
+    case 'wind': return T_('wind', 'الرياح') + `<div class="v"><span data-k="val">22</span><small data-k="unit">كم/س</small></div><div class="s" data-k="dir">من الشمال الغربي</div>`;
+    case 'sun': return T_('sun', 'الشروق والغروب') + `<div class="row">${cell('rise', '6:27', 'الشروق', 1)}${cell('set', '4:52', 'الغروب', 1)}</div>`;
     case 'moon': { const m = moonNow();
-      return `<div class="t">${ic('moon')}القمر</div><div class="mn"><div class="md">${m.img ? `<img src="${m.img}" alt="">` : ''}<i style="transform:translateX(${m.off}%)"></i></div><div class="v">${m.name}</div></div>`; }
+      return T_('moon', 'القمر') + `<div class="mn"><div class="md" data-k="img">${m.img ? `<img src="${m.img}" alt="">` : ''}<i style="transform:translateX(${m.off}%)"></i></div><div class="mnt"><div class="mnn" data-k="name">${m.name}</div><div class="s" data-k="pct">${m.pct}٪ مضيء</div></div></div>`; }
     case 'moonrs': { const m = moonNow();
-      return `<div class="t">${ic('moonrs')}شروق وغروب القمر</div><div class="row"><div><b class="mono">${m.rise}</b><span>الشروق</span></div><div><b class="mono">${m.set}</b><span>الغروب</span></div></div>`; }
-    case 'qibla': return `<div class="t">${ic('qibla')}القبلة</div><div class="v mono">242°</div><div class="s">جنوب غرب</div>`;
-    case 'coords': return `<div class="t">${ic('coords')}إحداثياتي</div><div class="v mono" style="font-size:19px">29.37590, 47.97740</div><div class="s">الكويت · شرق، مدينة الكويت</div>`;
-    case 'trip': return `<div class="t">${ic('trip')}رحلتي القادمة</div><div class="v" style="font-size:20px">حايل ← تبوك</div><div class="s">من 11 ديسمبر إلى 13 ديسمبر · 1,420 كم</div>`;
+      return T_('moonrs', 'شروق وغروب القمر') + `<div class="row">${cell('rise', m.rise, 'الشروق', 1)}${cell('set', m.set, 'الغروب', 1)}</div>`; }
+    case 'qibla': return T_('qibla', 'القبلة') + `<div class="v mono" data-k="deg">242°</div><div class="s" data-k="dir">جنوب غرب</div>`;
+    case 'coords': return T_('coords', 'إحداثياتي') + `<div class="v mono" style="font-size:19px" data-k="xy">29.37590, 47.97740</div><div class="s" data-k="place">الكويت · شرق، مدينة الكويت</div>`;
+    case 'trip': return T_('trip', 'رحلتي القادمة') + `<div class="v" style="font-size:20px" data-k="name">حايل ← تبوك</div><div class="s"><span data-k="dates">من 11 ديسمبر إلى 13 ديسمبر</span><span data-k="dist">1,420 كم</span></div>`;
   }
+}
+/* beta 114: معلومات كل مربع (تقدر تشيلها وترجعها)، وخط وحجم لكل مربع */
+const FIELDS = {
+  clock:[['t','اليوم'],['time','الساعة'],['date','التاريخ الميلادي'],['hijri','التاريخ الهجري']],
+  weather:[['t','العنوان'],['temp','درجة الحرارة'],['cond','حالة الجو'],['hi','العظمى'],['lo','الصغرى'],['rain','المطر'],['hum','الرطوبة']],
+  prayer:[['t','العنوان'],['name','الصلاة القادمة'],['left','الوقت الباقي'],['ntime','وقت الصلاة (المربع الصغير)'],['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب']],
+  air:[['t','العنوان'],['val','الرقم'],['lbl','الوصف'],['bar','الشريط']],
+  uv:[['t','العنوان'],['val','الرقم'],['lbl','الوصف'],['bar','الشريط']],
+  dust:[['t','العنوان'],['val','الرقم'],['unit','الوحدة'],['lbl','الوصف']],
+  wind:[['t','العنوان'],['val','السرعة'],['unit','الوحدة'],['dir','الاتجاه']],
+  sun:[['t','العنوان'],['rise','الشروق'],['set','الغروب']],
+  moon:[['t','العنوان'],['img','صورة القمر'],['name','اسم الطور'],['pct','نسبة الإضاءة']],
+  moonrs:[['t','العنوان'],['rise','شروق القمر'],['set','غروب القمر']],
+  qibla:[['t','العنوان'],['deg','الدرجة'],['dir','الاتجاه']],
+  coords:[['t','العنوان'],['xy','الإحداثيات'],['place','المكان']],
+  trip:[['t','العنوان'],['name','اسم الرحلة'],['dates','التاريخ'],['dist','المسافة']]
+};
+const DEFHIDE = {moon:['pct']};
+const hidOf = it => it.hide || DEFHIDE[it.id] || [];
+function prune(w, it){
+  hidOf(it).forEach(k => w.querySelectorAll('[data-k="' + k + '"]').forEach(e => e.remove()));
+  w.querySelectorAll('.v,.s,.row,.mnt').forEach(e => { if(!e.textContent.trim() && !e.querySelector('img,.bar')) e.remove(); });
+}
+function cardHTML(i){
+  const st = [];
+  if(i.id === 'photo' && T !== 3) st.push(`background-image:url('${photoURL()}')`);
+  if(i.ff) st.push('--wff:' + i.ff + ',sans-serif');
+  const inner = i.id === 'photo' ? body(i.id, i.size) : `<div class="wb"${i.fz && i.fz != 100 ? ` style="zoom:${i.fz / 100}"` : ''}>${body(i.id, i.size)}</div>`;
+  return `<div class="w ${i.size} ${i.id}${i.ff ? ' wff' : ''}" data-id="${i.id}"${st.length ? ` style="${st.join(';').replace(/"/g, '&quot;')}"` : ''}>
+    <div class="wc"><button class="h" title="اسحب"><svg viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3.4"/></svg></button>
+    <button data-size title="الحجم">${SZ[i.size]}</button><button data-hide title="إخفاء"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${inner}</div>`;
 }
 const SZ = {s:'صغير', m:'عريض', l:'كبير'}, NEXT = {s:'m', m:'l', l:'s'};
 function render(){
@@ -337,9 +399,8 @@ function render(){
   document.documentElement.style.setProperty('--pimg', `url("${photoURL()}")`);
   setPos(); imgSize();
   const g = document.getElementById('grid');
-  g.innerHTML = S.items.filter(i => i.on).map(i => `<div class="w ${i.size} ${i.id}" data-id="${i.id}"${i.id === 'photo' && T !== 3 ? ` style="background-image:url('${photoURL()}')"` : ''}>
-    <div class="wc"><button class="h" title="اسحب"><svg viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3.4"/></svg></button>
-    <button data-size title="الحجم">${SZ[i.size]}</button><button data-hide title="إخفاء"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${body(i.id, i.size)}</div>`).join('');
+  g.innerHTML = S.items.filter(i => i.on).map(cardHTML).join('');
+  g.querySelectorAll('.w').forEach(w => prune(w, S.items.find(i => i.id === w.dataset.id)));
   document.querySelector('[data-ws]').innerHTML = S.items.map(i => `<label><input type="checkbox" data-on="${i.id}"${i.on ? ' checked' : ''}>${NAMES[i.id]}</label>`).join('');
   document.querySelector('[data-tps]').innerHTML = [1,2,3,4].map(n => `<button data-tp="${n}" class="${S.tp === n ? 'on' : ''}" style="background-image:url(assets/topo${n}.jpg)"><span>${n}</span></button>`).join('');
   document.querySelector('[data-op]').value = S.op;
@@ -524,6 +585,39 @@ if(Q.has('edit')) document.querySelector('.ed').click();
   mark(true);
 })();
 
+
+/* beta 114: تعديل المربع الواحد — تضغط عليه وانت بالتعديل: يطلع شكله فوق، وتحته الخط والحجم والمعلومات */
+(function(){
+  const CE = document.createElement('div'); CE.className = 'ce';
+  CE.innerHTML = '<div class="ce-p"><div class="ce-h"><b></b><button type="button" class="ce-ok">تم</button></div><div class="ce-pv grid" id="cepv"></div>' +
+    '<div class="ce-b"><h4>الخط</h4><div class="tyf ce-f"></div><div class="op">الحجم<input type="range" min="70" max="150" step="5" class="ce-z"><output></output></div>' +
+    '<h4>المعلومات اللي تطلع بالمربع</h4><div class="ce-l"></div><button type="button" class="rst ce-r">رجّع المربع للأصلي</button></div></div>';
+  document.body.appendChild(CE);
+  let A = null; try{ A = parent !== window && parent.__hswTypo; }catch(e){}
+  const FONTS = (A && A.fonts) || ["'Readex Pro'", "'Tajawal'", "'Cairo'", "'Almarai'", "'Changa'", "'Noto Kufi Arabic'", "'Reem Kufi'", "'El Messiri'", "'Amiri'", "'Lalezar'"];
+  const F = CE.querySelector('.ce-f'), Z = CE.querySelector('.ce-z'), O = CE.querySelector('output'), L = CE.querySelector('.ce-l'), PV = CE.querySelector('#cepv');
+  F.innerHTML = '<button type="button" data-f="">الأصلي</button>' + FONTS.map(v => '<button type="button" data-f="' + v.replace(/"/g, '&quot;') + '" style="font-family:' + v.replace(/"/g, '&quot;') + ',sans-serif">كشكولي</button>').join('');
+  let it = null;
+  function draw(center){
+    PV.innerHTML = cardHTML(it); const w = PV.firstElementChild; prune(w, it);
+    let o; F.querySelectorAll('button').forEach(b => { const on = b.dataset.f === (it.ff || ''); b.classList.toggle('on', on); if(on) o = b; });
+    if(center && o) F.scrollLeft = o.offsetLeft - (F.clientWidth - o.offsetWidth) / 2;
+    Z.value = it.fz || 100; O.textContent = Z.value + '%';
+    const h = hidOf(it);
+    L.innerHTML = (FIELDS[it.id] || []).map(([k, n]) => '<label><span>' + n + '</span><input type="checkbox" class="sw" data-fk="' + k + '"' + (h.includes(k) ? '' : ' checked') + '></label>').join('');
+  }
+  function commit(){ save(); render(); }
+  window.openCard = id => { it = S.items.find(i => i.id === id); if(!it || it.id === 'photo') return; CE.querySelector('.ce-h b').textContent = NAMES[it.id]; draw(true); CE.classList.add('on'); };
+  F.onclick = e => { const b = e.target.closest('[data-f]'); if(!b) return; it.ff = b.dataset.f || undefined; draw(); commit(); };
+  Z.oninput = () => { it.fz = +Z.value; O.textContent = Z.value + '%'; draw(); commit(); };
+  L.onchange = e => { const c = e.target.closest('[data-fk]'); if(!c) return; const h = hidOf(it).filter(k => k !== c.dataset.fk); if(!c.checked) h.push(c.dataset.fk); it.hide = h; draw(); commit(); };
+  CE.querySelector('.ce-r').onclick = () => { delete it.ff; delete it.fz; delete it.hide; draw(true); commit(); };
+  CE.querySelector('.ce-ok').onclick = () => { CE.classList.remove('on'); toast('انحفظ ✓'); };
+  document.addEventListener('click', e => {
+    if(!B.classList.contains('edit') || CE.contains(e.target) || e.target.closest('.wc, .sheet')) return;
+    const w = e.target.closest('#grid .w'); if(w && w.dataset.id !== 'photo') openCard(w.dataset.id);
+  });
+})();
 </script>
 </body>
 </html>
