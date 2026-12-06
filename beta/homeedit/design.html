@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كشكولي · واجهة قابلة للتعديل</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Readex+Pro:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0f10; --tx:#F1EEE8; --k:#A9A49B; --ln:rgba(255,255,255,.09); --card:rgba(22,23,25,.78); --ac:#E3B46A; --topo:.22; --r:18px;}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{background:var(--bg); color:var(--tx); font-family:'Readex Pro',sans-serif; overflow-x:hidden; user-select:none;}
+.topo{position:fixed; inset:0; z-index:0; background:var(--tpimg) center/cover; opacity:var(--topo); pointer-events:none; transition:opacity .3s;}
+.app{position:relative; z-index:1; min-height:100%; padding:14px 14px 110px;}
+
+/* الرأس */
+.hd{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
+.hd .nm{font:800 17px 'Noto Kufi Arabic';}
+.hd .nm small{display:block; font:500 11px 'Readex Pro'; color:var(--k); margin-top:1px;}
+.ed{display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px; border:1px solid var(--ln); background:var(--card); color:var(--tx); font:600 12px 'Readex Pro'; cursor:pointer; backdrop-filter:blur(10px);}
+.ed svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2;}
+body.edit .ed{background:var(--ac); color:#111; border-color:var(--ac);}
+
+/* الشبكة */
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; grid-auto-flow:dense;}
+.w{position:relative; background:var(--card); border:1px solid var(--ln); border-radius:var(--r); padding:12px; min-height:96px; overflow:hidden; backdrop-filter:blur(8px); transition:transform .18s, box-shadow .18s, opacity .2s;}
+.w.m, .w.l{grid-column:span 2;}
+.w.l{min-height:180px;}
+.w .t{display:flex; align-items:center; gap:6px; font:600 11.5px 'Noto Kufi Arabic'; color:var(--k);}
+.w .t svg{width:15px; height:15px; stroke:var(--ac); fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:none;}
+.w .v{font:700 26px/1.1 'Readex Pro'; margin-top:8px; letter-spacing:-.5px;}
+.w .v small{font:500 12px 'Readex Pro'; color:var(--k); letter-spacing:0; margin-right:4px;}
+.w.s .v small{display:block; margin:3px 0 0; white-space:nowrap;}
+.w .s{font:500 11.5px 'Readex Pro'; color:var(--k); margin-top:3px;}
+.w .row{display:flex; justify-content:space-between; gap:8px; margin-top:8px;}
+.w .row div{flex:1; text-align:center; padding:6px 2px; border-radius:10px; background:rgba(255,255,255,.04);}
+.w .row b{display:block; font:700 13px 'Readex Pro';} .w .row span{font:500 10px 'Readex Pro'; color:var(--k);}
+.mono{font-family:'JetBrains Mono',monospace !important; direction:ltr; unicode-bidi:isolate;}
+.bar{height:5px; border-radius:3px; background:rgba(255,255,255,.08); margin-top:8px; overflow:hidden;} .bar i{display:block; height:100%; background:var(--ac); border-radius:3px;}
+
+/* الصورة كعنصر */
+.w.photo{padding:0; min-height:150px; background:#222 center/cover; border:0;}
+.w.photo.l{min-height:230px;}
+.w.photo .pc{position:absolute; inset:auto 0 0 0; padding:30px 12px 10px; background:linear-gradient(transparent,rgba(0,0,0,.65)); font:700 13px 'Noto Kufi Arabic'; color:#fff;}
+.w.photo .pc small{display:block; font:500 11px 'Readex Pro'; opacity:.8;}
+
+/* أدوات التعديل على العنصر */
+.wc{position:absolute; top:6px; left:6px; z-index:5; display:none; gap:4px;}
+body.edit .wc{display:flex;}
+.wc button{width:28px; height:28px; border-radius:9px; border:0; display:grid; place-items:center; background:rgba(0,0,0,.6); color:#fff; cursor:pointer; backdrop-filter:blur(6px); font:700 11px 'Readex Pro';}
+.wc button svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round;}
+.wc .h{cursor:grab; touch-action:none; background:var(--ac); color:#111;}
+body.edit .w{animation:wig .35s ease-in-out infinite alternate; outline:1.5px dashed color-mix(in srgb,var(--ac) 55%,transparent); outline-offset:-1px;}
+body.edit .w:nth-child(2n){animation-delay:-.17s;}
+@keyframes wig{from{transform:rotate(-.35deg);} to{transform:rotate(.35deg);}}
+.w.drag{animation:none !important; transform:scale(1.04) !important; box-shadow:0 18px 40px rgba(0,0,0,.6); z-index:10; opacity:.95;}
+
+/* درج التعديل */
+.sheet{position:fixed; inset:auto 0 0 0; z-index:50; background:rgba(18,19,21,.97); border-top:1px solid var(--ln); border-radius:22px 22px 0 0; padding:10px 14px 18px; transform:translateY(105%); transition:transform .3s cubic-bezier(.2,.8,.2,1); max-height:58%; overflow:auto; backdrop-filter:blur(14px);}
+body.edit .sheet{transform:none;}
+body.edit .app{padding-bottom:64vh;}
+.sheet .grab{width:38px; height:4px; border-radius:2px; background:rgba(255,255,255,.2); margin:0 auto 10px;}
+.sheet h4{font:700 12px 'Noto Kufi Arabic'; color:var(--k); margin:12px 0 7px;}
+.sheet h4:first-of-type{margin-top:0;}
+.ph{display:flex; gap:8px;}
+.ph button,.ph label{flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:10px; border-radius:12px; border:1px solid var(--ln); background:rgba(255,255,255,.04); color:var(--tx); font:600 12px 'Readex Pro'; cursor:pointer;}
+.ph svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2;}
+.tps{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+.tps button{position:relative; aspect-ratio:1/1.25; border-radius:10px; border:2px solid transparent; background:#000 center/cover; cursor:pointer; overflow:hidden;}
+.tps button span{position:absolute; bottom:4px; right:6px; font:800 13px 'Readex Pro'; color:#fff; text-shadow:0 1px 3px #000;}
+.tps button.on{border-color:var(--ac);}
+.op{display:flex; align-items:center; gap:10px; margin-top:10px; font:600 11px 'Readex Pro'; color:var(--k);}
+.op input{flex:1; accent-color:var(--ac);}
+.ws{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.ws label{display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:11px; background:rgba(255,255,255,.04); border:1px solid var(--ln); font:600 12px 'Noto Kufi Arabic'; cursor:pointer;}
+.ws input{accent-color:var(--ac); width:16px; height:16px;}
+.done{display:block; width:100%; margin-top:14px; padding:12px; border:0; border-radius:12px; background:var(--ac); color:#111; font:800 14px 'Noto Kufi Arabic'; cursor:pointer;}
+.rst{display:block; margin:8px auto 0; background:none; border:0; color:var(--k); font:500 11px 'Readex Pro'; text-decoration:underline; cursor:pointer;}
+
+/* ================= الثيمات الثمانية ================= */
+/* 1 بطاقات */
+.t1{--ac:#E3B46A;}
+/* 2 صورة كاملة: الصورة تذوب في الخلفية */
+.t2{--ac:#F1EEE8; --card:rgba(16,17,18,.62); --r:14px;}
+.t2 .w.photo{border-radius:0; margin:0 -14px; grid-column:1/-1; min-height:260px; -webkit-mask:linear-gradient(#000 55%,transparent); mask:linear-gradient(#000 55%,transparent);}
+.t2 .w.photo .pc{background:none; bottom:60px; font-size:20px;}
+.t2 .w:not(.photo){border-color:transparent; border-top:1px solid var(--ln); border-radius:0; background:transparent; backdrop-filter:none;}
+.t2 .w .v{font-weight:300; font-size:30px;}
+/* 3 دايرة: صورة دايرية وأرقام بحلقات */
+.t3{--ac:#7FD3C3;}
+.t3 .w.photo{grid-column:1/-1; min-height:0; height:auto; background:none !important; display:grid; justify-items:center; padding:6px 0 4px;}
+.t3 .w.photo .ring{width:150px; height:150px; border-radius:50%; background:var(--pimg) center/cover; box-shadow:0 0 0 3px var(--bg), 0 0 0 5px var(--ac);}
+.t3 .w.photo .pc{position:static; background:none; text-align:center; padding:10px 0 0;}
+.t3 .w{border-radius:24px; text-align:center;}
+.t3 .w .t{justify-content:center;}
+/* 4 بينتو */
+.t4{--ac:#C8E26B; --r:22px;}
+.t4 .grid{grid-template-columns:1fr 1fr; grid-auto-rows:minmax(96px,auto);}
+.t4 .w.l{grid-column:span 1; grid-row:span 2; min-height:0;}
+.t4 .w.photo.l{min-height:0;}
+.t4 .w.photo{border-radius:22px;}
+.t4 .w:not(.photo){background:rgba(26,27,29,.88);}
+.t4 .w.s .v{font-size:30px;}
+/* 5 خريطة: بطاقات مثل ملصقات خريطة بزوايا */
+.t5{--ac:#E8743A; --card:rgba(12,13,14,.55); --r:4px; --topo:.32;}
+.t5 .w{border:1px solid rgba(232,116,58,.35); backdrop-filter:none;}
+.t5 .w::before,.t5 .w::after{content:''; position:absolute; width:10px; height:10px; border-color:var(--ac); border-style:solid;}
+.t5 .w::before{top:4px; right:4px; border-width:1.5px 1.5px 0 0;} .t5 .w::after{bottom:4px; left:4px; border-width:0 0 1.5px 1.5px;}
+.t5 .w .t{font-size:11px; color:#d9a27f;}
+.t5 .w.photo{overflow:visible; transform:rotate(-1.5deg); border:6px solid #EDE6D6; border-bottom-width:30px; border-radius:2px;}
+.t5 .w.photo .pc{background:none; color:#2a2723; bottom:-28px; padding:6px 4px; font-size:12px;}
+.t5 .w.photo .pc small{display:inline; margin-right:6px;}
+/* 6 لوحة أجهزة */
+.t6{--ac:#FF9F1C; --card:rgba(10,10,11,.7); --r:6px;}
+.t6 .grid{gap:0; border:1px solid var(--ln); border-radius:10px; overflow:hidden;}
+.t6 .w{border-radius:0; border:0; border-left:1px solid var(--ln); border-bottom:1px solid var(--ln); backdrop-filter:none;}
+.t6 .w .v{font-family:'JetBrains Mono'; font-weight:800; font-size:24px;}
+.t6 .w .t{font-size:10.5px;}
+.t6 .w.photo{min-height:120px; filter:saturate(.85);}
+/* 7 زجاج: الصورة خلفية الصفحة */
+.t7{--ac:#FFFFFF; --card:rgba(255,255,255,.1); --ln:rgba(255,255,255,.18); --r:22px;}
+.t7 .bgimg{position:fixed; inset:0; z-index:0; background:var(--pimg) center/cover; filter:blur(18px) brightness(.55) saturate(1.2); transform:scale(1.1);}
+.t7 .topo{z-index:0; mix-blend-mode:screen;}
+.t7 .w{backdrop-filter:blur(18px) saturate(1.3);}
+.t7 .w.photo{border:1px solid var(--ln);}
+/* 8 مجلة */
+.t8{--ac:#E9D8B4;}
+.t8 .w.clock .v{font:700 italic 64px/1 'Playfair Display'; letter-spacing:-2px;}
+.t8 .w.clock{background:none; border:0; backdrop-filter:none; padding:4px 2px;}
+.t8 .w:not(.photo){background:transparent; border:0; border-top:1px solid rgba(233,216,180,.35); border-radius:0; backdrop-filter:none;}
+.t8 .w.photo{border-radius:2px;}
+.t8 .w .t{font:700 10.5px 'Readex Pro'; letter-spacing:2px; color:var(--ac);}
+.t8 .w .t svg{display:none;}
+
+.toast{position:fixed; top:14px; left:50%; transform:translate(-50%,-80px); z-index:60; padding:8px 14px; border-radius:999px; background:var(--ac); color:#111; font:700 12px 'Noto Kufi Arabic'; transition:transform .3s;}
+.toast.on{transform:translate(-50%,0);}
+
+/* الشريط العلوي الثابت: نفس كشكولي، طوبوغرافيا مثل شريط التطبيقات */
+.tb{position:sticky; top:0; z-index:30; height:54px; display:flex; align-items:center; justify-content:flex-start; padding:0 16px; overflow:hidden;
+  background:linear-gradient(0deg,rgba(14,19,32,.94),rgba(7,9,14,.96)); border-bottom:1px solid color-mix(in srgb,#3A4E78 45%,transparent);}
+.tb::before{content:''; position:absolute; inset:0; background:#6F8BBF; opacity:.2; -webkit-mask:url(assets/topo-lines.png) 0 -40px/260px auto repeat; mask:url(assets/topo-lines.png) 0 -40px/260px auto repeat;}
+.tb::after{content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:linear-gradient(90deg,transparent,rgba(233,238,247,.45) 50%,transparent);}
+.tb h1{position:relative; z-index:1; font:800 21px 'Poppins','Readex Pro',sans-serif; letter-spacing:.4px; direction:ltr; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.55);}
+/* داخل التطبيق: الشريط العلوي موجود بالتطبيق نفسه */
+.embed .tb{display:none;}
+.embed .app{padding-bottom:40px;}
+.t7 .tb{background:linear-gradient(0deg,rgba(14,19,32,.94),rgba(7,9,14,.96));}
+</style>
+</head>
+<body>
+<div class="bgimg"></div>
+<div class="topo"></div>
+<div class="tb"><h1>Hamad Al Awadhi</h1></div>
+<div class="app">
+  <div class="hd"><div class="nm" style="font-size:14px"><span data-date></span></div>
+    <button class="ed" data-edit><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg><span>تعديل</span></button></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="sheet">
+  <div class="grab"></div>
+  <h4>الصورة</h4>
+  <div class="ph"><label><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 8"/></svg>اختر صورة<input type="file" accept="image/*" hidden data-file></label>
+    <button data-phreset><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>الصورة الأصلية</button></div>
+  <h4>الخلفية الطوبوغرافية</h4>
+  <div class="tps" data-tps></div>
+  <div class="op">خفيفة<input type="range" min="0" max="60" step="2" data-op>واضحة</div>
+  <h4>العناصر الظاهرة · اسحب <b style="color:var(--ac)">⠿</b> عشان ترتّب، واضغط الحجم عشان تكبّر وتصغّر</h4>
+  <div class="ws" data-ws></div>
+  <button class="done" data-edit>تم</button>
+  <button class="rst" data-reset>رجّع الترتيب الأصلي</button>
+</div>
+<div class="toast" data-toast>انحفظ ✓</div>
+
+<script>
+const Q = new URLSearchParams(location.search), T = +(Q.get('d') || 1), KEY = 'he_d' + T;
+document.body.classList.add('t' + T);
+if(Q.has('embed')) document.body.classList.add('embed');
+const IC = {
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', weather:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.3 3.3 0 0 0 7 18z"/>',
+  prayer:'<path d="M12 3c-3 3-5 5-5 8a5 5 0 0 0 10 0c0-3-2-5-5-8z"/><path d="M5 21h14M7 21v-5M17 21v-5"/>', air:'<path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h18"/>',
+  uv:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>', dust:'<path d="M4 15h12M6 19h8M4 11h16M8 7h10"/>',
+  wind:'<path d="M3 9h12a3 3 0 1 0-3-3M3 15h16a3 3 0 1 1-3 3"/>', sun:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6V3M5.6 10.6 4 9M18.4 10.6 20 9"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', qibla:'<circle cx="12" cy="12" r="9"/><path d="m12 5 3 8-3-2-3 2z"/>',
+  coords:'<circle cx="12" cy="12" r="7"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>', trip:'<path d="M3 20 9 8l4 7 3-4 5 9z"/>'
+};
+const NAMES = {photo:'الصورة', clock:'الوقت والتاريخ', weather:'الطقس', prayer:'الصلاة القادمة', air:'جودة الهوا', uv:'الأشعة UV', dust:'الغبار', wind:'الرياح', sun:'الشروق والغروب', moon:'القمر', qibla:'القبلة', coords:'إحداثياتي', trip:'رحلتي القادمة'};
+const DEF = {
+  1:[['photo','m'],['clock','m'],['weather','s'],['prayer','s'],['air','s'],['wind','s'],['sun','m']],
+  2:[['photo','m'],['clock','m'],['weather','m'],['prayer','m'],['sun','m']],
+  3:[['photo','m'],['clock','m'],['prayer','s'],['weather','s'],['moon','s'],['qibla','s']],
+  4:[['photo','l'],['clock','s'],['weather','s'],['prayer','m'],['air','s'],['uv','s'],['trip','m']],
+  5:[['photo','m'],['coords','m'],['weather','s'],['wind','s'],['trip','m'],['sun','m']],
+  6:[['photo','m'],['clock','s'],['weather','s'],['air','s'],['dust','s'],['uv','s'],['wind','s'],['prayer','m']],
+  7:[['clock','m'],['weather','s'],['prayer','s'],['photo','m'],['moon','s'],['air','s']],
+  8:[['clock','m'],['photo','m'],['weather','s'],['prayer','s'],['sun','m']]
+}[T];
+const DEFOP = {1:22, 2:20, 3:18, 4:16, 5:32, 6:20, 7:26, 8:14}[T], DEFTP = {1:1, 2:2, 3:3, 4:4, 5:1, 6:4, 7:2, 8:3}[T];
+const ALL = Object.keys(NAMES);
+const fresh = () => ({tp:DEFTP, op:DEFOP, photo:null, items:ALL.map(id => { const d = DEF.find(x => x[0] === id); return {id, on:!!d, size:d ? d[1] : 's'}; })
+  .sort((a, b) => (a.on ? DEF.findIndex(x => x[0] === a.id) : 99) - (b.on ? DEF.findIndex(x => x[0] === b.id) : 99))});
+let S; try{ S = JSON.parse(localStorage.getItem(KEY)) || fresh(); }catch(e){ S = fresh(); }
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('الصورة كبيرة، ما انحفظت'); } };
+const photoURL = () => S.photo || 'assets/photo.jpg';
+
+const pad = n => String(n).padStart(2, '0');
+function body(id, size){
+  const now = new Date(), big = size !== 's';
+  const ic = k => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
+  switch(id){
+    case 'photo': return T === 3 ? `<div class="ring"></div><div class="pc">طريق العلا<small>رحلة نوفمبر ٢٠٢٦</small></div>` : `<div class="pc">طريق العلا<small>رحلة نوفمبر ٢٠٢٦</small></div>`;
+    case 'clock': return `<div class="t">${ic('clock')}${now.toLocaleDateString('ar-KW', {weekday:'long'})}</div><div class="v mono" data-clock>${pad(now.getHours())}:${pad(now.getMinutes())}</div><div class="s">${now.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'})} · 26 جمادى الآخرة 1448</div>`;
+    case 'weather': return `<div class="t">${ic('weather')}الطقس · الكويت</div><div class="v">18°<small>غائم جزئياً</small></div>` + (big ? `<div class="row"><div><b>23°</b><span>العظمى</span></div><div><b>14°</b><span>الصغرى</span></div><div><b>20%</b><span>مطر</span></div><div><b>48%</b><span>رطوبة</span></div></div>` : `<div class="s">العظمى 23° · الصغرى 14°</div>`);
+    case 'prayer': return `<div class="t">${ic('prayer')}الصلاة القادمة</div><div class="v">العصر<small>بعد 1 س 32 د</small></div>` + (big ? `<div class="row"><div><b class="mono">5:01</b><span>الفجر</span></div><div><b class="mono">11:42</b><span>الظهر</span></div><div><b class="mono">2:32</b><span>العصر</span></div><div><b class="mono">4:52</b><span>المغرب</span></div></div>` : `<div class="s mono" style="text-align:right">2:32 م</div>`);
+    case 'air': return `<div class="t">${ic('air')}جودة الهوا</div><div class="v">72<small>مقبول</small></div><div class="bar"><i style="width:48%"></i></div>`;
+    case 'uv': return `<div class="t">${ic('uv')}الأشعة UV</div><div class="v">4<small>متوسط</small></div><div class="bar"><i style="width:36%"></i></div>`;
+    case 'dust': return `<div class="t">${ic('dust')}الغبار</div><div class="v">187<small>µg/m³</small></div><div class="s">غبار كثيف</div>`;
+    case 'wind': return `<div class="t">${ic('wind')}الرياح</div><div class="v">22<small>كم/س</small></div><div class="s">من الشمال الغربي</div>`;
+    case 'sun': return `<div class="t">${ic('sun')}الشروق والغروب</div><div class="row"><div><b class="mono">6:27</b><span>الشروق</span></div><div><b class="mono">4:52</b><span>الغروب</span></div><div><b>10 س 25 د</b><span>طول النهار</span></div></div>`;
+    case 'moon': return `<div class="t">${ic('moon')}القمر</div><div class="v">٪38<small>أحدب</small></div><div class="s">يطلع 11:14 م</div>`;
+    case 'qibla': return `<div class="t">${ic('qibla')}القبلة</div><div class="v mono" style="text-align:right">242°</div><div class="s">جنوب غرب</div>`;
+    case 'coords': return `<div class="t">${ic('coords')}إحداثياتي</div><div class="v mono" style="font-size:19px;text-align:right">29.37590, 47.97740</div><div class="s">الكويت · شرق، مدينة الكويت</div>`;
+    case 'trip': return `<div class="t">${ic('trip')}رحلتي القادمة</div><div class="v" style="font-size:20px">حايل ← تبوك</div><div class="s">من 11 ديسمبر إلى 13 ديسمبر · 1,420 كم</div>`;
+  }
+}
+const SZ = {s:'صغير', m:'عريض', l:'كبير'}, NEXT = {s:'m', m:'l', l:'s'};
+function render(){
+  document.documentElement.style.setProperty('--tpimg', `url(assets/topo${S.tp}.jpg)`);
+  document.documentElement.style.setProperty('--topo', S.op / 100);
+  document.documentElement.style.setProperty('--pimg', `url("${photoURL()}")`);
+  const g = document.getElementById('grid');
+  g.innerHTML = S.items.filter(i => i.on).map(i => `<div class="w ${i.size} ${i.id}" data-id="${i.id}"${i.id === 'photo' && T !== 3 ? ` style="background-image:url('${photoURL()}')"` : ''}>
+    <div class="wc"><button class="h" title="اسحب"><svg viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3.4"/></svg></button>
+    <button data-size title="الحجم">${SZ[i.size]}</button><button data-hide title="إخفاء"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${body(i.id, i.size)}</div>`).join('');
+  document.querySelector('[data-ws]').innerHTML = S.items.map(i => `<label><input type="checkbox" data-on="${i.id}"${i.on ? ' checked' : ''}>${NAMES[i.id]}</label>`).join('');
+  document.querySelector('[data-tps]').innerHTML = [1,2,3,4].map(n => `<button data-tp="${n}" class="${S.tp === n ? 'on' : ''}" style="background-image:url(assets/topo${n}.jpg)"><span>${n}</span></button>`).join('');
+  document.querySelector('[data-op]').value = S.op;
+  document.querySelector('[data-date]').textContent = new Date().toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long', day:'numeric', month:'long'});
+}
+render();
+setInterval(() => { const n = new Date(); document.querySelectorAll('[data-clock]').forEach(e => e.textContent = pad(n.getHours()) + ':' + pad(n.getMinutes())); }, 5000);
+
+let tt; const toast = m => { const t = document.querySelector('[data-toast]'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1300); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, input'); if(!b) return;
+  if(b.matches('[data-edit]')){ const on = document.body.classList.toggle('edit'); document.querySelector('.ed span').textContent = on ? 'تم' : 'تعديل'; if(!on){ save(); toast('انحفظ ✓'); } return; }
+  const w = b.closest('.w'), it = w && S.items.find(i => i.id === w.dataset.id);
+  if(b.matches('[data-size]')){ it.size = NEXT[it.size]; save(); render(); return; }
+  if(b.matches('[data-hide]')){ it.on = false; save(); render(); return; }
+  if(b.matches('[data-tp]')){ S.tp = +b.dataset.tp; save(); render(); return; }
+  if(b.matches('[data-phreset]')){ S.photo = null; save(); render(); return; }
+  if(b.matches('[data-reset]')){ const p = S.photo; S = fresh(); S.photo = p; save(); render(); toast('رجع الترتيب الأصلي'); return; }
+  if(b.matches('[data-on]')){ const x = S.items.find(i => i.id === b.dataset.on); x.on = b.checked; if(x.on){ S.items.splice(S.items.indexOf(x), 1); S.items.push(x); } save(); render(); }
+});
+document.querySelector('[data-op]').oninput = e => { S.op = +e.target.value; document.documentElement.style.setProperty('--topo', S.op / 100); save(); };
+document.querySelector('[data-file]').onchange = e => {
+  const f = e.target.files[0]; if(!f) return; const img = new Image();
+  img.onload = () => { const k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); S.photo = c.toDataURL('image/jpeg', .82); URL.revokeObjectURL(img.src); save(); render(); toast('تغيّرت الصورة ✓'); };
+  img.src = URL.createObjectURL(f); e.target.value = '';
+};
+
+/* السحب لإعادة الترتيب */
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('.wc .h'); if(!h) return; e.preventDefault();
+  drag = h.closest('.w'); drag.classList.add('drag'); h.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.w');
+  if(!over || over === drag) return;
+  const g = drag.parentNode, list = [...g.children], a = list.indexOf(drag), b = list.indexOf(over);
+  g.insertBefore(drag, a < b ? over.nextSibling : over);
+});
+document.addEventListener('pointerup', () => {
+  if(!drag) return; drag.classList.remove('drag');
+  const order = [...document.querySelectorAll('#grid .w')].map(w => w.dataset.id);
+  S.items.sort((x, y) => (order.includes(x.id) ? order.indexOf(x.id) : 99) - (order.includes(y.id) ? order.indexOf(y.id) : 99));
+  drag = null; save();
+});
+if(Q.has('edit')) document.querySelector('.ed').click();
+</script>
+</body>
+</html>
