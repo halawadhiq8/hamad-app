@@ -233,11 +233,25 @@ const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e
 const photoURL = () => S.photo || 'assets/photo.jpg';
 
 const pad = n => String(n).padStart(2, '0');
+/* اسم الرحلة على الصورة: بس إذا فيه رحلة مسجلة بكشوتي الحين أو قريبة (خلال 30 يوم) */
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tripCap(){
+  let t = null; try{ t = (JSON.parse(localStorage.getItem('kash_kashta_v1') || 'null') || {}).trip; }catch(e){}
+  if(!t || !t.start || !(t.name || t.dest)) return null;
+  const day = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const s0 = new Date(t.start + 'T00:00:00'); let e0 = t.end ? new Date(t.end + 'T00:00:00') : new Date(s0);
+  if(!t.end && parseInt(t.nights)) e0.setDate(e0.getDate() + parseInt(t.nights));
+  const today = day(new Date()), d = Math.round((s0 - today) / 864e5);
+  if(today > e0 || d > 30) return null;
+  const name = esc(t.name || t.dest), dest = t.name && t.dest ? esc(t.dest) + ' · ' : '';
+  return [name, dest + (d <= 0 ? 'بالرحلة الحين' : d === 1 ? 'باچر' : d === 2 ? 'بعد يومين' : 'بعد ' + d + (d <= 10 ? ' أيام' : ' يوم'))];
+}
 function body(id, size){
   const now = new Date(), big = size !== 's';
   const ic = k => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
   switch(id){
-    case 'photo': return '<div class="phint"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>اسحب الصورة</div>' + (T === 3 ? `<div class="ring"></div><div class="pc">طريق العلا<small>رحلة نوفمبر ٢٠٢٦</small></div>` : `<div class="pc">طريق العلا<small>رحلة نوفمبر ٢٠٢٦</small></div>`);
+    case 'photo': { const tc = tripCap(), cap = tc ? `<div class="pc">${tc[0]}<small>${tc[1]}</small></div>` : '';
+      return '<div class="phint"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>اسحب الصورة</div>' + (T === 3 ? `<div class="ring"></div>${cap}` : cap); }
     case 'clock': return `<div class="t">${ic('clock')}${now.toLocaleDateString('ar-KW', {weekday:'long'})}</div><div class="v mono" data-clock>${pad(now.getHours())}:${pad(now.getMinutes())}</div><div class="s">${now.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'})} · 26 جمادى الآخرة 1448</div>`;
     case 'weather': return `<div class="t">${ic('weather')}الطقس · الكويت</div><div class="v">18°<small>غائم جزئياً</small></div>` + (big ? `<div class="row"><div><b>23°</b><span>العظمى</span></div><div><b>14°</b><span>الصغرى</span></div><div><b>20%</b><span>مطر</span></div><div><b>48%</b><span>رطوبة</span></div></div>` : `<div class="s">العظمى 23° · الصغرى 14°</div>`);
     case 'prayer': return `<div class="t">${ic('prayer')}الصلاة القادمة</div><div class="v">العصر<small>بعد 1 س 32 د</small></div>` + (big ? `<div class="row"><div><b class="mono">5:01</b><span>الفجر</span></div><div><b class="mono">11:42</b><span>الظهر</span></div><div><b class="mono">2:32</b><span>العصر</span></div><div><b class="mono">4:52</b><span>المغرب</span></div></div>` : `<div class="s mono" style="text-align:right">2:32 م</div>`);
@@ -417,6 +431,7 @@ addEventListener('mousemove', e => { if(Date.now() - lastTouch > 800) move(e); }
 addEventListener('mouseup', e => { if(Date.now() - lastTouch > 800) up(e); });
 addEventListener('contextmenu', e => { if(e.target.closest('#grid .w')) e.preventDefault(); });
 addEventListener('click', e => { if(B.classList.contains('jig') && !B.classList.contains('edit') && !e.target.closest('#grid .w, .jdone, .pz, button')) jigOff(); });
+addEventListener('storage', e => { if(e.key === 'kash_kashta_v1') render(); });
 if(Q.has('edit')) document.querySelector('.ed').click();
 </script>
 </body>
