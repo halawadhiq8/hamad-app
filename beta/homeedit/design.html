@@ -142,7 +142,7 @@ body.edit .app{padding-bottom:64vh;}
 .tb::after{content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:linear-gradient(90deg,transparent,rgba(238,238,238,0.45) 50%,transparent);}
 .tb h1{position:relative; z-index:1; font:800 21px 'Poppins','Readex Pro',sans-serif; letter-spacing:.4px; direction:ltr; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.55);}
 /* الخط والحجم من قائمة الواجهات بالتطبيق */
-.ffon body *:not(.mono):not(.mono *):not(svg):not(svg *){font-family:var(--ff) !important;}
+.ffon body *:not(.mono):not(.mono *):not(svg):not(svg *):not(.tyf button){font-family:var(--ff) !important;}
 .app{zoom:var(--fz,1);}
 /* داخل التطبيق: الشريط العلوي موجود بالتطبيق نفسه */
 .embed .tb{display:none;}
@@ -171,6 +171,19 @@ body.pan .jdone{display:none !important;}
 .pz input{flex:1; accent-color:var(--ac);}
 .pz button{width:30px; height:30px; border-radius:50%; border:0; background:rgba(255,255,255,.12); color:#fff; font:700 17px 'Readex Pro'; line-height:1; cursor:pointer;}
 body.pan .pz{display:flex;}
+
+/* beta 108: الخط والألوان داخل درج التعديل */
+.ty[hidden],.ty-h[hidden]{display:none !important;}
+.ty-h{display:flex; align-items:center;} .ty-h button{margin-right:auto; height:26px; padding:0 10px; border-radius:13px; background:color-mix(in srgb,var(--ac) 14%,transparent); border:1px solid color-mix(in srgb,var(--ac) 50%,transparent); color:var(--ac); font:600 11px 'Readex Pro',sans-serif;}
+.ty-h button.dim{opacity:.35; pointer-events:none;}
+.tyf,.tyc{display:flex; gap:8px; overflow-x:auto; margin:0 -14px; padding:3px 14px 5px; scrollbar-width:none;} .tyf::-webkit-scrollbar,.tyc::-webkit-scrollbar{display:none;}
+.tyf button{flex:0 0 auto; min-width:80px; height:44px; padding:0 13px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); color:#F1EEE8; font-size:18px; line-height:1; white-space:nowrap;}
+.tyf button.on{border-color:var(--ac); box-shadow:0 0 0 1px var(--ac) inset; color:var(--ac);}
+.tyl{display:block; font:600 11px 'Readex Pro',sans-serif; color:var(--k); margin:10px 0 6px;}
+.tyc button{flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:var(--c); border:1px solid rgba(255,255,255,.18); padding:0; transition:box-shadow .15s;}
+.tyc button.on{box-shadow:0 0 0 2px #131313, 0 0 0 4px var(--ac);}
+.tyc button.auto{background:conic-gradient(#E3B46A,#7FD3C3,#8EC9FF,#F28B82,#E3B46A); position:relative;}
+.tyc button.auto::after{content:'تلقائي'; position:absolute; inset:0; display:grid; place-items:center; font:700 7.5px 'Readex Pro',sans-serif; color:#111;}
 </style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
 <script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
@@ -187,6 +200,8 @@ body.pan .pz{display:flex;}
 
 <div class="sheet">
   <div class="grab"></div>
+  <h4 class="ty-h" hidden>الخط والألوان<button type="button" data-tyrs>الأصلي</button></h4>
+  <div class="ty" data-ty hidden></div>
   <h4>الصورة</h4>
   <div class="ph"><label><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 8"/></svg>اختر صورة<input type="file" accept="image/*" hidden data-file></label>
     <button data-phreset><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>الصورة الأصلية</button>
@@ -433,6 +448,33 @@ addEventListener('contextmenu', e => { if(e.target.closest('#grid .w')) e.preven
 addEventListener('click', e => { if(B.classList.contains('jig') && !B.classList.contains('edit') && !e.target.closest('#grid .w, .jdone, .pz, button')) jigOff(); });
 addEventListener('storage', e => { if(e.key === 'kash_kashta_v1') render(); });
 if(Q.has('edit')) document.querySelector('.ed').click();
+/* beta 108: الخط والحجم والألوان من داخل «تعديل» (الإعدادات محفوظة عند التطبيق الأم) */
+(function(){
+  let A = null; try{ A = parent !== window && parent.__hswTypo; }catch(e){}
+  if(!A) return;
+  const H = document.querySelector('.ty-h'), T = document.querySelector('[data-ty]'), RS = H.querySelector('[data-tyrs]');
+  const esc = v => v.replace(/"/g, '&quot;');
+  T.innerHTML = '<div class="tyf">' + A.fonts.map(v => '<button type="button" data-f="' + esc(v) + '" style="font-family:' + esc(v) + ',sans-serif">كشكولي</button>').join('') + '</div>' +
+    '<div class="op">الحجم<input type="range" min="80" max="135" step="5" data-tyz><output></output></div>' +
+    [['tc', 'لون الكتابة'], ['ic', 'لون الأيقونات']].map(([k, n]) => '<span class="tyl">' + n + '</span><div class="tyc" data-k="' + k + '">' + A.cols.map(c => '<button type="button" data-c="' + c + '"' + (c ? ' style="--c:' + c + '"' : ' class="auto" aria-label="لون التصميم"') + '></button>').join('') + '</div>').join('');
+  H.hidden = T.hidden = false;
+  const FL = T.querySelector('.tyf'), Z = T.querySelector('[data-tyz]'), O = T.querySelector('output');
+  function mark(center){
+    const f = A.get('ff'); let o;
+    FL.querySelectorAll('button').forEach(b => { const on = b.dataset.f === f; b.classList.toggle('on', on); if(on) o = b; });
+    if(center && o) FL.scrollLeft = o.offsetLeft - (FL.clientWidth - o.offsetWidth) / 2;
+    Z.value = A.get('fz'); O.textContent = Z.value + '%';
+    T.querySelectorAll('.tyc').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === A.get(g.dataset.k))));
+    RS.classList.toggle('dim', !f && Z.value == '100' && !A.get('tc') && !A.get('ic'));
+  }
+  FL.onclick = e => { const b = e.target.closest('[data-f]'); if(!b) return; A.set('ff', A.get('ff') === b.dataset.f ? '' : b.dataset.f); mark(); };
+  Z.oninput = () => { A.set('fz', Z.value); mark(); };
+  T.querySelectorAll('.tyc').forEach(g => g.onclick = e => { const b = e.target.closest('[data-c]'); if(!b) return; A.set(g.dataset.k, b.dataset.c); mark(); });
+  RS.onclick = () => { A.reset(); mark(); FL.scrollLeft = 0; FL.scrollTo({left:FL.scrollWidth * (getComputedStyle(FL).direction === 'rtl' ? 1 : -1)}); };
+  new MutationObserver(() => { if(document.body.classList.contains('edit')) mark(true); }).observe(document.body, {attributes:true, attributeFilter:['class']});
+  mark(true);
+})();
+
 </script>
 </body>
 </html>
