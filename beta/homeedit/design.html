@@ -141,6 +141,9 @@ body.edit .app{padding-bottom:64vh;}
 .tb::before{content:''; position:absolute; inset:0; background:#6F8BBF; opacity:.2; -webkit-mask:url(assets/topo-lines.png) 0 -40px/260px auto repeat; mask:url(assets/topo-lines.png) 0 -40px/260px auto repeat;}
 .tb::after{content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:linear-gradient(90deg,transparent,rgba(233,238,247,.45) 50%,transparent);}
 .tb h1{position:relative; z-index:1; font:800 21px 'Poppins','Readex Pro',sans-serif; letter-spacing:.4px; direction:ltr; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.55);}
+/* الخط والحجم من قائمة الواجهات بالتطبيق */
+.ffon body *:not(.mono):not(.mono *):not(svg):not(svg *){font-family:var(--ff) !important;}
+.app{zoom:var(--fz,1);}
 /* داخل التطبيق: الشريط العلوي موجود بالتطبيق نفسه */
 .embed .tb{display:none;}
 .embed .app{padding-bottom:40px;}
