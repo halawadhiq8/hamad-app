@@ -184,6 +184,13 @@ body.pan .pz{display:flex;}
 .tyc button.on{box-shadow:0 0 0 2px #131313, 0 0 0 4px var(--ac);}
 .tyc button.auto{background:conic-gradient(#E3B46A,#7FD3C3,#8EC9FF,#F28B82,#E3B46A); position:relative;}
 .tyc button.auto::after{content:'تلقائي'; position:absolute; inset:0; display:grid; place-items:center; font:700 7.5px 'Readex Pro',sans-serif; color:#111;}
+
+/* beta 109: «تم» داخل درج التعديل بدل الزاوية فوق */
+body.edit .ed{visibility:hidden;}
+.shd{position:sticky; top:-10px; z-index:3; display:flex; align-items:center; justify-content:space-between; margin:-10px -14px 8px; padding:10px 14px 8px; background:rgba(19,19,19,0.97);}
+.shd b{font:700 13px 'Readex Pro',sans-serif; color:var(--tx);}
+.shd .ed2{display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:999px; border:1px solid var(--ac); background:var(--ac); color:#111; font:700 13px 'Readex Pro',sans-serif; cursor:pointer;}
+.shd .ed2 svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2;}
 </style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
 <script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
@@ -199,7 +206,7 @@ body.pan .pz{display:flex;}
 </div>
 
 <div class="sheet">
-  <div class="grab"></div>
+  <div class="shd"><b>تعديل الواجهة</b><button class="ed2" data-edit><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>تم</button></div>
   <h4 class="ty-h" hidden>الخط والألوان<button type="button" data-tyrs>الأصلي</button></h4>
   <div class="ty" data-ty hidden></div>
   <h4>الصورة</h4>
