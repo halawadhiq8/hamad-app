@@ -163,6 +163,12 @@ body.pan .w:not(.photo){opacity:.3; transition:opacity .25s;}
 .phint{position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:6; display:none; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:rgba(0,0,0,.62); color:#fff; font:600 11px 'Readex Pro'; white-space:nowrap; pointer-events:none; backdrop-filter:blur(6px);}
 .phint svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2;}
 body.pan .phint{display:flex;}
+
+/* beta 104: تكبير وتصغير الصورة */
+.pz{direction:ltr; position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 70px); z-index:60; display:none; align-items:center; gap:10px; padding:9px 14px; border-radius:999px; background:rgba(12,12,12,.82); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(10px); color:#fff; font:700 15px 'Readex Pro'; width:min(300px, calc(100vw - 40px));}
+.pz input{flex:1; accent-color:var(--ac);}
+.pz button{width:30px; height:30px; border-radius:50%; border:0; background:rgba(255,255,255,.12); color:#fff; font:700 17px 'Readex Pro'; line-height:1; cursor:pointer;}
+body.pan .pz{display:flex;}
 </style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
 <script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
@@ -258,6 +264,7 @@ function render(){
   document.querySelector('[data-tps]').innerHTML = [1,2,3,4].map(n => `<button data-tp="${n}" class="${S.tp === n ? 'on' : ''}" style="background-image:url(assets/topo${n}.jpg)"><span>${n}</span></button>`).join('');
   document.querySelector('[data-op]').value = S.op;
   document.querySelector('[data-date]').textContent = new Date().toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long', day:'numeric', month:'long'});
+  fitPhoto();
 }
 render();
 setInterval(() => { const n = new Date(); document.querySelectorAll('[data-clock]').forEach(e => e.textContent = pad(n.getHours()) + ':' + pad(n.getMinutes())); }, 5000);
@@ -270,7 +277,7 @@ document.addEventListener('click', e => {
   if(b.matches('[data-size]')){ it.size = NEXT[it.size]; save(); render(); return; }
   if(b.matches('[data-hide]')){ it.on = false; save(); render(); return; }
   if(b.matches('[data-tp]')){ S.tp = +b.dataset.tp; save(); render(); return; }
-  if(b.matches('[data-phreset]')){ S.photo = null; S.pos = null; save(); render(); return; }
+  if(b.matches('[data-phreset]')){ S.photo = null; S.pos = null; S.zoom = 1; save(); render(); return; }
   if(b.matches('[data-pan]')){ panOn(); return; }
   if(b.matches('[data-reset]')){ const p = S.photo; S = fresh(); S.photo = p; save(); render(); toast('رجع الترتيب الأصلي'); return; }
   if(b.matches('[data-on]')){ const x = S.items.find(i => i.id === b.dataset.on); x.on = b.checked; if(x.on){ S.items.splice(S.items.indexOf(x), 1); S.items.push(x); } save(); render(); }
@@ -279,7 +286,7 @@ document.querySelector('[data-op]').oninput = e => { S.op = +e.target.value; doc
 document.querySelector('[data-file]').onchange = e => {
   const f = e.target.files[0]; if(!f) return; const img = new Image();
   img.onload = () => { const k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); S.photo = c.toDataURL('image/jpeg', .82); S.pos = null; URL.revokeObjectURL(img.src); save(); render(); setTimeout(panOn, 150); };
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); S.photo = c.toDataURL('image/jpeg', .82); S.pos = null; S.zoom = 1; URL.revokeObjectURL(img.src); save(); render(); setTimeout(panOn, 150); };
   img.src = URL.createObjectURL(f); e.target.value = '';
 };
 
@@ -309,9 +316,21 @@ const P = e => (e.touches && (e.touches[0] || e.changedTouches[0])) || (e.change
 const clamp = v => Math.max(0, Math.min(100, v));
 function setPos(){ document.documentElement.style.setProperty('--ppos', (S.pos || [50, 50]).map(v => v + '%').join(' ')); }
 var IMG = {w:0, h:0}, IMGSRC = '';
-function imgSize(){ const u = photoURL(); if(u === IMGSRC) return; IMGSRC = u; const i = new Image(); i.onload = () => { IMG = {w:i.naturalWidth, h:i.naturalHeight}; }; i.src = u; }
+function imgSize(){ const u = photoURL(); if(u === IMGSRC){ fitPhoto(); return; } IMGSRC = u; const i = new Image(); i.onload = () => { IMG = {w:i.naturalWidth, h:i.naturalHeight}; fitPhoto(); }; i.src = u; }
+function phEl(){ const ph = document.querySelector('#grid .w.photo'); return ph && (ph.querySelector('.ring') || ph); }
+function fitPhoto(){
+  const el = phEl(); if(!el || !IMG || !IMG.w) return; const r = el.getBoundingClientRect(); if(!r.width) return;
+  const k = Math.max(r.width / IMG.w, r.height / IMG.h), z = S.zoom || 1;
+  el.style.setProperty('background-size', (IMG.w * k * z / r.width * 100).toFixed(2) + '% auto', 'important');
+  const zi = document.querySelector('.pz input'); if(zi) zi.value = Math.round(z * 100);
+}
+addEventListener('resize', () => fitPhoto());
 setPos(); imgSize();
 const jd = document.createElement('button'); jd.className = 'jdone'; jd.textContent = 'تم'; B.appendChild(jd);
+const pz = document.createElement('div'); pz.className = 'pz'; pz.innerHTML = '<button data-zm="-1" aria-label="تصغير">−</button><input type="range" min="100" max="300" step="5" value="100" aria-label="تكبير الصورة"><button data-zm="1" aria-label="تكبير">+</button>'; B.appendChild(pz);
+const setZoom = z => { S.zoom = Math.round(Math.max(1, Math.min(3, z)) * 100) / 100; fitPhoto(); save(); };
+pz.querySelector('input').addEventListener('input', e => setZoom(+e.target.value / 100));
+pz.querySelectorAll('[data-zm]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setZoom((S.zoom || 1) + .15 * +b.dataset.zm); }));
 function jigOff(msg){ const pan = B.classList.contains('pan'); B.classList.remove('jig', 'pan'); save(); if(msg !== false) toast(pan ? 'انحفظ مكان الصورة ✓' : 'انحفظ الترتيب ✓'); }
 jd.addEventListener('click', e => { e.stopPropagation(); jigOff(); });
 function panOn(){
@@ -319,7 +338,7 @@ function panOn(){
   if(B.classList.contains('edit')){ B.classList.remove('edit'); document.querySelector('.ed span').textContent = 'تعديل'; }
   B.classList.remove('jig'); B.classList.add('pan');
   scrollTo({top:Math.max(0, ph.getBoundingClientRect().top + scrollY - 90), behavior:'smooth'});
-  toast('اسحب الصورة فوق وتحت ويمين ويسار');
+  toast('اسحب الصورة، وكبّرها من الشريط تحت أو بصبعين');
 }
 let lp = null, st = null, DR = null, PAN = null, cool = 0;
 function flip(fn){
@@ -354,15 +373,18 @@ function end(){
 function startPan(ph, x, y){
   const box = ph.querySelector('.ring') || ph, r = box.getBoundingClientRect();
   if(!IMG.w){ return; }
-  const k = Math.max(r.width / IMG.w, r.height / IMG.h);
+  const k = Math.max(r.width / IMG.w, r.height / IMG.h) * (S.zoom || 1);
   PAN = {x, y, ox:IMG.w * k - r.width, oy:IMG.h * k - r.height, p:[...(S.pos || [50, 50])]};
 }
 function panMove(x, y){
   S.pos = [PAN.ox > 1 ? clamp(PAN.p[0] - (x - PAN.x) / PAN.ox * 100) : 50, PAN.oy > 1 ? clamp(PAN.p[1] - (y - PAN.y) / PAN.oy * 100) : 50].map(v => Math.round(v * 10) / 10);
   setPos();
 }
+let PINCH = null;
+const dist = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
 function down(e){
-  const t = e.target; if(t.closest('button, input, label, .sheet, .jdone, .wc, .tb')) return;
+  if(B.classList.contains('pan') && e.touches && e.touches.length === 2 && e.target.closest('#grid .w.photo')){ if(e.cancelable) e.preventDefault(); PAN = null; PINCH = {d:dist(e), z:S.zoom || 1}; return; }
+  const t = e.target; if(t.closest('button, input, label, .sheet, .jdone, .pz, .wc, .tb')) return;
   const p = P(e), x = p.clientX, y = p.clientY;
   if(B.classList.contains('pan')){ const ph = t.closest('#grid .w.photo'); if(ph){ if(e.cancelable) e.preventDefault(); startPan(ph, x, y); } return; }
   if(B.classList.contains('edit')) return;
@@ -372,12 +394,13 @@ function down(e){
   clearTimeout(lp); lp = setTimeout(() => { if(st) go(st.w, st.x, st.y); }, 430);
 }
 function move(e){
+  if(PINCH){ if(e.cancelable) e.preventDefault(); if(e.touches && e.touches.length === 2){ S.zoom = Math.max(1, Math.min(3, PINCH.z * dist(e) / PINCH.d)); fitPhoto(); } return; }
   const p = P(e), x = p.clientX, y = p.clientY;
   if(PAN){ if(e.cancelable) e.preventDefault(); panMove(x, y); return; }
   if(DR){ if(e.cancelable) e.preventDefault(); mv(x, y); return; }
   if(st && Math.hypot(x - st.x, y - st.y) > 9){ clearTimeout(lp); st = null; }
 }
-function up(){ clearTimeout(lp); st = null; if(DR) end(); if(PAN){ PAN = null; save(); } }
+function up(e){ if(PINCH){ if(!e || !e.touches || e.touches.length < 2){ PINCH = null; S.zoom = Math.round(S.zoom * 100) / 100; save(); } return; } clearTimeout(lp); st = null; if(DR) end(); if(PAN){ PAN = null; save(); } }
 addEventListener('touchstart', down, {passive:false});
 addEventListener('touchmove', move, {passive:false});
 addEventListener('touchend', up); addEventListener('touchcancel', up);
@@ -386,7 +409,7 @@ addEventListener('mousedown', e => { if(e.button === 0 && Date.now() - lastTouch
 addEventListener('mousemove', e => { if(Date.now() - lastTouch > 800) move(e); });
 addEventListener('mouseup', e => { if(Date.now() - lastTouch > 800) up(e); });
 addEventListener('contextmenu', e => { if(e.target.closest('#grid .w')) e.preventDefault(); });
-addEventListener('click', e => { if(B.classList.contains('jig') && !B.classList.contains('edit') && !e.target.closest('#grid .w, .jdone, button')) jigOff(); });
+addEventListener('click', e => { if(B.classList.contains('jig') && !B.classList.contains('edit') && !e.target.closest('#grid .w, .jdone, .pz, button')) jigOff(); });
 if(Q.has('edit')) document.querySelector('.ed').click();
 </script>
 </body>

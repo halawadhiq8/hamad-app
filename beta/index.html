@@ -9306,7 +9306,7 @@ render();
   if(tbar){ const setH = () => document.documentElement.style.setProperty('--tbh', tbar.offsetHeight + 'px'); setH(); try{ new ResizeObserver(setH).observe(tbar); }catch(e){ addEventListener('resize', setH); } }
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d6-calendar','d8-solar'];   // انشالت 3 الكثبان و4 البوصلة و5 المدارات (6 Dec 2026)
-  const VER = '1796560115';
+  const VER = '1796560652';
   const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap';
   const EDIT = 8, E0 = FILES.length;   // القابلة للتعديل: القيم من E0+1 إلى E0+8 (تنعرض داخل إطار من homeedit/)
   const isEd = v => v > E0;
@@ -10470,6 +10470,99 @@ window.AID = {
   window.aidHome = home;
 })();
 
+/* ===== beta 104: ضبط الصورة (تحريك + تكبير/تصغير) لكل مكان تنضاف فيه صورة بالتطبيق =====
+   يمسك اختيار الملف قبل ما يوصل للكود الأصلي، يفتح شاشة ضبط، وبعد «تم» يرجّع الصورة مقصوصة على شكل مكانها */
+(function(){
+  const SKIP = new Set(['storageImgInput', 'carSectionThumbInput', 'gf-photo-input', 'carPhotoInput', 'bgrFile']);   // عندهم قص خاص أو لازم الصورة الأصلية
+  const RATIO = {heroImgUploadInput:16 / 9, topbarImgUploadInput:3, 'ctqa-photo-input':1, 'cloc-image-input':1, 'oilf-photo-input':4 / 3, 'note-photo-input':4 / 3, noteIconUploadInput:1};
+  const ratioOf = inp => RATIO[inp.id] || (inp.closest('.kt-mjf') ? 3 / 4 : 4 / 3);
+
+  const css = document.createElement('style');
+  css.textContent = `
+.pa{position:fixed; inset:0; z-index:3000; display:none; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:rgba(0,0,0,.92); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 18px); touch-action:none; font-family:'Readex Pro',sans-serif; color:#fff;}
+.pa.on{display:flex;}
+.pa h3{font:700 16px 'Readex Pro',sans-serif; margin:0;} .pa p{margin:-10px 0 0; font-size:12px; color:#9a9a9a;}
+.pa-f{position:relative; overflow:hidden; border-radius:16px; box-shadow:0 0 0 2px #E3B46A, 0 18px 50px rgba(0,0,0,.6); cursor:grab; background:#111;}
+.pa-f img{position:absolute; left:0; top:0; transform-origin:0 0; max-width:none; user-select:none; -webkit-user-drag:none; pointer-events:none;}
+.pa-f i{position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,transparent 33.2%,rgba(255,255,255,.22) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.22) 66.6%,transparent 66.8%),linear-gradient(transparent 33.2%,rgba(255,255,255,.22) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.22) 66.6%,transparent 66.8%);}
+.pa-z{direction:ltr; display:flex; align-items:center; gap:10px; width:min(320px,100%); padding:9px 14px; border-radius:999px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1);}
+.pa-z input{flex:1; accent-color:#E3B46A;}
+.pa-z button{width:30px; height:30px; border-radius:50%; border:0; background:rgba(255,255,255,.12); color:#fff; font:700 17px 'Readex Pro',sans-serif; line-height:1;}
+.pa-b{display:flex; gap:10px; width:min(320px,100%);}
+.pa-b button{flex:1; height:46px; border-radius:14px; border:1px solid rgba(255,255,255,.14); background:transparent; color:#fff; font:700 14px 'Readex Pro',sans-serif;}
+.pa-b .ok{background:#E3B46A; border-color:#E3B46A; color:#111;}`;
+  document.head.appendChild(css);
+
+  let box = null;
+  function ui(){
+    if(box) return box;
+    box = document.createElement('div'); box.className = 'pa';
+    box.innerHTML = '<h3>اضبط الصورة</h3><p>اسحبها بصبعك، وكبّرها بصبعين أو من الشريط</p><div class="pa-f"><img alt=""><i></i></div>' +
+      '<div class="pa-z"><button data-z="-1" aria-label="تصغير">−</button><input type="range" min="100" max="400" step="1" value="100" aria-label="تكبير"><button data-z="1" aria-label="تكبير">+</button></div>' +
+      '<div class="pa-b"><button class="no">إلغاء</button><button class="ok">تم</button></div>';
+    document.body.appendChild(box); return box;
+  }
+
+  /* يرجّع Blob مقصوص، أو null لو ضغط إلغاء */
+  window.photoAdjust = function(file, opt){
+    opt = opt || {};
+    return new Promise(res => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onerror = () => { URL.revokeObjectURL(url); res(file); };
+      im.onload = () => {
+        const B = ui(), F = B.querySelector('.pa-f'), I = F.querySelector('img'), Z = B.querySelector('input');
+        const R = opt.ratio || 4 / 3, maxW = Math.min(innerWidth - 36, 440), maxH = innerHeight * .56;
+        let fw = maxW, fh = fw / R; if(fh > maxH){ fh = maxH; fw = fh * R; }
+        F.style.width = fw + 'px'; F.style.height = fh + 'px';
+        const nw = im.naturalWidth, nh = im.naturalHeight, base = Math.max(fw / nw, fh / nh);
+        let z = 1, ox = 0, oy = 0;
+        I.src = url; I.style.width = nw + 'px'; I.style.height = nh + 'px';
+        const clampO = () => { const s = base * z; ox = Math.min(0, Math.max(fw - nw * s, ox)); oy = Math.min(0, Math.max(fh - nh * s, oy)); };
+        const draw = () => { clampO(); I.style.transform = `translate(${ox}px,${oy}px) scale(${base * z})`; Z.value = Math.round(z * 100); };
+        const zoomAt = (nz, cx, cy) => { nz = Math.max(1, Math.min(4, nz)); const s0 = base * z, s1 = base * nz; ox = cx - (cx - ox) * s1 / s0; oy = cy - (cy - oy) * s1 / s0; z = nz; draw(); };
+        ox = (fw - nw * base) / 2; oy = (fh - nh * base) / 2; draw();
+        Z.oninput = () => zoomAt(+Z.value / 100, fw / 2, fh / 2);
+        B.querySelectorAll('[data-z]').forEach(b => b.onclick = () => zoomAt(z + .2 * +b.dataset.z, fw / 2, fh / 2));
+        let drag = null, pin = null;
+        const pt = t => { const r = F.getBoundingClientRect(); return [t.clientX - r.left, t.clientY - r.top]; };
+        const dist = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        F.ontouchstart = e => { e.preventDefault(); if(e.touches.length === 2){ drag = null; const a = pt(e.touches[0]), b = pt(e.touches[1]); pin = {d:dist(e), z, cx:(a[0] + b[0]) / 2, cy:(a[1] + b[1]) / 2}; } else { pin = null; drag = {x:e.touches[0].clientX, y:e.touches[0].clientY}; } };
+        F.ontouchmove = e => { e.preventDefault(); if(pin && e.touches.length === 2){ zoomAt(pin.z * dist(e) / pin.d, pin.cx, pin.cy); } else if(drag){ const t = e.touches[0]; ox += t.clientX - drag.x; oy += t.clientY - drag.y; drag = {x:t.clientX, y:t.clientY}; draw(); } };
+        F.ontouchend = e => { if(!e.touches.length){ drag = null; pin = null; } else if(e.touches.length === 1){ pin = null; drag = {x:e.touches[0].clientX, y:e.touches[0].clientY}; } };
+        F.onmousedown = e => { drag = {x:e.clientX, y:e.clientY}; };
+        const mm = e => { if(!drag || e.buttons !== 1) return; ox += e.clientX - drag.x; oy += e.clientY - drag.y; drag = {x:e.clientX, y:e.clientY}; draw(); };
+        const mu = () => { drag = null; };
+        F.onwheel = e => { e.preventDefault(); const p = pt(e); zoomAt(z * (e.deltaY < 0 ? 1.08 : .93), p[0], p[1]); };
+        addEventListener('mousemove', mm); addEventListener('mouseup', mu);
+        const done = out => { B.classList.remove('on'); removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); URL.revokeObjectURL(url); res(out); };
+        B.querySelector('.no').onclick = () => done(null);
+        B.querySelector('.ok').onclick = () => {
+          const s = base * z, sx = -ox / s, sy = -oy / s, sw = fw / s, sh = fh / s;
+          const W = Math.min(1600, Math.round(sw)), H = Math.round(W / R), c = document.createElement('canvas'); c.width = W; c.height = H;
+          const png = file.type === 'image/png', g = c.getContext('2d');
+          if(!png){ g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
+          g.drawImage(im, sx, sy, sw, sh, 0, 0, W, H);
+          c.toBlob(b => done(b ? new File([b], (file.name || 'photo').replace(/\.[^.]+$/, '') + (png ? '.png' : '.jpg'), {type:png ? 'image/png' : 'image/jpeg'}) : file), png ? 'image/png' : 'image/jpeg', .9);
+        };
+        B.classList.add('on');
+      };
+      im.src = url;
+    });
+  };
+
+  /* كل حقول الصور بالتطبيق: نوقف الحدث، نضبط الصورة، وبعدين نرجّع الحدث للكود الأصلي بالصورة المضبوطة */
+  document.addEventListener('change', async e => {
+    const inp = e.target;
+    if(!(inp instanceof HTMLInputElement) || inp.type !== 'file' || inp.__paPass || SKIP.has(inp.id) || !/image/.test(inp.accept || '')) return;
+    const f = inp.files && inp.files[0]; if(!f || (f.type && !/^image\//.test(f.type))) return;
+    e.stopImmediatePropagation();
+    const out = await window.photoAdjust(f, {ratio:ratioOf(inp)});
+    if(!out){ inp.value = ''; return; }
+    try{ const dt = new DataTransfer(); dt.items.add(out); inp.files = dt.files; }catch(_){ }
+    inp.__paPass = true; inp.dispatchEvent(new Event('change', {bubbles:true})); inp.__paPass = false;
+  }, true);
+})();
+
 /* ===== كشوتي: الرحلة الجاية + الماجلة + القطية + خطة الرحلة، وداخله إحداثياتي ومخزني =====
    10 تصاميم معتمدة (أرقام بس). كل البيانات بالجهاز: kash_kashta_v1 */
 (function(){
@@ -10710,7 +10803,8 @@ window.AID = {
   }
   function pickCover(){
     const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
-    f.onchange = async () => { const x = f.files[0]; if(!x || !D.trip) return;
+    f.onchange = async () => { let x = f.files[0]; if(!x || !D.trip) return;
+      if(window.photoAdjust){ x = await window.photoAdjust(x, {ratio:1}); if(!x) return; }
       try{ D.trip.cover = await shrink(x, 480, .7); }catch(_){ return alert('ما قدرت أفتح الصورة'); }
       try{ localStorage.setItem(DK, JSON.stringify(D)); }catch(_){ delete D.trip.cover; alert('الذاكرة امتلت، ما انحفظت الصورة'); }
       render(); };
@@ -11496,7 +11590,7 @@ window.AID = {
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796560115', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796560652', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg','topo-lines.png','qatta-kwd.png'].map(f => './kashta/' + f), ['./homeedit/design.html'].concat(['photo.jpg','topo-lines.png','topo1.jpg','topo2.jpg','topo3.jpg','topo4.jpg'].map(f => './homeedit/assets/' + f)), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
