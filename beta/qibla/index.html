@@ -7,10 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200;300;400;500;600&family=Amiri:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#06080D;--glass:rgba(14,17,27,.82);--text:#ECEAF3;--muted:#9095AB;--border:rgba(255,255,255,.075);--accent:#F4B860;--gold2:#FFE3A6;--cyan:#7FD1E8;--good:#7FC99A;
+:root{--bg:#080808;--glass:rgba(17,17,17,0.82);--text:#ececec;--muted:#969696;--border:rgba(255,255,255,.075);--accent:#F4B860;--gold2:#FFE3A6;--cyan:#7FD1E8;--good:#7FC99A;
   --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.3,1.35,.5,1)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%;background:#0E1018;color:var(--text);font-family:"Readex Pro",system-ui,sans-serif;font-weight:300}
+html,body{min-height:100%;background:#101010;color:var(--text);font-family:"Readex Pro",system-ui,sans-serif;font-weight:300}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 svg{display:block}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:56px;align-items:center;max-width:1180px;margin:0 auto;padding:30px 40px;min-height:100vh}
@@ -51,7 +51,7 @@ header p{color:var(--muted);margin-top:10px;line-height:1.8;max-width:470px;font
 .kaaba{width:100%;height:100%}
 
 /* ١. شريط الاتجاه */
-.tape{position:relative;width:100%;height:120px;overflow:hidden;border-radius:22px;background:linear-gradient(180deg,#10162A,#0A0E1A);border:1px solid var(--border);
+.tape{position:relative;width:100%;height:120px;overflow:hidden;border-radius:22px;background:linear-gradient(180deg,#161616,#0e0e0e);border:1px solid var(--border);
   -webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
 .tape .strip{position:absolute;top:0;bottom:0;left:50%;width:0;direction:ltr}
 .tape .tk{position:absolute;bottom:0;width:1px;background:rgba(255,255,255,.3);height:14px}
@@ -94,7 +94,7 @@ header p{color:var(--muted);margin-top:10px;line-height:1.8;max-width:470px;font
 /* ٧. السهم ثلاثي الأبعاد */
 .p3{width:320px;height:320px;perspective:700px}
 .p3 .plane{position:relative;width:100%;height:100%;transform:rotateX(58deg);transform-style:preserve-3d}
-.p3 .disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#18203A,#0B0F1C 70%);border:1px solid rgba(244,184,96,.3);box-shadow:0 0 60px rgba(244,184,96,.12)}
+.p3 .disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#212121,#0f0f0f 70%);border:1px solid rgba(244,184,96,.3);box-shadow:0 0 60px rgba(244,184,96,.12)}
 .p3 .disc svg{width:100%;height:100%}
 .p3 .arrow3{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .p3 .arrow3 .a{position:absolute;left:-26px;top:-120px;width:52px;height:120px;transform-origin:50% 100%;transform:rotateX(-58deg) translateZ(0);filter:drop-shadow(0 18px 8px rgba(0,0,0,.6))}
@@ -106,7 +106,7 @@ header p{color:var(--muted);margin-top:10px;line-height:1.8;max-width:470px;font
 .d8 .rd .msg{visibility:hidden}.d8.ok .rd .msg{visibility:visible}
 
 /* ٩. الضوء */
-.beam{position:relative;width:100%;height:440px;overflow:hidden;border-radius:26px;background:radial-gradient(120% 80% at 50% 100%,#0D1222,#05070C)}
+.beam{position:relative;width:100%;height:440px;overflow:hidden;border-radius:26px;background:radial-gradient(120% 80% at 50% 100%,#121212,#070707)}
 .beam .cone{position:absolute;left:50%;bottom:30px;width:0;height:0}
 .beam .cone i{position:absolute;left:-160px;bottom:0;width:320px;height:420px;background:conic-gradient(from -14deg at 50% 100%,rgba(255,228,170,0) 0deg,rgba(255,228,170,.32) 14deg,rgba(255,228,170,0) 28deg,transparent 28deg);-webkit-mask:linear-gradient(to top,#000 40%,transparent);mask:linear-gradient(to top,#000 40%,transparent);filter:blur(2px)}
 .beam .kb9{position:absolute;width:64px;height:64px;margin:-32px;transition:filter .3s,opacity .3s}
@@ -115,7 +115,7 @@ header p{color:var(--muted);margin-top:10px;line-height:1.8;max-width:470px;font
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
 /* وضع التطبيق: بدون صفحة العرض */
-html,body{background:#06080D !important; overflow:hidden; height:100%;}
+html,body{background:#080808 !important; overflow:hidden; height:100%;}
 .wrap{display:block !important; padding:0 !important; min-height:0 !important; max-width:none !important;}
 .wrap > div:first-child, .nav9, .dots, .isl{display:none !important;}
 .stage{width:100%;}
@@ -144,7 +144,7 @@ html,body{background:#06080D !important; overflow:hidden; height:100%;}
 <svg width="0" height="0" style="position:absolute"><defs>
   <clipPath id="mihClip" clipPathUnits="objectBoundingBox"><path d="M.08 1 V.42 C.08 .2 .3 .06 .5 0 C.7 .06 .92 .2 .92 .42 V1 Z"/></clipPath>
   <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9B8"/><stop offset=".55" stop-color="#F4B860"/><stop offset="1" stop-color="#C9802F"/></linearGradient>
-  <symbol id="kaaba" viewBox="0 0 64 64"><path d="M10 20 L32 10 L54 20 V46 L32 56 L10 46 Z" fill="#0A0A0C" stroke="#3A3A40" stroke-width="1"/><path d="M10 20 L32 30 L54 20" fill="none" stroke="#2A2A30"/><path d="M32 30 V56" stroke="#1E1E22"/>
+  <symbol id="kaaba" viewBox="0 0 64 64"><path d="M10 20 L32 10 L54 20 V46 L32 56 L10 46 Z" fill="#0A0A0C" stroke="#3b3b3b" stroke-width="1"/><path d="M10 20 L32 30 L54 20" fill="none" stroke="#2b2b2b"/><path d="M32 30 V56" stroke="#1e1e1e"/>
     <path d="M10 27 L32 37 L54 27" fill="none" stroke="url(#gGold)" stroke-width="3"/><path d="M38 42 v9 l6 -2.7 v-9z" fill="url(#gGold)" opacity=".9"/></symbol>
 </defs></svg>
 
@@ -179,17 +179,17 @@ add({n:'المحراب', s:'إطار محراب ومصباح', tag:'الأجمل
   init(el){ let p = '<g class="rot"><circle cx="115" cy="115" r="112" fill="none" stroke="rgba(244,184,96,.25)"/>';
     for(let i = 0; i < 8; i++) p += '<rect x="65" y="65" width="100" height="100" fill="none" stroke="rgba(244,184,96,.16)" transform="rotate(' + (i * 11.25) + ' 115 115)"/>';
     for(let a = 0; a < 360; a += 10) p += '<line x1="115" y1="5" x2="115" y2="' + (a % 90 ? 11 : 18) + '" stroke="rgba(236,234,243,' + (a % 90 ? .3 : .8) + ')" transform="rotate(' + a + ' 115 115)"/>';
-    DIRS.forEach(([ar, en, a]) => p += '<text x="115" y="34" text-anchor="middle" font-size="13" fill="' + (a ? '#ECEAF3' : '#F4B860') + '" font-family="Readex Pro" transform="rotate(' + a + ' 115 115)">' + ar + ' ' + en + '</text>');
+    DIRS.forEach(([ar, en, a]) => p += '<text x="115" y="34" text-anchor="middle" font-size="13" fill="' + (a ? '#ececec' : '#F4B860') + '" font-family="Readex Pro" transform="rotate(' + a + ' 115 115)">' + ar + ' ' + en + '</text>');
     p += '<g transform="rotate(' + Q + ' 115 115)"><use href="#kaaba" x="99" y="40" width="32" height="32"/></g></g>'; el.querySelector('.pat').innerHTML = p; },
   draw(el, h){ el.querySelector('.pat .rot').setAttribute('transform', 'rotate(' + (-h) + ' 115 115)'); el.querySelector('.lamp svg').style.transform = 'rotate(' + diffOf(h) * 0 + 'deg)'; }});
 
 /* ٣ النجمة الثمانية */
 add({n:'النجمة الثمانية', s:'نجمة إسلامية بدل الإبرة', tag:'الأكثر هوية', idea:'وجه البوصلة نجمة ثمانية (ربع الحزب) بخطوط ذهبية رفيعة، والكعبة على حلقة الدرجات. فوق علامة ثابتة تطابق عليها الكعبة.', ux:'ما فيه إبرة تلخبطك: بس خل الكعبة توصل للعلامة الذهبية فوق.', motion:'النجمة تلف كقطعة وحدة بثقل، ولما تتطابق ترتسم خطوطها بالذهبي.',
   html:'<svg class="st8" viewBox="0 0 300 300"></svg>',
-  init(el){ const c = 150; let s = '<path d="M' + c + ' 6 l-8 -12 h16z" transform="translate(0,12)" fill="#F4B860"/><g class="rot"><circle cx="150" cy="150" r="138" fill="#0C1020" stroke="rgba(255,255,255,.1)"/>';
+  init(el){ const c = 150; let s = '<path d="M' + c + ' 6 l-8 -12 h16z" transform="translate(0,12)" fill="#F4B860"/><g class="rot"><circle cx="150" cy="150" r="138" fill="#111111" stroke="rgba(255,255,255,.1)"/>';
     for(let a = 0; a < 360; a += 5) s += '<line x1="150" y1="16" x2="150" y2="' + (a % 30 ? 22 : 28) + '" stroke="rgba(236,234,243,' + (a % 30 ? .25 : .7) + ')" transform="rotate(' + a + ' 150 150)"/>';
-    for(let a = 30; a < 360; a += 30) if(a % 90) s += '<text x="150" y="44" text-anchor="middle" font-size="10" fill="rgba(236,234,243,.45)" font-family="Readex Pro" transform="rotate(' + a + ' 150 150)">' + a + '</text>';
-    DIRS.forEach(([ar, en, a]) => s += '<text x="150" y="46" text-anchor="middle" font-size="12.5" font-weight="500" fill="' + (a ? '#ECEAF3' : '#F4B860') + '" font-family="Readex Pro" transform="rotate(' + a + ' 150 150)">' + ar + ' ' + en + '</text>');
+    for(let a = 30; a < 360; a += 30) if(a % 90) s += '<text x="150" y="44" text-anchor="middle" font-size="10" fill="rgba(236,236,236,0.45)" font-family="Readex Pro" transform="rotate(' + a + ' 150 150)">' + a + '</text>';
+    DIRS.forEach(([ar, en, a]) => s += '<text x="150" y="46" text-anchor="middle" font-size="12.5" font-weight="500" fill="' + (a ? '#ececec' : '#F4B860') + '" font-family="Readex Pro" transform="rotate(' + a + ' 150 150)">' + ar + ' ' + en + '</text>');
     s += '<g class="star"><rect x="85" y="85" width="130" height="130" fill="none" stroke="rgba(244,184,96,.5)" stroke-width="1.4"/><rect x="85" y="85" width="130" height="130" fill="none" stroke="rgba(244,184,96,.5)" stroke-width="1.4" transform="rotate(45 150 150)"/><circle cx="150" cy="150" r="46" fill="none" stroke="rgba(244,184,96,.35)"/><circle cx="150" cy="150" r="5" fill="#F4B860"/></g>';
     s += '<g transform="rotate(' + Q + ' 150 150)"><line x1="150" y1="104" x2="150" y2="70" stroke="#F4B860" stroke-width="1.5" stroke-dasharray="3 3"/><use href="#kaaba" x="133" y="52" width="34" height="34"/></g></g>';
     el.querySelector('.st8').innerHTML = s; },
@@ -233,7 +233,7 @@ add({n:'الرادار', s:'مسح ومسافة لمكة', tag:'الأكثر ت�
 add({n:'السهم المجسّم', s:'سهم ثلاثي الأبعاد على أرضية', tag:'الأحدث شكلاً', idea:'البوصلة أرضية مائلة كأنها على الطاولة، وفوقها سهم ذهبي واقف مجسّم بظله، يأشر للقبلة.', ux:'العمق يخلي الاتجاه واضح جداً، كأنك تشوف سهم حقيقي قدامك.', motion:'السهم يلف على الأرضية بظله، ويطلع لفوق شوي ويلمع لما تتطابق.',
   html:'<div class="p3"><div class="plane"><div class="disc"><svg viewBox="0 0 320 320"></svg></div><div class="shadow"></div><div class="arrow3"><svg class="a" viewBox="0 0 52 120"><path d="M26 0 L52 46 H36 V120 H16 V46 H0 Z" fill="url(#gGold)"/><path d="M26 0 L52 46 H36 V120 H26 Z" fill="#000" opacity=".18"/></svg></div></div></div>',
   init(el){ let s = '<g class="rot">'; for(let a = 0; a < 360; a += 10) s += '<line x1="160" y1="14" x2="160" y2="' + (a % 90 ? 22 : 32) + '" stroke="rgba(236,234,243,' + (a % 90 ? .3 : .8) + ')" stroke-width="' + (a % 90 ? 1 : 2) + '" transform="rotate(' + a + ' 160 160)"/>';
-    DIRS.forEach(([ar, en, a]) => s += '<text x="160" y="56" text-anchor="middle" font-size="18" font-weight="500" fill="' + (a ? '#ECEAF3' : '#F4B860') + '" font-family="Readex Pro" transform="rotate(' + a + ' 160 160)">' + ar + '</text>');
+    DIRS.forEach(([ar, en, a]) => s += '<text x="160" y="56" text-anchor="middle" font-size="18" font-weight="500" fill="' + (a ? '#ececec' : '#F4B860') + '" font-family="Readex Pro" transform="rotate(' + a + ' 160 160)">' + ar + '</text>');
     s += '<circle cx="160" cy="160" r="100" fill="none" stroke="rgba(244,184,96,.15)"/><g transform="rotate(' + Q + ' 160 160)"><use href="#kaaba" x="140" y="64" width="40" height="40"/></g></g>'; el.querySelector('.disc svg').innerHTML = s; },
   draw(el, h, ok){ el.querySelector('.disc .rot').setAttribute('transform', 'rotate(' + (-h) + ' 160 160)'); const d = diffOf(h);
     el.querySelector('.arrow3').style.transform = 'rotateZ(' + d + 'deg)'; el.querySelector('.shadow').style.transform = 'rotate(' + d + 'deg) skewX(-10deg)';
@@ -241,7 +241,7 @@ add({n:'السهم المجسّم', s:'سهم ثلاثي الأبعاد على �
 
 /* ٨ الحلقة الذهبية */
 add({n:'الحلقة الذهبية', s:'قوس يتعبى لين توصل', tag:'الأسهل للكبار', idea:'ما فيه إبرة أبد. حلقة فيها قوس ذهبي يبين كم باقي تلف، ورقم كبير بالنص: «لف 37° يمين». لما توصل، تكتمل الحلقة وتطلع الكعبة.', ux:'أوضح تصميم للي ما يحب البوصلات: يقولك بالضبط كم تلف ولوين.', motion:'القوس يقصر وأنت تقرب، ولما توصل الحلقة تكتمل دائرة ذهبية والكعبة تطلع بنابض.',
-  html:'<svg class="gr" viewBox="0 0 300 300"><circle cx="150" cy="150" r="124" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="14"/><path class="arc" fill="none" stroke="url(#gGold)" stroke-width="14" stroke-linecap="round"/><circle class="full" cx="150" cy="150" r="124" fill="none" stroke="#F4B860" stroke-width="14" opacity="0"/><g class="kb8" opacity="0"><use href="#kaaba" x="110" y="96" width="80" height="80"/></g><text class="big" x="150" y="150" text-anchor="middle" font-size="52" font-weight="200" fill="#ECEAF3" font-family="Readex Pro"></text><text class="sm" x="150" y="186" text-anchor="middle" font-size="15" fill="#9095AB" font-family="Readex Pro"></text></svg>',
+  html:'<svg class="gr" viewBox="0 0 300 300"><circle cx="150" cy="150" r="124" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="14"/><path class="arc" fill="none" stroke="url(#gGold)" stroke-width="14" stroke-linecap="round"/><circle class="full" cx="150" cy="150" r="124" fill="none" stroke="#F4B860" stroke-width="14" opacity="0"/><g class="kb8" opacity="0"><use href="#kaaba" x="110" y="96" width="80" height="80"/></g><text class="big" x="150" y="150" text-anchor="middle" font-size="52" font-weight="200" fill="#ececec" font-family="Readex Pro"></text><text class="sm" x="150" y="186" text-anchor="middle" font-size="15" fill="#969696" font-family="Readex Pro"></text></svg>',
   init(){},
   draw(el, h, ok){ const d = diffOf(h), a = Math.abs(d), sv = el.querySelector('.gr');
     const ang = (d > 0 ? 1 : -1) * Math.min(a, 179.9), r = 124, x = 150 + r * Math.sin(ang * R), y = 150 - r * Math.cos(ang * R);

@@ -6,7 +6,7 @@
 <title>كشكولي · واجهة قابلة للتعديل</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Readex+Pro:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0f10; --tx:#F1EEE8; --k:#A9A49B; --ln:rgba(255,255,255,.09); --card:rgba(22,23,25,.78); --ac:#E3B46A; --topo:.22; --r:18px;}
+:root{--bg:#0e0f10; --tx:#F1EEE8; --k:#A9A49B; --ln:rgba(255,255,255,.09); --card:rgba(23,23,23,0.78); --ac:#E3B46A; --topo:.22; --r:18px;}
 *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
 html,body{height:100%;}
 body{background:var(--bg); color:var(--tx); font-family:'Readex Pro',sans-serif; overflow-x:hidden; user-select:none;}
@@ -56,7 +56,7 @@ body.edit .w:nth-child(2n){animation-delay:-.17s;}
 .w.drag{animation:none !important; transform:scale(1.04) !important; box-shadow:0 18px 40px rgba(0,0,0,.6); z-index:10; opacity:.95;}
 
 /* درج التعديل */
-.sheet{position:fixed; inset:auto 0 0 0; z-index:50; background:rgba(18,19,21,.97); border-top:1px solid var(--ln); border-radius:22px 22px 0 0; padding:10px 14px 18px; transform:translateY(105%); transition:transform .3s cubic-bezier(.2,.8,.2,1); max-height:58%; overflow:auto; backdrop-filter:blur(14px);}
+.sheet{position:fixed; inset:auto 0 0 0; z-index:50; background:rgba(19,19,19,0.97); border-top:1px solid var(--ln); border-radius:22px 22px 0 0; padding:10px 14px 18px; transform:translateY(105%); transition:transform .3s cubic-bezier(.2,.8,.2,1); max-height:58%; overflow:auto; backdrop-filter:blur(14px);}
 body.edit .sheet{transform:none;}
 body.edit .app{padding-bottom:64vh;}
 .sheet .grab{width:38px; height:4px; border-radius:2px; background:rgba(255,255,255,.2); margin:0 auto 10px;}
@@ -99,7 +99,7 @@ body.edit .app{padding-bottom:64vh;}
 .t4 .w.l{grid-column:span 1; grid-row:span 2; min-height:0;}
 .t4 .w.photo.l{min-height:0;}
 .t4 .w.photo{border-radius:22px;}
-.t4 .w:not(.photo){background:rgba(26,27,29,.88);}
+.t4 .w:not(.photo){background:rgba(27,27,27,0.88);}
 .t4 .w.s .v{font-size:30px;}
 /* 5 خريطة: بطاقات مثل ملصقات خريطة بزوايا */
 .t5{--ac:#E8743A; --card:rgba(12,13,14,.55); --r:4px; --topo:.32;}
@@ -137,9 +137,9 @@ body.edit .app{padding-bottom:64vh;}
 
 /* الشريط العلوي الثابت: نفس كشكولي، طوبوغرافيا مثل شريط التطبيقات */
 .tb{position:sticky; top:0; z-index:30; height:54px; display:flex; align-items:center; justify-content:flex-start; padding:0 16px; overflow:hidden;
-  background:linear-gradient(0deg,rgba(14,19,32,.94),rgba(7,9,14,.96)); border-bottom:1px solid color-mix(in srgb,#3A4E78 45%,transparent);}
-.tb::before{content:''; position:absolute; inset:0; background:#6F8BBF; opacity:.2; -webkit-mask:url(assets/topo-lines.png) 0 -40px/260px auto repeat; mask:url(assets/topo-lines.png) 0 -40px/260px auto repeat;}
-.tb::after{content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:linear-gradient(90deg,transparent,rgba(233,238,247,.45) 50%,transparent);}
+  background:linear-gradient(0deg,rgba(19,19,19,0.94),rgba(9,9,9,0.96)); border-bottom:1px solid color-mix(in srgb,#4d4d4d 45%,transparent);}
+.tb::before{content:''; position:absolute; inset:0; background:#898989; opacity:.2; -webkit-mask:url(assets/topo-lines.png) 0 -40px/260px auto repeat; mask:url(assets/topo-lines.png) 0 -40px/260px auto repeat;}
+.tb::after{content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:linear-gradient(90deg,transparent,rgba(238,238,238,0.45) 50%,transparent);}
 .tb h1{position:relative; z-index:1; font:800 21px 'Poppins','Readex Pro',sans-serif; letter-spacing:.4px; direction:ltr; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.55);}
 /* الخط والحجم من قائمة الواجهات بالتطبيق */
 .ffon body *:not(.mono):not(.mono *):not(svg):not(svg *){font-family:var(--ff) !important;}
@@ -147,7 +147,7 @@ body.edit .app{padding-bottom:64vh;}
 /* داخل التطبيق: الشريط العلوي موجود بالتطبيق نفسه */
 .embed .tb{display:none;}
 .embed .app{padding-bottom:40px;}
-.t7 .tb{background:linear-gradient(0deg,rgba(14,19,32,.94),rgba(7,9,14,.96));}
+.t7 .tb{background:linear-gradient(0deg,rgba(19,19,19,0.94),rgba(9,9,9,0.96));}
 </style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
 <script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
