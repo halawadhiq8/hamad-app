@@ -1976,6 +1976,7 @@ body:has(#tab-radar.active){overflow:hidden;}
       <button data-m="isnet">أعلى دقة<small>176 ميقا</small></button>
     </div>
     <label class="bgr-clean"><input type="checkbox" id="bgrClean" checked><span></span>تنظيف البقايا<small>يشيل الظلال الخفيفة اللي تبقى من الخلفية</small></label>
+    <label class="bgr-clean"><input type="checkbox" id="bgrSharp" checked><span></span>دقة الشعارات والكلام<small>لو الخلفية لون واحد: يشيل أطراف لونها اللي تبقى حول الحروف والشعار</small></label>
     <div class="bgr-off" id="bgrOff"><span id="bgrOffTxt">نزّل الأداة عشان تشتغل بدون نت</span><button class="btn secondary" id="bgrOffBtn">تحميل للاستخدام بدون نت</button></div>
 
     <div class="bgr-work" id="bgrWork" hidden>
@@ -7465,7 +7466,7 @@ window.WX = (function(){
       const useGpu = !!navigator.gpu && !MOBILE;
       try{ out = await within(lib.removeBackground(blob, opts(useGpu ? 'gpu' : 'cpu')), 180000); }
       catch(err){ if(!useGpu) throw err; status('جاري إزالة الخلفية…', .85); out = await within(lib.removeBackground(blob, opts('cpu')), 180000); }
-      raw = await loadBitmap(out); cut = clean ? cleanUp(raw) : raw;
+      raw = await loadBitmap(out); cut = make(raw);
       finish(t0); offlineState();
     }catch(e){
       console.warn(e);
@@ -7486,7 +7487,74 @@ window.WX = (function(){
   let raw = null, clean = true;
   try{ clean = localStorage.getItem('bgr_clean') !== '0'; }catch(e){}
   $('bgrClean').checked = clean;
-  $('bgrClean').onchange = e => { clean = e.target.checked; try{ localStorage.setItem('bgr_clean', clean ? '1' : '0'); }catch(_){} if(raw){ cut = clean ? cleanUp(raw) : raw; draw(); } };
+  $('bgrClean').onchange = e => { clean = e.target.checked; try{ localStorage.setItem('bgr_clean', clean ? '1' : '0'); }catch(_){} if(raw){ cut = make(raw); draw(); } };
+  let sharp = true;
+  try{ sharp = localStorage.getItem('bgr_sharp') !== '0'; }catch(e){}
+  $('bgrSharp').checked = sharp;
+  $('bgrSharp').onchange = e => { sharp = e.target.checked; try{ localStorage.setItem('bgr_sharp', sharp ? '1' : '0'); }catch(_){} if(raw){ cut = make(raw); draw(); } };
+  function make(src){ return (sharp && refine(src)) || (clean ? cleanUp(src) : src); }
+
+  /* ---------- دقة الشعارات والكلام: لو الخلفية لون واحد نحسب الشفافية من لونها
+     (يشيل الأطراف الملونة حول الحروف وداخل فتحاتها) ونرجّع لون الحرف الصافي ---------- */
+  function refine(src){
+    const w = orig.w, h = orig.h, N = w * h;
+    const oc = orig.canvas.getContext('2d'), C = oc.getImageData(0, 0, w, h).data;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    x.drawImage(src, 0, 0, w, h); const id = x.getImageData(0, 0, w, h), d = id.data;
+    // لون الخلفية = الوسيط من البكسلات اللي شالها العقل
+    const step = Math.max(1, Math.floor(N / 60000)), R = [], G = [], B = [];
+    for(let i = 0; i < N; i += step){ if(d[i * 4 + 3] < 10){ R.push(C[i * 4]); G.push(C[i * 4 + 1]); B.push(C[i * 4 + 2]); } }
+    if(R.length < 200) return null;
+    const med = a => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
+    const br = med(R.slice()), bgc = med(G.slice()), bb = med(B.slice());
+    // لازم تكون سادة: أغلب بكسلات الخلفية قريبة من لونها
+    let near = 0; const ds = [];
+    for(let k = 0; k < R.length; k++){ const dd = Math.hypot(R[k] - br, G[k] - bgc, B[k] - bb); ds.push(dd); if(dd < 30) near++; }
+    if(near / R.length < .9) return null;
+    ds.sort((p, q) => p - q);
+    const t0 = Math.max(10, Math.min(40, ds[Math.floor(ds.length * .97)] + 4)), t1 = t0 + 70;
+    // منطقة الشعار: اللي أبقاه العقل موسّعة 4 بكسل (عشان ما نرجّع شي بعيد شاله)
+    const keep = new Uint8Array(N); for(let i = 0; i < N; i++) keep[i] = d[i * 4 + 3] > 24 ? 1 : 0;
+    const grow = (m, r) => { const o = new Uint8Array(N), t = new Uint8Array(N);
+      for(let y = 0; y < h; y++){ let run = -1e9; for(let xx = 0; xx < w; xx++){ if(m[y * w + xx]) run = xx; if(xx - run <= r) t[y * w + xx] = 1; } run = 1e9; for(let xx = w - 1; xx >= 0; xx--){ if(m[y * w + xx]) run = xx; if(run - xx <= r) t[y * w + xx] = 1; } }
+      for(let xx = 0; xx < w; xx++){ let run = -1e9; for(let y = 0; y < h; y++){ if(t[y * w + xx]) run = y; if(y - run <= r) o[y * w + xx] = 1; } run = 1e9; for(let y = h - 1; y >= 0; y--){ if(t[y * w + xx]) run = y; if(run - y <= r) o[y * w + xx] = 1; } }
+      return o; };
+    const zone = grow(keep, 4);
+    // نشتغل بس على الأطراف (قرب اللي انشال) واللي العقل ما كان متأكد منه، عشان ما نمسح شي بلون الخلفية داخل الشعار
+    // الحافة = كل البكسلات الناعمة المتصلة باللي انشال (مو المحبوسة داخل الشعار) + 2 بكسل
+    const edge = new Uint8Array(N), Q = new Int32Array(N); let qh = 0, qt = 0;
+    for(let i = 0; i < N; i++) if(d[i * 4 + 3] < 24){ edge[i] = 1; Q[qt++] = i; }
+    while(qh < qt){ const i = Q[qh++], xx = i % w;
+      const nb = [xx > 0 ? i - 1 : -1, xx < w - 1 ? i + 1 : -1, i - w, i + w];
+      for(const k of nb){ if(k < 0 || k >= N || edge[k] || d[k * 4 + 3] >= 250) continue; edge[k] = 1; Q[qt++] = k; } }
+    const band = grow(edge, 2);
+    for(let i = 0; i < N; i++){
+      const j = i * 4;
+      if(!zone[i]){ d[j + 3] = 0; continue; }
+      if(!band[i]){ const m = d[j + 3]; d[j] = C[j]; d[j + 1] = C[j + 1]; d[j + 2] = C[j + 2]; d[j + 3] = m <= 64 ? 0 : m >= 200 ? 255 : Math.round((m - 64) / 136 * 255); continue; }
+      const r = C[j], g = C[j + 1], b = C[j + 2], dd = Math.hypot(r - br, g - bgc, b - bb), m = d[j + 3];
+      let ma = m <= 64 ? 0 : m >= 200 ? 1 : (m - 64) / 136;            // شكل الحافة من العقل نفسه
+      if(dd <= t0 || ma <= 0){ d[j + 3] = 0; continue; }
+      // لون الحرف الصافي = متوسط الألوان البعيدة عن الخلفية حوالين البكسل (5×5)
+      const px = i % w, py = (i / w) | 0; let fd = dd;
+      for(let oy = -2; oy <= 2; oy++){ const yy = py + oy; if(yy < 0 || yy >= h) continue;
+        for(let ox = -2; ox <= 2; ox++){ const xq = px + ox; if(xq < 0 || xq >= w) continue; const q = (yy * w + xq) * 4;
+          const qd = Math.hypot(C[q] - br, C[q + 1] - bgc, C[q + 2] - bb); if(qd > fd) fd = qd; } }
+      let sr = 0, sg = 0, sb = 0, sn = 0;
+      for(let oy = -2; oy <= 2; oy++){ const yy = py + oy; if(yy < 0 || yy >= h) continue;
+        for(let ox = -2; ox <= 2; ox++){ const xq = px + ox; if(xq < 0 || xq >= w) continue; const q = (yy * w + xq) * 4;
+          if(Math.hypot(C[q] - br, C[q + 1] - bgc, C[q + 2] - bb) >= fd * .85){ sr += C[q]; sg += C[q + 1]; sb += C[q + 2]; sn++; } } }
+      const fr = sr / sn, fg = sg / sn, fb = sb / sn;
+      // قد ايش البكسل من لون الحرف (والباقي لون الخلفية)
+      const vx = fr - br, vy = fg - bgc, vz = fb - bb, L = vx * vx + vy * vy + vz * vz;
+      const pa = L ? Math.max(0, Math.min(1, ((r - br) * vx + (g - bgc) * vy + (b - bb) * vz) / L)) : 1;
+      if(pa > .97){ d[j] = r; d[j + 1] = g; d[j + 2] = b; d[j + 3] = Math.round(ma * 255); continue; }
+      d[j] = Math.round(fr); d[j + 1] = Math.round(fg); d[j + 2] = Math.round(fb);   // لون الحرف بدل الخليط مع الخلفية
+      const a = ma * Math.min(1, pa * 1.25);                                          // ونخفف البكسل اللي أغلبه خلفية
+      d[j + 3] = Math.round(a * 255);
+    }
+    x.putImageData(id, 0, 0); return c;
+  }
   function cleanUp(src){
     const c = document.createElement('canvas'); c.width = orig.w; c.height = orig.h; const x = c.getContext('2d');
     x.drawImage(src, 0, 0, c.width, c.height); const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
