@@ -3306,6 +3306,7 @@ body{padding-bottom:var(--tbh, 84px) !important;}
       <button data-m="isnet">أعلى دقة<small>176 ميقا</small></button>
     </div>
     <label class="bgr-clean"><input type="checkbox" id="bgrClean" checked><span></span>تنظيف البقايا<small>يشيل الظلال الخفيفة اللي تبقى من الخلفية</small></label>
+    <label class="bgr-clean"><input type="checkbox" id="bgrSharp" checked><span></span>دقة الشعارات والكلام<small>لو الخلفية لون واحد: يشيل أطراف لونها اللي تبقى حول الحروف والشعار</small></label>
     <div class="bgr-off" id="bgrOff"><span id="bgrOffTxt">نزّل الأداة عشان تشتغل بدون نت</span><button class="btn secondary" id="bgrOffBtn">تحميل للاستخدام بدون نت</button></div>
 
     <div class="bgr-work" id="bgrWork" hidden>
@@ -8837,7 +8838,7 @@ window.WX = (function(){
       const useGpu = !!navigator.gpu && !MOBILE;
       try{ out = await within(lib.removeBackground(blob, opts(useGpu ? 'gpu' : 'cpu')), 180000); }
       catch(err){ if(!useGpu) throw err; status('جاري إزالة الخلفية…', .85); out = await within(lib.removeBackground(blob, opts('cpu')), 180000); }
-      raw = await loadBitmap(out); cut = clean ? cleanUp(raw) : raw;
+      raw = await loadBitmap(out); cut = make(raw);
       finish(t0); offlineState();
     }catch(e){
       console.warn(e);
@@ -8858,7 +8859,74 @@ window.WX = (function(){
   let raw = null, clean = true;
   try{ clean = localStorage.getItem('bgr_clean') !== '0'; }catch(e){}
   $('bgrClean').checked = clean;
-  $('bgrClean').onchange = e => { clean = e.target.checked; try{ localStorage.setItem('bgr_clean', clean ? '1' : '0'); }catch(_){} if(raw){ cut = clean ? cleanUp(raw) : raw; draw(); } };
+  $('bgrClean').onchange = e => { clean = e.target.checked; try{ localStorage.setItem('bgr_clean', clean ? '1' : '0'); }catch(_){} if(raw){ cut = make(raw); draw(); } };
+  let sharp = true;
+  try{ sharp = localStorage.getItem('bgr_sharp') !== '0'; }catch(e){}
+  $('bgrSharp').checked = sharp;
+  $('bgrSharp').onchange = e => { sharp = e.target.checked; try{ localStorage.setItem('bgr_sharp', sharp ? '1' : '0'); }catch(_){} if(raw){ cut = make(raw); draw(); } };
+  function make(src){ return (sharp && refine(src)) || (clean ? cleanUp(src) : src); }
+
+  /* ---------- دقة الشعارات والكلام: لو الخلفية لون واحد نحسب الشفافية من لونها
+     (يشيل الأطراف الملونة حول الحروف وداخل فتحاتها) ونرجّع لون الحرف الصافي ---------- */
+  function refine(src){
+    const w = orig.w, h = orig.h, N = w * h;
+    const oc = orig.canvas.getContext('2d'), C = oc.getImageData(0, 0, w, h).data;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    x.drawImage(src, 0, 0, w, h); const id = x.getImageData(0, 0, w, h), d = id.data;
+    // لون الخلفية = الوسيط من البكسلات اللي شالها العقل
+    const step = Math.max(1, Math.floor(N / 60000)), R = [], G = [], B = [];
+    for(let i = 0; i < N; i += step){ if(d[i * 4 + 3] < 10){ R.push(C[i * 4]); G.push(C[i * 4 + 1]); B.push(C[i * 4 + 2]); } }
+    if(R.length < 200) return null;
+    const med = a => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
+    const br = med(R.slice()), bgc = med(G.slice()), bb = med(B.slice());
+    // لازم تكون سادة: أغلب بكسلات الخلفية قريبة من لونها
+    let near = 0; const ds = [];
+    for(let k = 0; k < R.length; k++){ const dd = Math.hypot(R[k] - br, G[k] - bgc, B[k] - bb); ds.push(dd); if(dd < 30) near++; }
+    if(near / R.length < .9) return null;
+    ds.sort((p, q) => p - q);
+    const t0 = Math.max(10, Math.min(40, ds[Math.floor(ds.length * .97)] + 4)), t1 = t0 + 70;
+    // منطقة الشعار: اللي أبقاه العقل موسّعة 4 بكسل (عشان ما نرجّع شي بعيد شاله)
+    const keep = new Uint8Array(N); for(let i = 0; i < N; i++) keep[i] = d[i * 4 + 3] > 24 ? 1 : 0;
+    const grow = (m, r) => { const o = new Uint8Array(N), t = new Uint8Array(N);
+      for(let y = 0; y < h; y++){ let run = -1e9; for(let xx = 0; xx < w; xx++){ if(m[y * w + xx]) run = xx; if(xx - run <= r) t[y * w + xx] = 1; } run = 1e9; for(let xx = w - 1; xx >= 0; xx--){ if(m[y * w + xx]) run = xx; if(run - xx <= r) t[y * w + xx] = 1; } }
+      for(let xx = 0; xx < w; xx++){ let run = -1e9; for(let y = 0; y < h; y++){ if(t[y * w + xx]) run = y; if(y - run <= r) o[y * w + xx] = 1; } run = 1e9; for(let y = h - 1; y >= 0; y--){ if(t[y * w + xx]) run = y; if(run - y <= r) o[y * w + xx] = 1; } }
+      return o; };
+    const zone = grow(keep, 4);
+    // نشتغل بس على الأطراف (قرب اللي انشال) واللي العقل ما كان متأكد منه، عشان ما نمسح شي بلون الخلفية داخل الشعار
+    // الحافة = كل البكسلات الناعمة المتصلة باللي انشال (مو المحبوسة داخل الشعار) + 2 بكسل
+    const edge = new Uint8Array(N), Q = new Int32Array(N); let qh = 0, qt = 0;
+    for(let i = 0; i < N; i++) if(d[i * 4 + 3] < 24){ edge[i] = 1; Q[qt++] = i; }
+    while(qh < qt){ const i = Q[qh++], xx = i % w;
+      const nb = [xx > 0 ? i - 1 : -1, xx < w - 1 ? i + 1 : -1, i - w, i + w];
+      for(const k of nb){ if(k < 0 || k >= N || edge[k] || d[k * 4 + 3] >= 250) continue; edge[k] = 1; Q[qt++] = k; } }
+    const band = grow(edge, 2);
+    for(let i = 0; i < N; i++){
+      const j = i * 4;
+      if(!zone[i]){ d[j + 3] = 0; continue; }
+      if(!band[i]){ const m = d[j + 3]; d[j] = C[j]; d[j + 1] = C[j + 1]; d[j + 2] = C[j + 2]; d[j + 3] = m <= 64 ? 0 : m >= 200 ? 255 : Math.round((m - 64) / 136 * 255); continue; }
+      const r = C[j], g = C[j + 1], b = C[j + 2], dd = Math.hypot(r - br, g - bgc, b - bb), m = d[j + 3];
+      let ma = m <= 64 ? 0 : m >= 200 ? 1 : (m - 64) / 136;            // شكل الحافة من العقل نفسه
+      if(dd <= t0 || ma <= 0){ d[j + 3] = 0; continue; }
+      // لون الحرف الصافي = متوسط الألوان البعيدة عن الخلفية حوالين البكسل (5×5)
+      const px = i % w, py = (i / w) | 0; let fd = dd;
+      for(let oy = -2; oy <= 2; oy++){ const yy = py + oy; if(yy < 0 || yy >= h) continue;
+        for(let ox = -2; ox <= 2; ox++){ const xq = px + ox; if(xq < 0 || xq >= w) continue; const q = (yy * w + xq) * 4;
+          const qd = Math.hypot(C[q] - br, C[q + 1] - bgc, C[q + 2] - bb); if(qd > fd) fd = qd; } }
+      let sr = 0, sg = 0, sb = 0, sn = 0;
+      for(let oy = -2; oy <= 2; oy++){ const yy = py + oy; if(yy < 0 || yy >= h) continue;
+        for(let ox = -2; ox <= 2; ox++){ const xq = px + ox; if(xq < 0 || xq >= w) continue; const q = (yy * w + xq) * 4;
+          if(Math.hypot(C[q] - br, C[q + 1] - bgc, C[q + 2] - bb) >= fd * .85){ sr += C[q]; sg += C[q + 1]; sb += C[q + 2]; sn++; } } }
+      const fr = sr / sn, fg = sg / sn, fb = sb / sn;
+      // قد ايش البكسل من لون الحرف (والباقي لون الخلفية)
+      const vx = fr - br, vy = fg - bgc, vz = fb - bb, L = vx * vx + vy * vy + vz * vz;
+      const pa = L ? Math.max(0, Math.min(1, ((r - br) * vx + (g - bgc) * vy + (b - bb) * vz) / L)) : 1;
+      if(pa > .97){ d[j] = r; d[j + 1] = g; d[j + 2] = b; d[j + 3] = Math.round(ma * 255); continue; }
+      d[j] = Math.round(fr); d[j + 1] = Math.round(fg); d[j + 2] = Math.round(fb);   // لون الحرف بدل الخليط مع الخلفية
+      const a = ma * Math.min(1, pa * 1.25);                                          // ونخفف البكسل اللي أغلبه خلفية
+      d[j + 3] = Math.round(a * 255);
+    }
+    x.putImageData(id, 0, 0); return c;
+  }
   function cleanUp(src){
     const c = document.createElement('canvas'); c.width = orig.w; c.height = orig.h; const x = c.getContext('2d');
     x.drawImage(src, 0, 0, c.width, c.height); const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
@@ -9520,7 +9588,7 @@ render();
   if(tbar){ const setH = () => document.documentElement.style.setProperty('--tbh', tbar.offsetHeight + 'px'); setH(); try{ new ResizeObserver(setH).observe(tbar); }catch(e){ addEventListener('resize', setH); } }
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d6-calendar','d8-solar'];   // انشالت 3 الكثبان و4 البوصلة و5 المدارات (6 Dec 2026)
-  const VER = '1796595885';
+  const VER = '1796596470';
   const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap';
   const EDIT = 8, E0 = FILES.length;   // القابلة للتعديل: القيم من E0+1 إلى E0+8 (تنعرض داخل إطار من homeedit/)
   const isEd = v => v > E0;
@@ -12166,7 +12234,7 @@ window.AID = {
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796595885', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796596470', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg','topo-lines.png','qatta-kwd.png'].map(f => './kashta/' + f), ['./homeedit/design.html'].concat(['photo.jpg','topo-lines.png','topo1.jpg','topo2.jpg','topo3.jpg','topo4.jpg'].map(f => './homeedit/assets/' + f)), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
