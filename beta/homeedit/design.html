@@ -178,7 +178,7 @@ body.edit .app{padding-bottom:64vh;}
 <div class="toast" data-toast>انحفظ ✓</div>
 
 <script>
-const Q = new URLSearchParams(location.search), T = +(Q.get('d') || 1), KEY = 'he_d' + T;
+const Q = new URLSearchParams(location.search), T = +(Q.get('d') || 1), KEY = (/\/beta\//.test(location.pathname) ? 'beta:' : '') + 'he_d' + T;
 document.body.classList.add('t' + T);
 if(Q.has('embed')) document.body.classList.add('embed');
 const IC = {
