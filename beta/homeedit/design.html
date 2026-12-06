@@ -199,7 +199,7 @@ body.edit .ed{visibility:hidden;}
 .w .md img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;}
 .w .md i{position:absolute; inset:0; border-radius:50%; background:rgba(21,21,21,.78);}
 .w .mi{min-width:0;} .w .mn .v{margin-top:0; font-size:19px; letter-spacing:0;}
-.w.s .mn{flex-direction:column; align-items:flex-start; gap:8px;}
+.w.s .mn{flex-direction:column; align-items:center; gap:8px; text-align:center;}
 
 /* beta 111: درج التعديل ما يكون موجود أبد إلا داخل «تعديل» (آيفون كان يبينه لما تسحب لتحت) */
 .sheet{display:none;}
@@ -252,10 +252,10 @@ const IC = {
   prayer:'<path d="M12 3c-3 3-5 5-5 8a5 5 0 0 0 10 0c0-3-2-5-5-8z"/><path d="M5 21h14M7 21v-5M17 21v-5"/>', air:'<path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h18"/>',
   uv:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>', dust:'<path d="M4 15h12M6 19h8M4 11h16M8 7h10"/>',
   wind:'<path d="M3 9h12a3 3 0 1 0-3-3M3 15h16a3 3 0 1 1-3 3"/>', sun:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6V3M5.6 10.6 4 9M18.4 10.6 20 9"/>',
-  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', qibla:'<circle cx="12" cy="12" r="9"/><path d="m12 5 3 8-3-2-3 2z"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', moonrs:'<path d="M3 19h18"/><path d="M17 13.5A6 6 0 1 1 10.5 7a4.5 4.5 0 0 0 6.5 6.5z"/>', qibla:'<circle cx="12" cy="12" r="9"/><path d="m12 5 3 8-3-2-3 2z"/>',
   coords:'<circle cx="12" cy="12" r="7"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>', trip:'<path d="M3 20 9 8l4 7 3-4 5 9z"/>'
 };
-const NAMES = {photo:'الصورة', clock:'الوقت والتاريخ', weather:'الطقس', prayer:'الصلاة القادمة', air:'جودة الهوا', uv:'الأشعة UV', dust:'الغبار', wind:'الرياح', sun:'الشروق والغروب', moon:'القمر', qibla:'القبلة', coords:'إحداثياتي', trip:'رحلتي القادمة'};
+const NAMES = {photo:'الصورة', clock:'الوقت والتاريخ', weather:'الطقس', prayer:'الصلاة القادمة', air:'جودة الهوا', uv:'الأشعة UV', dust:'الغبار', wind:'الرياح', sun:'الشروق والغروب', moon:'القمر', moonrs:'شروق وغروب القمر', qibla:'القبلة', coords:'إحداثياتي', trip:'رحلتي القادمة'};
 const DEF = {
   1:[['photo','m'],['clock','m'],['weather','s'],['prayer','s'],['air','s'],['wind','s'],['sun','m']],
   2:[['photo','m'],['clock','m'],['weather','m'],['prayer','m'],['sun','m']],
@@ -271,6 +271,10 @@ const ALL = Object.keys(NAMES);
 const fresh = () => ({tp:DEFTP, op:DEFOP, photo:null, items:ALL.map(id => { const d = DEF.find(x => x[0] === id); return {id, on:!!d, size:d ? d[1] : 's'}; })
   .sort((a, b) => (a.on ? DEF.findIndex(x => x[0] === a.id) : 99) - (b.on ? DEF.findIndex(x => x[0] === b.id) : 99))});
 let S; try{ S = JSON.parse(localStorage.getItem(KEY)) || fresh(); }catch(e){ S = fresh(); }
+/* beta 113: عناصر جديدة تنضاف للحفظ القديم؛ واللي كان مشغّل القمر ينضاف له «شروق وغروب القمر» تحته */
+ALL.forEach(id => { if(S.items.some(i => i.id === id)) return; const it = {id, on:false, size:'s'};
+  const mi = S.items.findIndex(i => i.id === 'moon');
+  if(id === 'moonrs' && mi > -1 && S.items[mi].on){ it.on = true; it.size = S.items[mi].size; S.items.splice(mi + 1, 0, it); } else S.items.push(it); });
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('الصورة كبيرة، ما انحفظت'); } };
 const photoURL = () => S.photo || 'assets/photo.jpg';
 
@@ -318,8 +322,9 @@ function body(id, size){
     case 'wind': return `<div class="t">${ic('wind')}الرياح</div><div class="v">22<small>كم/س</small></div><div class="s">من الشمال الغربي</div>`;
     case 'sun': return `<div class="t">${ic('sun')}الشروق والغروب</div><div class="row"><div><b class="mono">6:27</b><span>الشروق</span></div><div><b class="mono">4:52</b><span>الغروب</span></div></div>`;
     case 'moon': { const m = moonNow();
-      return `<div class="t">${ic('moon')}القمر</div><div class="mn"><div class="md">${m.img ? `<img src="${m.img}" alt="">` : ''}<i style="transform:translateX(${m.off}%)"></i></div><div class="mi"><div class="v">${m.name}</div><div class="s">${m.pct}٪ مضيء</div></div></div>` +
-        (big ? `<div class="row"><div><b class="mono">${m.rise}</b><span>شروق القمر</span></div><div><b class="mono">${m.set}</b><span>غروب القمر</span></div></div>` : `<div class="s">يطلع ${m.rise}</div>`); }
+      return `<div class="t">${ic('moon')}القمر</div><div class="mn"><div class="md">${m.img ? `<img src="${m.img}" alt="">` : ''}<i style="transform:translateX(${m.off}%)"></i></div><div class="v">${m.name}</div></div>`; }
+    case 'moonrs': { const m = moonNow();
+      return `<div class="t">${ic('moonrs')}شروق وغروب القمر</div><div class="row"><div><b class="mono">${m.rise}</b><span>الشروق</span></div><div><b class="mono">${m.set}</b><span>الغروب</span></div></div>`; }
     case 'qibla': return `<div class="t">${ic('qibla')}القبلة</div><div class="v mono">242°</div><div class="s">جنوب غرب</div>`;
     case 'coords': return `<div class="t">${ic('coords')}إحداثياتي</div><div class="v mono" style="font-size:19px">29.37590, 47.97740</div><div class="s">الكويت · شرق، مدينة الكويت</div>`;
     case 'trip': return `<div class="t">${ic('trip')}رحلتي القادمة</div><div class="v" style="font-size:20px">حايل ← تبوك</div><div class="s">من 11 ديسمبر إلى 13 ديسمبر · 1,420 كم</div>`;
