@@ -126,16 +126,17 @@ html,body{background:#080808 !important; overflow:hidden; height:100%;}
 @media (max-height:340px){
  .d{padding:10px 14px 8px !important}
  .d .ttl b{font-size:16px} .d .ttl small{font-size:11px; margin-top:0}
- .d .live{padding:5px 9px; font-size:11px}
+ .d .live{padding:5px 8px; font-size:10.5px; white-space:nowrap}
  .d .stg{min-height:0; overflow:visible}
  .d .stg > *{max-height:100%; max-width:100%; width:auto !important; height:auto; aspect-ratio:1}
  .d .stg > svg{height:100% !important}
  .d .rd{margin-top:0} .d .rd .deg{font-size:26px} .d .rd .msg{font-size:12px; margin-top:3px; min-height:0}
  .d .hint{display:none}
  .d.on{display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); column-gap:10px; align-items:center}
- .d.on > .ttl{grid-column:1 / -1}
- .d.on > .stg{grid-column:1; grid-row:2; height:100%}
- .d.on > .rd{grid-column:2; grid-row:2; text-align:start}
+ .d.on{grid-template-rows:auto minmax(0,1fr); align-items:start}
+ .d.on > .stg{grid-column:1; grid-row:1 / span 2; height:100%; align-self:stretch}
+ .d.on > .ttl{grid-column:2; grid-row:1; flex-direction:column-reverse; align-items:flex-end; gap:8px; text-align:left}
+ .d.on > .rd{grid-column:2; grid-row:2; text-align:left; align-self:center}
  .d .rd .deg{font-size:34px}
  .d4 .orb{transform:scale(1.3)}
 }
