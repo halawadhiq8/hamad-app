@@ -3173,7 +3173,7 @@ html.tm-open, html.tm-open body{overflow:hidden}
 #tmRoot .leaflet-container{background:#2a2418;font-family:inherit}
 #tmRoot .leaflet-control-attribution{font-size:8.5px;background:rgba(0,0,0,.35);color:rgba(255,255,255,.7);direction:ltr}
 #tmRoot .leaflet-control-attribution a{color:rgba(255,255,255,.85)}
-#tmRoot .leaflet-control-scale{margin-bottom:calc(env(safe-area-inset-bottom) + 168px)!important;margin-left:12px!important}
+#tmRoot .leaflet-control-scale{margin-bottom:calc(var(--tmsb,env(safe-area-inset-bottom)) + 168px)!important;margin-left:12px!important}
 #tmRoot .leaflet-control-scale-line{background:rgba(0,0,0,.25);color:#fff;border-color:#fff;text-shadow:0 1px 2px #000}
 #tmRoot.picking #tmMap{cursor:crosshair}
 #tmRoot button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
@@ -3197,7 +3197,7 @@ html.tm-open, html.tm-open body{overflow:hidden}
 .tm.u3 .tm-top button+button{border-inline-start:1px solid #2a2a2a}
 .tm.u3 .tm-top .on{color:#ff5b5b}.tm.u3 .tm-top .on .tm-ic{animation:tmBlink 1.4s infinite}
 .tm.u3 .tm-top .tm-ic{width:42px;height:42px}
-.tm.u3 .tm-bot{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:1000;display:flex;gap:6px;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:18px;padding:6px}
+.tm.u3 .tm-bot{position:absolute;left:10px;right:10px;bottom:calc(var(--tmsb,env(safe-area-inset-bottom)) + 18px);z-index:1000;display:flex;gap:6px;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:18px;padding:6px}
 .tm.u3 .tm-bot button{flex:1;border-radius:13px;background:linear-gradient(#1a1a1a,#121212);padding:8px 6px;color:#d9d3c4;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);border:0}
 .tm.u3 .tm-bot .tm-ic{width:48px;height:48px}
 .tm.u3 .tm-bot small{font-size:10px;opacity:.6;margin-top:2px}
@@ -3209,7 +3209,7 @@ html.tm-open, html.tm-open body{overflow:hidden}
 .tm.u7 .tm-top button{flex:1;background:#17120e;color:#F1E8D8;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;border:0;border-bottom:3px solid #9b2a1e}
 .tm.u7 .tm-top .on{background:#9b2a1e;border-bottom-color:#5e140c;color:#fff}
 .tm.u7 .tm-top .tm-ic{width:40px;height:40px}
-.tm.u7 .tm-bot{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:1000;border-radius:22px;overflow:hidden;background:#17120e;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.tm.u7 .tm-bot{position:absolute;left:12px;right:12px;bottom:calc(var(--tmsb,env(safe-area-inset-bottom)) + 18px);z-index:1000;border-radius:22px;overflow:hidden;background:#17120e;box-shadow:0 10px 24px rgba(0,0,0,.45)}
 .tm.u7 .band{height:16px;background:url(kashta/sadu-a-h.jpg) center/auto 16px repeat-x}
 .tm.u7 .row,.tm.u4 .row{display:flex;padding:12px 4px}
 .tm.u7 .row button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#F1E8D8;background:none;border:0}
@@ -3222,7 +3222,7 @@ html.tm-open, html.tm-open body{overflow:hidden}
 .tm.u4 .tm-top button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#F1E8D8;color:#1d1710;font-size:11.5px;font-weight:600;padding:7px 4px;border-radius:16px;box-shadow:0 6px 14px rgba(0,0,0,.3);border:0}
 .tm.u4 .tm-top .on{background:#1d1710;color:#F1E8D8}.tm.u4 .tm-top .on span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5484d;margin-inline-end:5px;animation:tmBlink 1.4s infinite}
 .tm.u4 .tm-top .tm-ic{width:36px;height:36px}
-.tm.u4 .tm-bot{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:1000;background:#F1E8D8;border-radius:26px;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.tm.u4 .tm-bot{position:absolute;left:12px;right:12px;bottom:calc(var(--tmsb,env(safe-area-inset-bottom)) + 18px);z-index:1000;background:#F1E8D8;border-radius:26px;box-shadow:0 10px 24px rgba(0,0,0,.4)}
 .tm.u4 .row button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;color:#1d1710;background:none;border:0}
 .tm.u4 .row button+button{border-inline-start:1px solid rgba(29,23,16,.15)}
 .tm.u4 .row .tm-ic{width:56px;height:56px}
@@ -3245,7 +3245,7 @@ html.tm-open, html.tm-open body{overflow:hidden}
 .tm-sh{position:absolute;inset:0;z-index:1200}
 .tm-sh[hidden]{display:none}
 .tm-shbg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
-.tm-shp{position:absolute;left:0;right:0;bottom:0;max-height:86vh;display:flex;flex-direction:column;background:#15130f;border-radius:24px 24px 0 0;border-top:1px solid rgba(232,162,58,.3);padding:6px 14px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+.tm-shp{position:absolute;left:0;right:0;bottom:0;max-height:86vh;display:flex;flex-direction:column;background:#15130f;border-radius:24px 24px 0 0;border-top:1px solid rgba(232,162,58,.3);padding:6px 14px calc(var(--tmsb,env(safe-area-inset-bottom)) + 16px);box-shadow:0 -10px 30px rgba(0,0,0,.5)}
 .tm-grab{display:block;width:40px;height:4px;border-radius:3px;background:rgba(241,232,216,.25);margin:4px auto 6px}
 .tm-shh{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 10px}
 .tm-shh b{font-size:17px}
@@ -3308,7 +3308,7 @@ html.tm-open, html.tm-open body{overflow:hidden}
 .tm-mkp .tm-veh{width:15px}.tm-mkp .tm-arw{width:24px;height:24px}.tm-mkp .tm-dot{width:15px;height:15px;border-width:3px}.tm-mkp .tm-pho{width:28px;height:28px;border-width:2px}
 
 /* تنبيه */
-.tm-toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:1300;max-width:86%;background:rgba(10,10,10,.9);color:#fff;font-size:13px;padding:10px 16px;border-radius:14px;text-align:center;border:1px solid rgba(255,255,255,.12)}
+.tm-toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--tmsb,env(safe-area-inset-bottom)) + 150px);z-index:1300;max-width:86%;background:rgba(10,10,10,.9);color:#fff;font-size:13px;padding:10px 16px;border-radius:14px;text-align:center;border:1px solid rgba(255,255,255,.12)}
 .tm-toast[hidden]{display:none}
 
 /* بلاطة TRACK ME داخل كشوتي: بعرض كامل */
@@ -3316,6 +3316,8 @@ html.tm-open, html.tm-open body{overflow:hidden}
 #ktRoot .tile.kt-trk .n{font-family:'Barlow Condensed','Oswald',sans-serif;letter-spacing:1.5px;direction:ltr;text-align:right}
 /* زر الشريط السفلي (beta 142) */
 .tm-tabbtn{letter-spacing:.2px;white-space:nowrap;font-size:8.4px!important}
+/* beta 144: الشريط الأساسي يظل ظاهر تحت TRACK ME */
+html.tm-open .tabbar{z-index:2600}
 
 </style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
@@ -9741,7 +9743,7 @@ render();
   if(tbar){ const setH = () => document.documentElement.style.setProperty('--tbh', tbar.offsetHeight + 'px'); setH(); try{ new ResizeObserver(setH).observe(tbar); }catch(e){ addEventListener('resize', setH); } }
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d6-calendar','d8-solar'];   // انشالت 3 الكثبان و4 البوصلة و5 المدارات (6 Dec 2026)
-  const VER = '1796644061';
+  const VER = '1796644135';
   const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap';
   const EDIT = 8, E0 = FILES.length;   // القابلة للتعديل: القيم من E0+1 إلى E0+8 (تنعرض داخل إطار من homeedit/)
   const isEd = v => v > E0;
@@ -12864,17 +12866,29 @@ window.AID = {
     if(typeof L === 'undefined'){ alert('الخريطة ما تحمّلت. افتح التطبيق مرة وحدة وانت متصل بالنت.'); return; }
     if(!root.firstChild) shell();
     root.hidden = false; document.documentElement.classList.add('tm-open');
+    /* الشريط الأساسي يظل ظاهر: الخريطة توقف فوقه، وزر TRACK ME يصير هو المحدد */
+    const bar = document.querySelector('.tabbar'), tb = document.querySelector('.tm-tabbtn');
+    if(bar && getComputedStyle(bar).display !== 'none'){ root.style.bottom = bar.offsetHeight + 'px'; root.style.setProperty('--tmsb', '0px'); }
+    else { root.style.bottom = '0'; root.style.removeProperty('--tmsb'); }
+    prevBtn = document.querySelector('.tabbtn.active');
+    if(tb){ document.querySelectorAll('.tabbtn').forEach(b => b.classList.remove('active')); tb.classList.add('active'); if(typeof positionTabIndicator === 'function') positionTabIndicator(tb); }
     root.className = 'tm u' + S.cfg.ui; drawBars();
     mountMap(); setTimeout(() => map && map.invalidateSize(), 60);
     startWatch(); startOri();
     history.pushState({tm:1}, '');
   }
-  function close(fromPop){
+  let prevBtn = null;
+  function close(fromPop, byTab){
     closeSheet(); root.hidden = true; document.documentElement.classList.remove('tm-open'); stopWatch();
+    const tb = document.querySelector('.tm-tabbtn'); if(tb) tb.classList.remove('active');
+    if(!byTab && prevBtn){ prevBtn.classList.add('active'); if(typeof positionTabIndicator === 'function') positionTabIndicator(prevBtn); }
     if(!fromPop && history.state && history.state.tm) history.back();
     if(window.kashtaRender) window.kashtaRender();
   }
   window.addEventListener('popstate', () => { if(!root.hidden) close(true); });
+  /* ضغطة على أي قسم ثاني بالشريط تسكّر TRACK ME وتروح له */
+  const _st = window.showTab;
+  if(_st) window.showTab = showTab = function(id, btn){ if(!root.hidden) close(false, true); return _st.apply(this, arguments); };
 
   /* بلاطة كشوتي: تعرض حالة التسجيل */
   function kashTile(){ const s = document.querySelector('[data-act="track"] .s'); if(s) s.textContent = tileSub(); }
@@ -12888,7 +12902,7 @@ window.AID = {
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796644061', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796644135', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg','topo-lines.png','qatta-kwd.png'].map(f => './kashta/' + f), ["or-maps.webp", "or-compass.webp", "or-rec.webp", "or-kashta.webp", "or-entry.webp", "or-log.webp", "bw-maps.webp", "bw-compass.webp", "bw-rec.webp", "bw-kashta.webp", "bw-entry.webp", "bw-log.webp", "kw-hi.jpg", "kw-md.jpg", "sa-lo.jpg"].map(f => './kashta/tm/' + f), ['./homeedit/design.html'].concat(['photo.jpg','topo-lines.png','topo1.jpg','topo2.jpg','topo3.jpg','topo4.jpg'].map(f => './homeedit/assets/' + f)), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
