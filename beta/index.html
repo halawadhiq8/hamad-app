@@ -3206,6 +3206,14 @@ body{padding-bottom:var(--tbh, 84px) !important;}
 .kt-wa-go{position:fixed; inset:0; z-index:3000; display:grid; place-items:center; background:rgba(0,0,0,.45);}
 .kt-wa-go button{height:52px; padding:0 26px; border-radius:26px; border:0; background:#25D366; color:#062; font:700 16px 'Readex Pro',sans-serif;}
 
+/* beta 177: نواقص الماجلة داخل كرت الرحلة + أزرار إظهار/إخفاء الخريطة */
+#ktRoot .hero .kt-hchk{margin:14px 0 0; padding:14px 0 0; border-top:1px solid rgba(127,127,127,.3);}
+#ktRoot .hero .kt-hchk .sec-t{margin:0 0 8px; font-size:15px; font-weight:700;}
+#ktRoot .hero .kt-hchk .chk{margin:0; background:none; border:0; box-shadow:none; padding:0;}
+#ktRoot .kt-hubtg{height:40px; border-radius:12px; border:1px solid currentColor; background:transparent; color:inherit; font:600 13.5px var(--sbf,'Readex Pro'),sans-serif; cursor:pointer; opacity:.85;}
+#ktRoot .kt-tm-pg .kt-hubtg.on{opacity:.6;}
+#ktRoot .kt-tm-pg{margin-top:16px;}
+
 /* ===== TRACK ME · beta 141 ===== */
 html.tm-open, html.tm-open body{overflow:hidden}
 #tmRoot{--tf:'Noto Kufi Arabic','Readex Pro',sans-serif;--tn:'JetBrains Mono',Menlo,monospace;position:fixed;inset:0;z-index:2500;background:#1a1712;font-family:var(--tf);color:#F1E8D8;-webkit-user-select:none;user-select:none}
@@ -10144,7 +10152,7 @@ render();
   if(tbar){ const setH = () => document.documentElement.style.setProperty('--tbh', tbar.offsetHeight + 'px'); setH(); try{ new ResizeObserver(setH).observe(tbar); }catch(e){ addEventListener('resize', setH); } }
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d6-calendar','d8-solar'];   // انشالت 3 الكثبان و4 البوصلة و5 المدارات (6 Dec 2026)
-  const VER = '1796661125';
+  const VER = '1796661402';
   const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap';
   const EDIT = 8, E0 = FILES.length;   // القابلة للتعديل: القيم من E0+1 إلى E0+8 (تنعرض داخل إطار من homeedit/)
   const isEd = v => v > E0;
@@ -11494,7 +11502,7 @@ window.AID = {
     const n = tripNights(t), te = tripEnd(t);
     const date = !st ? 'حدد تاريخ البداية' : (te && n ? 'من ' + fmtShort(st.s) + ' إلى ' + fmtShort(new Date(te + 'T00:00:00')) + ' · ' + nightsTxt(n) : 'تبدأ ' + fmtDay(st.s));
     const mem = (t.members || []).filter(m => m && m.n), np = mem.length ? mem.length : +t.people || 0, nc = mem.length ? mem.filter(m => !m.rid).length : +t.cars || 0;
-    const MAP = tripMapHTML();
+    const MAP = tripMapHTML(HUBMAP(), 1);
     const meta = [t.km && !MAP ? `<span><b>${(+t.km).toLocaleString('en')}</b> كم بالطريق</span>` : '', np ? `<span>${cntB(np, 'شخص', 'شخصين', 'أشخاص')}</span>` : '', nc ? `<span>${cntB(nc, 'سيارة', 'سيارتين', 'سيارات')}</span>` : ''].join('');
     const ex = exitOf(t.exit), rt = (ex ? [ex.n] : []).concat((t.route || []).map(r => typeof r === 'string' ? r : r && r.n).filter(Boolean));
     /* اختيار الرحلة اللي تنعرض: الحالية أو وحدة من السجل */
@@ -11508,7 +11516,7 @@ window.AID = {
       <div class="d st">${date}</div>
       <div class="p">${esc(t.dest || 'الوجهة؟')}</div>
       ${rt.length ? `<div class="kt-rt">${rt.map(esc).join('<i>←</i>')}${t.dest ? '<i>←</i>' + esc(t.dest) : ''}</div>` : ''}
-      ${meta ? `<div class="meta">${meta}</div>` : ''}${MAP}</div>`;
+      ${meta ? `<div class="meta">${meta}</div>` : ''}${MAP}${chk() ? '<div class="kt-hchk">' + chk() + '</div>' : ''}</div>`;
   }
   function tiles(){
     const cf = js('rihala_coord_folders') || [], sd = js('rihala_storage');
@@ -11605,18 +11613,31 @@ window.AID = {
 
   /* خريطة الرحلة بصفحة كشوتي (للعرض، تضغطها تفتح الرحلة) */
   let hubMap = null;
-  function tripMapHTML(){
+  /* beta 177: الخريطة تنعرض بصفحة «الكشتات والرحلات»، وبالواجهة بس إذا اختار إظهارها */
+  const HMK = 'kash_hub_map';
+  const HUBMAP = () => localStorage.getItem(HMK) === '1';
+  function tripMapHTML(withMap, front){
     const H = heroSel(), t = H && H.t; if(!t) return '';
     const pts = tripPts(t); if(pts.length < 2) return '';
     const road = t.road && t.road.key === roadKey(pts) ? t.road : null;
-    return `<div class="kt-tm" data-act="trip"><div class="kt-tm-h"><b>خط سير الرحلة</b><span>${road ? kmS(road.d) + ' كم · ' + hrsS(road.t) : 'نحسب المسافة…'}</span></div>
-      <div class="kt-tm-map" data-hubmap></div>${legsHTML(road, pts)}
-      <a class="kt-gm" href="${gmapsURL(pts)}" target="_blank" rel="noopener" data-gm><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>افتح الطريق بقوقل ماب</a></div>`;
+    const tg = front ? (withMap ? '<button class="kt-hubtg" data-hubtg>إخفاء الخريطة</button>' : '')
+      : `<button class="kt-hubtg${HUBMAP() ? ' on' : ''}" data-hubtg>${HUBMAP() ? 'إخفاء الخريطة من الواجهة' : 'إظهار الخريطة في الواجهة'}</button>`;
+    return `<div class="kt-tm${front ? '' : ' kt-tm-pg'}" data-act="trip"><div class="kt-tm-h"><b>خط سير الرحلة</b><span>${road ? kmS(road.d) + ' كم · ' + hrsS(road.t) : 'نحسب المسافة…'}</span></div>
+      ${withMap ? '<div class="kt-tm-map" data-hubmap></div>' : ''}${legsHTML(road, pts)}
+      <a class="kt-gm" href="${gmapsURL(pts)}" target="_blank" rel="noopener" data-gm><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>افتح الطريق بقوقل ماب</a>${tg}</div>`;
   }
   function mountHubMap(){
     if(hubMap){ hubMap.remove(); hubMap = null; }
-    const el = root.querySelector('[data-hubmap]'); if(!el || typeof L === 'undefined') return;
-    const t = heroSel().t, pts = tripPts(t), key = roadKey(pts);
+    const hs = heroSel(); if(!hs || !hs.t) return;
+    const t = hs.t, pts = tripPts(t), key = roadKey(pts); if(pts.length < 2) return;
+    const el = root.querySelector('[data-hubmap]');
+    if(!el || typeof L === 'undefined'){
+      const road0 = t.road && t.road.key === key ? t.road : null, ib0 = root.querySelector('.tile .ib'), c0 = ib0 ? getComputedStyle(ib0) : null;
+      let a0 = c0 ? c0.borderTopColor : ''; if(!a0 || /rgba\(.*,\s*0\)|transparent/.test(a0) || (c0 && c0.borderTopWidth === '0px')) a0 = c0 ? (/rgba\(.*,\s*0\)|transparent/.test(c0.backgroundColor) ? c0.color : c0.backgroundColor) : '#E8A23A';
+      if(road0) setTimeout(() => tripShotPrep(t, pts, road0, a0), 400);
+      else osrm(pts).then(r => { if(r && heroSel() && heroSel().t === t){ t.road = r; t.km = Math.round(r.d / 1000); try{ localStorage.setItem(DK, JSON.stringify(D)); saveLog(); }catch(e){} render(); } }).catch(() => {});
+      return;
+    }
     const ib = root.querySelector('.tile .ib'), cs = ib ? getComputedStyle(ib) : null;
     let ac = cs ? cs.borderTopColor : ''; if(!ac || /rgba\(.*,\s*0\)|transparent/.test(ac) || (cs && cs.borderTopWidth === '0px')) ac = cs ? (/rgba\(.*,\s*0\)|transparent/.test(cs.backgroundColor) ? cs.color : cs.backgroundColor) : '#E8A23A';
     hubMap = L.map(el, {zoomSnap:0.25, zoomControl:false, attributionControl:true, dragging:false, touchZoom:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, tap:false});
@@ -11961,7 +11982,7 @@ window.AID = {
     return `<button class="kt-back" data-home><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>رجوع لكشوتي</button>
       <h2 class="kt-sm">الكشتات والرحلات</h2>
       <div class="tiles kt-tp">${card('trip', 'logo', '--pos:12% 18%', 'الرحلة', t && t.name ? esc(t.name) : 'سجّل رحلتك')}${card('members', 'team', '--pos:84% 12%', 'أعضاء الرحلة', memSub())}${card('majla', 'majla', '--pos:70% 46%', 'الماجلة', mA ? mD + ' من ' + mA + ' جاهز' : 'أضف أغراضك', bar(mD, mA))}${card('qatta', 'kwd', '--pos:30% 80%', 'القطية', qSub())}</div>
-      ${curTrip()}${logList()}`;
+      ${D.trip ? tripMapHTML(1, 0) : ''}${curTrip()}${logList()}`;
   }
   function render(){
     let th = parseInt(localStorage.getItem(TK)) || 1; if(th < 1 || th > THEMES.length) th = 1;
@@ -11969,7 +11990,7 @@ window.AID = {
     const now = new Date();
     const top = `<div class="top"><span>${now.toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long', day:'numeric', month:'long'})}</span><span>${D.trip && D.trip.dest ? esc(D.trip.dest) : 'البر'}</span></div>`;
     const title = '<h2>كشوتي</h2>';
-    const H = hero(), TL = `<div class="tiles">${tiles()}</div>`, C = chk();
+    const H = hero(), TL = `<div class="tiles">${tiles()}</div>`, C = heroSel() && heroSel().t ? '' : chk();
     const lc = (typeof LOC !== 'undefined' && LOC && LOC.lat) ? LOC : {lat:29.3759, lng:47.9774};
     let body;
     if(n === 2) body = `${top}${title}<div class="band"></div>${H}${TL}${C}`;
@@ -11980,7 +12001,7 @@ window.AID = {
     else if(n === 22) body = `<div class="mq"><i></i></div>${top}${title}${H}${TL}${C}`;
     else body = `${top}${title}${H}${TL}${C}`;
     root.className = 'kt t' + n;
-    if(page === 'trips'){ if(hubMap){ hubMap.remove(); hubMap = null; } root.innerHTML = (n === 22 ? '<i class="sd l"></i><i class="sd r"></i>' : '') + `<div class="k kt-tpk">${tripsPage()}</div>`; mountMini(); return; }
+    if(page === 'trips'){ if(hubMap){ hubMap.remove(); hubMap = null; } root.innerHTML = (n === 22 ? '<i class="sd l"></i><i class="sd r"></i>' : '') + `<div class="k kt-tpk">${tripsPage()}</div>`; mountMini(); mountHubMap(); return; }
     root.innerHTML = (n === 22 ? '<i class="sd l"></i><i class="sd r"></i>' : '') + `<div class="k">${body}</div>`;
     /* beta 117: «سجّل رحلتك» / اسم الرحلة بنفس خط عنوان «كشوتي» بكل تصميم */
     const h2 = root.querySelector('h2'); if(h2){ const cs = getComputedStyle(h2); root.style.setProperty('--ktf', cs.fontFamily); root.style.setProperty('--ktw', cs.fontWeight); }
@@ -12797,6 +12818,7 @@ window.AID = {
     const mj = e.target.closest('[data-mj]');
     if(mj){ D.majla[mj.dataset.mj].done = true; save(); return; }
     if(e.target.closest('[data-wa]')){ shareTrip(); return; }
+    if(e.target.closest('[data-hubtg]')){ HUBMAP() ? localStorage.removeItem(HMK) : localStorage.setItem(HMK, '1'); render(); if(typeof toast === 'function') toast(HUBMAP() ? 'الخريطة بتظهر في الواجهة' : 'انخفت الخريطة من الواجهة'); return; }
     if(e.target.closest('[data-gm]') || e.target.closest('[data-hsel]')) return;
     if(e.target.closest('[data-home]')){ page = null; render(); window.scrollTo(0, 0); return; }
     const go = e.target.closest('[data-go]');
@@ -13427,7 +13449,7 @@ window.AID = {
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796661125', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796661402', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg','topo-lines.png','qatta-kwd.png'].map(f => './kashta/' + f), ["or-maps.webp", "or-compass.webp", "or-rec.webp", "or-kashta.webp", "or-entry.webp", "or-log.webp", "bw-maps.webp", "bw-compass.webp", "bw-rec.webp", "bw-kashta.webp", "bw-entry.webp", "bw-log.webp", "kw-hi.jpg", "kw-md.jpg", "sa-lo.jpg", "tx-topo-d.jpg", "tx-topo-w.jpg", "tx-sadu-h.jpg", "ae-md.jpg", "qa-hi.jpg", "bh-hi.jpg", "om-md.jpg", "iq-lo.jpg"].map(f => './kashta/tm/' + f), ['./homeedit/design.html'].concat(['photo.jpg','topo-lines.png','topo1.jpg','topo2.jpg','topo3.jpg','topo4.jpg'].map(f => './homeedit/assets/' + f)), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
