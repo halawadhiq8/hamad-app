@@ -8550,8 +8550,15 @@ render();
 .kann svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .kann .ic svg{width:30px;height:30px}
 .kann h3{font-weight:800;font-size:23px;margin:0 0 10px}
-.kann p{font-size:14.5px;line-height:1.9;color:#bdb7ab;margin:0 0 20px}
+.kann p{font-size:14.5px;line-height:1.9;color:#bdb7ab;margin:0 0 16px}
 .kann p b{color:#f3efe6}
+.kann .when{display:grid;grid-template-columns:1fr 1fr;margin:0 0 18px;border-radius:16px;border:1px solid rgba(232,162,58,.35);background:rgba(232,162,58,.07);overflow:hidden}
+.kann .when > div{padding:11px 8px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.kann .when > div + div{border-right:1px solid rgba(232,162,58,.25)}
+.kann .when small{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#E8A23A}
+.kann .when small svg{width:14px;height:14px}
+.kann .when b{font-size:16px;font-weight:800;color:#f3efe6}
+.kann .when i{font-style:normal;font-size:11.5px;color:#9a948a}
 .kann .go{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border:0;border-radius:14px;background:#E8A23A;color:#111;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
 .kann .go svg{width:19px;height:19px}
 .kann .x{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.1);color:#f3efe6}
@@ -8634,11 +8641,15 @@ render();
     try{if(typeof goToTab==='function')goToTab('tab-home')}catch(e){}
     setTimeout(function(){var c=document.getElementById('kbkCard');if(!c)return;c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.remove('kbk-hl');void c.offsetWidth;c.classList.add('kbk-hl')},350);
   }
+  var CAL='<svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/></svg>';
+  var CLK='<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0"/><path d="M12 7v5l3 3"/></svg>';
+  var UPD=new Date('2026-12-08T10:00:00+03:00'), DAYW=(new Date(Date.now()+3*36e5).toISOString().slice(0,10)==='2026-12-08')?'اليوم':'باجر';
   function announce(){
-    if(snap()||sessionStorage.getItem('kann_closed'))return;
+    if(snap()||sessionStorage.getItem('kann_closed')||Date.now()>UPD.getTime()+6*36e5)return;
     var o=document.createElement('div');o.className='kann';o.setAttribute('role','dialog');
     o.innerHTML='<div class="c"><button type="button" class="x" aria-label="إغلاق">'+X+'</button><div class="ic">'+FLOPPY+'</div>'+
-      '<h3>باجر في تحديث قوي</h3><p>عشان ما تروح بياناتك من التطبيق اضغط زر <b>«حفظ البيانات»</b> الموجود في الصفحة الرئيسية</p>'+
+      '<h3>'+DAYW+' في تحديث قوي</h3><p>عشان ما تروح بياناتك من التطبيق اضغط زر <b>«حفظ البيانات»</b> الموجود في الصفحة الرئيسية</p>'+
+      '<div class="when"><div><small>'+CAL+'اليوم</small><b>الثلاثاء</b><i>8 ديسمبر 2026</i></div><div><small>'+CLK+'الساعة</small><b>10:00 صباحاً</b><i>بتوقيت الكويت</i></div></div>'+
       '<button type="button" class="go">'+FLOPPY+'وديني لزر الحفظ</button></div>';
     document.body.appendChild(o);
     o.querySelector('.x').onclick=function(){sessionStorage.setItem('kann_closed','1');o.remove()};
