@@ -3726,6 +3726,161 @@ html.tm-open .tabbar{z-index:2600}
 <!-- TAB: كشوتي (الرحلة الجاية + الماجلة + القطية + خطة الرحلة + إحداثياتي ومخزني) -->
 <div class="tab" id="tab-kashta"><div class="kt t1" id="ktRoot"></div></div>
 
+<!-- TAB: الأذكار -->
+<div class="tab" id="tab-adhkar">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
+<style>
+#tab-adhkar{--dk-ink:#ece4d4; --dk-soft:rgba(236,228,212,.55); --dk-line:rgba(236,228,212,.10); --dk-card:rgba(255,255,255,.035);}
+.dk-head{padding:6px 2px 4px;}
+.dk-title{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.dk-title h1{margin:0; font-size:26px; font-weight:700; color:var(--text);}
+.dk-fs{display:flex; gap:6px;}
+.dk-fs button{width:38px; height:34px; border-radius:11px; border:1px solid var(--dk-line); background:transparent; color:var(--dk-soft); font:inherit; font-size:14px;}
+.dk-fs button:active{background:rgba(255,255,255,.06);}
+.dk-sub{margin:4px 0 14px; font-size:13px; color:var(--dk-soft);}
+.dk-chips{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 -16px 14px; padding:0 16px;}
+.dk-chips::-webkit-scrollbar{display:none;}
+.dk-chips button{flex:none; height:40px; padding:0 18px; border-radius:14px; border:1px solid var(--dk-line); background:var(--dk-card); color:var(--dk-soft); font:inherit; font-size:14.5px; font-weight:500;}
+.dk-chips button.on{background:var(--dk-ink); color:#14120f; border-color:var(--dk-ink); font-weight:700;}
+.dk-prog{display:flex; align-items:center; gap:10px; margin:0 2px 16px; font-size:12.5px; color:var(--dk-soft);}
+.dk-prog i{flex:1; height:3px; border-radius:3px; background:var(--dk-line); overflow:hidden;}
+.dk-prog b{display:block; height:100%; width:0; background:var(--dk-ink); border-radius:3px; transition:width .35s;}
+.dk-prog button{border:0; background:none; color:var(--dk-soft); font:inherit; font-size:12.5px; padding:4px 2px; text-decoration:underline; text-underline-offset:3px;}
+.dk-list{display:flex; flex-direction:column; gap:12px; padding-bottom:24px;}
+.dk-card{position:relative; border-radius:20px; background:var(--dk-card); border:1px solid var(--dk-line); padding:18px 18px 14px; transition:opacity .35s, transform .15s; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;}
+.dk-card:active{transform:scale(.99);}
+.dk-card h3{margin:0 0 8px; font-size:13px; font-weight:600; color:var(--dk-soft);}
+.dk-txt{font-family:'Amiri', 'Noto Naskh Arabic', serif; font-size:calc(20px * var(--dk-s, 1)); line-height:2.05; color:var(--dk-ink); white-space:pre-line;}
+.dk-note{margin-top:8px; font-size:12.5px; line-height:1.7; color:var(--dk-soft);}
+.dk-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; padding-top:12px; border-top:1px solid var(--dk-line);}
+.dk-src{font-size:12px; color:var(--dk-soft);}
+.dk-cnt{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--dk-soft);}
+.dk-cnt b{min-width:44px; height:44px; padding:0 10px; border-radius:22px; display:grid; place-items:center; border:1.5px solid var(--dk-ink); color:var(--dk-ink); font-size:17px; font-weight:700; font-variant-numeric:tabular-nums;}
+.dk-card.done{opacity:.42;}
+.dk-card.done .dk-cnt b{background:var(--dk-ink); color:#14120f;}
+.dk-card.bump .dk-cnt b{animation:dkBump .25s ease;}
+@keyframes dkBump{50%{transform:scale(1.12);}}
+.dk-end{display:none; text-align:center; padding:6px 0 10px; font-size:14px; color:var(--dk-ink);}
+.dk-end.on{display:block;}
+</style>
+
+<div class="dk-head">
+  <div class="dk-title"><h1>الأذكار</h1><div class="dk-fs"><button data-dkfs="-1" aria-label="تصغير الخط">أ−</button><button data-dkfs="1" aria-label="تكبير الخط">أ+</button></div></div>
+  <div class="dk-sub" id="dkSub">اضغط على الذكر لتعدّ، وينتقل تلقائياً عند إتمامه.</div>
+</div>
+<div class="dk-chips" id="dkChips"></div>
+<div class="dk-prog"><span id="dkCount">0 / 0</span><i><b id="dkBar"></b></i><button id="dkReset">إعادة</button></div>
+<div class="dk-list" id="dkList"></div>
+<div class="dk-end" id="dkEnd">تقبّل الله منك</div>
+
+<script>
+(function(){
+  const QK = 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ';
+  const QF = 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ';
+  const QN = 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ';
+  const KURSI = 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ';
+  const MUAW = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n' + QK + '\n\n' + QF + '\n\n' + QN;
+
+  /* m = نص الصباح، e = نص المساء، t = نص واحد للاثنين */
+  const AMPM = [
+    {h:'آية الكرسي', t:'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ\n' + KURSI, n:1, src:'رواه النسائي والحاكم'},
+    {h:'الإخلاص والمعوذتان', t:MUAW, n:3, src:'رواه أبو داود والترمذي'},
+    {m:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.',
+     e:'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.', n:1, src:'رواه مسلم'},
+    {m:'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.',
+     e:'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.', n:1, src:'رواه الترمذي'},
+    {h:'سيد الاستغفار', t:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.', n:1, src:'رواه البخاري'},
+    {m:'أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ.',
+     e:'أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ.', n:1, src:'رواه أحمد'},
+    {t:'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.', n:3, src:'رواه أبو داود'},
+    {t:'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.', n:1, src:'رواه أبو داود وابن ماجه'},
+    {t:'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيعُ الْعَلِيمُ.', n:3, src:'رواه أبو داود والترمذي'},
+    {t:'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.', n:3, src:'رواه أبو داود والترمذي'},
+    {t:'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.', n:1, src:'رواه الحاكم'},
+    {t:'حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.', n:7, src:'رواه أبو داود'},
+    {m:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.', mn:3, msrc:'رواه مسلم',
+     e:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.', en:3, esrc:'رواه مسلم'},
+    {t:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.', n:10, src:'رواه النسائي'},
+    {t:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.', n:100, src:'رواه مسلم'},
+    {t:'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ.', n:10, src:'رواه الطبراني'}
+  ];
+  const PLACE = [
+    {h:'إذا نزلت مكاناً', t:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.', n:1, src:'رواه مسلم', note:'من قالها حين ينزل منزلاً لم يضرّه شيء حتى يرتحل منه.'},
+    {h:'إذا رأيت البلدة أو دخلتها', t:'اللَّهُمَّ رَبَّ السَّمَاوَاتِ السَّبْعِ وَمَا أَظْلَلْنَ، وَرَبَّ الْأَرَضِينَ السَّبْعِ وَمَا أَقْلَلْنَ، وَرَبَّ الشَّيَاطِينِ وَمَا أَضْلَلْنَ، وَرَبَّ الرِّيَاحِ وَمَا ذَرَيْنَ، أَسْأَلُكَ خَيْرَ هَذِهِ الْقَرْيَةِ، وَخَيْرَ أَهْلِهَا، وَخَيْرَ مَا فِيهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ أَهْلِهَا، وَشَرِّ مَا فِيهَا.', n:1, src:'رواه النسائي والحاكم'}
+  ];
+  const TRAVEL = [
+    {h:'دعاء السفر', t:'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا، وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ.', n:1, src:'رواه مسلم'},
+    {h:'عند الرجوع من السفر', t:'آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ.', n:1, src:'رواه مسلم', note:'يقال مع دعاء السفر عند العودة.'}
+  ];
+  const SLEEP = [
+    {h:'آية الكرسي', t:KURSI, n:1, src:'رواه البخاري', note:'لا يزال عليك من الله حافظ، ولا يقربك شيطان حتى تصبح.'},
+    {h:'الإخلاص والمعوذتان', t:MUAW, n:3, src:'رواه البخاري', note:'يجمع كفّيه وينفث فيهما ويقرأ، ثم يمسح بهما ما استطاع من جسده.'},
+    {h:'آخر آيتين من سورة البقرة', t:'آمَنَ الرَّسُولُ بِمَا أُنْزِلَ إِلَيْهِ مِنْ رَبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِنْ رُسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ ۝ لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِنْ قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنْتَ مَوْلَانَا فَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ', n:1, src:'متفق عليه', note:'من قرأهما في ليلة كفتاه.'},
+    {t:'بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ.', n:1, src:'متفق عليه'},
+    {t:'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.', n:3, src:'رواه أبو داود والترمذي', note:'يضع يده اليمنى تحت خدّه.'},
+    {t:'سُبْحَانَ اللَّهِ.', n:33, src:'متفق عليه'},
+    {t:'الْحَمْدُ لِلَّهِ.', n:33, src:'متفق عليه'},
+    {t:'اللَّهُ أَكْبَرُ.', n:34, src:'متفق عليه'},
+    {t:'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.', n:1, src:'رواه البخاري'}
+  ];
+  const CATS = [
+    {id:'am', t:'الصباح', sub:'من بعد الفجر حتى طلوع الشمس', list:AMPM.map(x => ({h:x.h, t:x.t || x.m, n:x.mn || x.n, src:x.msrc || x.src, note:x.note}))},
+    {id:'pm', t:'المساء', sub:'من بعد العصر حتى غروب الشمس', list:AMPM.map(x => ({h:x.h, t:x.t || x.e, n:x.en || x.n, src:x.esrc || x.src, note:x.note}))},
+    {id:'place', t:'دعاء المكان', sub:'عند النزول في مكان أو دخول بلدة', list:PLACE},
+    {id:'travel', t:'دعاء السفر', sub:'عند ركوب المركبة والانطلاق', list:TRAVEL},
+    {id:'sleep', t:'دعاء النوم', sub:'قبل النوم', list:SLEEP}
+  ];
+
+  const root = document.getElementById('tab-adhkar'); if(!root) return;
+  const SK = 'kash_adhkar_v1';
+  let st; try{ st = JSON.parse(localStorage.getItem(SK) || 'null'); }catch(e){} st = st || {};
+  const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  if(st.day !== day()){ st.day = day(); st.c = {}; }
+  st.c = st.c || {}; st.fs = st.fs || 1;
+  const save = () => { try{ localStorage.setItem(SK, JSON.stringify(st)); }catch(e){} };
+  const auto = () => { const h = new Date().getHours(); return h >= 3 && h < 14 ? 'am' : h >= 14 && h < 21 ? 'pm' : 'sleep'; };
+  let cur = auto(), picked = false;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'})[c]);
+  root.style.setProperty('--dk-s', st.fs);
+
+  function render(){
+    const C = CATS.find(c => c.id === cur);
+    $('dkChips').innerHTML = CATS.map(c => `<button data-dkc="${c.id}" class="${c.id === cur ? 'on' : ''}">${c.t}</button>`).join('');
+    $('dkSub').textContent = C.sub + ' · اضغط على الذكر لتعدّ';
+    $('dkList').innerHTML = C.list.map((x, i) => {
+      const k = cur + i, r = st.c[k] == null ? x.n : st.c[k];
+      return `<div class="dk-card ${r === 0 ? 'done' : ''}" data-dki="${i}">${x.h ? `<h3>${esc(x.h)}</h3>` : ''}<div class="dk-txt">${esc(x.t)}</div>${x.note ? `<div class="dk-note">${esc(x.note)}</div>` : ''}<div class="dk-foot"><span class="dk-src">${esc(x.src || '')}</span><span class="dk-cnt">${x.n > 1 ? 'التكرار ' + x.n : 'مرة واحدة'}<b>${r === 0 ? '✓' : r}</b></span></div></div>`;
+    }).join('');
+    prog();
+  }
+  function prog(){
+    const C = CATS.find(c => c.id === cur); let done = 0;
+    C.list.forEach((x, i) => { if(st.c[cur + i] === 0) done++; });
+    $('dkCount').textContent = done + ' / ' + C.list.length;
+    $('dkBar').style.width = (done / C.list.length * 100) + '%';
+    $('dkEnd').classList.toggle('on', done === C.list.length);
+  }
+  root.addEventListener('click', e => {
+    const c = e.target.closest('[data-dkc]'); if(c){ cur = c.dataset.dkc; picked = true; render(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+    const f = e.target.closest('[data-dkfs]'); if(f){ st.fs = Math.max(.8, Math.min(1.5, +(st.fs + .1 * f.dataset.dkfs).toFixed(2))); root.style.setProperty('--dk-s', st.fs); save(); return; }
+    if(e.target.closest('#dkReset')){ CATS.find(x => x.id === cur).list.forEach((x, i) => { delete st.c[cur + i]; }); save(); render(); return; }
+    const card = e.target.closest('[data-dki]'); if(!card) return;
+    const i = +card.dataset.dki, x = CATS.find(q => q.id === cur).list[i], k = cur + i;
+    let r = st.c[k] == null ? x.n : st.c[k]; if(r === 0) return;
+    r--; st.c[k] = r; save();
+    if(navigator.vibrate) navigator.vibrate(r === 0 ? [18, 40, 18] : 10);
+    const b = card.querySelector('.dk-cnt b'); b.textContent = r === 0 ? '✓' : r;
+    card.classList.remove('bump'); void card.offsetWidth; card.classList.add('bump');
+    if(r === 0){ card.classList.add('done'); prog();
+      const nx = card.nextElementSibling; if(nx) setTimeout(() => nx.scrollIntoView({behavior:'smooth', block:'center'}), 260); }
+  });
+  window.adhkarOpen = function(){ if(st.day !== day()){ st.day = day(); st.c = {}; save(); } if(!picked) cur = auto(); render(); };
+  render();
+})();
+</script>
+</div>
+
 <!-- TAB: WALLET -->
 <div class="tab" id="tab-wallet">
   <div class="wallet-header">
@@ -4193,7 +4348,7 @@ html.tm-open .tabbar{z-index:2600}
     <div class="note">تعمل التنبيهات فقط أثناء فتح التطبيق أو بقاءه بالخلفية القريبة على iOS. للتنبيه المضمون حتى والتطبيق مغلق، صدّر المواعيد لتقويم آيفون:</div>
     <button class="btn secondary" onclick="exportICS()">تصدير أسبوع لتقويم آيفون (.ics)</button>
   </div>
-  <div class="card">
+  <div class="card" style="display:none">
     <h2><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V19a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H4a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H10a1.7 1.7 0 0 0 1-1.6V4a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V10a1.7 1.7 0 0 0 1.6 1H20a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.6 1z"/></svg></span> إعدادات الحساب</h2>
     <div class="settings-toggle">
       <span class="label">مذهب العصر</span>
@@ -4683,6 +4838,7 @@ html.tm-open .tabbar{z-index:2600}
   <button class="tabbtn tm-tabbtn" onclick="window.kashTrack&&kashTrack.open()"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5c2.5-1 3-4 6-4.5s4.5 1.5 7-1 1.5-5 2-6.5" stroke-dasharray="2.2 2.6"/><circle cx="4" cy="19.5" r="1.8" fill="currentColor"/><path d="M19 2.5a3 3 0 0 0-3 3c0 2.2 3 5 3 5s3-2.8 3-5a3 3 0 0 0-3-3z"/></svg></span>TRACK ME</button>
   <button class="tabbtn" data-tab="tab-radar" onclick="showTab('tab-radar',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6.4-6.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>رادار الطقس</button>
   <button class="tabbtn" data-tab="tab-prayer" onclick="showTab('tab-prayer',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8v2"/><path d="M9 7.2a3 3 0 0 1 6 0v1.8H9V7.2z"/><path d="M4 21v-5.5A3 3 0 0 1 7 12"/><path d="M20 21v-5.5a3 3 0 0 0-3-3.5"/><path d="M9 9h6v2.5a6 6 0 0 1-6 0V9z"/><path d="M3 21h18"/><path d="M10.5 21v-3.5h3V21"/></svg></span>الصلاة</button>
+  <button class="tabbtn" data-tab="tab-adhkar" onclick="showTab('tab-adhkar',this);window.adhkarOpen&&adhkarOpen()"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/></svg></span>الأذكار</button>
   <button class="tabbtn" data-tab="tab-sun" onclick="showTab('tab-sun',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg></span>القمر والشمس</button>
   <button class="tabbtn" data-tab="tab-mw" onclick="showTab('tab-mw',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="currentColor" stroke="none"><path d="M12 2.5c.5 3.4 1.4 5.3 3 7 1.7 1.6 3.6 2.5 7 3-3.4.5-5.3 1.4-7 3-1.6 1.7-2.5 3.6-3 7-.5-3.4-1.4-5.3-3-7-1.7-1.6-3.6-2.5-7-3 3.4-.5 5.3-1.4 7-3 1.6-1.7 2.5-3.6 3-7z"/></svg></span>المجرة</button>
   
@@ -9946,7 +10102,7 @@ render();
   if(tbar){ const setH = () => document.documentElement.style.setProperty('--tbh', tbar.offsetHeight + 'px'); setH(); try{ new ResizeObserver(setH).observe(tbar); }catch(e){ addEventListener('resize', setH); } }
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d6-calendar','d8-solar'];   // انشالت 3 الكثبان و4 البوصلة و5 المدارات (6 Dec 2026)
-  const VER = '1796653580';
+  const VER = '1796654156';
   const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap';
   const EDIT = 8, E0 = FILES.length;   // القابلة للتعديل: القيم من E0+1 إلى E0+8 (تنعرض داخل إطار من homeedit/)
   const isEd = v => v > E0;
@@ -13131,7 +13287,7 @@ window.AID = {
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796653580', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796654156', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg','topo-lines.png','qatta-kwd.png'].map(f => './kashta/' + f), ["or-maps.webp", "or-compass.webp", "or-rec.webp", "or-kashta.webp", "or-entry.webp", "or-log.webp", "bw-maps.webp", "bw-compass.webp", "bw-rec.webp", "bw-kashta.webp", "bw-entry.webp", "bw-log.webp", "kw-hi.jpg", "kw-md.jpg", "sa-lo.jpg", "tx-topo-d.jpg", "tx-topo-w.jpg", "tx-sadu-h.jpg", "ae-md.jpg", "qa-hi.jpg", "bh-hi.jpg", "om-md.jpg", "iq-lo.jpg"].map(f => './kashta/tm/' + f), ['./homeedit/design.html'].concat(['photo.jpg','topo-lines.png','topo1.jpg','topo2.jpg','topo3.jpg','topo4.jpg'].map(f => './homeedit/assets/' + f)), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
