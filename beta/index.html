@@ -1570,6 +1570,17 @@ body:has(#tab-radar.active){overflow:hidden;}
 .kbk-ask div{display:flex; gap:8px;} .kbk-ask button{flex:1; height:40px; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--text); font:600 13px var(--sbf,'Readex Pro'),sans-serif;}
 .kbk-ask button.ok{background:var(--accent); color:#111; border-color:var(--accent);}
 
+/* زر استرجاع البيانات بالرئيسية */
+.kbk-home, #tab-home.h3d-on > #kbkHome{display:block !important; position:relative; margin:0 0 12px; padding:14px 14px 14px; border-radius:18px; background:var(--card); border:1px solid color-mix(in srgb,var(--accent) 45%,transparent); text-align:right;}
+#tab-home.h3d-on > #kbkHome{margin:calc(env(safe-area-inset-top) + 48px) 12px 10px;}
+.kbk-home > b{display:block; font-size:15px; color:var(--text); margin:0 0 4px;}
+.kbk-home > p{font-size:12.5px; line-height:1.7; color:var(--muted); margin:0 0 10px; padding-left:30px;}
+.kbk-hr{width:100%; height:46px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:13px; border:0; background:var(--accent); color:#111; font:700 14.5px var(--sbf,'Readex Pro'),sans-serif; cursor:pointer;}
+.kbk-home svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+.kbk-hx{position:absolute; top:10px; left:10px; width:30px; height:30px; border-radius:50%; border:0; display:grid; place-items:center; background:var(--card2); color:var(--muted); cursor:pointer;}
+.kbk-hx svg{width:15px; height:15px;}
+.kbk-home .kbk-n:empty{display:none}
+
 /* ================= صحتي: أسود + ليموني على نفس الصورة المرجعية ================= */
 #tab-health{background:#000;}
 .hp{--lime:#E4FF1A; --card:#1C1C1E; --card2:#2C2C2E; --mut:#8f8f8f; --or:#FF6B2C; --bl:#3D8BFF;
@@ -10203,7 +10214,7 @@ render();
   if(tbar){ const setH = () => document.documentElement.style.setProperty('--tbh', tbar.offsetHeight + 'px'); setH(); try{ new ResizeObserver(setH).observe(tbar); }catch(e){ addEventListener('resize', setH); } }
   const home = document.getElementById('tab-home'); if(!home) return;
   const FILES = ['d1-earth','d2-moon','d6-calendar','d8-solar'];   // انشالت 3 الكثبان و4 البوصلة و5 المدارات (6 Dec 2026)
-  const VER = '1796664863';
+  const VER = '1796666813';
   const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap';
   const EDIT = 8, E0 = FILES.length;   // القابلة للتعديل: القيم من E0+1 إلى E0+8 (تنعرض داخل إطار من homeedit/)
   const isEd = v => v > E0;
@@ -10361,7 +10372,9 @@ render();
 /* beta 182: نسخة احتياطية لكل بيانات المستخدم (localStorage) + استرجاع من ملف
    عشان يقدر يحذف التطبيق ويضيفه من جديد (أيقونة جديدة / جهاز جديد) بدون ما تروح بياناته */
 (function(){
-  const SKIP = /^(wxgrid|wxdays_|kash_pre_)/;
+  const SKIP = /^(wxgrid|wxdays_|kash_pre_|kash_bk_snap$)/, SNAP = 'kash_bk_snap', HIDE = 'kash_bk_home_off';
+  const snap = () => { try{ const B = JSON.parse(localStorage.getItem(SNAP) || 'null'); return B && B.app === 'kashkoli' && B.data ? B : null; }catch(e){ return null; } };
+  const fdate = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long', year:'numeric'}) + ' · ' + d.toLocaleTimeString('ar-KW-u-nu-latn', {hour:'numeric', minute:'2-digit'}); };
   const pad = n => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
@@ -10371,7 +10384,7 @@ render();
     return {app:'kashkoli', v:1, at:new Date().toISOString(), keys:Object.keys(data).length, data};
   }
   async function save(btn, note){
-    const B = collect(), txt = JSON.stringify(B), f = new File([txt], 'kashkoli-backup-' + today() + '.json', {type:'application/json'});
+    const B = collect(), txt = JSON.stringify(B); try{ localStorage.setItem(SNAP, txt); }catch(e){} const f = new File([txt], 'kashkoli-backup-' + today() + '.json', {type:'application/json'});
     note.textContent = 'النسخة جاهزة: ' + B.keys + ' عنصر · ' + fmtSize(txt.length) + '. احفظها بالملفات أو أرسلها لنفسك.';
     if(navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); note.textContent = '✓ تم. احتفظ بالملف لين تسترجعه بالتطبيق الجديد.'; }catch(e){} return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -10382,31 +10395,61 @@ render();
     r.onload = () => {
       let B = null; try{ B = JSON.parse(r.result); }catch(e){}
       if(!B || B.app !== 'kashkoli' || !B.data || typeof B.data !== 'object'){ note.textContent = 'هذا الملف مو نسخة احتياطية من كشكولي.'; return; }
-      const n = Object.keys(B.data).length, d = new Date(B.at);
+      confirmB(B, box, 'من الملف');
+    };
+    r.readAsText(file);
+  }
+  function confirmB(B, box, src){
+      const n = Object.keys(B.data).length;
       const ask = document.createElement('div'); ask.className = 'kbk-ask';
-      ask.innerHTML = '<p>بترجع <b>' + n + '</b> عنصر من نسخة <b>' + (isNaN(d) ? '' : d.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long', year:'numeric'})) + '</b>. أي بيانات حالية بنفس الأقسام بتتبدل باللي بالنسخة.</p><div><button type="button" class="ok">استرجع الحين</button><button type="button" class="no">إلغاء</button></div>';
+      ask.innerHTML = '<p>بترجع <b>' + n + '</b> عنصر ' + src + ' (<b>' + fdate(B.at) + '</b>). أي بيانات حالية بنفس الأقسام بتتبدل باللي بالنسخة.</p><div><button type="button" class="ok">استرجع الحين</button><button type="button" class="no">إلغاء</button></div>';
       box.querySelector('.kbk-ask') && box.querySelector('.kbk-ask').remove(); box.appendChild(ask); ask.scrollIntoView({block:'center', behavior:'smooth'});
       ask.querySelector('.no').onclick = () => ask.remove();
       ask.querySelector('.ok').onclick = () => {
         let ok = 0, bad = 0;
         Object.entries(B.data).forEach(([k, v]) => { try{ localStorage.setItem(k, v); ok++; }catch(e){ bad++; } });
+        try{ localStorage.setItem(SNAP, JSON.stringify(B)); localStorage.setItem(HIDE, '1'); }catch(e){}
         ask.innerHTML = '<p>✓ رجعت ' + ok + ' عنصر' + (bad ? ' (ما قدرنا نرجع ' + bad + ')' : '') + '. التطبيق بيفتح من جديد…</p>';
         setTimeout(() => location.reload(), 1200);
       };
-    };
-    r.readAsText(file);
   }
+  // استرجاع: إذا فيه نسخة محفوظة داخل التطبيق نعرضها، وإلا نفتح اختيار الملف
+  function restore(box, inp){
+    const S = snap(); if(!S){ inp.value = ''; inp.click(); return; }
+    const ask = document.createElement('div'); ask.className = 'kbk-ask';
+    ask.innerHTML = '<p>عندك نسخة محفوظة بتاريخ <b>' + fdate(S.at) + '</b>.</p><div><button type="button" class="ok">رجّع النسخة المحفوظة</button><button type="button" class="no">من ملف</button></div>';
+    box.querySelector('.kbk-ask') && box.querySelector('.kbk-ask').remove(); box.appendChild(ask); ask.scrollIntoView({block:'center', behavior:'smooth'});
+    ask.querySelector('.ok').onclick = () => confirmB(S, box, 'من النسخة المحفوظة');
+    ask.querySelector('.no').onclick = () => { ask.remove(); inp.value = ''; inp.click(); };
+  }
+  // زر «استرجاع البيانات» ظاهر بالصفحة الرئيسية (يختفي بعد الاسترجاع أو إذا ضغط X)
+  const RI = '<svg viewBox="0 0 24 24"><path d="M9 14l-4-4l4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg>';
+  function mountHome(){
+    const home = document.getElementById('tab-home'); if(!home) return false; if(document.getElementById('kbkHome') || localStorage.getItem(HIDE)) return true;
+    const c = document.createElement('div'); c.id = 'kbkHome'; c.className = 'kbk-home';
+    c.innerHTML = '<button type="button" class="kbk-hx" aria-label="إخفاء"><svg viewBox="0 0 24 24"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button>' +
+      '<b>رجّع بياناتك</b><p>إذا حفظت بياناتك قبل التحديث، اضغط هنا وترجع كاملة.</p>' +
+      '<button type="button" class="kbk-hr">' + RI + 'استرجاع البيانات</button><input type="file" accept=".json,application/json" hidden><small class="kbk-n"></small>';
+    const host = home.querySelector('.h3d-host'), f0 = home.querySelector(':scope > :not(.hsw-btn)'); home.insertBefore(c, home.classList.contains('h3d-on') && host ? host : f0);
+    const inp = c.querySelector('input'), note = c.querySelector('.kbk-n');
+    c.querySelector('.kbk-hr').onclick = () => restore(c, inp);
+    inp.onchange = () => inp.files[0] && load(inp.files[0], c, note);
+    c.querySelector('.kbk-hx').onclick = () => { localStorage.setItem(HIDE, '1'); c.remove(); dispatchEvent(new Event('resize')); };
+    dispatchEvent(new Event('resize'));
+    return true;
+  }
+  if(!mountHome()){ let n = 0; const iv = setInterval(() => { if(mountHome() || ++n > 40) clearInterval(iv); }, 250); }
   function mount(){
     const P = document.querySelector('.hsw-sheet:not(.kt-sheet) .hsw-p'); if(!P || P.querySelector('.kbk')) return !!P;
     const w = document.createElement('div');
     w.innerHTML = '<div class="hsw-s"><span><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>بياناتك</span></div>' +
       '<div class="kbk"><p>احفظ نسخة من كل بياناتك (الرحلات، الماجلة، الإحداثيات، مخزني، المحفظة، صحتي والإعدادات) بملف، وترجعها متى ما بغيت، حتى لو حذفت التطبيق وأضفته من جديد.</p>' +
-      '<div class="kbk-b"><button type="button" data-bks>نسخة احتياطية</button><button type="button" data-bkl>استرجاع من ملف</button></div>' +
+      '<div class="kbk-b"><button type="button" data-bks>نسخة احتياطية</button><button type="button" data-bkl>استرجاع البيانات</button></div>' +
       '<input type="file" accept=".json,application/json" hidden><small class="kbk-n"></small></div>';
     P.appendChild(w);
     const box = w.querySelector('.kbk'), note = w.querySelector('.kbk-n'), inp = w.querySelector('input');
     w.querySelector('[data-bks]').onclick = e => save(e.currentTarget, note);
-    w.querySelector('[data-bkl]').onclick = () => { inp.value = ''; inp.click(); };
+    w.querySelector('[data-bkl]').onclick = () => restore(box, inp);
     inp.onchange = () => inp.files[0] && load(inp.files[0], box, note);
     return true;
   }
@@ -13605,7 +13648,7 @@ window.AID = {
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = '1796664863', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
+  const VER = '1796666813', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js","https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css","https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js","https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=3'],
     ['d1-earth','d2-moon','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg','topo-lines.png','qatta-kwd.png'].map(f => './kashta/' + f), ["or-maps.webp", "or-compass.webp", "or-rec.webp", "or-kashta.webp", "or-entry.webp", "or-log.webp", "bw-maps.webp", "bw-compass.webp", "bw-rec.webp", "bw-kashta.webp", "bw-entry.webp", "bw-log.webp", "kw-hi.jpg", "kw-md.jpg", "sa-lo.jpg", "tx-topo-d.jpg", "tx-topo-w.jpg", "tx-sadu-h.jpg", "ae-md.jpg", "qa-hi.jpg", "bh-hi.jpg", "om-md.jpg", "iq-lo.jpg", "wa-topo.webp"].map(f => './kashta/tm/' + f), ['./homeedit/design.html'].concat(['photo.jpg','topo-lines.png','topo1.jpg','topo2.jpg','topo3.jpg','topo4.jpg'].map(f => './homeedit/assets/' + f)), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css']);
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
