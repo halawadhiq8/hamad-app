@@ -8526,7 +8526,7 @@ render();
 <style>
 .kbk-card h2{display:flex;align-items:center;gap:8px}
 .kbk-card p.kbk-d{font-size:13px;line-height:1.8;color:var(--muted);margin:0 0 12px}
-.kbk-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kbk-row{display:grid;grid-template-columns:1fr;gap:10px}
 .kbk-row button{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 10px;border-radius:14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:1px solid var(--border)}
 .kbk-row button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .kbk-row .kbk-s{background:#E8A23A;color:#111;border-color:#E8A23A}
@@ -8579,7 +8579,7 @@ render();
     var msg='✓ انحفظت <b>'+B.keys+'</b> عنصر'+(inApp?' داخل التطبيق':'')+'. ';
     if(navigator.canShare&&navigator.canShare({files:[f]})){
       setNote(msg+'اختار «حفظ في الملفات» عشان تكون عندك نسخة احتياط برا التطبيق.');
-      navigator.share({files:[f]}).then(function(){setNote(msg+'والملف محفوظ عندك. بعد التحديث اضغط «استرجاع البيانات».')}).catch(function(){});
+      navigator.share({files:[f]}).then(function(){setNote(msg+'والملف محفوظ عندك. بعد التحديث بتلقى زر «استرجاع البيانات».')}).catch(function(){});
     }else{
       var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
       setNote(msg+'ونزل ملف '+f.name+'.');
@@ -8618,8 +8618,8 @@ render();
     var home=document.getElementById('tab-home');if(!home||document.getElementById('kbkCard'))return;
     card=document.createElement('div');card.className='card kbk-card';card.id='kbkCard';
     card.innerHTML='<h2><span class="ic">'+FLOPPY.replace('<svg','<svg class="isvg" fill="none" stroke="currentColor" stroke-width="1.8"')+'</span> بياناتك</h2>'+
-      '<p class="kbk-d">احفظ كل بياناتك (الرحلات، الإحداثيات، المحفظة، صحتي، الملاحظات والإعدادات) وترجعها كاملة بعد التحديث بضغطة.</p>'+
-      '<div class="kbk-row"><button type="button" class="kbk-s">'+FLOPPY+'حفظ البيانات</button><button type="button" class="kbk-r">'+RESTORE+'استرجاع البيانات</button></div>'+
+      '<p class="kbk-d">احفظ كل بياناتك (الرحلات، الإحداثيات، المحفظة، صحتي، الملاحظات والإعدادات) عشان ترجعها كاملة بعد التحديث.</p>'+
+      '<div class="kbk-row"><button type="button" class="kbk-s">'+FLOPPY+'حفظ البيانات</button></div>'+
       '<input type="file" accept=".json,application/json" hidden><small class="kbk-n"></small>';
     var h=home.querySelector('.h3d-host'),after=home.querySelector('.home-greet-row');
     if(home.classList.contains('h3d-on')&&h)home.insertBefore(card,h);else if(after&&after.nextSibling)home.insertBefore(card,after.nextSibling);else home.insertBefore(card,home.firstChild);
@@ -8627,7 +8627,6 @@ render();
     dispatchEvent(new Event('resize'));
     var S=snap();if(S)setNote('آخر حفظ: <b>'+fdate(S.at)+'</b>');
     card.querySelector('.kbk-s').onclick=save;
-    card.querySelector('.kbk-r').onclick=restore;
     card.querySelector('input').onchange=function(){if(this.files[0])onFile(this.files[0])};
   }
   function goSave(){
