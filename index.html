@@ -8522,5 +8522,135 @@ render();
 })();
 
 </script>
+<!-- KBK: حفظ واسترجاع البيانات + رسالة التحديث -->
+<style>
+.kbk-card h2{display:flex;align-items:center;gap:8px}
+.kbk-card p.kbk-d{font-size:13px;line-height:1.8;color:var(--muted);margin:0 0 12px}
+.kbk-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kbk-row button{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 10px;border-radius:14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:1px solid var(--border)}
+.kbk-row button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.kbk-row .kbk-s{background:#E8A23A;color:#111;border-color:#E8A23A}
+.kbk-row .kbk-r{background:var(--card2);color:var(--text)}
+.kbk-n{display:block;font-size:12px;line-height:1.7;color:var(--muted);margin-top:10px}
+.kbk-n:empty{display:none}
+.kbk-n b{color:#E8A23A}
+.kbk-ask{margin-top:12px;padding:12px;border-radius:14px;background:var(--card2);border:1px solid rgba(232,162,58,.35);font-size:13px;line-height:1.8}
+.kbk-ask p{margin:0 0 10px}
+.kbk-ask div{display:flex;gap:8px;flex-wrap:wrap}
+.kbk-ask button{flex:1;min-width:120px;padding:10px;border-radius:12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text)}
+.kbk-ask button.ok{background:#E8A23A;color:#111;border-color:#E8A23A}
+#tab-home.h3d-on > #kbkCard{display:block !important;padding:10px;margin:0 0 10px}
+#tab-home.h3d-on > #kbkCard h2,#tab-home.h3d-on > #kbkCard .kbk-d{display:none}
+#tab-home.h3d-on > #kbkCard .kbk-row button{padding:11px 8px}
+.kbk-card.kbk-hl{animation:kbkHl 1.6s ease 2}
+@keyframes kbkHl{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.22)}50%{box-shadow:0 0 0 3px #E8A23A,0 0 30px rgba(232,162,58,.5)}}
+.kann{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:kannF .3s ease}
+.kann .c{position:relative;width:100%;max-width:340px;padding:32px 22px 22px;border-radius:24px;background:#151515;border:1px solid #2a2a2a;text-align:center;color:#f3efe6;box-shadow:0 30px 80px #000a;animation:kannP .35s ease}
+.kann .ic{width:62px;height:62px;margin:4px auto 16px;border-radius:18px;display:grid;place-items:center;background:rgba(232,162,58,.12);color:#E8A23A;border:1px solid rgba(232,162,58,.35)}
+.kann svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kann .ic svg{width:30px;height:30px}
+.kann h3{font-weight:800;font-size:23px;margin:0 0 10px}
+.kann p{font-size:14.5px;line-height:1.9;color:#bdb7ab;margin:0 0 20px}
+.kann p b{color:#f3efe6}
+.kann .go{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border:0;border-radius:14px;background:#E8A23A;color:#111;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.kann .go svg{width:19px;height:19px}
+.kann .x{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.1);color:#f3efe6}
+.kann .x svg{width:16px;height:16px}
+@keyframes kannF{from{opacity:0}}
+@keyframes kannP{from{opacity:0;transform:translateY(14px) scale(.97)}}
+</style>
+<script>
+(function(){
+  var SKIP=/^(wxgrid|wxdays_|kash_pre_|kash_bk_snap$)/, SNAP='kash_bk_snap';
+  var FLOPPY='<svg viewBox="0 0 24 24"><path d="M6 4h10l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/><path d="M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M14 4l0 4l-6 0l0-4"/></svg>';
+  var RESTORE='<svg viewBox="0 0 24 24"><path d="M9 14l-4-4l4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg>';
+  var X='<svg viewBox="0 0 24 24"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg>';
+  function pad(n){return String(n).padStart(2,'0')}
+  function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function fdate(s){var d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('ar-KW-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('ar-KW-u-nu-latn',{hour:'numeric',minute:'2-digit'})}
+  function collect(){var data={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&!SKIP.test(k))data[k]=localStorage.getItem(k)}return {app:'kashkoli',v:1,at:new Date().toISOString(),keys:Object.keys(data).length,data:data}}
+  function snap(){try{var s=localStorage.getItem(SNAP);var B=s&&JSON.parse(s);return B&&B.app==='kashkoli'&&B.data?B:null}catch(e){return null}}
+  var card,note;
+  function setNote(h){if(note)note.innerHTML=h;dispatchEvent(new Event('resize'))}
+  function save(){
+    var B=collect(),txt=JSON.stringify(B),inApp=false;
+    try{localStorage.setItem(SNAP,txt);inApp=true}catch(e){}
+    var f=new File([txt],'kashkoli-backup-'+today()+'.json',{type:'application/json'});
+    var msg='✓ انحفظت <b>'+B.keys+'</b> عنصر'+(inApp?' داخل التطبيق':'')+'. ';
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      setNote(msg+'اختار «حفظ في الملفات» عشان تكون عندك نسخة احتياط برا التطبيق.');
+      navigator.share({files:[f]}).then(function(){setNote(msg+'والملف محفوظ عندك. بعد التحديث اضغط «استرجاع البيانات».')}).catch(function(){});
+    }else{
+      var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+      setNote(msg+'ونزل ملف '+f.name+'.');
+    }
+    var o=document.querySelector('.kann');if(o)o.remove();
+  }
+  function apply(B){
+    var ok=0,bad=0;Object.keys(B.data).forEach(function(k){try{localStorage.setItem(k,B.data[k]);ok++}catch(e){bad++}});
+    try{localStorage.setItem(SNAP,JSON.stringify(B))}catch(e){}
+    ask('<p>✓ رجعت <b>'+ok+'</b> عنصر'+(bad?' (ما قدرنا نرجع '+bad+')':'')+'. التطبيق بيفتح من جديد…</p>');
+    setTimeout(function(){location.reload()},1200);
+  }
+  function ask(html,btns){
+    var old=card.querySelector('.kbk-ask');if(old)old.remove();
+    var d=document.createElement('div');d.className='kbk-ask';d.innerHTML=html+(btns?'<div>'+btns.map(function(b,i){return '<button type="button" class="'+(b.ok?'ok':'')+'" data-i="'+i+'">'+b.t+'</button>'}).join('')+'</div>':'');
+    card.appendChild(d);dispatchEvent(new Event('resize'));d.scrollIntoView({block:'center',behavior:'smooth'});
+    if(btns)d.querySelectorAll('button').forEach(function(el){el.onclick=function(){var b=btns[+el.dataset.i];if(b.fn)b.fn();else{d.remove();dispatchEvent(new Event('resize'))}}});
+  }
+  function confirmB(B,src){
+    ask('<p>بترجع <b>'+Object.keys(B.data).length+'</b> عنصر '+src+' (<b>'+fdate(B.at)+'</b>). أي بيانات حالية بنفس الأقسام بتتبدل باللي بالنسخة.</p>',[{t:'استرجع الحين',ok:1,fn:function(){apply(B)}},{t:'إلغاء'}]);
+  }
+  function pickFile(){
+    var inp=card.querySelector('input[type=file]');inp.value='';inp.click();
+  }
+  function restore(){
+    var S=snap();
+    if(S)ask('<p>عندك نسخة محفوظة داخل التطبيق بتاريخ <b>'+fdate(S.at)+'</b>.</p>',[{t:'رجّع النسخة المحفوظة',ok:1,fn:function(){confirmB(S,'من النسخة المحفوظة')}},{t:'من ملف',fn:pickFile}]);
+    else pickFile();
+  }
+  function onFile(file){
+    var r=new FileReader();r.onload=function(){var B=null;try{B=JSON.parse(r.result)}catch(e){}
+      if(!B||B.app!=='kashkoli'||!B.data||typeof B.data!=='object'){setNote('هذا الملف مو نسخة احتياطية من التطبيق.');return}
+      confirmB(B,'من الملف')};r.readAsText(file);
+  }
+  function mount(){
+    var home=document.getElementById('tab-home');if(!home||document.getElementById('kbkCard'))return;
+    card=document.createElement('div');card.className='card kbk-card';card.id='kbkCard';
+    card.innerHTML='<h2><span class="ic">'+FLOPPY.replace('<svg','<svg class="isvg" fill="none" stroke="currentColor" stroke-width="1.8"')+'</span> بياناتك</h2>'+
+      '<p class="kbk-d">احفظ كل بياناتك (الرحلات، الإحداثيات، المحفظة، صحتي، الملاحظات والإعدادات) وترجعها كاملة بعد التحديث بضغطة.</p>'+
+      '<div class="kbk-row"><button type="button" class="kbk-s">'+FLOPPY+'حفظ البيانات</button><button type="button" class="kbk-r">'+RESTORE+'استرجاع البيانات</button></div>'+
+      '<input type="file" accept=".json,application/json" hidden><small class="kbk-n"></small>';
+    var h=home.querySelector('.h3d-host'),after=home.querySelector('.home-greet-row');
+    if(home.classList.contains('h3d-on')&&h)home.insertBefore(card,h);else if(after&&after.nextSibling)home.insertBefore(card,after.nextSibling);else home.insertBefore(card,home.firstChild);
+    note=card.querySelector('.kbk-n');
+    dispatchEvent(new Event('resize'));
+    var S=snap();if(S)setNote('آخر حفظ: <b>'+fdate(S.at)+'</b>');
+    card.querySelector('.kbk-s').onclick=save;
+    card.querySelector('.kbk-r').onclick=restore;
+    card.querySelector('input').onchange=function(){if(this.files[0])onFile(this.files[0])};
+  }
+  function goSave(){
+    var o=document.querySelector('.kann');if(o)o.remove();
+    try{if(typeof goToTab==='function')goToTab('tab-home')}catch(e){}
+    setTimeout(function(){var c=document.getElementById('kbkCard');if(!c)return;c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.remove('kbk-hl');void c.offsetWidth;c.classList.add('kbk-hl')},350);
+  }
+  function announce(){
+    if(snap()||sessionStorage.getItem('kann_closed'))return;
+    var o=document.createElement('div');o.className='kann';o.setAttribute('role','dialog');
+    o.innerHTML='<div class="c"><button type="button" class="x" aria-label="إغلاق">'+X+'</button><div class="ic">'+FLOPPY+'</div>'+
+      '<h3>باجر في تحديث قوي</h3><p>عشان ما تروح بياناتك من التطبيق اضغط زر <b>«حفظ البيانات»</b> الموجود في الصفحة الرئيسية</p>'+
+      '<button type="button" class="go">'+FLOPPY+'وديني لزر الحفظ</button></div>';
+    document.body.appendChild(o);
+    o.querySelector('.x').onclick=function(){sessionStorage.setItem('kann_closed','1');o.remove()};
+    o.querySelector('.go').onclick=goSave;
+  }
+  function init(){mount();setTimeout(announce,700)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  window.kashBackup={collect:collect};
+})();
+</script>
+<!-- /KBK -->
+
 </body>
 </html>
