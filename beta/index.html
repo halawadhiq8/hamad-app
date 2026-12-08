@@ -3674,6 +3674,8 @@ html.tm-open .tabbar{z-index:2600}
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
 <script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
+<style>/* خلفية الكنتور (‎.tab::before‎) تطلع ٢٠ بكسل برا الشاشة من الجنبين، فالأندرويد يخلي الصفحة تتحرك يمين ويسار وتطلع مقصوصة */
+.tab{overflow-x:clip}</style>
 </head>
 <body>
 <div class="ambient-glow" aria-hidden="true">
@@ -13335,29 +13337,41 @@ window.AID = {
   /* طبقة القمر الصناعي: من الجهاز أول، بعدين النت، ولو ما فيه شي نكبّر مربع أبعد محفوظ */
   async function cached(u){ try{ const r = await caches.match(u); return r ? await r.blob() : null; }catch(e){ return null; } }
   function makeLayer(){
+    /* البلاطات صور <img> مو canvas: الآيفون له حد لذاكرة الـcanvas بالصفحة كلها، ولما التطبيق يتعداه
+       تطلع البلاطات فاضية وتومض والخريطة ما تشتغل. الصور ما عليها هالحد وتنمسح من الذاكرة أول ما تطلع من الشاشة */
     const Sat = L.GridLayer.extend({
       createTile(co, done){
-        const cv = document.createElement('canvas'); cv.width = cv.height = 256;
-        const ctx = cv.getContext('2d');
-        const draw = (blob, sx, sy, sw) => createImageBitmap(blob).then(b => { ctx.drawImage(b, sx, sy, sw, sw, 0, 0, 256, 256); b.close && b.close(); });
+        const tile = document.createElement('div'); tile.style.overflow = 'hidden';
+        const img = document.createElement('img'); img.alt = ''; img.decoding = 'async'; img.draggable = false;
+        img.style.cssText = 'position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;max-height:none;';
+        tile.appendChild(img);
+        let obj = null;
+        const free = () => { if(obj){ URL.revokeObjectURL(obj); obj = null; } };
+        // f = كم مرة نكبّر مربع أبعد محفوظ، ox/oy = مكان هالمربع داخله
+        const show = (src, f, ox, oy) => new Promise(res => {
+          img.onload = () => { free(); res(true); }; img.onerror = () => { free(); res(false); };
+          const w = 256 * (f || 1); img.style.width = img.style.height = w + 'px';
+          img.style.left = (-(ox || 0) * 256) + 'px'; img.style.top = (-(oy || 0) * 256) + 'px';
+          img.src = src;
+        });
+        const fromBlob = b => { free(); obj = URL.createObjectURL(b); return obj; };
         (async () => {
           const z = co.z, u = tileURL(z, co.x, co.y);
           let b = z <= 14 ? await cached(u) : null;
-          if(b){ await draw(b, 0, 0, 256); return; }
-          if(navigator.onLine && z <= 16){
-            try{ const r = await fetch(u, {mode:'cors'}); if(r.ok){ await draw(await r.blob(), 0, 0, 256); return; } }catch(e){}
-          }
+          if(b && await show(fromBlob(b), 1)) return;
+          if(navigator.onLine && z <= 16 && await show(u, 1)) return;
           for(let k = 1; k <= 8 && z - k >= 0; k++){
             const zz = z - k, f = 2 ** k, px = Math.floor(co.x / f), py = Math.floor(co.y / f);
             if(zz > 14) continue;
             b = await cached(tileURL(zz, px, py));
-            if(b){ const sw = 256 / f; await draw(b, (co.x - px * f) * sw, (co.y - py * f) * sw, sw); return; }
+            if(b && await show(fromBlob(b), f, co.x - px * f, co.y - py * f)) return;
           }
-        })().then(() => done(null, cv), () => done(null, cv));
-        return cv;
+          img.removeAttribute('src');
+        })().then(() => done(null, tile), () => done(null, tile));
+        return tile;
       }
     });
-    return new Sat({maxZoom:19, attribution:'<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless 2020 · EOX</a> (Copernicus)'});
+    return new Sat({maxZoom:19, keepBuffer:1, attribution:'<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless 2020 · EOX</a> (Copernicus)'});
   }
 
   /* ---------- الواجهة ---------- */
@@ -13382,9 +13396,27 @@ window.AID = {
   function loadFonts(){ if(fontsIn) return; fontsIn = true; const l = document.createElement('link'); l.rel = 'stylesheet';
     l.href = 'https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Cairo:wght@500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap'; document.head.appendChild(l); }
   function recTime(){ return S.rec ? dur((Date.now() - S.rec.start) / 1000) : ''; }
+  /* تحديث الأزرار بدون ما نعيد بناءها: قبل كانت تنبني من جديد كل ثانية وقت التسجيل،
+     فالأيقونات تختفي وترجع (تومض) والضغطة تضيع لأن الزر يتبدل تحت إصبعك */
+  function morph(el, html){ const t = document.createElement('template'); t.innerHTML = html; patchKids(el, t.content); }
+  function patchKids(a, b){
+    const an = a.childNodes, bn = b.childNodes;
+    let same = an.length === bn.length;
+    for(let i = 0; same && i < an.length; i++) same = an[i].nodeType === bn[i].nodeType && an[i].nodeName === bn[i].nodeName;
+    if(!same){ a.replaceChildren(...Array.from(bn)); return; }
+    for(let i = 0; i < an.length; i++){
+      const n = an[i], m = bn[i];
+      if(n.nodeType === 3){ if(n.nodeValue !== m.nodeValue) n.nodeValue = m.nodeValue; continue; }
+      if(n.nodeType !== 1) continue;
+      for(const at of Array.from(n.attributes)) if(!m.hasAttribute(at.name)) n.removeAttribute(at.name);
+      for(const at of Array.from(m.attributes)) if(n.getAttribute(at.name) !== at.value) n.setAttribute(at.name, at.value);
+      patchKids(n, m);
+    }
+  }
+  const viaMorph = el => ({set innerHTML(h){ if(el) morph(el, h); }});
   function drawBars(){
     if(root.hidden) return;
-    const u = S.cfg.ui, rec = !!S.rec, top = root.querySelector('.tm-top'), bot = root.querySelector('.tm-bot');
+    const u = S.cfg.ui, rec = !!S.rec, top = viaMorph(root.querySelector('.tm-top')), bot = viaMorph(root.querySelector('.tm-bot'));
     const hd = head == null ? '---' : pad(Math.round(head) % 360).padStart(3, '0');
     const dK = S.kashta && me ? dist(me, S.kashta) : null, dE = S.entry && me ? dist(me, S.entry) : null;
     const nT = S.tracks.length;
@@ -13395,7 +13427,7 @@ window.AID = {
       /* beta 148: 11 قرص الدرب · 12 كبسولة */
       const sub = (p, d) => p ? (d == null ? 'محفوظ' : km(d)) : 'احفظ';
       const B = (a, label, em, c) => `<button data-a="${a}" class="tb ${c || ''}"><i class="f">${ic(a)}</i><span>${label}</span>${em ? `<em>${em}</em>` : ''}</button>`;
-      const R = c => `<button data-a="rec" class="tb rec ${c || ''} ${rec ? 'on' : ''}"><i class="f"${rec ? ` style="animation-delay:-${(Date.now() % 1200) / 1000}s"` : ''}>${ic('rec')}</i><span class="tm-rl">TRACK ME</span>${rec ? `<em class="tm-rt"><i></i>${recTime()}</em>` : (u === 11 || u === 12 ? '<em class="tm-rt idle"><i></i>00:00</em>' : '')}</button>`;
+      const R = c => `<button data-a="rec" class="tb rec ${c || ''} ${rec ? 'on' : ''}"><i class="f">${ic('rec')}</i><span class="tm-rl">TRACK ME</span>${rec ? `<em class="tm-rt"><i></i>${recTime()}</em>` : (u === 11 || u === 12 ? '<em class="tm-rt idle"><i></i>00:00</em>' : '')}</button>`;
       const hdT = head == null ? '---' : hd + '° ' + dirName(head);
       if(u === 11){
         top.innerHTML = B('maps', 'الخرائط') + B('compass', 'البوصلة', hdT) + B('log', 'السجل', nT ? nT + ' مسار' : 'فاضي');
@@ -13414,13 +13446,13 @@ window.AID = {
     drawGuide();
   }
   function drawGuide(){
-    const g = root.querySelector('.tm-guide'); if(!g) return;
+    const g = root.querySelector('.tm-guide'); if(!g) return; const gm = viaMorph(g);
     const P = guide && S[guide];
     if(!P){ g.hidden = true; if(guideLine){ guideLine.remove(); guideLine = null; } return; }
     g.hidden = false;
-    if(!me){ g.innerHTML = `<b>رايح ${NAME[guide].replace('موقع ', 'لل')}</b><span>ننتظر إشارة الـGPS…</span><button data-a="unguide">✕</button>`; return; }
+    if(!me){ gm.innerHTML = `<b>رايح ${NAME[guide].replace('موقع ', 'لل')}</b><span>ننتظر إشارة الـGPS…</span><button data-a="unguide">✕</button>`; return; }
     const d = dist(me, P), b = brg(me, P);
-    g.innerHTML = `<b>${guide === 'kashta' ? 'رايح للكشتة' : 'رايح للدخلة'} · ${km(d)}</b><span>${dirName(b)} · ${head == null ? 'اتجاه ' + Math.round(b) + '°' : turnTxt(b - head)}</span><button data-a="unguide" aria-label="وقّف">✕</button>`;
+    gm.innerHTML = `<b>${guide === 'kashta' ? 'رايح للكشتة' : 'رايح للدخلة'} · ${km(d)}</b><span>${dirName(b)} · ${head == null ? 'اتجاه ' + Math.round(b) + '°' : turnTxt(b - head)}</span><button data-a="unguide" aria-label="وقّف">✕</button>`;
     if(map){ const ll = [[me.lat, me.lng], [P.lat, P.lng]]; guideLine ? guideLine.setLatLngs(ll) : guideLine = L.polyline(ll, {color:'#E8A23A', weight:3, dashArray:'6 8', opacity:.95}).addTo(map); }
     if(d < 25) toast('وصلت ' + NAME[guide].replace('موقع ', 'لل'));
   }

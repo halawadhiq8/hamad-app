@@ -241,6 +241,8 @@ body.edit #grid .w:not(.photo){cursor:pointer;}
 </style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
 <script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
+<style>/* خلفية الكنتور (‎.tab::before‎) تطلع ٢٠ بكسل برا الشاشة من الجنبين، فالأندرويد يخلي الصفحة تتحرك يمين ويسار وتطلع مقصوصة */
+.tab{overflow-x:clip}</style>
 </head>
 <body>
 <div class="bgimg"></div>
