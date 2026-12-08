@@ -10461,7 +10461,10 @@ render();
   }
   // زر «استرجاع البيانات» ظاهر بالصفحة الرئيسية (يختفي بعد الاسترجاع أو إذا ضغط X)
   const RI = '<svg viewBox="0 0 24 24"><path d="M9 14l-4-4l4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg>';
+  // الزر يختفي من الرئيسية الثلاثاء 8 ديسمبر 2026 الساعة 3 العصر (بتوقيت الكويت)، ويبقى الاسترجاع داخل الإعدادات
+  const HEND = Date.parse('2026-12-08T15:00:00+03:00');
   function mountHome(){
+    if(Date.now() >= HEND) return true;
     const home = document.getElementById('tab-home'); if(!home) return false; if(document.getElementById('kbkHome') || localStorage.getItem(HIDE)) return true;
     const c = document.createElement('div'); c.id = 'kbkHome'; c.className = 'kbk-home';
     c.innerHTML = '<button type="button" class="kbk-hx" aria-label="إخفاء"><svg viewBox="0 0 24 24"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button>' +
@@ -10475,6 +10478,7 @@ render();
     dispatchEvent(new Event('resize'));
     return true;
   }
+  if(Date.now() < HEND) setTimeout(() => { const k = document.getElementById('kbkHome'); if(k){ k.remove(); dispatchEvent(new Event('resize')); } }, Math.min(HEND - Date.now(), 2147483000));
   if(!mountHome()){ let n = 0; const iv = setInterval(() => { if(mountHome() || ++n > 40) clearInterval(iv); }, 250); }
   function mount(){
     const P = document.querySelector('.hsw-sheet:not(.kt-sheet) .hsw-p'); if(!P || P.querySelector('.kbk')) return !!P;
