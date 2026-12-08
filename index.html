@@ -13394,9 +13394,27 @@ window.AID = {
   function loadFonts(){ if(fontsIn) return; fontsIn = true; const l = document.createElement('link'); l.rel = 'stylesheet';
     l.href = 'https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Cairo:wght@500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap'; document.head.appendChild(l); }
   function recTime(){ return S.rec ? dur((Date.now() - S.rec.start) / 1000) : ''; }
+  /* تحديث الأزرار بدون ما نعيد بناءها: قبل كانت تنبني من جديد كل ثانية وقت التسجيل،
+     فالأيقونات تختفي وترجع (تومض) والضغطة تضيع لأن الزر يتبدل تحت إصبعك */
+  function morph(el, html){ const t = document.createElement('template'); t.innerHTML = html; patchKids(el, t.content); }
+  function patchKids(a, b){
+    const an = a.childNodes, bn = b.childNodes;
+    let same = an.length === bn.length;
+    for(let i = 0; same && i < an.length; i++) same = an[i].nodeType === bn[i].nodeType && an[i].nodeName === bn[i].nodeName;
+    if(!same){ a.replaceChildren(...Array.from(bn)); return; }
+    for(let i = 0; i < an.length; i++){
+      const n = an[i], m = bn[i];
+      if(n.nodeType === 3){ if(n.nodeValue !== m.nodeValue) n.nodeValue = m.nodeValue; continue; }
+      if(n.nodeType !== 1) continue;
+      for(const at of Array.from(n.attributes)) if(!m.hasAttribute(at.name)) n.removeAttribute(at.name);
+      for(const at of Array.from(m.attributes)) if(n.getAttribute(at.name) !== at.value) n.setAttribute(at.name, at.value);
+      patchKids(n, m);
+    }
+  }
+  const viaMorph = el => ({set innerHTML(h){ if(el) morph(el, h); }});
   function drawBars(){
     if(root.hidden) return;
-    const u = S.cfg.ui, rec = !!S.rec, top = root.querySelector('.tm-top'), bot = root.querySelector('.tm-bot');
+    const u = S.cfg.ui, rec = !!S.rec, top = viaMorph(root.querySelector('.tm-top')), bot = viaMorph(root.querySelector('.tm-bot'));
     const hd = head == null ? '---' : pad(Math.round(head) % 360).padStart(3, '0');
     const dK = S.kashta && me ? dist(me, S.kashta) : null, dE = S.entry && me ? dist(me, S.entry) : null;
     const nT = S.tracks.length;
@@ -13407,7 +13425,7 @@ window.AID = {
       /* beta 148: 11 قرص الدرب · 12 كبسولة */
       const sub = (p, d) => p ? (d == null ? 'محفوظ' : km(d)) : 'احفظ';
       const B = (a, label, em, c) => `<button data-a="${a}" class="tb ${c || ''}"><i class="f">${ic(a)}</i><span>${label}</span>${em ? `<em>${em}</em>` : ''}</button>`;
-      const R = c => `<button data-a="rec" class="tb rec ${c || ''} ${rec ? 'on' : ''}"><i class="f"${rec ? ` style="animation-delay:-${(Date.now() % 1200) / 1000}s"` : ''}>${ic('rec')}</i><span class="tm-rl">TRACK ME</span>${rec ? `<em class="tm-rt"><i></i>${recTime()}</em>` : (u === 11 || u === 12 ? '<em class="tm-rt idle"><i></i>00:00</em>' : '')}</button>`;
+      const R = c => `<button data-a="rec" class="tb rec ${c || ''} ${rec ? 'on' : ''}"><i class="f">${ic('rec')}</i><span class="tm-rl">TRACK ME</span>${rec ? `<em class="tm-rt"><i></i>${recTime()}</em>` : (u === 11 || u === 12 ? '<em class="tm-rt idle"><i></i>00:00</em>' : '')}</button>`;
       const hdT = head == null ? '---' : hd + '° ' + dirName(head);
       if(u === 11){
         top.innerHTML = B('maps', 'الخرائط') + B('compass', 'البوصلة', hdT) + B('log', 'السجل', nT ? nT + ' مسار' : 'فاضي');
@@ -13426,13 +13444,13 @@ window.AID = {
     drawGuide();
   }
   function drawGuide(){
-    const g = root.querySelector('.tm-guide'); if(!g) return;
+    const g = root.querySelector('.tm-guide'); if(!g) return; const gm = viaMorph(g);
     const P = guide && S[guide];
     if(!P){ g.hidden = true; if(guideLine){ guideLine.remove(); guideLine = null; } return; }
     g.hidden = false;
-    if(!me){ g.innerHTML = `<b>رايح ${NAME[guide].replace('موقع ', 'لل')}</b><span>ننتظر إشارة الـGPS…</span><button data-a="unguide">✕</button>`; return; }
+    if(!me){ gm.innerHTML = `<b>رايح ${NAME[guide].replace('موقع ', 'لل')}</b><span>ننتظر إشارة الـGPS…</span><button data-a="unguide">✕</button>`; return; }
     const d = dist(me, P), b = brg(me, P);
-    g.innerHTML = `<b>${guide === 'kashta' ? 'رايح للكشتة' : 'رايح للدخلة'} · ${km(d)}</b><span>${dirName(b)} · ${head == null ? 'اتجاه ' + Math.round(b) + '°' : turnTxt(b - head)}</span><button data-a="unguide" aria-label="وقّف">✕</button>`;
+    gm.innerHTML = `<b>${guide === 'kashta' ? 'رايح للكشتة' : 'رايح للدخلة'} · ${km(d)}</b><span>${dirName(b)} · ${head == null ? 'اتجاه ' + Math.round(b) + '°' : turnTxt(b - head)}</span><button data-a="unguide" aria-label="وقّف">✕</button>`;
     if(map){ const ll = [[me.lat, me.lng], [P.lat, P.lng]]; guideLine ? guideLine.setLatLngs(ll) : guideLine = L.polyline(ll, {color:'#E8A23A', weight:3, dashArray:'6 8', opacity:.95}).addTo(map); }
     if(d < 25) toast('وصلت ' + NAME[guide].replace('موقع ', 'لل'));
   }
