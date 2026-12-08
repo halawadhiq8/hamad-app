@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>كشكولي · واجهة قابلة للتعديل</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Readex+Pro:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0f10; --tx:#F1EEE8; --k:#A9A49B; --ln:rgba(255,255,255,.09); --card:rgba(23,23,23,0.78); --ac:#E3B46A; --topo:.22; --r:18px;}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{background:var(--bg); color:var(--tx); font-family:'Readex Pro',sans-serif; overflow-x:hidden; user-select:none;}
+.topo{position:fixed; inset:0; z-index:0; background:var(--tpimg) center/cover; opacity:var(--topo); pointer-events:none; transition:opacity .3s;}
+.app{position:relative; z-index:1; min-height:100%; padding:14px 14px 110px;}
+
+/* الرأس */
+.hd{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
+.hd .nm{font:800 17px 'Noto Kufi Arabic';}
+.hd .nm small{display:block; font:500 11px 'Readex Pro'; color:var(--k); margin-top:1px;}
+.ed{display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px; border:1px solid var(--ln); background:var(--card); color:var(--tx); font:600 12px 'Readex Pro'; cursor:pointer; backdrop-filter:blur(10px);}
+.ed svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2;}
+body.edit .ed{background:var(--ac); color:#111; border-color:var(--ac);}
+
+/* الشبكة */
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; grid-auto-flow:dense;}
+.w{position:relative; background:var(--card); border:1px solid var(--ln); border-radius:var(--r); padding:12px; min-height:96px; overflow:hidden; backdrop-filter:blur(8px); transition:transform .18s, box-shadow .18s, opacity .2s;}
+.w.m, .w.l{grid-column:span 2;}
+.w.l{min-height:180px;}
+.w .t{display:flex; align-items:center; gap:6px; font:600 11.5px 'Noto Kufi Arabic'; color:var(--k);}
+.w .t svg{width:15px; height:15px; stroke:var(--ac); fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:none;}
+.w .v{font:700 26px/1.1 'Readex Pro'; margin-top:8px; letter-spacing:-.5px;}
+.w .v small{font:500 12px 'Readex Pro'; color:var(--k); letter-spacing:0; margin-right:4px;}
+.w.s .v small{display:block; margin:3px 0 0; white-space:nowrap;}
+.w .s{font:500 11.5px 'Readex Pro'; color:var(--k); margin-top:3px;}
+.w .row{display:flex; justify-content:space-between; gap:8px; margin-top:8px;}
+.w .row div{flex:1; text-align:center; padding:6px 2px; border-radius:10px; background:rgba(255,255,255,.04);}
+.w .row b{display:block; font:700 13px 'Readex Pro';} .w .row span{font:500 10px 'Readex Pro'; color:var(--k);}
+.mono{font-family:'JetBrains Mono',monospace !important; direction:ltr; unicode-bidi:isolate;}
+.bar{height:5px; border-radius:3px; background:rgba(255,255,255,.08); margin-top:8px; overflow:hidden;} .bar i{display:block; height:100%; background:var(--ac); border-radius:3px;}
+
+/* الصورة كعنصر */
+.w.photo{padding:0; min-height:150px; background:#222 center/cover; border:0;}
+.w.photo.l{min-height:230px;}
+.w.photo .pc{position:absolute; inset:auto 0 0 0; padding:30px 12px 10px; background:linear-gradient(transparent,rgba(0,0,0,.65)); font:700 13px 'Noto Kufi Arabic'; color:#fff;}
+.w.photo .pc small{display:block; font:500 11px 'Readex Pro'; opacity:.8;}
+
+/* أدوات التعديل على العنصر */
+.wc{position:absolute; top:6px; left:6px; z-index:5; display:none; gap:4px;}
+body.edit .wc{display:flex;}
+.wc button{width:28px; height:28px; border-radius:9px; border:0; display:grid; place-items:center; background:rgba(0,0,0,.6); color:#fff; cursor:pointer; backdrop-filter:blur(6px); font:700 11px 'Readex Pro';}
+.wc button svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round;}
+.wc .h{cursor:grab; touch-action:none; background:var(--ac); color:#111;}
+body.edit .w{animation:wig .35s ease-in-out infinite alternate; outline:1.5px dashed color-mix(in srgb,var(--ac) 55%,transparent); outline-offset:-1px;}
+body.edit .w:nth-child(2n){animation-delay:-.17s;}
+@keyframes wig{from{transform:rotate(-.35deg);} to{transform:rotate(.35deg);}}
+.w.drag{animation:none !important; transform:scale(1.04) !important; box-shadow:0 18px 40px rgba(0,0,0,.6); z-index:10; opacity:.95;}
+
+/* درج التعديل */
+.sheet{position:fixed; inset:auto 0 0 0; z-index:50; background:rgba(19,19,19,0.97); border-top:1px solid var(--ln); border-radius:22px 22px 0 0; padding:10px 14px 18px; transform:translateY(105%); transition:transform .3s cubic-bezier(.2,.8,.2,1); max-height:58%; overflow:auto; backdrop-filter:blur(14px);}
+body.edit .sheet{transform:none;}
+body.edit .app{padding-bottom:64vh;}
+.sheet .grab{width:38px; height:4px; border-radius:2px; background:rgba(255,255,255,.2); margin:0 auto 10px;}
+.sheet h4{font:700 12px 'Noto Kufi Arabic'; color:var(--k); margin:12px 0 7px;}
+.sheet h4:first-of-type{margin-top:0;}
+.ph{display:flex; gap:8px;}
+.ph button,.ph label{flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:10px; border-radius:12px; border:1px solid var(--ln); background:rgba(255,255,255,.04); color:var(--tx); font:600 12px 'Readex Pro'; cursor:pointer;}
+.ph svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2;}
+.tps{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+.tps button{position:relative; aspect-ratio:1/1.25; border-radius:10px; border:2px solid transparent; background:#000 center/cover; cursor:pointer; overflow:hidden;}
+.tps button span{position:absolute; bottom:4px; right:6px; font:800 13px 'Readex Pro'; color:#fff; text-shadow:0 1px 3px #000;}
+.tps button.on{border-color:var(--ac);}
+.op{display:flex; align-items:center; gap:10px; margin-top:10px; font:600 11px 'Readex Pro'; color:var(--k);}
+.op input{flex:1; accent-color:var(--ac);}
+.ws{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.ws label{display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:11px; background:rgba(255,255,255,.04); border:1px solid var(--ln); font:600 12px 'Noto Kufi Arabic'; cursor:pointer;}
+.ws input{accent-color:var(--ac); width:16px; height:16px;}
+.done{display:block; width:100%; margin-top:14px; padding:12px; border:0; border-radius:12px; background:var(--ac); color:#111; font:800 14px 'Noto Kufi Arabic'; cursor:pointer;}
+.rst{display:block; margin:8px auto 0; background:none; border:0; color:var(--k); font:500 11px 'Readex Pro'; text-decoration:underline; cursor:pointer;}
+
+/* ================= الثيمات الثمانية ================= */
+/* 1 بطاقات */
+.t1{--ac:#E3B46A;}
+/* 2 صورة كاملة: الصورة تذوب في الخلفية */
+.t2{--ac:#F1EEE8; --card:rgba(16,17,18,.62); --r:14px;}
+.t2 .w.photo{border-radius:0; margin:0 -14px; grid-column:1/-1; min-height:260px; -webkit-mask:linear-gradient(#000 55%,transparent); mask:linear-gradient(#000 55%,transparent);}
+.t2 .w.photo .pc{background:none; bottom:60px; font-size:20px;}
+.t2 .w:not(.photo){border-color:transparent; border-top:1px solid var(--ln); border-radius:0; background:transparent; backdrop-filter:none;}
+.t2 .w .v{font-weight:300; font-size:30px;}
+/* 3 دايرة: صورة دايرية وأرقام بحلقات */
+.t3{--ac:#7FD3C3;}
+.t3 .w.photo{grid-column:1/-1; min-height:0; height:auto; background:none !important; display:grid; justify-items:center; padding:6px 0 4px;}
+.t3 .w.photo .ring{width:150px; height:150px; border-radius:50%; background:var(--pimg) center/cover; box-shadow:0 0 0 3px var(--bg), 0 0 0 5px var(--ac);}
+.t3 .w.photo .pc{position:static; background:none; text-align:center; padding:10px 0 0;}
+.t3 .w{border-radius:24px; text-align:center;}
+.t3 .w .t{justify-content:center;}
+/* 4 بينتو */
+.t4{--ac:#C8E26B; --r:22px;}
+.t4 .grid{grid-template-columns:1fr 1fr; grid-auto-rows:minmax(96px,auto);}
+.t4 .w.l{grid-column:span 1; grid-row:span 2; min-height:0;}
+.t4 .w.photo.l{min-height:0;}
+.t4 .w.photo{border-radius:22px;}
+.t4 .w:not(.photo){background:rgba(27,27,27,0.88);}
+.t4 .w.s .v{font-size:30px;}
+/* 5 خريطة: بطاقات مثل ملصقات خريطة بزوايا */
+.t5{--ac:#E8743A; --card:rgba(12,13,14,.55); --r:4px; --topo:.32;}
+.t5 .w{border:1px solid rgba(232,116,58,.35); backdrop-filter:none;}
+.t5 .w::before,.t5 .w::after{content:''; position:absolute; width:10px; height:10px; border-color:var(--ac); border-style:solid;}
+.t5 .w::before{top:4px; right:4px; border-width:1.5px 1.5px 0 0;} .t5 .w::after{bottom:4px; left:4px; border-width:0 0 1.5px 1.5px;}
+.t5 .w .t{font-size:11px; color:#d9a27f;}
+.t5 .w.photo{overflow:visible; transform:rotate(-1.5deg); border:6px solid #EDE6D6; border-bottom-width:30px; border-radius:2px;}
+.t5 .w.photo .pc{background:none; color:#2a2723; bottom:-28px; padding:6px 4px; font-size:12px;}
+.t5 .w.photo .pc small{display:inline; margin-right:6px;}
+/* 6 لوحة أجهزة */
+.t6{--ac:#FF9F1C; --card:rgba(10,10,11,.7); --r:6px;}
+.t6 .grid{gap:0; border:1px solid var(--ln); border-radius:10px; overflow:hidden;}
+.t6 .w{border-radius:0; border:0; border-left:1px solid var(--ln); border-bottom:1px solid var(--ln); backdrop-filter:none;}
+.t6 .w .v{font-family:'JetBrains Mono'; font-weight:800; font-size:24px;}
+.t6 .w .t{font-size:10.5px;}
+.t6 .w.photo{min-height:120px; filter:saturate(.85);}
+/* 7 زجاج: الصورة خلفية الصفحة */
+.t7{--ac:#FFFFFF; --card:rgba(255,255,255,.1); --ln:rgba(255,255,255,.18); --r:22px;}
+.t7 .bgimg{position:fixed; inset:0; z-index:0; background:var(--pimg) center/cover; filter:blur(18px) brightness(.55) saturate(1.2); transform:scale(1.1);}
+.t7 .topo{z-index:0; mix-blend-mode:screen;}
+.t7 .w{backdrop-filter:blur(18px) saturate(1.3);}
+.t7 .w.photo{border:1px solid var(--ln);}
+/* 8 مجلة */
+.t8{--ac:#E9D8B4;}
+.t8 .w.clock .v{font:700 italic 64px/1 'Playfair Display'; letter-spacing:-2px;}
+.t8 .w.clock{background:none; border:0; backdrop-filter:none; padding:4px 2px;}
+.t8 .w:not(.photo){background:transparent; border:0; border-top:1px solid rgba(233,216,180,.35); border-radius:0; backdrop-filter:none;}
+.t8 .w.photo{border-radius:2px;}
+.t8 .w .t{font:700 10.5px 'Readex Pro'; letter-spacing:2px; color:var(--ac);}
+.t8 .w .t svg{display:none;}
+
+.toast{position:fixed; top:14px; left:50%; transform:translate(-50%,-80px); z-index:60; padding:8px 14px; border-radius:999px; background:var(--ac); color:#111; font:700 12px 'Noto Kufi Arabic'; transition:transform .3s;}
+.toast.on{transform:translate(-50%,0);}
+
+/* الشريط العلوي الثابت: نفس كشكولي، طوبوغرافيا مثل شريط التطبيقات */
+.tb{position:sticky; top:0; z-index:30; height:54px; display:flex; align-items:center; justify-content:flex-start; padding:0 16px; overflow:hidden;
+  background:linear-gradient(0deg,rgba(19,19,19,0.94),rgba(9,9,9,0.96)); border-bottom:1px solid color-mix(in srgb,#4d4d4d 45%,transparent);}
+.tb::before{content:''; position:absolute; inset:0; background:#898989; opacity:.2; -webkit-mask:url(assets/topo-lines.png) 0 -40px/260px auto repeat; mask:url(assets/topo-lines.png) 0 -40px/260px auto repeat;}
+.tb::after{content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:linear-gradient(90deg,transparent,rgba(238,238,238,0.45) 50%,transparent);}
+.tb h1{position:relative; z-index:1; font:800 21px 'Poppins','Readex Pro',sans-serif; letter-spacing:.4px; direction:ltr; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.55);}
+/* الخط والحجم من قائمة الواجهات بالتطبيق */
+.ffon body *:not(.mono):not(.mono *):not(svg):not(svg *):not(.tyf button){font-family:var(--ff) !important;}
+.app{zoom:var(--fz,1);}
+/* داخل التطبيق: الشريط العلوي موجود بالتطبيق نفسه */
+.embed .tb{display:none;}
+.embed .app{padding-bottom:40px;}
+.t7 .tb{background:linear-gradient(0deg,rgba(19,19,19,0.94),rgba(9,9,9,0.96));}
+
+/* beta 103: سحب مثل الآيفون + ضبط مكان الصورة */
+.w{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+@keyframes jw{from{rotate:-.6deg;} to{rotate:.6deg;}}
+body.jig:not(.edit) .w{animation:jw .28s ease-in-out infinite alternate;}
+body.jig:not(.edit) .w:nth-child(2n){animation-delay:-.14s;}
+.w.lift{animation:none !important; z-index:20; box-shadow:0 22px 46px rgba(0,0,0,.65); pointer-events:none; transition:none !important; opacity:.96;}
+.jdone{position:fixed; bottom:calc(env(safe-area-inset-bottom) + 22px); left:50%; transform:translateX(-50%); z-index:60; display:none; padding:9px 26px; border-radius:999px; border:0; background:var(--ac); color:#111; font:700 13px 'Readex Pro'; box-shadow:0 8px 22px rgba(0,0,0,.55); cursor:pointer;}
+body.jig .jdone, body.pan .jdone{display:block;}
+.w.photo,.w.photo .ring,.t7 .bgimg{background-position:var(--ppos,50% 50%) !important;}
+body.pan .w.photo{outline:2px solid var(--ac); outline-offset:3px; cursor:move; touch-action:none;}
+body.pan .w:not(.photo){opacity:.3; transition:opacity .25s;}
+.phint{position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:6; display:none; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:rgba(0,0,0,.62); color:#fff; font:600 11px 'Readex Pro'; white-space:nowrap; pointer-events:none; backdrop-filter:blur(6px);}
+.phint svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2;}
+body.pan .phint{display:flex;}
+
+/* beta 104: تكبير وتصغير الصورة */
+.pz{direction:ltr; grid-column:1/-1; position:relative; z-index:7; display:none; align-items:center; gap:10px; margin:2px 0 4px; padding:8px 8px 8px 14px; border-radius:999px; background:rgba(12,12,12,.86); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(10px); color:#fff; font:700 15px 'Readex Pro';}
+.pz .pzok{width:auto; height:32px; padding:0 18px; border-radius:999px; background:var(--ac); color:#111; font:700 13px 'Readex Pro';}
+body.pan .jdone{display:none !important;}
+.pz input{flex:1; accent-color:var(--ac);}
+.pz button{width:30px; height:30px; border-radius:50%; border:0; background:rgba(255,255,255,.12); color:#fff; font:700 17px 'Readex Pro'; line-height:1; cursor:pointer;}
+body.pan .pz{display:flex;}
+
+/* beta 108: الخط والألوان داخل درج التعديل */
+.ty[hidden],.ty-h[hidden]{display:none !important;}
+.ty-h{display:flex; align-items:center;} .ty-h button{margin-right:auto; height:26px; padding:0 10px; border-radius:13px; background:color-mix(in srgb,var(--ac) 14%,transparent); border:1px solid color-mix(in srgb,var(--ac) 50%,transparent); color:var(--ac); font:600 11px 'Readex Pro',sans-serif;}
+.ty-h button.dim{opacity:.35; pointer-events:none;}
+.tyf,.tyc{display:flex; gap:8px; overflow-x:auto; margin:0 -14px; padding:3px 14px 5px; scrollbar-width:none;} .tyf::-webkit-scrollbar,.tyc::-webkit-scrollbar{display:none;}
+.tyf button{flex:0 0 auto; min-width:80px; height:44px; padding:0 13px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); color:#F1EEE8; font-size:18px; line-height:1; white-space:nowrap;}
+.tyf button.on{border-color:var(--ac); box-shadow:0 0 0 1px var(--ac) inset; color:var(--ac);}
+.tyl{display:block; font:600 11px 'Readex Pro',sans-serif; color:var(--k); margin:10px 0 6px;}
+.tyc button{flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:var(--c); border:1px solid rgba(255,255,255,.18); padding:0; transition:box-shadow .15s;}
+.tyc button.on{box-shadow:0 0 0 2px #131313, 0 0 0 4px var(--ac);}
+.tyc button.auto{background:conic-gradient(#E3B46A,#7FD3C3,#8EC9FF,#F28B82,#E3B46A); position:relative;}
+.tyc button.auto::after{content:'تلقائي'; position:absolute; inset:0; display:grid; place-items:center; font:700 7.5px 'Readex Pro',sans-serif; color:#111;}
+
+/* beta 109: «تم» داخل درج التعديل بدل الزاوية فوق */
+body.edit .ed{visibility:hidden;}
+.shd{position:sticky; top:-10px; z-index:3; display:flex; align-items:center; justify-content:space-between; margin:-10px -14px 8px; padding:10px 14px 8px; background:rgba(19,19,19,0.97);}
+.shd b{font:700 13px 'Readex Pro',sans-serif; color:var(--tx);}
+.shd .ed2{display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:999px; border:1px solid var(--ac); background:var(--ac); color:#111; font:700 13px 'Readex Pro',sans-serif; cursor:pointer;}
+.shd .ed2 svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2;}
+
+/* beta 110: ودجت القمر */
+.w .mn{display:flex; align-items:center; gap:12px; margin-top:8px;}
+.w .md{flex:0 0 auto; width:56px; height:56px; border-radius:50%; position:relative; overflow:hidden; background:#2a2a2a; box-shadow:0 0 16px rgba(240,230,200,.25), inset 0 0 12px rgba(0,0,0,.18);}
+.w.m .md,.w.l .md{width:72px; height:72px;}
+.w .md img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;}
+.w .md i{position:absolute; inset:0; border-radius:50%; background:rgba(21,21,21,.78);}
+.w .mnt{min-width:0;}
+.w.s .mn{flex-direction:column; align-items:center; gap:8px; text-align:center;}
+
+/* beta 111: درج التعديل ما يكون موجود أبد إلا داخل «تعديل» (آيفون كان يبينه لما تسحب لتحت) */
+.sheet{display:none;}
+body.edit .sheet{display:block; animation:shUp .3s cubic-bezier(.2,.8,.2,1);}
+@keyframes shUp{from{transform:translateY(105%);} to{transform:none;}}
+
+/* beta 112: الخلفية ثابتة، والمربعات بس تتحرك (السكرول داخل .scr عشان الآيفون ما يمدّ الإطار) */
+html,body{overflow:hidden; overscroll-behavior:none;}
+.scr{position:fixed; inset:0; z-index:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; scrollbar-width:none;}
+.scr::-webkit-scrollbar{display:none;}
+
+/* beta 114: خط وحجم لكل مربع + اسم طور القمر أخف */
+.w .wb{position:relative;}
+#grid .w.wff *:not(svg):not(svg *), #cepv .w.wff *:not(svg):not(svg *){font-family:var(--wff) !important;}
+.w .mnn{font:600 16px/1.3 'Readex Pro'; color:var(--tx);}
+.w .mnt .s{margin-top:2px;}
+.w .s [data-k="date"]+[data-k="hijri"]::before, .w .s [data-k="hi"]+[data-k="lo"]::before, .w .s [data-k="dates"]+[data-k="dist"]::before{content:' · ';}
+body.edit #grid .w:not(.photo){cursor:pointer;}
+.ce{position:fixed; inset:0; z-index:80; display:none; background:rgba(8,8,9,.96); backdrop-filter:blur(12px); overflow-y:auto; overscroll-behavior:contain;}
+.ce.on{display:block; animation:ceIn .25s ease;}
+@keyframes ceIn{from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:none;}}
+.ce-p{padding:12px 14px 40px;}
+.ce-h{position:sticky; top:-12px; z-index:3; display:flex; align-items:center; justify-content:space-between; margin:-12px -14px 12px; padding:12px 14px 10px; background:rgba(8,8,9,.96);}
+.ce-h b{font:700 15px 'Readex Pro',sans-serif; color:var(--tx);}
+.ce-ok{padding:8px 20px; border-radius:999px; border:0; background:var(--ac); color:#111; font:700 13px 'Readex Pro',sans-serif;}
+.ce-pv{margin-bottom:16px; pointer-events:none;}
+.ce-pv .w{animation:none !important; outline:0 !important;} .ce-pv .wc{display:none !important;}
+.ce h4{font:700 12px 'Noto Kufi Arabic'; color:var(--k); margin:14px 0 8px;}
+.ce-l{display:flex; flex-direction:column; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid var(--ln); overflow:hidden;}
+.ce-l label{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 14px; font:500 13px 'Readex Pro',sans-serif; color:var(--tx);}
+.ce-l label+label{border-top:1px solid var(--ln);}
+.sw{appearance:none; -webkit-appearance:none; width:44px; height:26px; border-radius:13px; background:rgba(255,255,255,.14); position:relative; transition:background .2s; flex:none; margin:0;}
+.sw::after{content:''; position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s;}
+.sw::after{box-shadow:0 1px 3px rgba(0,0,0,.4);}
+.sw:checked{background:var(--ac);} .sw:checked::after{transform:translateX(-18px); background:#111;}
+.ce .op output{min-width:38px; text-align:left; color:var(--tx);}
+.ce .rst{margin-top:16px;}
+.cehint{font:500 11.5px 'Readex Pro'; color:var(--ac); margin:-2px 0 10px; line-height:1.6;}
+</style>
+<style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
+<script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
+</head>
+<body>
+<div class="bgimg"></div>
+<div class="topo"></div>
+<div class="tb"><h1>Hamad Al Awadhi</h1></div>
+<div class="scr" data-scr><div class="app">
+  <div class="hd"><div class="nm" style="font-size:14px"><span data-date></span></div>
+    <button class="ed" data-edit><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg><span>تعديل</span></button></div>
+  <div class="grid" id="grid"></div>
+</div></div>
+
+<div class="sheet">
+  <div class="shd"><b>تعديل الواجهة</b><button class="ed2" data-edit><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>تم</button></div>
+  <p class="cehint">اضغط على أي مربع عشان تغيّر خطه وحجمه والمعلومات اللي فيه</p>
+  <h4 class="ty-h" hidden>الخط والألوان<button type="button" data-tyrs>الأصلي</button></h4>
+  <div class="ty" data-ty hidden></div>
+  <h4>الصورة</h4>
+  <div class="ph"><label><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 8"/></svg>اختر صورة<input type="file" accept="image/*" hidden data-file></label>
+    <button data-phreset><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>الصورة الأصلية</button>
+    <button data-pan><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>ضبط مكان الصورة</button></div>
+  <h4>الخلفية الطوبوغرافية</h4>
+  <div class="tps" data-tps></div>
+  <div class="op">خفيفة<input type="range" min="0" max="60" step="2" data-op>واضحة</div>
+  <h4>العناصر الظاهرة · اسحب <b style="color:var(--ac)">⠿</b> عشان ترتّب، واضغط الحجم عشان تكبّر وتصغّر</h4>
+  <div class="ws" data-ws></div>
+  <button class="done" data-edit>تم</button>
+  <button class="rst" data-reset>رجّع الترتيب الأصلي</button>
+</div>
+<div class="toast" data-toast>انحفظ ✓</div>
+
+<script>
+var SCR = document.querySelector('[data-scr]');
+const Q = new URLSearchParams(location.search), T = +(Q.get('d') || 1), KEY = (/\/beta\//.test(location.pathname) ? 'beta:' : '') + 'he_d' + T;
+document.body.classList.add('t' + T);
+if(Q.has('embed')) document.body.classList.add('embed');
+const IC = {
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', weather:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.3 3.3 0 0 0 7 18z"/>',
+  prayer:'<path d="M12 3c-3 3-5 5-5 8a5 5 0 0 0 10 0c0-3-2-5-5-8z"/><path d="M5 21h14M7 21v-5M17 21v-5"/>', air:'<path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h18"/>',
+  uv:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>', dust:'<path d="M4 15h12M6 19h8M4 11h16M8 7h10"/>',
+  wind:'<path d="M3 9h12a3 3 0 1 0-3-3M3 15h16a3 3 0 1 1-3 3"/>', sun:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6V3M5.6 10.6 4 9M18.4 10.6 20 9"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', moonrs:'<path d="M3 19h18"/><path d="M17 13.5A6 6 0 1 1 10.5 7a4.5 4.5 0 0 0 6.5 6.5z"/>', qibla:'<circle cx="12" cy="12" r="9"/><path d="m12 5 3 8-3-2-3 2z"/>',
+  coords:'<circle cx="12" cy="12" r="7"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>', trip:'<path d="M3 20 9 8l4 7 3-4 5 9z"/>'
+};
+const NAMES = {photo:'الصورة', clock:'الوقت والتاريخ', weather:'الطقس', prayer:'الصلاة القادمة', air:'جودة الهوا', uv:'الأشعة UV', dust:'الغبار', wind:'الرياح', sun:'الشروق والغروب', moon:'القمر', moonrs:'شروق وغروب القمر', qibla:'القبلة', coords:'إحداثياتي', trip:'رحلتي القادمة'};
+const DEF = {
+  1:[['photo','m'],['clock','m'],['weather','s'],['prayer','s'],['air','s'],['wind','s'],['sun','m']],
+  2:[['photo','m'],['clock','m'],['weather','m'],['prayer','m'],['sun','m']],
+  3:[['photo','m'],['clock','m'],['prayer','s'],['weather','s'],['moon','s'],['qibla','s']],
+  4:[['photo','l'],['clock','s'],['weather','s'],['prayer','m'],['air','s'],['uv','s'],['trip','m']],
+  5:[['photo','m'],['coords','m'],['weather','s'],['wind','s'],['trip','m'],['sun','m']],
+  6:[['photo','m'],['clock','s'],['weather','s'],['air','s'],['dust','s'],['uv','s'],['wind','s'],['prayer','m']],
+  7:[['clock','m'],['weather','s'],['prayer','s'],['photo','m'],['moon','s'],['air','s']],
+  8:[['clock','m'],['photo','m'],['weather','s'],['prayer','s'],['sun','m']]
+}[T];
+const DEFOP = {1:22, 2:20, 3:18, 4:16, 5:32, 6:20, 7:26, 8:14}[T], DEFTP = {1:1, 2:2, 3:3, 4:4, 5:1, 6:4, 7:2, 8:3}[T];
+const ALL = Object.keys(NAMES);
+const fresh = () => ({tp:DEFTP, op:DEFOP, photo:null, items:ALL.map(id => { const d = DEF.find(x => x[0] === id); return {id, on:!!d, size:d ? d[1] : 's'}; })
+  .sort((a, b) => (a.on ? DEF.findIndex(x => x[0] === a.id) : 99) - (b.on ? DEF.findIndex(x => x[0] === b.id) : 99))});
+let S; try{ S = JSON.parse(localStorage.getItem(KEY)) || fresh(); }catch(e){ S = fresh(); }
+/* beta 113: عناصر جديدة تنضاف للحفظ القديم؛ واللي كان مشغّل القمر ينضاف له «شروق وغروب القمر» تحته */
+ALL.forEach(id => { if(S.items.some(i => i.id === id)) return; const it = {id, on:false, size:'s'};
+  const mi = S.items.findIndex(i => i.id === 'moon');
+  if(id === 'moonrs' && mi > -1 && S.items[mi].on){ it.on = true; it.size = S.items[mi].size; S.items.splice(mi + 1, 0, it); } else S.items.push(it); });
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('الصورة كبيرة، ما انحفظت'); } };
+const photoURL = () => S.photo || 'assets/photo.jpg';
+
+const pad = n => String(n).padStart(2, '0');
+/* اسم الرحلة على الصورة: بس إذا فيه رحلة مسجلة بكشوتي الحين أو قريبة (خلال 30 يوم) */
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tripCap(){
+  let t = null; try{ t = (JSON.parse(localStorage.getItem('kash_kashta_v1') || 'null') || {}).trip; }catch(e){}
+  if(!t || !t.start || !(t.name || t.dest)) return null;
+  const day = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const s0 = new Date(t.start + 'T00:00:00'); let e0 = t.end ? new Date(t.end + 'T00:00:00') : new Date(s0);
+  if(!t.end && parseInt(t.nights)) e0.setDate(e0.getDate() + parseInt(t.nights));
+  const today = day(new Date()), d = Math.round((s0 - today) / 864e5);
+  if(today > e0 || d > 30) return null;
+  const name = esc(t.name || t.dest), dest = t.name && t.dest ? esc(t.dest) + ' · ' : '';
+  return [name, dest + (d <= 0 ? 'بالرحلة الحين' : d === 1 ? 'باچر' : d === 2 ? 'بعد يومين' : 'بعد ' + d + (d <= 10 ? ' أيام' : ' يوم'))];
+}
+/* beta 110: القمر بنفس شكل قسم «القمر والشمس» (الصورة + الظل حسب الطور) */
+function moonNow(){
+  const o = {img:'', off:-38, name:'أحدب', pct:62, rise:'—', set:'—'};
+  try{
+    const P = parent.document, im = P.querySelector('.moon-photo'); if(im) o.img = im.src;
+    if(typeof parent.getMoonIllumination === 'function'){
+      const il = parent.getMoonIllumination(new Date());
+      o.off = Math.round((il.phase < .5 ? -1 : 1) * il.fraction * 1000) / 10; o.pct = Math.round(il.fraction * 100);
+      if(parent.moonPhaseNameAr) o.name = parent.moonPhaseNameAr(il.phase).ar;
+    }
+    const tx = id => { const e = P.getElementById(id); return e && e.textContent.trim(); };
+    o.rise = tx('moonRiseTime') || o.rise; o.set = tx('moonSetTime') || o.set;
+  }catch(e){}
+  return o;
+}
+function body(id, size){
+  const now = new Date(), big = size !== 's';
+  const ic = k => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
+  const T_ = (k, n) => `<div class="t" data-k="t">${ic(k)}${n}</div>`;
+  const cell = (k, v, n, mono) => `<div data-k="${k}"><b${mono ? ' class="mono"' : ''}>${v}</b><span>${n}</span></div>`;
+  switch(id){
+    case 'photo': { const tc = tripCap(), cap = tc ? `<div class="pc">${tc[0]}<small>${tc[1]}</small></div>` : '';
+      return '<div class="phint"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>اسحب الصورة</div>' + (T === 3 ? `<div class="ring"></div>${cap}` : cap); }
+    case 'clock': return T_('clock', now.toLocaleDateString('ar-KW', {weekday:'long'})) + `<div class="v mono" data-clock data-k="time">${pad(now.getHours())}:${pad(now.getMinutes())}</div><div class="s"><span data-k="date">${now.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'})}</span><span data-k="hijri">26 جمادى الآخرة 1448</span></div>`;
+    case 'weather': return T_('weather', 'الطقس · الكويت') + `<div class="v"><span data-k="temp">18°</span><small data-k="cond">غائم جزئياً</small></div>` + (big ? `<div class="row">${cell('hi', '23°', 'العظمى')}${cell('lo', '14°', 'الصغرى')}${cell('rain', '20%', 'مطر')}${cell('hum', '48%', 'رطوبة')}</div>` : `<div class="s"><span data-k="hi">العظمى 23°</span><span data-k="lo">الصغرى 14°</span></div>`);
+    case 'prayer': return T_('prayer', 'الصلاة القادمة') + `<div class="v"><span data-k="name">العصر</span><small data-k="left">بعد 1 س 32 د</small></div>` + (big ? `<div class="row">${cell('fajr', '5:01', 'الفجر', 1)}${cell('dhuhr', '11:42', 'الظهر', 1)}${cell('asr', '2:32', 'العصر', 1)}${cell('maghrib', '4:52', 'المغرب', 1)}</div>` : `<div class="s mono" style="text-align:right" data-k="ntime">2:32 م</div>`);
+    case 'air': return T_('air', 'جودة الهوا') + `<div class="v"><span data-k="val">72</span><small data-k="lbl">مقبول</small></div><div class="bar" data-k="bar"><i style="width:48%"></i></div>`;
+    case 'uv': return T_('uv', 'الأشعة UV') + `<div class="v"><span data-k="val">4</span><small data-k="lbl">متوسط</small></div><div class="bar" data-k="bar"><i style="width:36%"></i></div>`;
+    case 'dust': return T_('dust', 'الغبار') + `<div class="v"><span data-k="val">187</span><small data-k="unit">µg/m³</small></div><div class="s" data-k="lbl">غبار كثيف</div>`;
+    case 'wind': return T_('wind', 'الرياح') + `<div class="v"><span data-k="val">22</span><small data-k="unit">كم/س</small></div><div class="s" data-k="dir">من الشمال الغربي</div>`;
+    case 'sun': return T_('sun', 'الشروق والغروب') + `<div class="row">${cell('rise', '6:27', 'الشروق', 1)}${cell('set', '4:52', 'الغروب', 1)}</div>`;
+    case 'moon': { const m = moonNow();
+      return T_('moon', 'القمر') + `<div class="mn"><div class="md" data-k="img">${m.img ? `<img src="${m.img}" alt="">` : ''}<i style="transform:translateX(${m.off}%)"></i></div><div class="mnt"><div class="mnn" data-k="name">${m.name}</div><div class="s" data-k="pct">${m.pct}٪ مضيء</div></div></div>`; }
+    case 'moonrs': { const m = moonNow();
+      return T_('moonrs', 'شروق وغروب القمر') + `<div class="row">${cell('rise', m.rise, 'الشروق', 1)}${cell('set', m.set, 'الغروب', 1)}</div>`; }
+    case 'qibla': return T_('qibla', 'القبلة') + `<div class="v mono" data-k="deg">242°</div><div class="s" data-k="dir">جنوب غرب</div>`;
+    case 'coords': return T_('coords', 'إحداثياتي') + `<div class="v mono" style="font-size:19px" data-k="xy">29.37590, 47.97740</div><div class="s" data-k="place">الكويت · شرق، مدينة الكويت</div>`;
+    case 'trip': return T_('trip', 'رحلتي القادمة') + `<div class="v" style="font-size:20px" data-k="name">حايل ← تبوك</div><div class="s"><span data-k="dates">من 11 ديسمبر إلى 13 ديسمبر</span><span data-k="dist">1,420 كم</span></div>`;
+  }
+}
+/* beta 114: معلومات كل مربع (تقدر تشيلها وترجعها)، وخط وحجم لكل مربع */
+const FIELDS = {
+  clock:[['t','اليوم'],['time','الساعة'],['date','التاريخ الميلادي'],['hijri','التاريخ الهجري']],
+  weather:[['t','العنوان'],['temp','درجة الحرارة'],['cond','حالة الجو'],['hi','العظمى'],['lo','الصغرى'],['rain','المطر'],['hum','الرطوبة']],
+  prayer:[['t','العنوان'],['name','الصلاة القادمة'],['left','الوقت الباقي'],['ntime','وقت الصلاة (المربع الصغير)'],['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب']],
+  air:[['t','العنوان'],['val','الرقم'],['lbl','الوصف'],['bar','الشريط']],
+  uv:[['t','العنوان'],['val','الرقم'],['lbl','الوصف'],['bar','الشريط']],
+  dust:[['t','العنوان'],['val','الرقم'],['unit','الوحدة'],['lbl','الوصف']],
+  wind:[['t','العنوان'],['val','السرعة'],['unit','الوحدة'],['dir','الاتجاه']],
+  sun:[['t','العنوان'],['rise','الشروق'],['set','الغروب']],
+  moon:[['t','العنوان'],['img','صورة القمر'],['name','اسم الطور'],['pct','نسبة الإضاءة']],
+  moonrs:[['t','العنوان'],['rise','شروق القمر'],['set','غروب القمر']],
+  qibla:[['t','العنوان'],['deg','الدرجة'],['dir','الاتجاه']],
+  coords:[['t','العنوان'],['xy','الإحداثيات'],['place','المكان']],
+  trip:[['t','العنوان'],['name','اسم الرحلة'],['dates','التاريخ'],['dist','المسافة']]
+};
+const DEFHIDE = {moon:['pct']};
+const hidOf = it => it.hide || DEFHIDE[it.id] || [];
+function prune(w, it){
+  hidOf(it).forEach(k => w.querySelectorAll('[data-k="' + k + '"]').forEach(e => e.remove()));
+  w.querySelectorAll('.v,.s,.row,.mnt').forEach(e => { if(!e.textContent.trim() && !e.querySelector('img,.bar')) e.remove(); });
+}
+function cardHTML(i){
+  const st = [];
+  if(i.id === 'photo' && T !== 3) st.push(`background-image:url('${photoURL()}')`);
+  if(i.ff) st.push('--wff:' + i.ff + ',sans-serif');
+  const inner = i.id === 'photo' ? body(i.id, i.size) : `<div class="wb"${i.fz && i.fz != 100 ? ` style="zoom:${i.fz / 100}"` : ''}>${body(i.id, i.size)}</div>`;
+  return `<div class="w ${i.size} ${i.id}${i.ff ? ' wff' : ''}" data-id="${i.id}"${st.length ? ` style="${st.join(';').replace(/"/g, '&quot;')}"` : ''}>
+    <div class="wc"><button class="h" title="اسحب"><svg viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3.4"/></svg></button>
+    <button data-size title="الحجم">${SZ[i.size]}</button><button data-hide title="إخفاء"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${inner}</div>`;
+}
+const SZ = {s:'صغير', m:'عريض', l:'كبير'}, NEXT = {s:'m', m:'l', l:'s'};
+function render(){
+  document.documentElement.style.setProperty('--tpimg', `url(assets/topo${S.tp}.jpg)`);
+  document.documentElement.style.setProperty('--topo', S.op / 100);
+  document.documentElement.style.setProperty('--pimg', `url("${photoURL()}")`);
+  setPos(); imgSize();
+  const g = document.getElementById('grid');
+  g.innerHTML = S.items.filter(i => i.on).map(cardHTML).join('');
+  g.querySelectorAll('.w').forEach(w => prune(w, S.items.find(i => i.id === w.dataset.id)));
+  document.querySelector('[data-ws]').innerHTML = S.items.map(i => `<label><input type="checkbox" data-on="${i.id}"${i.on ? ' checked' : ''}>${NAMES[i.id]}</label>`).join('');
+  document.querySelector('[data-tps]').innerHTML = [1,2,3,4].map(n => `<button data-tp="${n}" class="${S.tp === n ? 'on' : ''}" style="background-image:url(assets/topo${n}.jpg)"><span>${n}</span></button>`).join('');
+  document.querySelector('[data-op]').value = S.op;
+  document.querySelector('[data-date]').textContent = new Date().toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long', day:'numeric', month:'long'});
+  fitPhoto();
+  if(window.__pzReady) pzPlace();
+}
+render();
+setInterval(() => { const n = new Date(); document.querySelectorAll('[data-clock]').forEach(e => e.textContent = pad(n.getHours()) + ':' + pad(n.getMinutes())); }, 5000);
+
+let tt; const toast = m => { const t = document.querySelector('[data-toast]'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1300); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, input'); if(!b) return;
+  if(b.matches('[data-edit]')){ const on = document.body.classList.toggle('edit'); document.querySelector('.ed span').textContent = on ? 'تم' : 'تعديل'; if(!on){ save(); toast('انحفظ ✓'); } return; }
+  const w = b.closest('.w'), it = w && S.items.find(i => i.id === w.dataset.id);
+  if(b.matches('[data-size]')){ it.size = NEXT[it.size]; save(); render(); return; }
+  if(b.matches('[data-hide]')){ it.on = false; save(); render(); return; }
+  if(b.matches('[data-tp]')){ S.tp = +b.dataset.tp; save(); render(); return; }
+  if(b.matches('[data-phreset]')){ S.photo = null; S.pos = null; S.zoom = 1; save(); render(); return; }
+  if(b.matches('[data-pan]')){ panOn(); return; }
+  if(b.matches('[data-reset]')){ const p = S.photo; S = fresh(); S.photo = p; save(); render(); toast('رجع الترتيب الأصلي'); return; }
+  if(b.matches('[data-on]')){ const x = S.items.find(i => i.id === b.dataset.on); x.on = b.checked; if(x.on){ S.items.splice(S.items.indexOf(x), 1); S.items.push(x); } save(); render(); }
+});
+document.querySelector('[data-op]').oninput = e => { S.op = +e.target.value; document.documentElement.style.setProperty('--topo', S.op / 100); save(); };
+document.querySelector('[data-file]').onchange = e => {
+  const f = e.target.files[0]; if(!f) return; const img = new Image();
+  img.onload = () => { const k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); S.photo = c.toDataURL('image/jpeg', .82); S.pos = null; S.zoom = 1; URL.revokeObjectURL(img.src); save(); render(); setTimeout(panOn, 150); };
+  img.src = URL.createObjectURL(f); e.target.value = '';
+};
+
+/* السحب لإعادة الترتيب */
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('.wc .h'); if(!h) return; e.preventDefault();
+  drag = h.closest('.w'); drag.classList.add('drag'); h.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.w');
+  if(!over || over === drag) return;
+  const g = drag.parentNode, list = [...g.children], a = list.indexOf(drag), b = list.indexOf(over);
+  g.insertBefore(drag, a < b ? over.nextSibling : over);
+});
+document.addEventListener('pointerup', () => {
+  if(!drag) return; drag.classList.remove('drag');
+  const order = [...document.querySelectorAll('#grid .w')].map(w => w.dataset.id);
+  S.items.sort((x, y) => (order.includes(x.id) ? order.indexOf(x.id) : 99) - (order.includes(y.id) ? order.indexOf(y.id) : 99));
+  drag = null; save();
+});
+
+/* ===== beta 103: ضغطة طويلة على أي مربع وتسحبه مثل تطبيقات الآيفون + ضبط مكان الصورة ===== */
+const G = document.getElementById('grid'), B = document.body;
+const P = e => (e.touches && (e.touches[0] || e.changedTouches[0])) || (e.changedTouches && e.changedTouches[0]) || e;
+const clamp = v => Math.max(0, Math.min(100, v));
+function setPos(){ document.documentElement.style.setProperty('--ppos', (S.pos || [50, 50]).map(v => v + '%').join(' ')); }
+var IMG = {w:0, h:0}, IMGSRC = '';
+function imgSize(){ const u = photoURL(); if(u === IMGSRC){ fitPhoto(); return; } IMGSRC = u; const i = new Image(); i.onload = () => { IMG = {w:i.naturalWidth, h:i.naturalHeight}; fitPhoto(); }; i.src = u; }
+function phEl(){ const ph = document.querySelector('#grid .w.photo'); return ph && (ph.querySelector('.ring') || ph); }
+function fitPhoto(){
+  const el = phEl(); if(!el || !IMG || !IMG.w) return; const r = el.getBoundingClientRect(); if(!r.width) return;
+  const k = Math.max(r.width / IMG.w, r.height / IMG.h), z = S.zoom || 1;
+  el.style.setProperty('background-size', (IMG.w * k * z / r.width * 100).toFixed(2) + '% auto', 'important');
+  const zi = document.querySelector('.pz input'); if(zi) zi.value = Math.round(z * 100);
+}
+addEventListener('resize', () => fitPhoto());
+setPos(); imgSize();
+const jd = document.createElement('button'); jd.className = 'jdone'; jd.textContent = 'تم'; B.appendChild(jd);
+const pz = document.createElement('div'); pz.className = 'pz'; pz.innerHTML = '<button data-zm="-1" aria-label="تصغير">−</button><input type="range" min="100" max="300" step="5" value="100" aria-label="تكبير الصورة"><button data-zm="1" aria-label="تكبير">+</button><button class="pzok">تم</button>';
+pz.querySelector('.pzok').addEventListener('click', e => { e.stopPropagation(); jigOff(); pz.remove(); });
+window.__pzReady = true;
+function pzPlace(){ const ph = G.querySelector('.w.photo'); if(ph && B.classList.contains('pan')) ph.after(pz); else pz.remove(); }
+const setZoom = z => { S.zoom = Math.round(Math.max(1, Math.min(3, z)) * 100) / 100; fitPhoto(); save(); };
+pz.querySelector('input').addEventListener('input', e => setZoom(+e.target.value / 100));
+pz.querySelectorAll('[data-zm]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setZoom((S.zoom || 1) + .15 * +b.dataset.zm); }));
+function jigOff(msg){ const pan = B.classList.contains('pan'); B.classList.remove('jig', 'pan'); save(); if(msg !== false) toast(pan ? 'انحفظ مكان الصورة ✓' : 'انحفظ الترتيب ✓'); }
+jd.addEventListener('click', e => { e.stopPropagation(); jigOff(); if(typeof pz !== 'undefined') pz.remove(); });
+function panOn(){
+  const ph = G.querySelector('.w.photo'); if(!ph){ toast('فعّل الصورة من القائمة أول'); return; }
+  if(B.classList.contains('edit')){ B.classList.remove('edit'); document.querySelector('.ed span').textContent = 'تعديل'; }
+  B.classList.remove('jig'); B.classList.add('pan');
+  pzPlace(); fitPhoto();
+  SCR.scrollTo({top:Math.max(0, ph.getBoundingClientRect().top + SCR.scrollTop - 90), behavior:'smooth'});
+  toast('اسحب الصورة، وكبّرها من الشريط تحت أو بصبعين');
+}
+let lp = null, st = null, DR = null, PAN = null, cool = 0;
+function flip(fn){
+  const ws = [...G.children].filter(w => w !== DR.w && w.dataset.id), a = new Map(ws.map(w => [w, w.getBoundingClientRect()]));
+  fn();
+  ws.forEach(w => { const r0 = a.get(w), r1 = w.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top; if(!dx && !dy) return;
+    w.style.transition = 'none'; w.style.transform = `translate(${dx}px,${dy}px)`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { w.style.transition = 'transform .28s cubic-bezier(.2,.8,.2,1)'; w.style.transform = ''; })); });
+}
+function go(w, x, y){
+  const r = w.getBoundingClientRect(); DR = {w, dx:x - r.left, dy:y - r.top};
+  B.classList.add('jig'); w.classList.add('lift'); try{ navigator.vibrate && navigator.vibrate(12); }catch(e){}
+  place(x, y);
+}
+function place(x, y){ const w = DR.w; w.style.transform = 'none'; const r = w.getBoundingClientRect(); w.style.transform = `translate(${x - DR.dx - r.left}px,${y - DR.dy - r.top}px) scale(1.04)`; }
+function mv(x, y){
+  const now = Date.now(), el = document.elementFromPoint(x, y), over = el && el.closest('#grid .w');
+  if(over && over !== DR.w && now > cool){
+    const l = [...G.children], a = l.indexOf(DR.w), b = l.indexOf(over);
+    flip(() => G.insertBefore(DR.w, a < b ? over.nextSibling : over)); cool = now + 260;
+  }
+  if(y < 70) SCR.scrollBy(0, -10); else if(y > innerHeight - 70) SCR.scrollBy(0, 10);
+  place(x, y);
+}
+function end(){
+  const w = DR.w; w.classList.remove('lift'); w.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; w.style.transform = '';
+  setTimeout(() => { w.style.transition = ''; }, 240);
+  const order = [...G.children].filter(x => x.dataset.id).map(x => x.dataset.id);
+  S.items.sort((x, y) => (order.includes(x.id) ? order.indexOf(x.id) : 99) - (order.includes(y.id) ? order.indexOf(y.id) : 99));
+  DR = null; save();
+}
+function startPan(ph, x, y){
+  const box = ph.querySelector('.ring') || ph, r = box.getBoundingClientRect();
+  if(!IMG.w){ return; }
+  const k = Math.max(r.width / IMG.w, r.height / IMG.h) * (S.zoom || 1);
+  PAN = {x, y, ox:IMG.w * k - r.width, oy:IMG.h * k - r.height, p:[...(S.pos || [50, 50])]};
+}
+function panMove(x, y){
+  S.pos = [PAN.ox > 1 ? clamp(PAN.p[0] - (x - PAN.x) / PAN.ox * 100) : 50, PAN.oy > 1 ? clamp(PAN.p[1] - (y - PAN.y) / PAN.oy * 100) : 50].map(v => Math.round(v * 10) / 10);
+  setPos();
+}
+let PINCH = null;
+const dist = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+function down(e){
+  if(B.classList.contains('pan') && e.touches && e.touches.length === 2 && e.target.closest('#grid .w.photo')){ if(e.cancelable) e.preventDefault(); PAN = null; PINCH = {d:dist(e), z:S.zoom || 1}; return; }
+  const t = e.target; if(t.closest('button, input, label, .sheet, .jdone, .pz, .wc, .tb')) return;
+  const p = P(e), x = p.clientX, y = p.clientY;
+  if(B.classList.contains('pan')){ const ph = t.closest('#grid .w.photo'); if(ph){ if(e.cancelable) e.preventDefault(); startPan(ph, x, y); } return; }
+  if(B.classList.contains('edit')) return;
+  const w = t.closest('#grid .w'); if(!w) return;
+  st = {x, y, w};
+  if(B.classList.contains('jig')){ if(e.cancelable) e.preventDefault(); go(w, x, y); return; }
+  clearTimeout(lp); lp = setTimeout(() => { if(st) go(st.w, st.x, st.y); }, 430);
+}
+function move(e){
+  if(PINCH){ if(e.cancelable) e.preventDefault(); if(e.touches && e.touches.length === 2){ S.zoom = Math.max(1, Math.min(3, PINCH.z * dist(e) / PINCH.d)); fitPhoto(); } return; }
+  const p = P(e), x = p.clientX, y = p.clientY;
+  if(PAN){ if(e.cancelable) e.preventDefault(); panMove(x, y); return; }
+  if(DR){ if(e.cancelable) e.preventDefault(); mv(x, y); return; }
+  if(st && Math.hypot(x - st.x, y - st.y) > 9){ clearTimeout(lp); st = null; }
+}
+function up(e){ if(PINCH){ if(!e || !e.touches || e.touches.length < 2){ PINCH = null; S.zoom = Math.round(S.zoom * 100) / 100; save(); } return; } clearTimeout(lp); st = null; if(DR) end(); if(PAN){ PAN = null; save(); } }
+addEventListener('touchstart', down, {passive:false});
+addEventListener('touchmove', move, {passive:false});
+addEventListener('touchend', up); addEventListener('touchcancel', up);
+let lastTouch = 0; addEventListener('touchstart', () => lastTouch = Date.now(), {passive:true});
+addEventListener('mousedown', e => { if(e.button === 0 && Date.now() - lastTouch > 800) down(e); });
+addEventListener('mousemove', e => { if(Date.now() - lastTouch > 800) move(e); });
+addEventListener('mouseup', e => { if(Date.now() - lastTouch > 800) up(e); });
+addEventListener('contextmenu', e => { if(e.target.closest('#grid .w')) e.preventDefault(); });
+addEventListener('click', e => { if(B.classList.contains('jig') && !B.classList.contains('edit') && !e.target.closest('#grid .w, .jdone, .pz, button')) jigOff(); });
+addEventListener('storage', e => { if(e.key === 'kash_kashta_v1') render(); });
+if(Q.has('edit')) document.querySelector('.ed').click();
+/* beta 108: الخط والحجم والألوان من داخل «تعديل» (الإعدادات محفوظة عند التطبيق الأم) */
+(function(){
+  let A = null; try{ A = parent !== window && parent.__hswTypo; }catch(e){}
+  if(!A) return;
+  const H = document.querySelector('.ty-h'), T = document.querySelector('[data-ty]'), RS = H.querySelector('[data-tyrs]');
+  const esc = v => v.replace(/"/g, '&quot;');
+  T.innerHTML = '<div class="tyf">' + A.fonts.map(v => '<button type="button" data-f="' + esc(v) + '" style="font-family:' + esc(v) + ',sans-serif">كشكولي</button>').join('') + '</div>' +
+    '<div class="op">الحجم<input type="range" min="80" max="135" step="5" data-tyz><output></output></div>' +
+    [['tc', 'لون الكتابة'], ['ic', 'لون الأيقونات']].map(([k, n]) => '<span class="tyl">' + n + '</span><div class="tyc" data-k="' + k + '">' + A.cols.map(c => '<button type="button" data-c="' + c + '"' + (c ? ' style="--c:' + c + '"' : ' class="auto" aria-label="لون التصميم"') + '></button>').join('') + '</div>').join('');
+  H.hidden = T.hidden = false;
+  const FL = T.querySelector('.tyf'), Z = T.querySelector('[data-tyz]'), O = T.querySelector('output');
+  function mark(center){
+    const f = A.get('ff'); let o;
+    FL.querySelectorAll('button').forEach(b => { const on = b.dataset.f === f; b.classList.toggle('on', on); if(on) o = b; });
+    if(center && o) FL.scrollLeft = o.offsetLeft - (FL.clientWidth - o.offsetWidth) / 2;
+    Z.value = A.get('fz'); O.textContent = Z.value + '%';
+    T.querySelectorAll('.tyc').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === A.get(g.dataset.k))));
+    RS.classList.toggle('dim', !f && Z.value == '100' && !A.get('tc') && !A.get('ic'));
+  }
+  FL.onclick = e => { const b = e.target.closest('[data-f]'); if(!b) return; A.set('ff', A.get('ff') === b.dataset.f ? '' : b.dataset.f); mark(); };
+  Z.oninput = () => { A.set('fz', Z.value); mark(); };
+  T.querySelectorAll('.tyc').forEach(g => g.onclick = e => { const b = e.target.closest('[data-c]'); if(!b) return; A.set(g.dataset.k, b.dataset.c); mark(); });
+  RS.onclick = () => { A.reset(); mark(); FL.scrollLeft = 0; FL.scrollTo({left:FL.scrollWidth * (getComputedStyle(FL).direction === 'rtl' ? 1 : -1)}); };
+  new MutationObserver(() => { if(document.body.classList.contains('edit')) mark(true); }).observe(document.body, {attributes:true, attributeFilter:['class']});
+  mark(true);
+})();
+
+
+/* beta 114: تعديل المربع الواحد — تضغط عليه وانت بالتعديل: يطلع شكله فوق، وتحته الخط والحجم والمعلومات */
+(function(){
+  const CE = document.createElement('div'); CE.className = 'ce';
+  CE.innerHTML = '<div class="ce-p"><div class="ce-h"><b></b><button type="button" class="ce-ok">تم</button></div><div class="ce-pv grid" id="cepv"></div>' +
+    '<div class="ce-b"><h4>الخط</h4><div class="tyf ce-f"></div><div class="op">الحجم<input type="range" min="70" max="150" step="5" class="ce-z"><output></output></div>' +
+    '<h4>المعلومات اللي تطلع بالمربع</h4><div class="ce-l"></div><button type="button" class="rst ce-r">رجّع المربع للأصلي</button></div></div>';
+  document.body.appendChild(CE);
+  let A = null; try{ A = parent !== window && parent.__hswTypo; }catch(e){}
+  const FONTS = (A && A.fonts) || ["'Readex Pro'", "'Tajawal'", "'Cairo'", "'Almarai'", "'Changa'", "'Noto Kufi Arabic'", "'Reem Kufi'", "'El Messiri'", "'Amiri'", "'Lalezar'"];
+  const F = CE.querySelector('.ce-f'), Z = CE.querySelector('.ce-z'), O = CE.querySelector('output'), L = CE.querySelector('.ce-l'), PV = CE.querySelector('#cepv');
+  F.innerHTML = '<button type="button" data-f="">الأصلي</button>' + FONTS.map(v => '<button type="button" data-f="' + v.replace(/"/g, '&quot;') + '" style="font-family:' + v.replace(/"/g, '&quot;') + ',sans-serif">كشكولي</button>').join('');
+  let it = null;
+  function draw(center){
+    PV.innerHTML = cardHTML(it); const w = PV.firstElementChild; prune(w, it);
+    let o; F.querySelectorAll('button').forEach(b => { const on = b.dataset.f === (it.ff || ''); b.classList.toggle('on', on); if(on) o = b; });
+    if(center && o) F.scrollLeft = o.offsetLeft - (F.clientWidth - o.offsetWidth) / 2;
+    Z.value = it.fz || 100; O.textContent = Z.value + '%';
+    const h = hidOf(it);
+    L.innerHTML = (FIELDS[it.id] || []).map(([k, n]) => '<label><span>' + n + '</span><input type="checkbox" class="sw" data-fk="' + k + '"' + (h.includes(k) ? '' : ' checked') + '></label>').join('');
+  }
+  function commit(){ save(); render(); }
+  window.openCard = id => { it = S.items.find(i => i.id === id); if(!it || it.id === 'photo') return; CE.querySelector('.ce-h b').textContent = NAMES[it.id]; draw(true); CE.classList.add('on'); };
+  F.onclick = e => { const b = e.target.closest('[data-f]'); if(!b) return; it.ff = b.dataset.f || undefined; draw(); commit(); };
+  Z.oninput = () => { it.fz = +Z.value; O.textContent = Z.value + '%'; draw(); commit(); };
+  L.onchange = e => { const c = e.target.closest('[data-fk]'); if(!c) return; const h = hidOf(it).filter(k => k !== c.dataset.fk); if(!c.checked) h.push(c.dataset.fk); it.hide = h; draw(); commit(); };
+  CE.querySelector('.ce-r').onclick = () => { delete it.ff; delete it.fz; delete it.hide; draw(true); commit(); };
+  CE.querySelector('.ce-ok').onclick = () => { CE.classList.remove('on'); toast('انحفظ ✓'); };
+  document.addEventListener('click', e => {
+    if(!B.classList.contains('edit') || CE.contains(e.target) || e.target.closest('.wc, .sheet')) return;
+    const w = e.target.closest('#grid .w'); if(w && w.dataset.id !== 'photo') openCard(w.dataset.id);
+  });
+})();
+</script>
+</body>
+</html>

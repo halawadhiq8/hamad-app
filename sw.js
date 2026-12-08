@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rihala-cache-v39';
+const CACHE_NAME = 'rihala-cache-v40';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -18,7 +18,7 @@ self.addEventListener('install', function(event){
 
 self.addEventListener('activate', function(event){
   event.waitUntil(caches.keys().then(function(keys){
-    return Promise.all(keys.filter(function(k){ return k !== CACHE_NAME && k.indexOf('kashkoli-') !== 0; }).map(function(k){ return caches.delete(k); }));
+    return Promise.all(keys.filter(function(k){ return k !== CACHE_NAME && k.indexOf('kashkoli-') !== 0 && k.indexOf('beta-cache-') !== 0; }).map(function(k){ return caches.delete(k); }));
   }));
   self.clients.claim();
 });

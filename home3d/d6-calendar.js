@@ -8,7 +8,7 @@ function season(d){ const md = P2(d.getMonth() + 1) + '-' + P2(d.getDate()); let
 
 export async function mount(root){
   css('d6css', `
-  .d6{position:relative; min-height:100%; font-family:'Amiri',serif; color:#24405F; background:#E8EDF3;
+  .d6{position:relative; display:flow-root; min-height:100%; font-family:'Amiri',serif; color:#24405F; background:#E8EDF3;
     background-image:radial-gradient(90% 60% at 50% 20%,rgba(255,255,255,.55),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.65' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .38 0 0 0 0 .5 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); perspective:1100px;}
   .d6 .nail{position:absolute; top:22px; left:50%; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#d9d9d9,#555); box-shadow:0 2px 3px rgba(0,0,0,.4); z-index:3;}
   .d6 .string{position:absolute; top:28px; left:50%; width:120px; height:46px; margin-left:-60px; border:1.5px solid #6a7d93; border-bottom:0; border-radius:60px 60px 0 0; transform:scaleY(.9); z-index:2;}
@@ -41,7 +41,7 @@ export async function mount(root){
   const page = (d, cls) => `<div class="pg ${cls || ''}"><div class="gm"><span>${MONTHS[d.getMonth()]}</span><span>${d.getFullYear()}</span></div>
     <div class="num ${d.getDay() === 5 ? 'fri' : ''}">${d.getDate()}</div><div class="day">${DAYS[d.getDay()]}</div><div class="hj">${hijri(d)}</div><div class="ss">${season(d)}</div>
     <div class="tm"><div>الفجر<b>${t12(list[0].at)}</b></div><div>الشروق<b>${t12(s.rise)}</b></div><div>المغرب<b>${t12(list[3].at)}</b></div></div></div>`;
-  root.innerHTML = `<div class="d6"><div class="nail"></div><div class="string"></div><div class="cal" id="d6cal"><div class="clip">كشكولي ${n.getFullYear()}</div><div class="stack" id="d6st">${page(n)}${page(y, 'old')}</div></div>
+  root.innerHTML = `<div class="d6"><div class="cal" id="d6cal"><div class="clip">كشكولي ${n.getFullYear()}</div><div class="stack" id="d6st">${page(n)}${page(y, 'old')}</div></div>
     <div class="tag"><div><small>الصلاة الجاية · <span id="d6t"></span></small><b id="d6n">—</b><small id="d6r"></small></div><div><small>الحرارة</small><b id="d6w">--°</b><small id="d6wd"></small></div></div></div>`;
   const el = root.firstElementChild, cal = el.querySelector('#d6cal'), st = el.querySelector('#d6st');
   const tear = () => { const o = st.querySelector('.pg.old'); if(!o) return; if(reduce){ o.remove(); return; } o.classList.add('tear'); setTimeout(() => o.remove(), 1400); };

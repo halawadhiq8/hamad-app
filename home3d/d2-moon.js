@@ -42,8 +42,10 @@ export async function mount(root){
   const light = new THREE.DirectionalLight(0xfff4e0, 3.2); S.scene.add(light);
   S.scene.add(new THREE.AmbientLight(0x404a66, .05));
   // طور القمر: phase 0 محاق، 0.5 بدر
-  const mi = moon(), ph = mi.phase, ang = (ph - .5) * Math.PI * 2; // 0 = بدر قدامنا
-  light.position.set(Math.sin(ang) * 10, .6, Math.cos(ang) * 10);
+  /* beta 181: الجهة المضيئة صحيحة لنصف الكرة الشمالي (المتزايد يمين، المتناقص يسار) ويتحدث كل دقيقة */
+  let mi = moon(), ph = mi.phase;
+  const setPhase = () => { mi = moon(); ph = mi.phase; const ang = (ph - .5) * Math.PI * 2; light.position.set(-Math.sin(ang) * 10, .6, Math.cos(ang) * 10); };
+  setPhase();
   // غبار نجوم بعيد
   const g = new THREE.BufferGeometry(), a = []; for(let i = 0; i < 700; i++){ a.push((Math.random() - .5) * 40, (Math.random() - .5) * 30, -15 - Math.random() * 10); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); S.scene.add(new THREE.Points(g, new THREE.PointsMaterial({color:0xffffff, size:.05, transparent:true, opacity:.6})));
@@ -59,10 +61,11 @@ export async function mount(root){
   document.getElementById('d2d').textContent = hijri(n0, {day:'numeric'});
   document.getElementById('d2m').textContent = hijri(n0, {month:'long', year:'numeric'});
   document.getElementById('d2g').textContent = DAYS[n0.getDay()] + ' · ' + n0.getDate() + ' ' + MONTHS[n0.getMonth()] + ' ' + n0.getFullYear();
-  document.getElementById('d2i').textContent = Math.round(mi.fraction * 100) + '%';
-  document.getElementById('d2a').textContent = (ph * 29.53).toFixed(1) + ' يوم';
+  const phTxt = () => { document.getElementById('d2i').textContent = Math.round(mi.fraction * 100) + '%'; document.getElementById('d2a').textContent = (ph * 29.53).toFixed(1) + ' يوم'; };
+  phTxt(); let phAt = Date.now();
   const tick = () => {
     const n = new Date(), {next, prev, list} = nextPrayer(n), r = remain(next.at, n);
+    if(n - phAt > 60000){ phAt = +n; setPhase(); phTxt(); }
     document.getElementById('d2c').textContent = t12(n) + ' ' + ap(n);
     document.getElementById('d2n').textContent = next.name; document.getElementById('d2t').textContent = t12(next.at) + ' ' + ap(next.at);
     document.getElementById('d2r').textContent = 'باقي ' + remainAr(r);
