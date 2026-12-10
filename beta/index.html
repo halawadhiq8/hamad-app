@@ -3343,6 +3343,7 @@ body{padding-bottom:var(--tbh, 84px) !important;}
 .kt-okb small{font-size:10.5px;color:var(--muted,#9a9a9a);white-space:nowrap}
 .kt-okb.done .ib{border-color:var(--good,#3fd07f);color:var(--good,#3fd07f);background:color-mix(in srgb,var(--good,#3fd07f) 12%,transparent)}
 .ck-act button.sure{background:var(--bad,#ff453a);color:#fff;border-color:var(--bad,#ff453a)}
+.ck-act button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
 
 /* ===== TRACK ME · beta 141 ===== */
 html.tm-open, html.tm-open body{overflow:hidden}
@@ -13466,7 +13467,7 @@ window.AID = {
     if(q('[data-ok]')){ L.ok = Date.now(); saveCk(); return; }
     if(q('[data-reset]')){ L.items.forEach(it => it.d = false); return saveCk(); }
     if(q('[data-ren]')){ const n = prompt('اسم القائمة', L.n); if(n && n.trim()){ L.n = n.trim(); saveCk(); } return; }
-    if((x = q('[data-rm]'))){ if(!x.classList.contains('sure')){ x.classList.add('sure'); x.textContent = 'اضغط مرة ثانية للحذف'; setTimeout(() => { if(x.isConnected){ x.classList.remove('sure'); x.textContent = 'حذف اللستة'; } }, 3500); return; } C.lists.splice(C.cur, 1); C.cur = 0; saveCk(); }
+    if((x = q('[data-rm]'))){ if(!x.classList.contains('sure')){ x.classList.add('sure'); x.textContent = 'تأكيد الحذف'; setTimeout(() => { if(x.isConnected){ x.classList.remove('sure'); x.textContent = 'حذف اللستة'; } }, 3500); return; } C.lists.splice(C.cur, 1); C.cur = 0; saveCk(); }
   }
   function editCheck(){
     sheet('<span class="en" dir="ltr">Checklist</span>', '<div class="ck-w"></div>', c => { ck = c.firstChild; ck.addEventListener('click', ckClick); drawCk(); });
