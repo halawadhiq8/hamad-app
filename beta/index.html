@@ -3332,6 +3332,17 @@ body{padding-bottom:var(--tbh, 84px) !important;}
 .hck-it.ok>span:last-child{opacity:.5;text-decoration:line-through}
 /* beta 218: القائمة المعتمدة بقسم كشوتي تحت الأقسام */
 .kt-okck{margin:12px 0;padding:14px 14px 8px;border-radius:18px;background:var(--card,rgba(22,22,22,.92));border:1px solid var(--border,rgba(255,255,255,.12));font-family:'Readex Pro',sans-serif;color:var(--text,#f2f2f2)}
+/* beta 219: القوائم المعتمدة كأيقونات تحت أقسام كشوتي */
+.kt-okl{margin:14px 0 6px;font-family:'Readex Pro',sans-serif}
+.kt-oklh{font-size:13px;color:var(--muted,#9a9a9a);margin:0 4px 8px}
+.kt-oklg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kt-okb{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px 10px;border-radius:16px;border:1px solid var(--border,rgba(255,255,255,.14));background:var(--card,rgba(22,22,22,.9));color:var(--text,#f2f2f2);font:inherit;cursor:pointer;min-width:0}
+.kt-okb .ib{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;border:1.5px solid var(--accent,#e3b46a);color:var(--accent,#e3b46a);background:color-mix(in srgb,var(--accent,#e3b46a) 12%,transparent)}
+.kt-okb .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kt-okb b{font-size:12.5px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kt-okb small{font-size:10.5px;color:var(--muted,#9a9a9a);white-space:nowrap}
+.kt-okb.done .ib{border-color:var(--good,#3fd07f);color:var(--good,#3fd07f);background:color-mix(in srgb,var(--good,#3fd07f) 12%,transparent)}
+.ck-act button.sure{background:var(--bad,#ff453a);color:#fff;border-color:var(--bad,#ff453a)}
 
 /* ===== TRACK ME · beta 141 ===== */
 html.tm-open, html.tm-open body{overflow:hidden}
@@ -3862,6 +3873,15 @@ html.tm-open .tabbar{z-index:2600}
 .tm-lgt button i{background:none;font-size:15px;font-weight:600;min-width:0;padding:0;height:auto;color:inherit}
 .tm-lgt button.on{color:#fff;font-weight:600;border-color:#e3b46a;background:linear-gradient(rgba(74,54,22,.72),rgba(40,29,12,.86)),url(kashta/tm/tx-topo-d.jpg) center/300px,#2a1f0e;box-shadow:0 0 10px rgba(227,180,106,.45),inset 0 0 8px rgba(227,180,106,.25)}
 .tm-lgt button.on i{background:none}
+/* beta 219: أيقونة الرادار ترجع لشكلها الأصلي (الخط والنقاط) بعد ما تخلص الحركة */
+.tabbtn .rdi-beam{opacity:0}
+.tabbtn.active .rdi-o{animation:rdiOrig 6.8s linear}
+.tabbtn.active .rdi-beam{animation:rdiSpin 1.6s linear 4,rdiOn 6.4s linear}
+.tabbtn.active .rdi-wx{opacity:0;animation:rdiRev 1.6s linear 4,rdiWx 6.8s linear}
+@keyframes rdiOrig{0%,94%{opacity:0}100%{opacity:1}}
+@keyframes rdiOn{0%,100%{opacity:1}}
+@keyframes rdiWx{0%,94%{opacity:.9}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.tabbtn.active .rdi-o,.tabbtn.active .rdi-beam,.tabbtn.active .rdi-wx{animation:none}}
 
 </style>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
@@ -5179,7 +5199,7 @@ html.tm-open .tabbar{z-index:2600}
   <button class="tabbtn active" data-tab="tab-home" onclick="showTab('tab-home',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5.5h4V20h3a1 1 0 0 0 1-1v-9"/></svg></span>الرئيسية</button>
   <button class="tabbtn" data-tab="tab-kashta" onclick="showTab('tab-kashta',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 20 12 4l9.5 16z"/><path d="M12 4v16"/><path d="M9 20l3-5 3 5"/><path d="M1.5 20h21"/></svg></span>كشوتي</button>
   <button class="tabbtn tm-tabbtn" onclick="window.kashTrack&&kashTrack.open()"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="tmi-trail" d="M4 19.5c2.5-1 3-4 6-4.5s4.5 1.5 7-1 1.5-5 2-6.5" stroke-dasharray="2.2 2.6"/><circle class="tmi-start" cx="4" cy="19.5" r="1.8" fill="currentColor"/><circle class="tmi-trav" r="1.5" fill="currentColor" stroke="none"/><g class="tmi-pin"><path d="M19 2.5a3 3 0 0 0-3 3c0 2.2 3 5 3 5s3-2.8 3-5a3 3 0 0 0-3-3z"/><circle class="tmi-dot" cx="19" cy="5.5" r="1.05" stroke="none"/></g></svg></span>TRACK ME</button>
-  <button class="tabbtn" data-tab="tab-radar" onclick="showTab('tab-radar',this)"><span class="ic"><span class="rdi"><img src="kashta/tm/radar-tab.webp" alt=""><i class="rdi-in"><i class="rdi-wx"></i><i class="rdi-beam"></i></i></span></span>رادار الطقس</button>
+  <button class="tabbtn" data-tab="tab-radar" onclick="showTab('tab-radar',this)"><span class="ic"><span class="rdi"><img src="kashta/tm/radar-tab.webp" alt=""><img class="rdi-o" src="kashta/tm/radar-tab-o.webp" alt=""><i class="rdi-in"><i class="rdi-wx"></i><i class="rdi-beam"></i></i></span></span>رادار الطقس</button>
   <button class="tabbtn" data-tab="tab-prayer" onclick="showTab('tab-prayer',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8v2"/><path d="M9 7.2a3 3 0 0 1 6 0v1.8H9V7.2z"/><path d="M4 21v-5.5A3 3 0 0 1 7 12"/><path d="M20 21v-5.5a3 3 0 0 0-3-3.5"/><path d="M9 9h6v2.5a6 6 0 0 1-6 0V9z"/><path d="M3 21h18"/><path d="M10.5 21v-3.5h3V21"/></svg></span>الصلاة</button>
   <button class="tabbtn" data-tab="tab-adhkar" onclick="showTab('tab-adhkar',this);window.adhkarOpen&&adhkarOpen()"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/></svg></span>الأذكار</button>
   <button class="tabbtn" data-tab="tab-sun" onclick="showTab('tab-sun',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg></span>القمر والشمس</button>
@@ -13393,16 +13413,22 @@ window.AID = {
       <div class="hck-ls">${left.map(([x, i]) => `<button class="hck-it" data-hi="${i}"><span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>${esc(x.t)}</span></button>`).join('')}</div>`;
   }
   /* بطاقة القائمة بقسم كشوتي: تحت الأقسام الفرعية */
-  window._ktCk = () => { try{ const h = ckInner(); return h ? `<div class="hck kt-okck">${h}</div>` : ''; }catch(e){ return ''; } };
+  /* beta 219: القوائم المعتمدة تنحفظ بكشوتي كأيقونات تحت الأقسام، تفتحها وفيها «حذف اللستة» */
+  const okIcons = () => { const ls = C.lists.map((l, i) => [l, i]).filter(([l]) => l.ok); if(!ls.length) return '';
+    return `<div class="kt-okl"><div class="kt-oklh">قوائمي</div><div class="kt-oklg">${ls.map(([l, i]) => { const left = l.items.filter(x => !x.d).length;
+      return `<button class="kt-okb ${left ? '' : 'done'}" data-okl="${i}"><span class="ib">${svg('check')}</span><b>${esc(l.n)}</b><small>${left ? 'باقي ' + left + ' من ' + l.items.length : 'كلها جاهزة ✓'}</small></button>`; }).join('')}</div></div>`; };
+  window._ktCk = () => { try{ return okIcons(); }catch(e){ return ''; } };
   function homeCk(){
     const h = ckInner(), home = document.getElementById('tab-home');
     let w = document.getElementById('homeCk');
     if(!h){ if(w) w.remove(); }
     else if(home){ if(!w){ w = document.createElement('div'); w.id = 'homeCk'; w.className = 'card hck'; home.prepend(w); } w.innerHTML = h; }
-    document.querySelectorAll('.kt-okck').forEach(k => { if(h) k.innerHTML = h; else k.remove(); });
-    if(h && !document.querySelector('.kt-okck')){ const t = document.querySelector('#tab-kashta .tiles'); if(t) t.insertAdjacentHTML('afterend', `<div class="hck kt-okck">${h}</div>`); }
+    const ic = okIcons(), old = document.querySelector('#tab-kashta .kt-okl');
+    if(old){ if(ic) old.outerHTML = ic; else old.remove(); }
+    else if(ic){ const t = document.querySelector('#tab-kashta .tiles'); if(t) t.insertAdjacentHTML('afterend', ic); }
   }
-  document.addEventListener('click', e => { const box = e.target.closest('.hck'); if(!box) return;
+  document.addEventListener('click', e => { const ob = e.target.closest('[data-okl]'); if(ob){ C.cur = +ob.dataset.okl; editCheck(); return; }
+    const box = e.target.closest('.hck'); if(!box) return;
     const b = e.target.closest('[data-hi]'), L2 = okList(); if(b && L2){ const it = L2.items[+b.dataset.hi]; if(it){ it.d = true; b.classList.add('ok'); setTimeout(saveCk, 380); } return; }
     if(e.target.closest('[data-hopen]')){ const L3 = okList(); if(L3) C.cur = C.lists.indexOf(L3); editCheck(); } });
   setTimeout(homeCk, 0);
@@ -13420,7 +13446,7 @@ window.AID = {
         <div class="ck-items">${L.items.map((x, i) => `<div class="ck-row ${x.d ? 'ok' : ''}"><button class="ck-box" data-i="${i}" aria-label="${x.d ? 'شيل الصح' : 'صح'}">${x.d ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</button><span class="ck-t" data-i="${i}">${esc(x.t)}</span><button class="ck-del" data-d="${i}" aria-label="حذف">✕</button></div>`).join('') || '<p class="ck-empty">القائمة فاضية. أضف أول غرض تحت.</p>'}</div>
         <div class="ck-add"><input data-t placeholder="أضف غرض…" enterkeyhint="done"><button data-a aria-label="أضف">+</button></div>
         <button class="ck-ok ${L.ok && okList() === L ? 'on' : ''}" data-ok>${L.ok && okList() === L ? '✓ معتمدة · تطلع بالرئيسية' : 'اعتمد'}</button>
-        <div class="ck-act"><button data-reset ${d ? '' : 'disabled'}>شيل كل الصح</button><button data-ren>غيّر الاسم</button><button data-rm class="bad">احذف القائمة</button></div>
+        <div class="ck-act"><button data-reset ${d ? '' : 'disabled'}>إرجاع الكل</button><button data-ren>غيّر الاسم</button><button data-rm class="bad">حذف اللستة</button></div>
       </div>`;
     }
     ck.innerHTML = `<div class="ck-chips">${chips}</div>${body}<p class="ck-note">القوائم محفوظة بجهازك. اضغط على الغرض عشان تحط عليه صح.</p>`;
@@ -13440,7 +13466,7 @@ window.AID = {
     if(q('[data-ok]')){ L.ok = Date.now(); saveCk(); return; }
     if(q('[data-reset]')){ L.items.forEach(it => it.d = false); return saveCk(); }
     if(q('[data-ren]')){ const n = prompt('اسم القائمة', L.n); if(n && n.trim()){ L.n = n.trim(); saveCk(); } return; }
-    if(q('[data-rm]')){ if(confirm('تحذف قائمة «' + L.n + '» بكل أغراضها؟')){ C.lists.splice(C.cur, 1); C.cur = 0; saveCk(); } }
+    if((x = q('[data-rm]'))){ if(!x.classList.contains('sure')){ x.classList.add('sure'); x.textContent = 'اضغط مرة ثانية للحذف'; setTimeout(() => { if(x.isConnected){ x.classList.remove('sure'); x.textContent = 'حذف اللستة'; } }, 3500); return; } C.lists.splice(C.cur, 1); C.cur = 0; saveCk(); }
   }
   function editCheck(){
     sheet('<span class="en" dir="ltr">Checklist</span>', '<div class="ck-w"></div>', c => { ck = c.firstChild; ck.addEventListener('click', ckClick); drawCk(); });
