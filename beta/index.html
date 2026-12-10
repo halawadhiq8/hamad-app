@@ -13695,7 +13695,7 @@ window.AID = {
     } else {
       const d = me ? dist(me, P) : null, b = me ? brg(me, P) : null;
       h = `<div class="tm-pt"><img src="${ICO}${S.cfg.ic}-${k}.webp" alt=""><div><b>${d == null ? 'ننتظر الـGPS' : km(d)}</b><small>${b == null ? '' : dirName(b) + ' · ' + Math.round(b) + '°'}</small><small dir="ltr" class="ll">${P.lat.toFixed(5)}, ${P.lng.toFixed(5)}</small></div></div>
-        <div class="tm-acts"><button data-go="${k}" class="go">${k === 'entry' ? 'وديني للدخلة' : 'وديني للكشتة'}</button><button data-wa="${k}" class="wa">أرسل بالواتساب</button><button data-share="${k}">مشاركة</button><button data-copy="${k}">نسخ الإحداثيات</button><button data-here="${k}">غيّره لموقعي الحين</button><button data-pick="${k}">غيّره من الخريطة</button><button data-logk="${k}">${k === 'entry' ? 'كل الدخلات' : 'كل الكشتات'}</button><button data-rm="${k}" class="bad">شيله من الخريطة</button></div>`;
+        <div class="tm-acts"><button data-go="${k}" class="go">${k === 'entry' ? 'وديني للدخلة' : 'وديني للكشتة'}</button><button data-wa="${k}" class="wa">أرسل بالواتساب</button><button data-share="${k}">مشاركة</button><button data-copy="${k}">نسخ الإحداثيات</button><button data-here="${k}">غيّره لموقعي الحين</button><button data-pick="${k}">غيّره من الخريطة</button><button data-logk="pl">سجل الكشتات</button><button data-rm="${k}" class="bad">شيله من الخريطة</button></div>`;
     }
     const pl = placeOf(k);
     sheet(nm + (pl ? ' · ' + esc(pl.name) : ''), h, 'pt');
@@ -13710,19 +13710,20 @@ window.AID = {
         <div class="tm-tra"><button data-show="${i}">${showTrack === t.id ? 'إخفاء' : 'اعرضه'}</button><button data-back="${i}">ارجع عليه</button><button data-gpx="${i}">GPX</button><button data-ren="${i}">الاسم</button><button data-tdel="${i}" class="bad">احذف</button></div></div>`; }).join('');
   }
   let logTab = 'tr', renId = null;
-  function placesHTML(k){
-    const L0 = S.places.filter(p => p.k === k);
-    if(!L0.length) return `<p class="tm-note">ما فيه ${k === 'entry' ? 'دخلات' : 'كشتات'} محفوظة. اضغط «${k === 'entry' ? 'الدخلة' : 'الكشتة'}» تحت واحفظ موقعك، وكل مرة تحفظ ينضاف هني برقم.</p>`;
-    return L0.map(p => { const on = S[k] && S[k].pid === p.id, d = new Date(p.at), dd = me ? km(dist(me, p)) : '';
+  /* beta 205: الكشتات والدخلات مع بعض بقسم «الكشتات» */
+  function placesHTML(){
+    const L0 = S.places;
+    if(!L0.length) return `<p class="tm-note">ما فيه كشتات أو دخلات محفوظة. اضغط «الكشتة» أو «الدخلة» تحت واحفظ موقعك، وكل مرة تحفظ ينضاف هني برقم.</p>`;
+    return L0.map(p => { const k = p.k, on = S[k] && S[k].pid === p.id, d = new Date(p.at), dd = me ? km(dist(me, p)) : '';
       const nm = renId === p.id ? `<div class="tm-ren"><input data-renin="${p.id}" value="${esc(p.name)}" maxlength="40"><button data-rens="${p.id}" class="go">حفظ</button><button data-renx>إلغاء</button></div>` : `<b>${esc(p.name)}</b>`;
       return `<div class="tm-tr tm-pl ${on ? 'on' : ''}"><div class="tm-plh"><img src="${ICO}${S.cfg.ic}-${k}.webp" alt=""><div class="tm-trh">${nm}<small>رقم ${p.n} · ${d.toLocaleDateString('ar-KW-u-nu-latn', {weekday:'short', day:'numeric', month:'short', year:'numeric'})}${dd ? ' · ' + dd : ''}</small></div></div>
         <div class="tm-tra"><button data-puse="${p.id}" ${on ? 'class="go"' : ''}>${on ? 'على الخريطة' : 'اعرضه'}</button><button data-pgo="${p.id}">وديني</button><button data-pren="${p.id}">الاسم</button><button data-pdel="${p.id}" class="bad">احذف</button></div></div>`; }).join('');
   }
   function openLog(tab){
     if(tab) logTab = tab;
-    const nK = S.places.filter(p => p.k === 'kashta').length, nE = S.places.filter(p => p.k === 'entry').length;
-    const chips = `<div class="tm-lgt">${[['tr', 'المسارات', S.tracks.length], ['kashta', 'الكشتات', nK], ['entry', 'الدخلات', nE]].map(([id, t, n]) => `<button data-lgt="${id}" class="${logTab === id ? 'on' : ''}">${t} <i>${n}</i></button>`).join('')}</div>`;
-    sheet('السجل', chips + (logTab === 'tr' ? logHTML() : placesHTML(logTab)), 'log');
+    if(logTab !== 'tr') logTab = 'pl';
+    const chips = `<div class="tm-lgt">${[['tr', 'المسارات', S.tracks.length], ['pl', 'الكشتات', S.places.length]].map(([id, t, n]) => `<button data-lgt="${id}" class="${logTab === id ? 'on' : ''}">${t} <i>${n}</i></button>`).join('')}</div>`;
+    sheet('السجل', chips + (logTab === 'tr' ? logHTML() : placesHTML()), 'log');
   }
   function showTr(t, rev){
     if(trackLine){ trackLine.remove(); trackLine = null; }
