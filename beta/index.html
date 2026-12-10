@@ -3797,6 +3797,24 @@ html.tm-open .tabbar{z-index:2600}
 @keyframes tmiStart{0%,85%{opacity:.35}100%{opacity:1}}
 @keyframes tmiHit{0%,80%{transform:none}88%{transform:scale(1.25)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.tm-tabbtn.active .tmi-trav,.tm-tabbtn.active .tmi-start,.tm-tabbtn.active .tmi-pin{animation:none}}
+/* beta 216: أيقونة رادار الطقس — حركة 5: الخط يلف ويقرأ الطقس (4 مرات) والألوان تبقى، والأيقونة تكبر وتصير خضرا لما تختارها */
+@property --rda{syntax:'<angle>';inherits:true;initial-value:0deg}
+.tabbtn .rdi{position:relative;display:block;width:26px;height:26px;transition:transform .4s cubic-bezier(.3,1.5,.5,1),filter .4s;filter:grayscale(1) brightness(.85)}
+.tabbtn .rdi img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tabbtn .rdi-in{position:absolute;inset:6.6%;border-radius:50%;overflow:hidden;display:block}
+.tabbtn .rdi-beam,.tabbtn .rdi-wx{position:absolute;inset:0;display:block}
+.tabbtn .rdi-beam{border-radius:50%;transform:rotate(45deg);background:conic-gradient(from 0deg,transparent 0deg,transparent 280deg,rgba(70,255,130,.08) 300deg,rgba(70,255,130,.5) 352deg,rgba(200,255,215,.95) 359.5deg,transparent 360deg)}
+.tabbtn .rdi-beam::after{content:"";position:absolute;left:calc(50% - .6px);width:1.2px;top:0;height:50%;background:linear-gradient(rgba(210,255,225,.95),rgba(120,255,160,.4));box-shadow:0 0 3px #6dff9c}
+.tabbtn .rdi-wx{opacity:0;filter:blur(1px) saturate(1.2);
+  -webkit-mask:conic-gradient(from 45deg,#000 0 var(--rda),transparent var(--rda) 360deg);mask:conic-gradient(from 45deg,#000 0 var(--rda),transparent var(--rda) 360deg);
+  background:radial-gradient(14% 11% at 70% 34%,#ff3b30 0 30%,#ff9a2e 55%,transparent 75%),radial-gradient(30% 22% at 68% 36%,#ffe14a 0 35%,#3ddc5a 70%,transparent 100%),radial-gradient(20% 26% at 28% 62%,#ffe14a 0 25%,#3ddc5a 60%,transparent 90%),radial-gradient(10% 9% at 30% 60%,#ff9a2e 0 50%,transparent 90%),radial-gradient(24% 14% at 55% 82%,#3ddc5a 0 50%,transparent 95%),radial-gradient(16% 12% at 40% 20%,#3ddc5a 0 45%,transparent 95%)}
+.tabbtn.active .rdi{filter:none;transform:scale(1.18)}
+.tabbtn.active .rdi-beam{animation:rdiSpin 1.6s linear 4}
+.tabbtn.active .rdi-wx{opacity:.9;animation:rdiRev 1.6s linear 4 both}
+@keyframes rdiSpin{from{transform:rotate(45deg)}to{transform:rotate(405deg)}}
+@keyframes rdiRev{from{--rda:0deg}to{--rda:360deg}}
+@media (prefers-reduced-motion:reduce){.tabbtn.active .rdi-beam,.tabbtn.active .rdi-wx{animation:none;--rda:360deg}}
+.tabbtn .rdi{width:22px;height:22px}
 
 </style>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
@@ -5114,7 +5132,7 @@ html.tm-open .tabbar{z-index:2600}
   <button class="tabbtn active" data-tab="tab-home" onclick="showTab('tab-home',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5.5h4V20h3a1 1 0 0 0 1-1v-9"/></svg></span>الرئيسية</button>
   <button class="tabbtn" data-tab="tab-kashta" onclick="showTab('tab-kashta',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 20 12 4l9.5 16z"/><path d="M12 4v16"/><path d="M9 20l3-5 3 5"/><path d="M1.5 20h21"/></svg></span>كشوتي</button>
   <button class="tabbtn tm-tabbtn" onclick="window.kashTrack&&kashTrack.open()"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="tmi-trail" d="M4 19.5c2.5-1 3-4 6-4.5s4.5 1.5 7-1 1.5-5 2-6.5" stroke-dasharray="2.2 2.6"/><circle class="tmi-start" cx="4" cy="19.5" r="1.8" fill="currentColor"/><circle class="tmi-trav" r="1.5" fill="currentColor" stroke="none"/><g class="tmi-pin"><path d="M19 2.5a3 3 0 0 0-3 3c0 2.2 3 5 3 5s3-2.8 3-5a3 3 0 0 0-3-3z"/><circle class="tmi-dot" cx="19" cy="5.5" r="1.05" stroke="none"/></g></svg></span>TRACK ME</button>
-  <button class="tabbtn" data-tab="tab-radar" onclick="showTab('tab-radar',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6.4-6.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>رادار الطقس</button>
+  <button class="tabbtn" data-tab="tab-radar" onclick="showTab('tab-radar',this)"><span class="ic"><span class="rdi"><img src="kashta/tm/radar-tab.webp" alt=""><i class="rdi-in"><i class="rdi-wx"></i><i class="rdi-beam"></i></i></span></span>رادار الطقس</button>
   <button class="tabbtn" data-tab="tab-prayer" onclick="showTab('tab-prayer',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8v2"/><path d="M9 7.2a3 3 0 0 1 6 0v1.8H9V7.2z"/><path d="M4 21v-5.5A3 3 0 0 1 7 12"/><path d="M20 21v-5.5a3 3 0 0 0-3-3.5"/><path d="M9 9h6v2.5a6 6 0 0 1-6 0V9z"/><path d="M3 21h18"/><path d="M10.5 21v-3.5h3V21"/></svg></span>الصلاة</button>
   <button class="tabbtn" data-tab="tab-adhkar" onclick="showTab('tab-adhkar',this);window.adhkarOpen&&adhkarOpen()"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/></svg></span>الأذكار</button>
   <button class="tabbtn" data-tab="tab-sun" onclick="showTab('tab-sun',this)"><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg></span>القمر والشمس</button>
