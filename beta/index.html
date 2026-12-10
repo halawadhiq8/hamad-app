@@ -3904,6 +3904,9 @@ html.tm-open .tabbar{z-index:2600}
 @keyframes rdiWx{0%,94%{opacity:.9}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.tabbtn.active .rdi-o,.tabbtn.active .rdi-beam,.tabbtn.active .rdi-wx{animation:none}}
 .tm-pst{display:contents}
+/* زر «حفظ» جنب Go To: يحفظ موقعي الحالي لهالنقطة */
+.tm-gob{grid-template-columns:1fr 96px 50px}
+.tm-gob .sv{border-radius:999px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);font-weight:600}
 
 </style>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
@@ -13795,7 +13798,7 @@ window.AID = {
   function stopWatch(){ if(watchId != null && !S.rec){ navigator.geolocation.clearWatch(watchId); watchId = null; } }
   let first = true;
   function onPos(p){
-    const c = p.coords; me = {lat:c.latitude, lng:c.longitude, acc:c.accuracy, spd:c.speed};
+    const c = p.coords; me = {lat:c.latitude, lng:c.longitude, acc:c.accuracy, spd:c.speed, t:Date.now()};
     if(c.heading != null && !isNaN(c.heading) && (c.speed || 0) > 1.2){ head = c.heading; headSrc = 'gps'; gpsT = Date.now(); }
     if(S.rec && c.accuracy <= 50){
       const pts = S.rec.pts, l = pts[pts.length - 1];
@@ -13952,10 +13955,23 @@ window.AID = {
 
   /* موقع الكشتة والدخلة */
   let pickNow = null;
-  function setPoint(k, lat, lng){
+  function setPoint(k, lat, lng, acc){
     let c = campOf(); if(!c){ c = newCamp(); S.act = c.id; }
     c[k] = {lat:P6(lat), lng:P6(lng), at:Date.now()}; syncActive(); save(); drawPins(); drawBars(); kashTile();
-    toast('انحفظت ' + (k === 'entry' ? 'الدخلة' : 'الكشتة') + ' في «' + c.name + '»'); openPoint(k);
+    if(map) map.setView([lat, lng], Math.max(map.getZoom(), 15));
+    toast('انحفظت ' + (k === 'entry' ? 'الدخلة' : 'الكشتة') + ' في «' + c.name + '»' + (acc > 80 ? ' · الدقة تقريباً ' + Math.round(acc) + ' م' : '')); openPoint(k);
+  }
+  /* حفظ موقعي الحالي: نطلب الموقع من الجهاز مباشرة. قبل كنا ننتظر تحديث الـGPS، والآيفون ما يرسله إذا انت واقف، فما كان ينحفظ شي */
+  let hereBusy = false;
+  function saveHere(k){
+    if(me && me.acc <= 80 && Date.now() - (me.t || 0) < 60000) return setPoint(k, me.lat, me.lng, me.acc);
+    if(!navigator.geolocation) return toast('الجهاز ما يدعم تحديد الموقع');
+    if(hereBusy) return; hereBusy = true; toast('نحدد موقعك…'); startWatch();
+    navigator.geolocation.getCurrentPosition(p => { hereBusy = false; onPos(p); setPoint(k, p.coords.latitude, p.coords.longitude, p.coords.accuracy); },
+      err => { hereBusy = false;
+        if(me) return setPoint(k, me.lat, me.lng, me.acc);
+        toast(err.code === 1 ? 'اسمح للتطبيق يستخدم موقعك من إعدادات الآيفون' : 'ما قدرنا نحدد موقعك. اطلع لمكان مكشوف وجرّب مرة ثانية، أو اختار من الخريطة'); },
+      {enableHighAccuracy:true, timeout:15000, maximumAge:10000});
   }
   /* تختار كشتة من السجل: تطلع كشتتها ودخلتها مع بعض على الخريطة */
   function useCamp(c, go, quiet){
@@ -13982,7 +13998,7 @@ window.AID = {
           <div class="tm-pvs">${Bt(`data-wa="${k}"`, 'wa', 'أرسل بالواتساب', 'wa')}${Bt(`data-gmap="${k}" dir="ltr"`, 'map', 'Google Maps', 'gm')}<small dir="ltr" class="ll">${P.lat.toFixed(5)}, ${P.lng.toFixed(5)}</small></div></div>
         <div class="tm-chp">${Bt(`data-share="${k}"`, 'share', 'مشاركة')}${Bt(`data-copy="${k}"`, 'copy', 'نسخ الإحداثيات')}</div>
         <div class="tm-ed">${Bt(`data-here="${k}"`, 'here', 'غيّره لموقعي')}${Bt(`data-pick="${k}"`, 'pick', 'غيّره من الخريطة')}${Bt('data-newcamp', 'plus', 'كشتة جديدة')}${Bt(`data-rm="${k}"`, 'hide', 'إخفاء', 'bad')}</div>
-        <div class="tm-gob">${Bt(`data-go="${k}" dir="ltr"`, 'go', 'Go To', 'gt')}<button data-logk="pl" class="sq" aria-label="سجل الكشتات">${PI.list}</button></div>`;
+        <div class="tm-gob">${Bt(`data-go="${k}" dir="ltr"`, 'go', 'Go To', 'gt')}${Bt(`data-here="${k}"`, 'here', 'حفظ', 'sv')}<button data-logk="pl" class="sq" aria-label="سجل الكشتات">${PI.list}</button></div>`;
     }
     const cc = campOf();
     sheet(nm + (cc ? ' · ' + esc(cc.name) : ''), h, 'pt');
@@ -14095,7 +14111,7 @@ window.AID = {
     if((x = q('[data-dl]'))) return download(PACKS.find(p => p.id === x.dataset.dl));
     if((x = q('[data-stop]'))){ if(DL[x.dataset.stop]) DL[x.dataset.stop].stop = true; return; }
     if((x = q('[data-del]'))){ if(!arm(x, 'اضغط مرة أخرى للتأكيد')) return; return removePack(PACKS.find(p => p.id === x.dataset.del)); }
-    if((x = q('[data-here]'))){ const k = x.dataset.here; if(me && me.acc <= 80) setPoint(k, me.lat, me.lng); else { pickNow = k; startWatch(); toast('ننتظر إشارة الـGPS…'); } return; }
+    if((x = q('[data-here]'))) return saveHere(x.dataset.here);
     if((x = q('[data-pick]'))){ pickFor = x.dataset.pick; closeSheet(); root.classList.add('picking'); toast('اضغط على الخريطة مكان ' + NAME[pickFor].replace('موقع ', 'ال')); return; }
     if((x = q('[data-go]'))){ guide = x.dataset.go; closeSheet(); drawGuide(); if(me) map.fitBounds(L.latLngBounds([[me.lat, me.lng], [S[guide].lat, S[guide].lng]]), {padding:[90, 90]}); return; }
     if((x = q('[data-gmap]'))){ const P = S[x.dataset.gmap]; if(P) window.open('https://www.google.com/maps/dir/?api=1&destination=' + P.lat.toFixed(6) + ',' + P.lng.toFixed(6), '_blank'); return; }
