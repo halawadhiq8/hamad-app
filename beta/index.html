@@ -3903,6 +3903,7 @@ html.tm-open .tabbar{z-index:2600}
 @keyframes rdiOn{0%,100%{opacity:1}}
 @keyframes rdiWx{0%,94%{opacity:.9}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.tabbtn.active .rdi-o,.tabbtn.active .rdi-beam,.tabbtn.active .rdi-wx{animation:none}}
+.tm-pst{display:contents}
 
 </style>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
@@ -13872,15 +13873,22 @@ window.AID = {
   /* الخرائط */
   function mapsHTML(){
     return '<p class="tm-note">الخرائط صور قمر صناعي بدون أسماء. نزّلها وانت على الواي فاي، وبعدها تشتغل بالبر بدون نت.</p>' + PACKS.map(p => {
+      return `<div class="tm-pk"><div class="tm-pki" style="background-image:url(${ICO}${p.img}.jpg)"></div><div class="tm-pkb"><b>${p.t}</b><small>${p.s} · ${p.mb} ميقا</small><div class="tm-pst" data-pk="${p.id}">${packState(p)}</div></div></div>`;
+    }).join('') + '<p class="tm-cr">صور Sentinel-2 cloudless 2020 من EOX، مبنية على بيانات Copernicus.</p>';
+  }
+  /* حالة الخريطة بس (بدون الصورة) عشان التحديث أثناء التنزيل ما يعيد رسم الصور فتختفي وترجع */
+  function packState(p){
       const st = MS[p.id], j = DL[p.id], pc = st && st.total ? Math.floor(st.done / st.total * 100) : 0;
-      const state = j ? `<div class="tm-prog"><i style="width:${pc}%"></i></div><div class="tm-pact"><span>ينزّل · ${pc}%</span><button data-stop="${p.id}">وقّف</button></div>`
+      return j ? `<div class="tm-prog"><i style="width:${pc}%"></i></div><div class="tm-pact"><span>ينزّل · ${pc}%</span><button data-stop="${p.id}">وقّف</button></div>`
         : st && st.ok ? `<div class="tm-pact"><span class="ok">محفوظة بالجهاز</span><button data-del="${p.id}" class="bad">احذف</button></div>`
         : st ? `<div class="tm-prog"><i style="width:${pc}%"></i></div><div class="tm-pact"><span>${pc}% نازل</span><button data-dl="${p.id}">كمّل</button><button data-del="${p.id}" class="bad">احذف</button></div>`
         : `<div class="tm-pact"><span>${p.mb} ميقا تقريباً</span><button data-dl="${p.id}" class="go">نزّل</button></div>`;
-      return `<div class="tm-pk"><div class="tm-pki" style="background-image:url(${ICO}${p.img}.jpg)"></div><div class="tm-pkb"><b>${p.t}</b><small>${p.s} · ${p.mb} ميقا</small>${state}</div></div>`;
-    }).join('') + '<p class="tm-cr">صور Sentinel-2 cloudless 2020 من EOX، مبنية على بيانات Copernicus.</p>';
   }
-  function drawMaps(){ const c = root.querySelector('.tm-sh.maps .tm-shc'); if(c && !root.querySelector('.tm-sh').hidden) c.innerHTML = mapsHTML(); }
+  function drawMaps(){
+    const c = root.querySelector('.tm-sh.maps .tm-shc'); if(!c || root.querySelector('.tm-sh').hidden) return;
+    if(!c.querySelector('.tm-pst')){ c.innerHTML = mapsHTML(); return; }
+    PACKS.forEach(p => { const e = c.querySelector(`.tm-pst[data-pk="${p.id}"]`), h = packState(p); if(e && e._h !== h){ e.innerHTML = h; e._h = h; } });
+  }
   function openMaps(){ sheet('الخرائط', mapsHTML(), 'maps'); }
 
   /* البوصلة: تصميم 4 (HUD) أو 8 (رادار) */
