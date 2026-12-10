@@ -2,17 +2,28 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<!--kgate--><script>(function(){var K='kash_beta_ok',H='b78c6dcaa02932cbe33b1f3789f9bcc77d374d78e016a9f77f4ab9d3daf4c267';
+function hx(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('kashkoli-beta:'+t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+try{if(localStorage.getItem(K)===H)return}catch(e){}
+window.__kashLocked=true;document.documentElement.classList.add('kgate');
+var u=new URLSearchParams(location.search).get('unlock');
+if(u&&window.crypto&&crypto.subtle)hx(u).then(function(h){if(h===H){localStorage.setItem(K,H);location.replace(location.pathname)}});
+document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='kgate';
+d.innerHTML='<div class="kg"><b>كشكولي</b><p>هذي نسخة خاصة للتجربة.</p><a href="../">افتح تطبيق كشكولي</a><form><input inputmode="numeric" autocomplete="off" placeholder="الرمز" maxlength="12"><button>دخول</button></form><small></small></div>';
+document.body.appendChild(d);var f=d.querySelector('form'),i=d.querySelector('input'),m=d.querySelector('small');
+f.onsubmit=function(e){e.preventDefault();hx(i.value.trim()).then(function(h){if(h===H){localStorage.setItem(K,H);location.reload()}else{m.textContent='الرمز غلط';i.value=''}})}});
+})();</script><style>html.kgate body>*:not(#kgate){display:none!important}#kgate{position:fixed;inset:0;z-index:99999;background:#0b0b0b;display:grid;place-items:center;font-family:'Readex Pro',system-ui,sans-serif;color:#f2f2f2;direction:rtl}#kgate .kg{width:min(320px,86vw);text-align:center}#kgate b{display:block;font-size:26px;margin-bottom:6px}#kgate p{color:#9a9a9a;font-size:14px;margin:0 0 22px}#kgate a{display:block;height:50px;line-height:50px;border-radius:14px;background:#e3b46a;color:#111;font-weight:700;text-decoration:none;margin-bottom:34px}#kgate form{display:flex;gap:8px;opacity:.55}#kgate input{flex:1;min-width:0;height:40px;border-radius:11px;border:1px solid #333;background:#161616;color:#f2f2f2;text-align:center;font-size:16px}#kgate button{height:40px;padding:0 14px;border-radius:11px;border:1px solid #333;background:none;color:#ddd}#kgate small{display:block;color:#ff6b61;margin-top:8px;min-height:16px}</style><!--/kgate-->
 <script>/* بيانات الطقس تمر على السيرفر الوسيط (Cloudflare): كل المستخدمين ياخذون نفس النسخة المحفوظة، فما نوصل حد الخدمة المجانية.
    لو السيرفر الوسيط ما رد، نطلب من خدمة الطقس مباشرة مثل قبل. */
 (function(){
   const W = 'https://kashkoli-wx.kashkoli-wx.workers.dev', RX = /^https:\/\/((api|air-quality-api)\.open-meteo\.com\/v1\/|nominatim\.openstreetmap\.org\/search\?)/;
   const _f = window.fetch && window.fetch.bind(window); if(!_f) return;
   /* عداد المستخدمين: كل جهاز يرسل رقم عشوائي مرة باليوم (بدون اسم ولا موقع). الجهاز المحلي (التطوير) ما ينحسب */
-  try{ if(location.hostname.endsWith('github.io')){
-    const k = location.pathname.indexOf('/beta/') > -1 ? 'beta' : 'main', day = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), fk = 'kash_ping_' + k;
+  try{ if(location.hostname.endsWith('github.io') && !window.__kashLocked){
+    const k = location.pathname.indexOf('/beta/') > -1 ? 'beta' : 'main', day = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+    const m = (matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? 'pwa' : 'web', fk = 'kash_ping_' + k + '_' + m;   // من الأيقونة = مثبّته
     if(localStorage.getItem(fk) !== day){
       let id = localStorage.getItem('kash_uid'); if(!id){ id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).toLowerCase(); localStorage.setItem('kash_uid', id); }
-      const m = (matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? 'pwa' : 'web';
       setTimeout(() => _f(W + '/u/ping?d=' + encodeURIComponent(id) + '&k=' + k + '&m=' + m, {mode:'cors', keepalive:true}).then(r => { if(r.ok) localStorage.setItem(fk, day); }).catch(() => {}), 2500);
     }
   } }catch(e){}
