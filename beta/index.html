@@ -3697,6 +3697,8 @@ html.tm-open .tabbar{z-index:2600}
 .tm-cst.no{opacity:.45}
 .tm-newc{margin:0}
 .tm-newc button{flex:1}
+/* beta 207: زر Go To أخضر */
+.tm-acts .gt,.tm-tra .gt{background:#22a35a;border-color:#22a35a;color:#fff;font-weight:600;letter-spacing:.3px}
 
 </style>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
@@ -13719,7 +13721,7 @@ window.AID = {
     } else {
       const d = me ? dist(me, P) : null, b = me ? brg(me, P) : null;
       h = `<div class="tm-pt"><img src="${ICO}${S.cfg.ic}-${k}.webp" alt=""><div><b>${d == null ? 'ننتظر الـGPS' : km(d)}</b><small>${b == null ? '' : dirName(b) + ' · ' + Math.round(b) + '°'}</small><small dir="ltr" class="ll">${P.lat.toFixed(5)}, ${P.lng.toFixed(5)}</small></div></div>
-        <div class="tm-acts"><button data-go="${k}" class="go">${k === 'entry' ? 'وديني للدخلة' : 'وديني للكشتة'}</button><button data-wa="${k}" class="wa">أرسل بالواتساب</button><button data-share="${k}">مشاركة</button><button data-copy="${k}">نسخ الإحداثيات</button><button data-here="${k}">غيّره لموقعي الحين</button><button data-pick="${k}">غيّره من الخريطة</button><button data-logk="pl">سجل الكشتات</button><button data-newcamp>كشتة جديدة</button><button data-rm="${k}" class="bad">شيلها من الخريطة</button></div>`;
+        <div class="tm-acts"><button data-go="${k}" class="gt" dir="ltr">Go To</button><button data-wa="${k}" class="wa">أرسل بالواتساب</button><button data-share="${k}">مشاركة</button><button data-copy="${k}">نسخ الإحداثيات</button><button data-here="${k}">غيّره لموقعي الحين</button><button data-pick="${k}">غيّره من الخريطة</button><button data-logk="pl">سجل الكشتات</button><button data-newcamp>كشتة جديدة</button><button data-rm="${k}" class="bad">شيلها من الخريطة</button></div>`;
     }
     const cc = campOf();
     sheet(nm + (cc ? ' · ' + esc(cc.name) : ''), h, 'pt');
@@ -13737,13 +13739,13 @@ window.AID = {
   /* beta 206: كل كشتة = مكان الكشتة + مكان الدخلة */
   function campsHTML(){
     const top = `<div class="tm-acts tm-newc"><button data-newcamp class="go">+ كشتة جديدة</button></div>`;
-    if(!S.camps.length) return top + `<p class="tm-note">ما فيه كشتات محفوظة. احفظ الدخلة لما تدخل من الخط، والكشتة لما توصل، وينحفظون مع بعض هني برقم.</p>`;
+    if(!S.camps.length) return top + `<p class="tm-note">لا توجد كشتات محفوظة. احفظ موقع الدخلة عند دخولك من الطريق، وموقع الكشتة عند وصولك، وسيُحفظان معًا هنا برقم.</p>`;
     const dstr = t => new Date(t).toLocaleDateString('ar-KW-u-nu-latn', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
     const st = (c, k) => `<span class="tm-cst ${c[k] ? '' : 'no'}"><img src="${ICO}${S.cfg.ic}-${k}.webp" alt="">${k === 'entry' ? 'الدخلة' : 'الكشتة'}${c[k] ? (me ? ' · ' + km(dist(me, c[k])) : '') : ' · ما انحفظت'}</span>`;
     return top + S.camps.map(c => { const on = S.act === c.id;
       const nm = renId === c.id ? `<div class="tm-ren"><input data-renin="${c.id}" value="${esc(c.name)}" maxlength="40"><button data-rens="${c.id}" class="go">حفظ</button><button data-renx>إلغاء</button></div>` : `<b>${esc(c.name)}</b>`;
       return `<div class="tm-tr tm-pl ${on ? 'on' : ''}"><div class="tm-trh">${nm}<small>رقم ${c.n} · ${dstr(c.at)}</small></div><div class="tm-csts">${st(c, 'kashta')}${st(c, 'entry')}</div>
-        <div class="tm-tra"><button data-cuse="${c.id}" ${on ? 'class="go"' : ''}>${on ? 'على الخريطة' : 'اعرضها'}</button><button data-cgo="${c.id}">وديني</button><button data-cren="${c.id}">الاسم</button><button data-cdel="${c.id}" class="bad">احذف</button></div></div>`; }).join('');
+        <div class="tm-tra"><button data-cuse="${c.id}" ${on ? 'class="go"' : ''}>${on ? 'على الخريطة' : 'اعرضها'}</button><button data-cgo="${c.id}" class="gt" dir="ltr">Go To</button><button data-cren="${c.id}">الاسم</button><button data-cdel="${c.id}" class="bad">احذف</button></div></div>`; }).join('');
   }
   function openLog(tab){
     if(tab) logTab = tab;
