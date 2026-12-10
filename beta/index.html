@@ -3330,6 +3330,8 @@ body{padding-bottom:var(--tbh, 84px) !important;}
 .hck-it .bx svg{width:16px;height:16px;fill:none;stroke:#0b0b0b;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .hck-it.ok .bx{background:var(--good,#3fd07f);border-color:var(--good,#3fd07f)}.hck-it.ok .bx svg{opacity:1}
 .hck-it.ok>span:last-child{opacity:.5;text-decoration:line-through}
+/* beta 218: القائمة المعتمدة بقسم كشوتي تحت الأقسام */
+.kt-okck{margin:12px 0;padding:14px 14px 8px;border-radius:18px;background:var(--card,rgba(22,22,22,.92));border:1px solid var(--border,rgba(255,255,255,.12));font-family:'Readex Pro',sans-serif;color:var(--text,#f2f2f2)}
 
 /* ===== TRACK ME · beta 141 ===== */
 html.tm-open, html.tm-open body{overflow:hidden}
@@ -12501,7 +12503,7 @@ window.AID = {
     const now = new Date();
     const top = `<div class="top"><span>${now.toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long', day:'numeric', month:'long'})}</span><span>${D.trip && D.trip.dest ? esc(D.trip.dest) : 'البر'}</span></div>`;
     const title = '<h2>كشوتي</h2>';
-    const H = hero(), TL = `<div class="tiles">${tiles()}</div>`, C = heroSel() && heroSel().t ? '' : chk();
+    const H = hero(), TL = `<div class="tiles">${tiles()}</div>` + (window._ktCk ? _ktCk() : ''), C = heroSel() && heroSel().t ? '' : chk();
     const lc = (typeof LOC !== 'undefined' && LOC && LOC.lat) ? LOC : {lat:29.3759, lng:47.9774};
     let body;
     if(n === 2) body = `${top}${title}<div class="band"></div>${H}${TL}${C}`;
@@ -13221,7 +13223,7 @@ window.AID = {
         const M = D.majla, done = M.filter(x => x.done).length, tot = M.reduce((a, x) => a + mjK(x), 0);
         L.innerHTML = M.length ? `<div class="kt-sum"><div><small>المجموع</small><b>${tot.toFixed(3)}</b><small>د.ك</small></div><div><small>جاهز</small><b>${done} / ${M.length}</b><small>صنف</small></div></div><div class="kt-msh"><button class="kt-mwa" data-mwa>أرسلها واتساب</button><button data-mcp>انسخ</button><button data-ppr>${PAPERI}التصميم</button></div>` +
           M.map((x, i) => { const q = num(x.qty) || 1, pr = num(x.price);
-            return `<div class="kt-row kt-mjr ${x.done ? 'ok' : ''}"><button class="kt-ck" data-i="${i}">${x.done ? '✓' : ''}</button>
+            return `<div class="kt-row kt-mjr ${x.done ? 'ok' : ''}"><button class="kt-okck" data-i="${i}">${x.done ? '✓' : ''}</button>
               <div class="kt-t" data-e="${i}"><b>${esc(x.t)}</b><small>${pr ? `${q} × ${mjS(pr, x.cur)} = ${mjS(pr * q, x.cur)}${x.cur && x.cur !== 'KWD' ? ` ≈ ${mjK(x).toFixed(3)} د.ك` : ' د.ك'}` : (q > 1 ? 'الكمية ' + q : 'بدون سعر')}${x.who ? ' · ' + esc(x.who) : ''}</small></div>
               ${x.img ? `<img class="kt-mji" data-v="${i}" src="${x.img}" alt="صورة السعر">` : ''}<button class="kt-del" data-d="${i}" aria-label="حذف">✕</button></div>`; }).join('')
           : '<p class="kt-empty">ما فيه أغراض للحين. اختر صنف من فوق وضيفه.</p>';
@@ -13382,19 +13384,27 @@ window.AID = {
   const saveCk = () => { try{ localStorage.setItem(CK, JSON.stringify(C)); }catch(e){} drawCk(); homeCk(); };
   /* beta 217: آخر قائمة «اعتمدتها» تطلع فوق بالرئيسية، بس الأغراض اللي ما عليها صح */
   const okList = () => C.lists.reduce((a, l) => l.ok && (!a || l.ok > a.ok) ? l : a, null);
-  function homeCk(){
-    const home = document.getElementById('tab-home'); if(!home) return;
-    let w = document.getElementById('homeCk');
+  function ckInner(){
     const L = okList(), left = L ? L.items.map((x, i) => [x, i]).filter(([x]) => !x.d) : [];
-    if(!L || !left.length){ if(w) w.remove(); return; }
-    if(!w){ w = document.createElement('div'); w.id = 'homeCk'; w.className = 'card hck'; home.prepend(w);
-      w.addEventListener('click', e => { const b = e.target.closest('[data-hi]'), L2 = okList(); if(b && L2){ const it = L2.items[+b.dataset.hi]; if(it){ it.d = true; b.classList.add('ok'); setTimeout(saveCk, 380); } return; }
-        if(e.target.closest('[data-hopen]')){ const L3 = okList(); if(L3) C.cur = C.lists.indexOf(L3); editCheck(); } }); }
+    if(!L || !left.length) return '';
     const all = L.items.length, d = all - left.length;
-    w.innerHTML = `<div class="hck-hd" data-hopen><b><span class="en" dir="ltr">Checklist</span> · ${esc(L.n)}</b><span>باقي ${left.length} من ${all}</span></div>
+    return `<div class="hck-hd" data-hopen><b><span class="en" dir="ltr">Checklist</span> · ${esc(L.n)}</b><span>باقي ${left.length} من ${all}</span></div>
       <div class="hck-bar"><i style="width:${Math.round(d / all * 100)}%"></i></div>
       <div class="hck-ls">${left.map(([x, i]) => `<button class="hck-it" data-hi="${i}"><span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>${esc(x.t)}</span></button>`).join('')}</div>`;
   }
+  /* بطاقة القائمة بقسم كشوتي: تحت الأقسام الفرعية */
+  window._ktCk = () => { try{ const h = ckInner(); return h ? `<div class="hck kt-okck">${h}</div>` : ''; }catch(e){ return ''; } };
+  function homeCk(){
+    const h = ckInner(), home = document.getElementById('tab-home');
+    let w = document.getElementById('homeCk');
+    if(!h){ if(w) w.remove(); }
+    else if(home){ if(!w){ w = document.createElement('div'); w.id = 'homeCk'; w.className = 'card hck'; home.prepend(w); } w.innerHTML = h; }
+    document.querySelectorAll('.kt-okck').forEach(k => { if(h) k.innerHTML = h; else k.remove(); });
+    if(h && !document.querySelector('.kt-okck')){ const t = document.querySelector('#tab-kashta .tiles'); if(t) t.insertAdjacentHTML('afterend', `<div class="hck kt-okck">${h}</div>`); }
+  }
+  document.addEventListener('click', e => { const box = e.target.closest('.hck'); if(!box) return;
+    const b = e.target.closest('[data-hi]'), L2 = okList(); if(b && L2){ const it = L2.items[+b.dataset.hi]; if(it){ it.d = true; b.classList.add('ok'); setTimeout(saveCk, 380); } return; }
+    if(e.target.closest('[data-hopen]')){ const L3 = okList(); if(L3) C.cur = C.lists.indexOf(L3); editCheck(); } });
   setTimeout(homeCk, 0);
   function drawCk(){
     if(!ck || !ck.isConnected) return;
