@@ -3741,6 +3741,13 @@ html.tm-open .tabbar{z-index:2600}
 .tm-pvs .wa{background:#06572a url(kashta/tm/wa-btn.webp) center/cover no-repeat;border:1.5px solid #1f9a4f;border-radius:999px;color:#fff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .tm-gob .gt{background:#043f1d url(kashta/tm/go-btn.webp) center/cover no-repeat;border:1.5px solid #1f9a4f;border-radius:999px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .tm-gob .sq{border-radius:999px}
+/* beta 211: بدون عناوين الأقسام (كانت تسوي فراغ)، والواتساب و Google Maps بطول البوصلة */
+.tm-shc .tm-pv{gap:12px;align-items:stretch;margin:0 0 4px}
+.tm-ring{width:130px;height:130px}
+.tm-ring b{font-size:28px}
+.tm-pvs{gap:8px;justify-content:space-between}
+.tm-pvs .wa,.tm-pvs .gm{height:50px;font-size:14px}
+.tm-pvs .ll{height:16px;line-height:16px;margin-top:-2px}
 
 </style>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
@@ -13764,12 +13771,12 @@ window.AID = {
     } else {
       /* beta 208: تصميم 7 (بوصلة) + 4 (أقسام و Go To تحت) — أيقونات Phosphor */
       const d = me ? dist(me, P) : null, b = me ? brg(me, P) : null, rot = b == null ? 0 : (head == null ? b : b - head);
-      const dv = d == null ? '--' : d < 1000 ? Math.round(d) : (d / 1000).toFixed(d < 10000 ? 1 : 0), du = d == null ? 'ننتظر الـGPS' : (d < 1000 ? 'متر' : 'كم') + ' · ' + Math.round(b) + '°';
+      const dv = d == null ? '--' : d < 1000 ? Math.round(d) : (d / 1000).toFixed(d < 10000 ? 1 : 0), du = d == null ? 'ننتظر الـGPS' : (d < 1000 ? 'متر' : 'كم') + ' · ' + dirName(b);
       const Bt = (a, i, t, c) => `<button ${a}${c ? ` class="${c}"` : ''}>${PI[i]}<span>${t}</span></button>`;
       h = `<div class="tm-pv"><div class="tm-ring ${b == null ? 'wait' : ''}"><span class="n">${head == null ? 'ش' : 'قدّامك'}</span><i class="ar" style="transform:rotate(${Math.round(rot)}deg)"></i><div><b>${dv}</b><small>${du}</small></div></div>
-          <div class="tm-pvs">${Bt(`data-wa="${k}"`, 'wa', 'أرسل بالواتساب', 'wa')}${Bt(`data-gmap="${k}" dir="ltr"`, 'map', 'Google Maps', 'gm')}<small dir="ltr" class="ll">${P.lat.toFixed(5)}, ${P.lng.toFixed(5)}</small>${b == null ? '' : `<small class="dn">${dirName(b)}</small>`}</div></div>
-        <div class="tm-sec">مشاركة</div><div class="tm-chp">${Bt(`data-share="${k}"`, 'share', 'مشاركة')}${Bt(`data-copy="${k}"`, 'copy', 'نسخ الإحداثيات')}</div>
-        <div class="tm-sec">تعديل</div><div class="tm-ed">${Bt(`data-here="${k}"`, 'here', 'غيّره لموقعي')}${Bt(`data-pick="${k}"`, 'pick', 'غيّره من الخريطة')}${Bt('data-newcamp', 'plus', 'كشتة جديدة')}${Bt(`data-rm="${k}"`, 'hide', 'شيلها من الخريطة', 'bad')}</div>
+          <div class="tm-pvs">${Bt(`data-wa="${k}"`, 'wa', 'أرسل بالواتساب', 'wa')}${Bt(`data-gmap="${k}" dir="ltr"`, 'map', 'Google Maps', 'gm')}<small dir="ltr" class="ll">${P.lat.toFixed(5)}, ${P.lng.toFixed(5)}</small></div></div>
+        <div class="tm-chp">${Bt(`data-share="${k}"`, 'share', 'مشاركة')}${Bt(`data-copy="${k}"`, 'copy', 'نسخ الإحداثيات')}</div>
+        <div class="tm-ed">${Bt(`data-here="${k}"`, 'here', 'غيّره لموقعي')}${Bt(`data-pick="${k}"`, 'pick', 'غيّره من الخريطة')}${Bt('data-newcamp', 'plus', 'كشتة جديدة')}${Bt(`data-rm="${k}"`, 'hide', 'شيلها من الخريطة', 'bad')}</div>
         <div class="tm-gob">${Bt(`data-go="${k}" dir="ltr"`, 'go', 'Go To', 'gt')}<button data-logk="pl" class="sq" aria-label="سجل الكشتات">${PI.list}</button></div>`;
     }
     const cc = campOf();
