@@ -7,6 +7,15 @@
 (function(){
   const W = 'https://kashkoli-wx.kashkoli-wx.workers.dev', RX = /^https:\/\/((api|air-quality-api)\.open-meteo\.com\/v1\/|nominatim\.openstreetmap\.org\/search\?)/;
   const _f = window.fetch && window.fetch.bind(window); if(!_f) return;
+  /* عداد المستخدمين: كل جهاز يرسل رقم عشوائي مرة باليوم (بدون اسم ولا موقع). الجهاز المحلي (التطوير) ما ينحسب */
+  try{ if(location.hostname.endsWith('github.io')){
+    const k = location.pathname.indexOf('/beta/') > -1 ? 'beta' : 'main', day = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), fk = 'kash_ping_' + k;
+    if(localStorage.getItem(fk) !== day){
+      let id = localStorage.getItem('kash_uid'); if(!id){ id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).toLowerCase(); localStorage.setItem('kash_uid', id); }
+      const m = (matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? 'pwa' : 'web';
+      setTimeout(() => _f(W + '/u/ping?d=' + encodeURIComponent(id) + '&k=' + k + '&m=' + m, {mode:'cors', keepalive:true}).then(r => { if(r.ok) localStorage.setItem(fk, day); }).catch(() => {}), 2500);
+    }
+  } }catch(e){}
   window.fetch = function(input, init){
     const u = typeof input === 'string' ? input : (input && input.url) || '';
     if(!RX.test(u)) return _f(input, init);
@@ -10635,7 +10644,7 @@ render();
 /* beta 182: نسخة احتياطية لكل بيانات المستخدم (localStorage) + استرجاع من ملف
    عشان يقدر يحذف التطبيق ويضيفه من جديد (أيقونة جديدة / جهاز جديد) بدون ما تروح بياناته */
 (function(){
-  const SKIP = /^(wxgrid|wxdays_|kash_pre_|kash_bk_snap$)/, SNAP = 'kash_bk_snap', HIDE = 'kash_bk_home_off';
+  const SKIP = /^(wxgrid|wxdays_|kash_pre_|kash_bk_snap$|kash_uid$|kash_ping_)/, SNAP = 'kash_bk_snap', HIDE = 'kash_bk_home_off';
   const snap = () => { try{ const B = JSON.parse(localStorage.getItem(SNAP) || 'null'); return B && B.app === 'kashkoli' && B.data ? B : null; }catch(e){ return null; } };
   const fdate = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long', year:'numeric'}) + ' · ' + d.toLocaleTimeString('ar-KW-u-nu-latn', {hour:'numeric', minute:'2-digit'}); };
   const pad = n => String(n).padStart(2, '0');
