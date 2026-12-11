@@ -7788,6 +7788,8 @@ function updateCoordsTopMap(){
   const frame = document.getElementById('coordsTopMapFrame');
   const placeholder = document.getElementById('coordsTopMapPlaceholder');
   if(!frame) return;
+  /* خريطة قوقل ثقيلة: ما نحملها إلا إذا صفحة الإحداثيات مفتوحة (قبل كانت تتحمل كل ما ينفتح التطبيق) */
+  const tab = document.getElementById('tab-coords'); if(!tab || !tab.classList.contains('active')) return;
   frame.src = buildMapEmbedUrl(LOC.lat, LOC.lng, 13);
   frame.style.display = 'block';
   if(placeholder) placeholder.style.display = 'none';

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rihala-cache-v50';
+const CACHE_NAME = 'rihala-cache-v51';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -53,14 +53,17 @@ self.addEventListener('fetch', function(event){
   }
   if(url.origin !== self.location.origin) return;
 
-  // ملفات التطبيق: من النت أول (عشان التحديثات)، ولو ما فيه نت من الجهاز
-  // no-cache: نتأكد من السيرفر كل مرة (بدل ما المتصفح يستخدم نسخة عمرها 10 دقايق)، وإذا ما تغيرت يرد بسرعة بدون تحميل
-  event.respondWith(
-    fetch(new Request(req.url, {cache:'no-cache', credentials:'same-origin'})).then(function(networkResp){
-      if(networkResp && networkResp.status === 200){ const clone = networkResp.clone(); caches.open(CACHE_NAME).then(function(cache){ cache.put(req, clone); }); }
-      return networkResp;
-    }).catch(function(){
-      return caches.match(req, {ignoreVary:true}).then(function(cached){ return cached || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()); });
-    })
-  );
+  // ملفات التطبيق: نعطي النسخة المحفوظة بالجهاز إذا النت ما رد خلال 0.8 ثانية، ونكمل التحديث بالخلفية.
+  // قبل كنا ننتظر النت كل مرة (الصفحة 2 ميقا) فكان الفتح يبطئ، وبالبر مع نت ضعيف يعلّق
+  let putP = Promise.resolve();
+  const netP = fetch(new Request(req.url, {cache:'no-cache', credentials:'same-origin'})).then(function(networkResp){
+    if(networkResp && networkResp.status === 200){ const clone = networkResp.clone(); putP = caches.open(CACHE_NAME).then(function(cache){ return cache.put(req, clone); }); }
+    return networkResp;
+  });
+  event.waitUntil(netP.then(function(){ return putP; }).catch(function(){}));
+  event.respondWith(caches.match(req, {ignoreVary:true}).then(function(cached){
+    if(!cached && req.mode === 'navigate') return netP.catch(function(){ return caches.match('./index.html'); });
+    if(!cached) return netP.catch(function(){ return Response.error(); });
+    return Promise.race([netP.catch(function(){ return cached; }), new Promise(function(r){ setTimeout(function(){ r(cached); }, 800); })]);
+  }));
 });
