@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rihala-cache-v52';
+const CACHE_NAME = 'rihala-cache-v53';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -9,7 +9,7 @@ const STATIC_HOSTS = ['cdn.jsdelivr.net', 'staticimgly.com', 'cdnjs.cloudflare.c
 const SWR_HOSTS = ['fonts.googleapis.com', 'tiles.openfreemap.org', 'server.arcgisonline.com'];
 // بيانات حية: من النت أول، ولو ما فيه نت آخر نسخة محفوظة
 const LIVE_HOSTS = ['kashkoli-wx.kashkoli-wx.workers.dev', 'api.open-meteo.com', 'air-quality-api.open-meteo.com', 'api.bigdatacloud.net', 'api.rainviewer.com', 'tilecache.rainviewer.com', 'gibs.earthdata.nasa.gov'];
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png', './favicon-16.png', './favicon.ico'];
+const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png', './favicon-16.png', './favicon.ico', './kashta/inl/hero.jpg', './kashta/inl/topbar.jpg', './kashta/inl/casio.jpg', './kashta/inl/moon.png'];
 
 self.addEventListener('install', function(event){
   self.skipWaiting();
@@ -67,7 +67,10 @@ self.addEventListener('fetch', function(event){
     return networkResp;
   });
   event.waitUntil(netP.then(function(){ return putP; }).catch(function(){}));
-  event.respondWith(caches.match(req, {ignoreVary:true}).then(function(cached){
+  // ندوّر بكاش التطبيق بس (مو بكل الكاشات، فيها أداة إزالة الخلفية ~120 ميقا): أول ما يصحى التطبيق كان ياخذ وقت هني
+  const key = req.mode === 'navigate' ? new URL('./index.html', self.location.href).href : req;
+  event.respondWith(caches.open(CACHE_NAME).then(function(c){ return c.match(key, {ignoreSearch: req.mode === 'navigate'}); })
+    .then(function(hit){ return hit || caches.match(req, {ignoreVary:true}); }).then(function(cached){
     if(!cached && req.mode === 'navigate') return netP.catch(function(){ return caches.match('./index.html'); });
     if(!cached) return netP.catch(function(){ return Response.error(); });
     return cached;
