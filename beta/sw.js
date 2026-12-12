@@ -1,5 +1,5 @@
 // التجريبي: يمسح بس كاشات beta-cache- القديمة، وما يلمس كاش التطبيق الأصلي
-const CACHE_NAME = 'beta-cache-229';
+const CACHE_NAME = 'beta-cache-230';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -19,7 +19,13 @@ self.addEventListener('install', function(event){
 
 self.addEventListener('activate', function(event){
   event.waitUntil(caches.keys().then(function(keys){
-    return Promise.all(keys.filter(function(k){ return k !== CACHE_NAME && k.indexOf('beta-cache-') === 0; }).map(function(k){ return caches.delete(k); }));
+    const old = keys.filter(function(k){ return k !== CACHE_NAME && k.indexOf('beta-cache-') === 0; });
+    // قبل ما نمسح الكاش القديم: أي ملف ما نزل بالنسخة الجديدة (نت ضعيف) ننقله منه، عشان التطبيق يفتح على طول حتى بعد التحديث
+    return caches.open(CACHE_NAME).then(function(neu){
+      return Promise.all(old.map(function(k){ return caches.open(k).then(function(c){ return c.keys().then(function(reqs){
+        return Promise.all(reqs.map(function(r){ return neu.match(r).then(function(hit){ return hit ? null : c.match(r).then(function(resp){ return resp && neu.put(r, resp); }); }); }));
+      }); }); }));
+    }).catch(function(){}).then(function(){ return Promise.all(old.map(function(k){ return caches.delete(k); })); });
   }));
   self.clients.claim();
 });
@@ -54,8 +60,8 @@ self.addEventListener('fetch', function(event){
   }
   if(url.origin !== self.location.origin) return;
 
-  // ملفات التطبيق: نعطي النسخة المحفوظة بالجهاز إذا النت ما رد خلال 0.8 ثانية، ونكمل التحديث بالخلفية.
-  // قبل كنا ننتظر النت كل مرة (الصفحة 2 ميقا) فكان الفتح يبطئ، وبالبر مع نت ضعيف يعلّق
+  // ملفات التطبيق: النسخة المحفوظة بالجهاز على طول، والتحديث ينزل بالخلفية ويطلع بالفتحة الجاية.
+  // قبل كنا ننتظر النت (الصفحة 2 ميقا) فكان الفتح يبطئ، وبالبر مع نت ضعيف يعلّق
   let putP = Promise.resolve();
   const netP = fetch(new Request(req.url, {cache:'no-cache', credentials:'same-origin'})).then(function(networkResp){
     if(networkResp && networkResp.status === 200){ const clone = networkResp.clone(); putP = caches.open(CACHE_NAME).then(function(cache){ return cache.put(req, clone); }); }
@@ -65,6 +71,6 @@ self.addEventListener('fetch', function(event){
   event.respondWith(caches.match(req, {ignoreVary:true}).then(function(cached){
     if(!cached && req.mode === 'navigate') return netP.catch(function(){ return caches.match('./index.html'); });
     if(!cached) return netP.catch(function(){ return Response.error(); });
-    return Promise.race([netP.catch(function(){ return cached; }), new Promise(function(r){ setTimeout(function(){ r(cached); }, 800); })]);
+    return cached;
   }));
 });
