@@ -1602,6 +1602,10 @@ body:has(#tab-radar.active){overflow:hidden;}
 .kbk-hx{position:absolute; top:10px; left:10px; width:30px; height:30px; border-radius:50%; border:0; display:grid; place-items:center; background:var(--card2); color:var(--muted); cursor:pointer;}
 .kbk-hx svg{width:15px; height:15px;}
 .kbk-home .kbk-n:empty{display:none}
+/* مصدر الاتجاه بكاميرا الشروق والغروب: GPS وانت ماشي · البوصلة وانت واقف */
+.ar-hsrc{position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%);z-index:6;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);color:#f2f2f2;pointer-events:none}
+.ar-hsrc.gps{border-color:#3fd07f;color:#9ff0c0}
+.ar-hsrc:empty{display:none}
 
 /* ================= صحتي: أسود + ليموني على نفس الصورة المرجعية ================= */
 #tab-health{background:#000;}
@@ -3931,6 +3935,13 @@ html.tm-open .tabbar{z-index:2600}
 .tm-gob .gt.pulse{animation:gtPulse .8s ease-in-out 3}
 /* قائمة الدخلات (نفس تذكرة السجل) */
 .tm-etk .rt .ll{margin-inline-start:6px;font-size:11px;opacity:.6;font-variant-numeric:tabular-nums}
+/* التتبع: الخريطة تلف وقدّامك فوق · الخريطة أكبر من الشاشة عشان الزوايا ما تفضى وهي تلف */
+#tmRoot.hu #tmMap{inset:auto;left:50%;top:50%;width:150vmax;height:150vmax;transform:translate(-50%,-50%) rotate(var(--mr,0deg));transition:transform .7s linear}
+#tmRoot.hu #tmMap .leaflet-control-container{display:none}
+.tm-north{display:none;position:absolute;z-index:500;top:calc(env(safe-area-inset-top,0px) + 118px);right:14px;width:38px;height:38px;border-radius:50%;background:rgba(14,14,14,.78);border:1px solid rgba(255,255,255,.22);transform:rotate(var(--mr,0deg));transition:transform .7s linear;pointer-events:none}
+.tm-north i{position:absolute;left:50%;top:5px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:11px solid #ff4d4d;transform:translateX(-50%)}
+.tm-north b{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:11px;color:#fff;font-weight:700}
+#tmRoot.hu .tm-north{display:block}
 
 </style>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
@@ -5829,7 +5840,7 @@ function sunArLoop(ts){
     return;
   }
   sunArLastFrameTs = ts || 0;
-  const heading = deviceHeading || 0;
+  const heading = window.arHeading ? arHeading() : (deviceHeading || 0);
   const beta = window.__deviceBeta!==undefined ? window.__deviceBeta : 90;
   if(sunArBetaRef===null) sunArBetaRef = 90;
   const elevation = beta - sunArBetaRef;   // الجوال واقف = 90 · لو نزّلت الكاميرا تحت يقل الرقم (قبل كانت الإشارة معكوسة فالمسار يمشي مع الكاميرا)
@@ -9964,6 +9975,26 @@ window.WX = (function(){
   $('bgrNew').onclick = () => $('bgrFile').click();
 })();
 
+/* ================= كاميرا الشروق والغروب: الاتجاه من الـGPS وانت ماشي ================= */
+/* حساس المغناطيس داخل السيارة يعلق ويلف غلط (الحديد والكهربا). وانت ماشي ناخذ الاتجاه من الـGPS (اتجاه حركتك)،
+   وإذا وقفت نرجع للبوصلة العادية. arHeading() يستخدمها رسم الأهداف والمسار والرادار */
+(function(){
+  const ov = document.getElementById('sunArOverlay'); if(!ov) return;
+  let gH = null, gT = 0, wid = null, tmr = 0;
+  const fresh = () => gH != null && Date.now() - gT < 4000;
+  window.arHeading = () => fresh() ? gH : (typeof deviceHeading === 'number' ? deviceHeading : 0);
+  ov.insertAdjacentHTML('beforeend', '<div class="ar-hsrc" id="arHsrc"></div>');
+  const pill = document.getElementById('arHsrc');
+  const show = () => { const g = fresh(); pill.className = 'ar-hsrc ' + (g ? 'gps' : 'mag'); pill.textContent = g ? 'الاتجاه من GPS · وجّه الجوال لقدّام السيارة' : 'الاتجاه من البوصلة'; };
+  function start(){
+    if(wid == null && navigator.geolocation) wid = navigator.geolocation.watchPosition(p => {
+      const c = p.coords; if(c.speed != null && c.speed >= 2 && c.heading != null && !isNaN(c.heading) && c.heading >= 0){ gH = c.heading; gT = Date.now(); }
+    }, () => {}, {enableHighAccuracy:true, maximumAge:1000, timeout:20000});
+    if(!tmr) tmr = setInterval(show, 700); show();
+  }
+  function stop(){ if(wid != null){ navigator.geolocation.clearWatch(wid); wid = null; } clearInterval(tmr); tmr = 0; gH = null; }
+  new MutationObserver(() => ov.classList.contains('show') ? start() : stop()).observe(ov, {attributes:true, attributeFilter:['class']});
+})();
 /* ================= كاميرا الشروق والغروب: رادار بأداة تختارها + أشكال للشروق والغروب ================= */
 (function(){
   const ov = document.getElementById('sunArOverlay'); if(!ov) return;
@@ -10024,7 +10055,7 @@ window.WX = (function(){
   }
   function loop(){
     if(!ov.classList.contains('show')){ raf = 0; rot = null; return; }
-    const target = -(typeof deviceHeading === 'number' ? deviceHeading : 0);
+    const target = -arHeading();
     if(rot === null || reduce) rot = target; else { let d = ((target - rot) % 360 + 540) % 360 - 180; rot += d * .18; }
     dial.style.transform = 'rotate(' + rot.toFixed(2) + 'deg)';
     const rAz = azOf(typeof sunArRiseCache !== 'undefined' ? sunArRiseCache : null, window.__lastSunrise);
@@ -10033,7 +10064,7 @@ window.WX = (function(){
     // الأيقونة تبقى معدولة مهما لف القرص
     [['srRise', rAz], ['srSet', sAz]].forEach(([id, az]) => { if(az == null) return; const el = document.getElementById(id); el.querySelector('svg').style.transform = 'rotate(' + (-rot).toFixed(2) + 'deg)'; });
     // توهج لما الهدف يكون قدامك
-    const h = typeof deviceHeading === 'number' ? deviceHeading : 0, near = az => az != null && Math.abs(((az - h) % 360 + 540) % 360 - 180) < 6;
+    const h = arHeading(), near = az => az != null && Math.abs(((az - h) % 360 + 540) % 360 - 180) < 6;
     document.getElementById('srRise').classList.toggle('hit', near(rAz)); document.getElementById('srSet').classList.toggle('hit', near(sAz));
     raf = requestAnimationFrame(loop);
   }
@@ -10132,7 +10163,7 @@ window.WX = (function(){
     if(!ov.classList.contains('show')){ raf = 0; key = ''; svg.innerHTML = ''; return; }
     raf = requestAnimationFrame(loop); if(ts - last < 33) return; last = ts;
     W = innerWidth; Hh = innerHeight; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh);
-    H = typeof deviceHeading === 'number' ? deviceHeading : 0;
+    H = window.arHeading ? arHeading() : (typeof deviceHeading === 'number' ? deviceHeading : 0);
     const beta = window.__deviceBeta !== undefined ? window.__deviceBeta : 90; E = beta - (typeof sunArBetaRef === 'number' ? sunArBetaRef : 90);
     // نعيد الرسم بس لما يتغير شي فعلاً (حركة الجوال أو الدقيقة أو الشكل)
     const k = style + '|' + H.toFixed(1) + '|' + E.toFixed(1) + '|' + W + 'x' + Hh + '|' + Math.floor(Date.now() / 30000);
@@ -13706,7 +13737,7 @@ window.AID = {
 
   function shell(){
     root.className = cls();
-    root.innerHTML = `<div id="tmMap"></div>
+    root.innerHTML = `<div id="tmMap"></div><div class="tm-north" aria-hidden="true"><i></i><b>ش</b></div>
       <div class="tm-top"></div>
       <div class="tm-side"><button data-a="close" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button data-a="set" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button data-a="me" aria-label="موقعي"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></button></div>
       <div class="tm-guide" hidden></div>
@@ -13809,7 +13840,19 @@ window.AID = {
     else if(center) map.setView([me.lat, me.lng], Math.max(map.getZoom(), 15));
   }
   /* زر موقعي: الخريطة تتبعك وانت تمشي، لين تحرّك الخريطة بيدك أو تضغط الزر مرة ثانية */
-  function setFollow(on){ follow = on; const b = root.querySelector('[data-a="me"]'); if(b) b.classList.toggle('on', on); }
+  function setFollow(on){
+    follow = on; const b = root.querySelector('[data-a="me"]'); if(b) b.classList.toggle('on', on);
+    /* وقت التتبع الخريطة تلف مع اتجاهك: قدّامك دايماً فوق (أسهل وقت السواقة) */
+    root.classList.toggle('hu', on); if(!on){ mapRot = 0; root.style.setProperty('--mr', '0deg'); }
+    if(map){ map.invalidateSize({pan:false}); if(on && me) map.setView([me.lat, me.lng], Math.max(map.getZoom(), 15), {animate:false}); }
+    if(on) turnMap();
+  }
+  let mapRot = 0;
+  function turnMap(){
+    if(!follow || head == null) return;
+    let d = ((-head - mapRot) % 360 + 540) % 360 - 180; if(Math.abs(d) < 1.5) return;
+    mapRot += d; root.style.setProperty('--mr', mapRot.toFixed(1) + 'deg');
+  }
   function refreshCar(){ if(car){ car.remove(); car = null; } placeCar(false); }
   function drawLive(){
     if(!map) return;
@@ -13833,7 +13876,7 @@ window.AID = {
       const d = l ? dist({lat:l[0], lng:l[1]}, me) : 1e9;
       if(d >= Math.max(6, c.accuracy * .6)){ pts.push([+me.lat.toFixed(6), +me.lng.toFixed(6), Math.round(p.timestamp / 1000)]); if(pts.length % 5 === 1 || Date.now() - (S.rec.saved || 0) > 15000){ S.rec.saved = Date.now(); save(); } drawLive(); }
     }
-    if(!root.hidden){ placeCar(first ? true : follow ? 'f' : false); first = false; drawBars(); if(CMP) drawCompass(); }
+    if(!root.hidden){ placeCar(first ? true : follow ? 'f' : false); first = false; turnMap(); drawBars(); if(CMP) drawCompass(); }
     if(pickNow){ const k = pickNow; pickNow = null; setPoint(k, me.lat, me.lng); }
   }
   let oriOn = false, lastOri = 0;
@@ -13847,7 +13890,7 @@ window.AID = {
     if(Date.now() - gpsT < 3000) return;   // وانت ماشي: اتجاه الـGPS أدق من البوصلة
     head = h; headSrc = 'ori';
     const now = Date.now(); if(now - lastOri < 80) return; lastOri = now;
-    if(!root.hidden){ placeCar(false); if(CMP) drawCompass(); }
+    if(!root.hidden){ placeCar(false); turnMap(); if(CMP) drawCompass(); }
   }
   async function startOri(){
     if(oriOn) return true;
@@ -14179,7 +14222,7 @@ window.AID = {
       if(map) map.setView([c[k].lat, c[k].lng], Math.max(map.getZoom(), 15));
       openPoint(k); const g = root.querySelector('.tm-sh .tm-gob .gt'); if(g){ g.classList.remove('pulse'); void g.offsetWidth; g.classList.add('pulse'); }
       return toast('«' + c.name + '» · اضغط Go To عشان نوديك'); }
-    if((x = q('[data-pick]'))){ pickFor = x.dataset.pick; closeSheet(); root.classList.add('picking'); toast('اضغط على الخريطة مكان ' + NAME[pickFor].replace('موقع ', 'ال')); return; }
+    if((x = q('[data-pick]'))){ if(follow) setFollow(false); pickFor = x.dataset.pick; closeSheet(); root.classList.add('picking'); toast('اضغط على الخريطة مكان ' + NAME[pickFor].replace('موقع ', 'ال')); return; }
     if((x = q('[data-go]'))){ guide = x.dataset.go; closeSheet(); drawGuide(); if(me) map.fitBounds(L.latLngBounds([[me.lat, me.lng], [S[guide].lat, S[guide].lng]]), {padding:[90, 90]}); return; }
     if((x = q('[data-gmap]'))){ const P = S[x.dataset.gmap]; if(P) window.open('https://www.google.com/maps/dir/?api=1&destination=' + P.lat.toFixed(6) + ',' + P.lng.toFixed(6), '_blank'); return; }
     if((x = q('[data-wa]'))){ window.open('https://wa.me/?text=' + encodeURIComponent(shareTxt(x.dataset.wa)), '_blank'); return; }
