@@ -3994,6 +3994,11 @@ html.tm-open .tabbar{z-index:2600}
 .tm-sres p.off{font-size:11px;color:rgba(255,255,255,.45);padding:8px}
 .tm-sres b .fi{width:14px;height:14px;fill:#ff4d4d;vertical-align:-2px;margin-inline-end:5px}
 
+/* beta 242: الطبوغرافي بألوان هادية (مو أبيض يعمي)، والدمج بطريقة «ضرب» عشان الأبيض يختفي ويبين الستلايت والخطوط والأسماء واضحة */
+#tmRoot[data-lyr="topo"] .tm-topo{filter:brightness(.74) sepia(.28) saturate(.85) contrast(1.12)}
+#tmRoot[data-lyr="topo"] #tmMap{background:#6d6455}
+#tmRoot[data-lyr="mix"] .tm-topo{mix-blend-mode:multiply;filter:contrast(1.25) saturate(.7) brightness(1.02)}
+
 </style>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
@@ -14080,14 +14085,14 @@ window.AID = {
     getRoute();
   }
   function setLyr(k, quiet){
-    S.cfg.lyr = k; save();
+    S.cfg.lyr = k; save(); root.dataset.lyr = k;
     root.querySelectorAll('[data-lyr]').forEach(b => b.classList.toggle('on', b.dataset.lyr === k));
     if(!map) return;
     if(k === 'sat'){ if(topo) topo.remove(); return; }
     if(!topo) topo = new (L.TileLayer.extend({getTileUrl(c){ return heTile(c) ? BLANK : L.TileLayer.prototype.getTileUrl.call(this, c); }}))('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {subdomains:'abc', maxZoom:19, maxNativeZoom:17, className:'tm-topo',
       attribution:'خريطة: © <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA) · بيانات: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, SRTM'});
     if(!map.hasLayer(topo)) topo.addTo(map);
-    topo.setOpacity(k === 'mix' ? .5 : 1);
+    topo.setOpacity(k === 'mix' ? .92 : 1);
     if(!quiet && !navigator.onLine) toast('الطبوغرافي يحتاج نت، وبدونه تبين صور الستلايت المحفوظة');
   }
   function shell(){
