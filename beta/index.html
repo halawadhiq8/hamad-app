@@ -14034,8 +14034,10 @@ window.AID = {
   function fuelName(f){ return f[2] || f[3] || 'محطة بنزين'; }
   function pickFuel(f){
     if(S.fuelSel && Math.abs(S.fuelSel.lat - f[0]) < 1e-5 && Math.abs(S.fuelSel.lng - f[1]) < 1e-5){ S.fuelSel = null; save(); drawFuel(); drawBars(); return toast('لغيت المحطة'); }
-    S.fuelSel = {lat:f[0], lng:f[1], n:fuelName(f)}; save(); drawFuel(); drawBars();
-    toast('محطة ' + S.fuelSel.n + (me ? ' · ' + km(dist(me, S.fuelSel)) : ''));
+    S.fuelSel = {lat:f[0], lng:f[1], n:fuelName(f)}; fuelRoute = null; save(); drawFuel(); drawBars();
+    if(!navigator.onLine) toast('بدون نت: الخط مستقيم، والمسار على الشارع يطلع لما يرجع النت');
+    else if(me) getRoute().then(() => { if(map && fuelLine && fuelLine._road) map.fitBounds(fuelLine.getBounds(), {padding:[90, 90], maxZoom:16}); });
+    toast('محطة ' + S.fuelSel.n);
   }
   async function toggleFuel(){
     S.cfg.fuel = !S.cfg.fuel; save();
@@ -14050,11 +14052,32 @@ window.AID = {
   /* أقرب محطة لموقعك (للبحث السريع) */
   function nearestFuel(){ if(!FUEL || !me) return null; let best = null, bd = 1e12; for(const f of FUEL){ const d = dist(me, {lat:f[0], lng:f[1]}); if(d < bd){ bd = d; best = f; } } return best; }
   let fuelLine = null;
+  /* beta 241: المسار على الشارع للمحطة (OSRM، يحتاج نت). بدون نت نرسم خط مستقيم متقطع مثل قبل.
+     المسار ينحسب مرة وحدة، ويتحدث لو تحركت أكثر من 400 م عن آخر حساب (مو أكثر من مرة كل 20 ثانية) */
+  let fuelRoute = null, routeBusy = false;   // {key, from, t, pts, m, s}
+  const routeKey = f => f.lat.toFixed(5) + ',' + f.lng.toFixed(5);
+  async function getRoute(){
+    const f = S.fuelSel; if(!f || !me || routeBusy || !navigator.onLine) return;
+    const k = routeKey(f);
+    if(fuelRoute && fuelRoute.key === k && (dist(fuelRoute.from, me) < 400 || Date.now() - fuelRoute.t < 20000)) return;
+    routeBusy = true;
+    try{
+      const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${me.lng.toFixed(5)},${me.lat.toFixed(5)};${f.lng.toFixed(5)},${f.lat.toFixed(5)}?overview=full&geometries=geojson`);
+      const j = await r.json(), rt = j.routes && j.routes[0];
+      if(rt && S.fuelSel && routeKey(S.fuelSel) === k) fuelRoute = {key:k, from:{lat:me.lat, lng:me.lng}, t:Date.now(), pts:rt.geometry.coordinates.map(c => [c[1], c[0]]), m:rt.distance, s:rt.duration};
+    }catch(e){}
+    routeBusy = false; drawFuelLine(); drawBars();
+  }
+  const fuelDist = () => { const f = S.fuelSel; if(!f || !me) return null; return fuelRoute && fuelRoute.key === routeKey(f) ? fuelRoute.m : dist(me, f); };
   function drawFuelLine(){
     if(!map) return;
     if(!S.fuelSel || !me){ if(fuelLine){ fuelLine.remove(); fuelLine = null; } return; }
-    const ll = [[me.lat, me.lng], [S.fuelSel.lat, S.fuelSel.lng]];
-    fuelLine ? fuelLine.setLatLngs(ll) : fuelLine = L.polyline(ll, {color:'#ff4d4d', weight:3, dashArray:'4 7', opacity:.9}).addTo(map);
+    const road = fuelRoute && fuelRoute.key === routeKey(S.fuelSel);
+    const ll = road ? [[me.lat, me.lng]].concat(fuelRoute.pts) : [[me.lat, me.lng], [S.fuelSel.lat, S.fuelSel.lng]];
+    if(fuelLine && fuelLine._road !== road){ fuelLine.remove(); fuelLine = null; }
+    if(fuelLine) fuelLine.setLatLngs(ll);
+    else { fuelLine = L.polyline(ll, road ? {color:'#ff4d4d', weight:5, opacity:.95, lineJoin:'round'} : {color:'#ff4d4d', weight:3, dashArray:'4 7', opacity:.9}).addTo(map); fuelLine._road = road; }
+    getRoute();
   }
   function setLyr(k, quiet){
     S.cfg.lyr = k; save();
@@ -14125,7 +14148,7 @@ window.AID = {
       } else {
         const sp = me && me.spd != null && !isNaN(me.spd) ? Math.round(me.spd * 3.6) : '--';
         const rd = S.rec ? (pathLen(S.rec.pts) / 1000).toFixed(1) : '--';
-        top.innerHTML = `<button data-a="compass" class="hc"><i class="f">${ic('compass')}</i><span><b>${head == null ? '---' : hd + '°'}</b><small>${head == null ? 'البوصلة' : dirName(head)}</small></span></button><div class="hc"><span><b>${sp}</b><small>كم/س</small></span></div>${S.fuelSel ? `<button data-a="fuelx" class="hc fz"><i class="f"><svg viewBox="0 0 256 256"><path d="${GAS}"/></svg></i><span><b>${me ? (dist(me, S.fuelSel) / 1000).toFixed(dist(me, S.fuelSel) < 10000 ? 1 : 0) : '--'}</b><small>كم · ${esc(S.fuelSel.n.slice(0, 12))}</small></span></button>` : `<div class="hc"><span><b>${rd}</b><small>كم المسار</small></span></div>`}`;
+        top.innerHTML = `<button data-a="compass" class="hc"><i class="f">${ic('compass')}</i><span><b>${head == null ? '---' : hd + '°'}</b><small>${head == null ? 'البوصلة' : dirName(head)}</small></span></button><div class="hc"><span><b>${sp}</b><small>كم/س</small></span></div>${S.fuelSel ? `<button data-a="fuelx" class="hc fz"><i class="f"><svg viewBox="0 0 256 256"><path d="${GAS}"/></svg></i><span><b>${me ? (fuelDist() / 1000).toFixed(fuelDist() < 10000 ? 1 : 0) : '--'}</b><small>${fuelRoute && fuelRoute.key === routeKey(S.fuelSel) ? 'كم بالطريق · ' + Math.max(1, Math.round(fuelRoute.s / 60)) + ' د' : 'كم · ' + esc(S.fuelSel.n.slice(0, 12))}</small></span></button>` : `<div class="hc"><span><b>${rd}</b><small>كم المسار</small></span></div>`}`;
         bot.innerHTML = `<div class="row">${B('maps', 'الخرائط')}${B('kashta', 'الكشتة', S.kashta ? (dK == null ? 'محفوظ' : (dK / 1000).toFixed(1)) : 'احفظ')}${R('fab')}${B('entry', 'الدخلة', S.entry ? (dE == null ? 'محفوظ' : (dE / 1000).toFixed(1)) : 'احفظ')}${B('log', 'السجل', String(nT + S.camps.length))}</div>`;
       }
     } else {
