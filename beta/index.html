@@ -3983,6 +3983,15 @@ html.tm-open .tabbar{z-index:2600}
 .tm.u12 .hc.fz .f svg{width:20px;height:20px;fill:#ff4d4d}
 .tm.u12 .hc.fz small{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 
+/* beta 239: أسماء الأماكن (بدون نت) */
+.tm-lab{width:0!important;height:0!important}
+.tm-lab span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;color:#fff;font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;line-height:1;
+  text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px rgba(0,0,0,.9),1px 0 1px #000,-1px 0 1px #000,0 1px 1px #000,0 -1px 1px #000}
+.tm-lab.r0 span{font-weight:900;color:#FFF3D6;letter-spacing:.5px}
+.tm-lab.r1 span{font-weight:800;color:#E9E4D8}
+.tm-lab.r2 span{font-weight:900}
+.tm-lab.r5 span,.tm-lab.r6 span{font-weight:600;color:#F0EEE8}
+
 </style>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
@@ -13733,6 +13742,7 @@ window.AID = {
     let man = null;
     try{ const r = await fetch(MAPS + p.id + '/m.json', {mode:'cors', cache:'no-store'}); if(r.ok) man = await r.json(); }catch(e){}
     if(!man || !man.n) return downloadTiles(p);
+    poi('places'); poi('borders'); poi('fuel');   // الأسماء والحدود والمحطات تنحفظ مع الخرايط
     const c = await caches.open(cacheName(p.id));
     const have = new Set((await c.keys()).map(r => r.url));
     const prev = MS[p.id] || {}, ck = new Set(prev.v === man.v && Array.isArray(prev.ck) ? prev.ck : []);
@@ -13886,29 +13896,48 @@ window.AID = {
     const la = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, la0 = la(c.y + 1), la1 = la(c.y);
     return la1 > HEB[0] && la0 < HEB[2] && lo1 > HEB[1] && lo0 < HEB[3]; }
 
-  /* ---------- أسماء الأماكن بالعربي فوق الخريطة (نفس خرايط رادار الطقس، تحتاج نت) ---------- */
-  let labLayer = null, labBusy = false;
-  async function addLabels(){
-    if(labLayer || labBusy || !map || !window.kashMapLibs || !navigator.onLine) return; labBusy = true;
+  /* ---------- أسماء الأماكن وحدود الدول بالعربي (تشتغل بدون نت) ----------
+     beta 239: البيانات من OpenStreetMap (61 ألف مكان: دول، محافظات، مدن، قرى، أماكن بالبر، جبال) وحدود الدول من Natural Earth.
+     تنزل مرة وحدة (~800 كيلو) وتنحفظ بالجهاز مع الخرايط. ما فيها ولا كلمة عبرية */
+  const POIB = 'https://kashkoli-wx.kashkoli-wx.workers.dev/m/poi/';
+  async function poi(name){
+    const u = POIB + name + '.json';
     try{
-      const [style0] = await window.kashMapLibs(); const st = JSON.parse(JSON.stringify(style0));
-      const W = ['place_city_large', 'place_city', 'place_town', 'place_village', 'place_suburb', 'place_other', 'place_state', 'place_country_major', 'place_country_minor', 'place_country_other', 'water_name', 'boundary_country', 'boundary_country_z0-4', 'boundary_country_z5-'];
-      const SZ = {place_city_large:[4,13,8,17,12,21], place_city:[5,12,9,16,13,19], place_town:[6,11.5,10,15,14,17], place_village:[8,11,12,14,15,16], place_suburb:[10,11,14,15,16,16], place_other:[11,11,15,14], place_state:[4,12,8,15], place_country_major:[2,12,6,17], place_country_minor:[3,11,6,15], place_country_other:[3,11,6,14], water_name:[5,11,10,14]};
-      st.layers = st.layers.filter(l => W.includes(l.id) || (/^boundary_country/.test(l.id)));
-      st.layers.forEach(l => {
-        if(l.type === 'symbol'){
-          l.layout = Object.assign({}, l.layout, {'text-field':window.KASH_AR, 'text-font':['Noto Sans Bold'], 'text-padding':3});
-          if(/^place_(town|village|suburb|other|city)/.test(l.id)){ delete l.layout['icon-image']; delete l.layout['icon-size']; Object.assign(l.layout, {'text-anchor':'center', 'text-offset':[0, 0]}); }
-          if(SZ[l.id]){ const e = ['interpolate', ['linear'], ['zoom']]; SZ[l.id].forEach(v => e.push(v)); l.layout['text-size'] = e; delete l.maxzoom; }
-          l.paint = {'text-color':l.id === 'water_name' ? '#BFE0FF' : /country/.test(l.id) ? '#FFF6E0' : '#FFFFFF', 'text-halo-color':'rgba(0,0,0,.92)', 'text-halo-width':2, 'text-halo-blur':.3};
-        } else l.paint = Object.assign({}, l.paint, {'line-color':'rgba(255,255,255,.7)', 'line-width':['interpolate', ['linear'], ['zoom'], 3, .8, 10, 1.8]});
-      });
-      if(!map.getPane('tmLabels')){ const pn = map.createPane('tmLabels'); pn.style.zIndex = 450; pn.style.pointerEvents = 'none'; }
-      labLayer = L.maplibreGL({style:st, pane:'tmLabels', attributionControl:false, interactive:false, pixelRatio:Math.min(devicePixelRatio || 1, 2), maxTileCacheSize:40, fadeDuration:0, antialias:false}).addTo(map);
-      const gm = labLayer.getMaplibreMap && labLayer.getMaplibreMap();
-      if(gm) gm.on('webglcontextlost', () => { try{ map.removeLayer(labLayer); }catch(e){} labLayer = null; });
-    }catch(e){}
+      const c = await caches.open('kashkoli-tm-poi'); let r = await c.match(u);
+      if(!r && navigator.onLine){ const n = await fetch(u, {mode:'cors'}); if(n.ok){ await c.put(u, n.clone()); r = n; } }
+      else if(r && navigator.onLine && !poi[name]){ poi[name] = 1; fetch(u, {mode:'cors'}).then(n => n.ok && c.put(u, n)).catch(() => {}); }
+      return r ? await r.json() : null;
+    }catch(e){ return null; }
+  }
+  // الدول المجاورة اللي برّا ملفاتنا
+  const NEI = [[31.2,36.4,'الأردن'],[35,38.5,'سوريا'],[32.5,54,'إيران'],[15.6,47.5,'اليمن'],[26.5,30,'مصر'],[38.8,35.5,'تركيا'],[31.7,35.1,'فلسطين'],[33.9,35.9,'لبنان'],[27,17,'ليبيا'],[34,9.5,'تونس'],[31.8,-6.5,'المغرب'],[17.5,-3.5,'مالي'],[17.6,9.4,'النيجر'],[20.5,-10.5,'موريتانيا'],[16,30,'السودان'],[15.5,39,'إريتريا'],[9,40,'إثيوبيا'],[30,67,'باكستان'],[34,66,'أفغانستان']].map(([a, b, n]) => [a, b, n, 0, 3]);
+  let PL = null, labBusy = false, labG = null, bordG = null;
+  const FS = [15, 13, 13.5, 12.5, 11.5, 11, 10.5], ZT = [3, 6, 5.5, 8.5, 10, 11, 11.5];   // حجم الخط وأقل تقريب لكل رتبة
+  async function addLabels(){
+    if(PL || labBusy || !map) return; labBusy = true;
+    const [pj, bj] = await Promise.all([poi('places'), poi('borders')]);
     labBusy = false;
+    if(!pj) return;
+    PL = pj.p.concat(NEI);
+    if(!map.getPane('tmLabels')){ const pn = map.createPane('tmLabels'); pn.style.zIndex = 450; pn.style.pointerEvents = 'none'; }
+    if(bj && !bordG) bordG = L.layerGroup(bj.b.map(l => L.polyline(l, {color:'#fff', weight:1.3, opacity:.65, dashArray:'5 4', interactive:false}))).addTo(map);
+    labG = L.layerGroup().addTo(map);
+    map.on('moveend', drawLabels); drawLabels();
+  }
+  function drawLabels(){
+    if(!labG || !PL) return;
+    labG.clearLayers();
+    const z = map.getZoom(), b = map.getBounds().pad(.05), boxes = [], sz = map.getSize(); let n = 0;
+    const big = Math.max(0, Math.min(3, (z - 8) * .5));
+    for(const p of PL){
+      if(Math.min(p[4], ZT[p[3]]) > z + .01 || !b.contains([p[0], p[1]])) continue;
+      const fs = FS[p[3]] + big, w = p[2].length * fs * .56 + 8, h = fs + 8, pt = map.latLngToContainerPoint([p[0], p[1]]);
+      const r = [pt.x - w / 2, pt.y - h / 2, pt.x + w / 2, pt.y + h / 2];
+      if(r[0] < 4 || r[2] > sz.x - 4 || boxes.some(o => r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1])) continue;
+      boxes.push(r);
+      L.marker([p[0], p[1]], {pane:'tmLabels', interactive:false, keyboard:false, icon:L.divIcon({className:'tm-lab r' + p[3], html:`<span style="font-size:${fs.toFixed(1)}px">${esc(p[2])}</span>`, iconSize:[0, 0]})}).addTo(labG);
+      if(++n >= 140) break;
+    }
   }
   const GAS = 'M241,69.66,221.66,50.34a8,8,0,0,0-11.32,11.32L229.66,81A8,8,0,0,1,232,86.63V168a8,8,0,0,1-16,0V128a24,24,0,0,0-24-24H176V56a24,24,0,0,0-24-24H72A24,24,0,0,0,48,56V208H32a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16H176V120h16a8,8,0,0,1,8,8v40a24,24,0,0,0,48,0V86.63A23.85,23.85,0,0,0,241,69.66ZM64,208V56a8,8,0,0,1,8-8h80a8,8,0,0,1,8,8V208Zm80-96a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h48A8,8,0,0,1,144,112Z', MAG = 'M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z', XI = 'M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z';
   /* سهم الشمال: تصميم 2 «قرص بوصلة» (اعتمده حمد 13 ديسمبر) */
