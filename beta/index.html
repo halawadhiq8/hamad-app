@@ -3995,9 +3995,9 @@ html.tm-open .tabbar{z-index:2600}
 .tm-sres b .fi{width:14px;height:14px;fill:#ff4d4d;vertical-align:-2px;margin-inline-end:5px}
 
 /* beta 242: الطبوغرافي بألوان هادية (مو أبيض يعمي)، والدمج بطريقة «ضرب» عشان الأبيض يختفي ويبين الستلايت والخطوط والأسماء واضحة */
-#tmRoot[data-lyr="topo"] .tm-topo{filter:brightness(.8) sepia(.3) saturate(.75) contrast(1.05)}   /* beta 244: خلفية هادية، والكنتور الأسود من طبقتنا فوقها */
-#tmRoot[data-lyr="topo"] #tmMap{background:#6d6455}
-#tmRoot[data-lyr="mix"] .tm-topo{mix-blend-mode:multiply;filter:grayscale(1) contrast(2.1) brightness(1.08)}
+#tmRoot[data-ly="topo"] .tm-topo{filter:brightness(.8) sepia(.3) saturate(.75) contrast(1.05)}   /* beta 244: خلفية هادية، والكنتور الأسود من طبقتنا فوقها */
+#tmRoot[data-ly="topo"] #tmMap{background:#6d6455}
+#tmRoot[data-ly="mix"] .tm-topo{mix-blend-mode:multiply;filter:grayscale(1) contrast(2.1) brightness(1.08)}
 
 </style>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
@@ -14174,7 +14174,7 @@ window.AID = {
     getRoute();
   }
   function setLyr(k, quiet){
-    S.cfg.lyr = k; save(); root.dataset.lyr = k;
+    S.cfg.lyr = k; save(); root.dataset.ly = k;   // مو data-lyr: كان يخلي أي ضغطة بالشاشة تنفهم زر طبقة (خلل 242–245)
     root.querySelectorAll('[data-lyr]').forEach(b => b.classList.toggle('on', b.dataset.lyr === k));
     if(!map) return;
     setContours(k !== 'sat');
@@ -14649,8 +14649,8 @@ window.AID = {
   root.addEventListener('click', e => {
     const q = s => e.target.closest(s); let x;
     if(q('[data-x]') || q('.tm-shbg')) return closeSheet();
-    if((x = q('[data-lyr]'))) return setLyr(x.dataset.lyr);
-    if(q('[data-fuel]')) return toggleFuel();
+    if((x = q('button[data-lyr]'))) return setLyr(x.dataset.lyr);
+    if(q('button[data-fuel]')) return toggleFuel();
     if((x = q('[data-sr]'))){ const r = root.querySelector('.tm-sres')._r; return r && srchGo(r[+x.dataset.sr]); }
     if(q('[data-sx]')){ const i = root.querySelector('.tm-srch input'); i.value = ''; root.querySelector('[data-sx]').hidden = true; root.querySelector('.tm-sres').hidden = true; if(srchPin){ srchPin.remove(); srchPin = null; } return; }
     if(q('[data-a="fuelx"]')){ const f = S.fuelSel; if(map && f) map.setView([f.lat, f.lng], Math.max(map.getZoom(), 14)); return toast('اضغط على المحطة نفسها مرة ثانية تلغيها'); }
