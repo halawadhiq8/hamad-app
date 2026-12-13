@@ -3374,6 +3374,29 @@ body{padding-bottom:var(--tbh, 84px) !important;}
 .kt-okb.done .ib{border-color:var(--good,#3fd07f);color:var(--good,#3fd07f);background:color-mix(in srgb,var(--good,#3fd07f) 12%,transparent)}
 .ck-act button.sure{background:var(--bad,#ff453a);color:#fff;border-color:var(--bad,#ff453a)}
 .ck-act button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+/* beta 251: صورة لكل غرض بالتشيك ليست + أكثر من قائمة بالرئيسية */
+.ck-pic,.ck-apic{flex:none;width:38px;height:38px;border-radius:10px;border:1px dashed var(--border);background:none;color:var(--muted);display:grid;place-items:center;padding:0;cursor:pointer;overflow:hidden}
+.ck-pic svg,.ck-apic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ck-pic.has,.ck-apic.has{border:1px solid var(--border)}
+.ck-pic img,.ck-apic img{width:100%;height:100%;object-fit:cover;display:block}
+.ck-apic{width:42px;height:42px;border-radius:12px}
+.ck-row.ok .ck-pic img{opacity:.5}
+.ck-new{display:flex;gap:6px;margin:0 0 12px}
+.ck-new input{flex:1;min-width:0;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--accent);background:var(--card2);color:var(--text);font:16px 'Readex Pro',sans-serif}
+.ck-new button{height:42px;padding:0 14px;border-radius:12px;border:0;background:var(--accent);color:var(--act,#161616);font:600 14px 'Readex Pro',sans-serif;cursor:pointer}
+.ck-new button.cx{background:none;border:1px solid var(--border);color:var(--muted);font-weight:500}
+.ck-view>div{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%}
+.ck-view b{color:#fff;font:600 16px 'Readex Pro',sans-serif}
+.ck-vb{display:flex;gap:8px}
+.ck-vb button{height:40px;padding:0 14px;border-radius:11px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:500 13.5px 'Readex Pro',sans-serif}
+.ck-vb button.bad{color:#ff6b61}
+.hck-one+.hck-one{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+.hck-it .hck-tx{flex:1}
+.hck-im{flex:none;width:32px;height:32px;border-radius:8px;object-fit:cover}
+.hck-it.ok .hck-tx{opacity:.5;text-decoration:line-through}
+.ck-add .ck-apic{width:42px;background:none;color:var(--muted);border:1px dashed var(--border);font:inherit}
+.ck-add .ck-apic.has{border-style:solid}
+.ck-view img{width:min(86vw,380px);height:auto;max-height:68vh;object-fit:contain}
 
 /* ===== TRACK ME · beta 141 ===== */
 html.tm-open, html.tm-open body{overflow:hidden}
@@ -13566,16 +13589,21 @@ window.AID = {
   let C;
   try{ C = JSON.parse(localStorage.getItem(CK) || 'null'); }catch(e){}
   if(!C || !Array.isArray(C.lists)) C = {cur:0, lists:START.map(([n, a]) => ({n, items:a.map(t => ({t, d:false}))}))};
-  const saveCk = () => { try{ localStorage.setItem(CK, JSON.stringify(C)); }catch(e){} drawCk(); homeCk(); };
+  const saveCk = () => { try{ localStorage.setItem(CK, JSON.stringify(C, (k, v) => k === 'newing' ? undefined : v)); }catch(e){} drawCk(); homeCk(); };
   /* beta 217: آخر قائمة «اعتمدتها» تطلع فوق بالرئيسية، بس الأغراض اللي ما عليها صح */
   const okList = () => C.lists.reduce((a, l) => l.ok && (!a || l.ok > a.ok) ? l : a, null);
+  /* beta 251: أكثر من قائمة معتمدة تطلع بالرئيسية (الأحدث فوق)، وكل غرض معاه صورته */
+  const okLists = () => C.lists.map((l, i) => [l, i]).filter(([l]) => l.ok).sort((a, b) => b[0].ok - a[0].ok);
+  const ckThumb = (x, cls) => x.img ? `<img class="${cls}" src="${x.img}" alt="">` : '';
   function ckInner(){
-    const L = okList(), left = L ? L.items.map((x, i) => [x, i]).filter(([x]) => !x.d) : [];
-    if(!L || !left.length) return '';
-    const all = L.items.length, d = all - left.length;
-    return `<div class="hck-hd" data-hopen><b><span class="en" dir="ltr">Checklist</span> · ${esc(L.n)}</b><span>باقي ${left.length} من ${all}</span></div>
+    return okLists().map(([L, li]) => {
+      const left = L.items.map((x, i) => [x, i]).filter(([x]) => !x.d);
+      if(!left.length) return '';
+      const all = L.items.length, d = all - left.length;
+      return `<div class="hck-one" data-hl="${li}"><div class="hck-hd" data-hopen><b><span class="en" dir="ltr">Checklist</span> · ${esc(L.n)}</b><span>باقي ${left.length} من ${all}</span></div>
       <div class="hck-bar"><i style="width:${Math.round(d / all * 100)}%"></i></div>
-      <div class="hck-ls">${left.map(([x, i]) => `<button class="hck-it" data-hi="${i}"><span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>${esc(x.t)}</span></button>`).join('')}</div>`;
+      <div class="hck-ls">${left.map(([x, i]) => `<button class="hck-it" data-hi="${i}"><span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="hck-tx">${esc(x.t)}</span>${ckThumb(x, 'hck-im')}</button>`).join('')}</div></div>`;
+    }).join('');
   }
   /* بطاقة القائمة بقسم كشوتي: تحت الأقسام الفرعية */
   /* beta 219: القوائم المعتمدة تنحفظ بكشوتي كأيقونات تحت الأقسام، تفتحها وفيها «حذف اللستة» */
@@ -13594,47 +13622,71 @@ window.AID = {
   }
   document.addEventListener('click', e => { const ob = e.target.closest('[data-okl]'); if(ob){ C.cur = +ob.dataset.okl; editCheck(); return; }
     const box = e.target.closest('.hck'); if(!box) return;
-    const b = e.target.closest('[data-hi]'), L2 = okList(); if(b && L2){ const it = L2.items[+b.dataset.hi]; if(it){ it.d = true; b.classList.add('ok'); setTimeout(saveCk, 380); } return; }
-    if(e.target.closest('[data-hopen]')){ const L3 = okList(); if(L3) C.cur = C.lists.indexOf(L3); editCheck(); } });
+    const one = e.target.closest('[data-hl]'), L2 = one && C.lists[+one.dataset.hl]; if(!L2) return;
+    const b = e.target.closest('[data-hi]'); if(b){ const it = L2.items[+b.dataset.hi]; if(it){ it.d = true; b.classList.add('ok'); setTimeout(saveCk, 380); } return; }
+    if(e.target.closest('[data-hopen]')){ C.cur = +one.dataset.hl; editCheck(); } });
   setTimeout(homeCk, 0);
   function drawCk(){
     if(!ck || !ck.isConnected) return;
     if(C.cur >= C.lists.length) C.cur = 0;
     const L = C.lists[C.cur];
-    const chips = C.lists.map((l, i) => { const d = l.items.filter(x => x.d).length; return `<button class="ck-chip ${i === C.cur ? 'on' : ''}" data-l="${i}">${esc(l.n)}<small>${d}/${l.items.length}</small></button>`; }).join('') + '<button class="ck-chip add" data-new>+ قائمة</button>';
+    const chips = C.lists.map((l, i) => { const d = l.items.filter(x => x.d).length; return `<button class="ck-chip ${i === C.cur ? 'on' : ''}" data-l="${i}">${esc(l.n)}<small>${d}/${l.items.length}</small></button>`; }).join('') + '<button class="ck-chip add" data-new>+ قائمة جديدة</button>';
     let body = '<p class="ck-empty">ما فيه قوائم. أضف قائمة جديدة.</p>';
     if(L){
       const d = L.items.filter(x => x.d).length, all = L.items.length, pc = all ? Math.round(d / all * 100) : 0;
       body = `<div class="ck-card">
         <div class="ck-hd"><b>${esc(L.n)}</b><span>${all ? (d === all ? 'كل شي جاهز' : d + ' من ' + all) : 'فاضية'}</span></div>
         <div class="ck-bar"><i style="width:${pc}%"></i></div>
-        <div class="ck-items">${L.items.map((x, i) => `<div class="ck-row ${x.d ? 'ok' : ''}"><button class="ck-box" data-i="${i}" aria-label="${x.d ? 'شيل الصح' : 'صح'}">${x.d ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</button><span class="ck-t" data-i="${i}">${esc(x.t)}</span><button class="ck-del" data-d="${i}" aria-label="حذف">✕</button></div>`).join('') || '<p class="ck-empty">القائمة فاضية. أضف أول غرض تحت.</p>'}</div>
-        <div class="ck-add"><input data-t placeholder="أضف غرض…" enterkeyhint="done"><button data-a aria-label="أضف">+</button></div>
-        <button class="ck-ok ${L.ok && okList() === L ? 'on' : ''}" data-ok>${L.ok && okList() === L ? '✓ معتمدة · تطلع بالرئيسية' : 'اعتمد'}</button>
+        <div class="ck-items">${L.items.map((x, i) => `<div class="ck-row ${x.d ? 'ok' : ''}"><button class="ck-box" data-i="${i}" aria-label="${x.d ? 'شيل الصح' : 'صح'}">${x.d ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</button><span class="ck-t" data-i="${i}">${esc(x.t)}</span><button class="ck-pic ${x.img ? 'has' : ''}" data-p="${i}" aria-label="${x.img ? 'الصورة' : 'أضف صورة'}">${x.img ? `<img src="${x.img}" alt="">` : PHOTO}</button><button class="ck-del" data-d="${i}" aria-label="حذف">✕</button></div>`).join('') || '<p class="ck-empty">القائمة فاضية. أضف أول غرض تحت.</p>'}</div>
+        <div class="ck-add"><button class="ck-apic ${ckPend ? 'has' : ''}" data-ap aria-label="صورة للغرض">${ckPend ? `<img src="${ckPend}" alt="">` : PHOTO}</button><input data-t placeholder="أضف غرض…" enterkeyhint="done"><button data-a aria-label="أضف">+</button></div>
+        <button class="ck-ok ${L.ok ? 'on' : ''}" data-ok>${L.ok ? '✓ معتمدة · تطلع بالرئيسية (اضغط تلغيها)' : 'اعتمد'}</button>
         <div class="ck-act"><button data-reset ${d ? '' : 'disabled'}>إرجاع الكل</button><button data-ren>غيّر الاسم</button><button data-rm class="bad">حذف اللستة</button></div>
       </div>`;
     }
-    ck.innerHTML = `<div class="ck-chips">${chips}</div>${body}<p class="ck-note">القوائم محفوظة بجهازك. اضغط على الغرض عشان تحط عليه صح.</p>`;
+    ck.innerHTML = `<div class="ck-chips">${chips}</div>${C.newing ? '<div class="ck-new"><input data-nn placeholder="اسم القائمة الجديدة" enterkeyhint="done"><button data-nok>أضف</button><button data-ncx class="cx">إلغاء</button></div>' : ''}${body}<input type="file" accept="image/*" data-pf hidden>`;
+    const con = ck.querySelector('.ck-chip.on'); if(con) con.scrollIntoView({inline:'center', block:'nearest'});
+    const nn = ck.querySelector('[data-nn]'); if(nn){ nn.focus(); nn.onkeydown = e => { if(e.key === 'Enter') newList(); }; }
     const inp = ck.querySelector('[data-t]');
     if(inp) inp.onkeydown = e => { if(e.key === 'Enter') addIt(); };
   }
-  function addIt(){ const i = ck.querySelector('[data-t]'); const v = i && i.value.trim(); if(!v) return i && i.focus(); C.lists[C.cur].items.push({t:v, d:false}); saveCk(); const n = ck.querySelector('[data-t]'); n && n.focus(); }
+  let ckPend = '', ckPicFor = null;
+  function addIt(){ const i = ck.querySelector('[data-t]'); const v = i && i.value.trim(); if(!v) return i && i.focus(); const it = {t:v, d:false}; if(ckPend) it.img = ckPend; ckPend = ''; C.lists[C.cur].items.push(it); ckSafe(); const n = ck.querySelector('[data-t]'); n && n.focus(); }
+  /* الصور تنحفظ صغيرة (360px) عشان ما تمتلي ذاكرة الجهاز */
+  function ckSafe(){ try{ localStorage.setItem(CK, JSON.stringify(C, (k, v) => k === 'newing' ? undefined : v)); drawCk(); homeCk(); }catch(_){ alert('ذاكرة الجهاز امتلت، جرّب تشيل صور قديمة'); try{ C = JSON.parse(localStorage.getItem(CK)); }catch(e){} drawCk(); } }
+  function newList(){ const i = ck.querySelector('[data-nn]'), v = i && i.value.trim(); if(!v) return i && i.focus(); C.lists.push({n:v, items:[]}); C.cur = C.lists.length - 1; C.newing = false; saveCk(); }
+  function ckPicView(it){
+    const o = document.createElement('div'); o.className = 'kt-mjv ck-view';
+    o.innerHTML = `<div><img src="${it.img}" alt=""><b>${esc(it.t)}</b><div class="ck-vb"><button data-vc>غيّر الصورة</button><button data-vr class="bad">شيل الصورة</button><button data-vx>سكّر</button></div></div>`;
+    o.onclick = e => { if(e.target.closest('[data-vc]')){ o.remove(); ckPicFor = it; ck.querySelector('[data-pf]').click(); return; }
+      if(e.target.closest('[data-vr]')){ delete it.img; o.remove(); ckSafe(); return; }
+      if(e.target === o || e.target.closest('[data-vx]') || e.target.tagName === 'IMG') o.remove(); };
+    document.body.appendChild(o);
+  }
+  async function ckPicked(f){
+    if(!f) return; let d;
+    try{ d = await shrink(f, 360, .62); }catch(_){ return alert('ما قدرت أفتح الصورة'); }
+    if(ckPicFor){ ckPicFor.img = d; ckPicFor = null; ckSafe(); } else { ckPend = d; drawCk(); }
+  }
   function ckClick(e){
     const q = s => e.target.closest(s);
     let x;
     if((x = q('[data-l]'))){ C.cur = +x.dataset.l; return saveCk(); }
-    if(q('[data-new]')){ const n = prompt('اسم القائمة الجديدة', ''); if(n && n.trim()){ C.lists.push({n:n.trim(), items:[]}); C.cur = C.lists.length - 1; saveCk(); } return; }
+    if(q('[data-new]')){ C.newing = !C.newing; drawCk(); return; }
+    if(q('[data-nok]')) return newList();
+    if(q('[data-ncx]')){ C.newing = false; drawCk(); return; }
+    if(q('[data-ap]')){ if(ckPend){ ckPend = ''; drawCk(); } else { ckPicFor = null; ck.querySelector('[data-pf]').click(); } return; }
     const L = C.lists[C.cur]; if(!L) return;
     if((x = q('[data-i]'))){ const it = L.items[x.dataset.i]; it.d = !it.d; return saveCk(); }
+    if((x = q('[data-p]'))){ const it = L.items[+x.dataset.p]; if(it.img) ckPicView(it); else { ckPicFor = it; ck.querySelector('[data-pf]').click(); } return; }
     if((x = q('[data-d]'))){ L.items.splice(+x.dataset.d, 1); return saveCk(); }
     if(q('[data-a]')) return addIt();
-    if(q('[data-ok]')){ L.ok = Date.now(); saveCk(); return; }
+    if(q('[data-ok]')){ L.ok = L.ok ? 0 : Date.now(); saveCk(); return; }
     if(q('[data-reset]')){ L.items.forEach(it => it.d = false); return saveCk(); }
     if(q('[data-ren]')){ const n = prompt('اسم القائمة', L.n); if(n && n.trim()){ L.n = n.trim(); saveCk(); } return; }
     if((x = q('[data-rm]'))){ if(!x.classList.contains('sure')){ x.classList.add('sure'); x.textContent = 'تأكيد الحذف'; setTimeout(() => { if(x.isConnected){ x.classList.remove('sure'); x.textContent = 'حذف اللستة'; } }, 3500); return; } C.lists.splice(C.cur, 1); C.cur = 0; saveCk(); }
   }
   function editCheck(){
-    sheet('<span class="en" dir="ltr">Checklist</span>', '<div class="ck-w"></div>', c => { ck = c.firstChild; ck.addEventListener('click', ckClick); drawCk(); });
+    sheet('<span class="en" dir="ltr">Checklist</span>', '<div class="ck-w"></div>', c => { ck = c.firstChild; ck.addEventListener('click', ckClick); ck.addEventListener('change', e => { if(e.target.matches('[data-pf]')){ const f = e.target.files[0]; e.target.value = ''; ckPicked(f); } }); C.newing = false; drawCk(); });
   }
 
   render();
