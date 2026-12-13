@@ -1,5 +1,5 @@
 // التجريبي: يمسح بس كاشات beta-cache- القديمة، وما يلمس كاش التطبيق الأصلي
-const CACHE_NAME = 'beta-cache-247';
+const CACHE_NAME = 'beta-cache-248';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -25,27 +25,34 @@ self.addEventListener('activate', function(event){
       return Promise.all(old.map(function(k){ return caches.open(k).then(function(c){ return c.keys().then(function(reqs){
         return Promise.all(reqs.map(function(r){ return neu.match(r).then(function(hit){ return hit ? null : c.match(r).then(function(resp){ return resp && neu.put(r, resp); }); }); }));
       }); }); }));
-    }).catch(function(){}).then(function(){ return Promise.all(old.map(function(k){ return caches.delete(k); })); });
+    }).catch(function(){}).then(function(){ return Promise.all(old.map(function(k){ return caches.delete(k); })); })
+    .then(function(){ return caches.open(LIVE_CACHE).then(function(c){ return c.keys().then(function(ks){ return Promise.all(ks.filter(function(r){ return PASS.test(r.url); }).map(function(r){ return c.delete(r); })); }); }); }).catch(function(){});
   }));
   self.clients.claim();
 });
 
 const okResp = function(r){ return r && (r.status === 200 || r.type === 'opaque'); };
+// beta 248: ندوّر بكاشات محددة بس. caches.match بدون تحديد يمر على كل الكاشات، ومنها خرايط TRACK ME (عشرات آلاف الصور)، فكان فتح التطبيق يبطّئ وايد
+const ASSETS = 'kashkoli-assets-v1';
+const inCaches = function(req, names, opt){ return names.reduce(function(p, n){ return p.then(function(hit){ return hit || caches.open(n).then(function(c){ return c.match(req, opt); }); }); }, Promise.resolve(undefined)); };
+// ملفات سيرفر كشكولي الكبيرة (حزم الخرايط، الارتفاعات، صور الغيوم): التطبيق يحفظها بنفسه، فالـSW ما يلمسها (قبل كانت تنحفظ مرتين)
+const PASS = /kashkoli-wx\.workers\.dev\/(m|dem|eum)\//;
 
 self.addEventListener('fetch', function(event){
   const req = event.request;
   if(req.method !== 'GET') return;
   let url; try { url = new URL(req.url); } catch(e){ return; }
   const h = url.hostname;
+  if(PASS.test(req.url)) return;
 
   if(STATIC_HOSTS.indexOf(h) !== -1){
-    event.respondWith(caches.match(req, {ignoreVary:true}).then(function(hit){
+    event.respondWith(inCaches(req, [MODELS_CACHE, ASSETS, CACHE_NAME], {ignoreVary:true}).then(function(hit){
       return hit || fetch(req).then(function(resp){ if(okResp(resp)){ const c = resp.clone(); caches.open(MODELS_CACHE).then(function(cache){ cache.put(req, c); }); } return resp; });
     }));
     return;
   }
   if(SWR_HOSTS.indexOf(h) !== -1){
-    event.respondWith(caches.match(req, {ignoreVary:true}).then(function(hit){
+    event.respondWith(inCaches(req, [LIVE_CACHE, ASSETS, MODELS_CACHE], {ignoreVary:true}).then(function(hit){
       const net = fetch(req).then(function(resp){ if(okResp(resp)){ const c = resp.clone(); caches.open(LIVE_CACHE).then(function(cache){ cache.put(req, c); }); } return resp; }).catch(function(){ return hit; });
       return hit || net;
     }));
@@ -54,8 +61,8 @@ self.addEventListener('fetch', function(event){
   if(LIVE_HOSTS.indexOf(h) !== -1){
     // لو الخدمة رفضت (مثلاً وصلنا الحد اليومي 429) نعرض آخر بيانات محفوظة بدل الخطأ
     event.respondWith(fetch(req).then(function(resp){ if(okResp(resp)){ const c = resp.clone(); caches.open(LIVE_CACHE).then(function(cache){ cache.put(req, c); }); return resp; }
-      return caches.match(req, {ignoreVary:true}).then(function(hit){ return hit || resp; }); })
-      .catch(function(){ return caches.match(req, {ignoreVary:true}).then(function(hit){ return hit || Response.error(); }); }));
+      return inCaches(req, [LIVE_CACHE], {ignoreVary:true}).then(function(hit){ return hit || resp; }); })
+      .catch(function(){ return inCaches(req, [LIVE_CACHE], {ignoreVary:true}).then(function(hit){ return hit || Response.error(); }); }));
     return;
   }
   if(url.origin !== self.location.origin) return;
@@ -71,8 +78,8 @@ self.addEventListener('fetch', function(event){
   // ندوّر بكاش التطبيق بس (مو بكل الكاشات، فيها أداة إزالة الخلفية ~120 ميقا): أول ما يصحى التطبيق كان ياخذ وقت هني
   const key = req.mode === 'navigate' ? new URL('./index.html', self.location.href).href : req;
   event.respondWith(caches.open(CACHE_NAME).then(function(c){ return c.match(key, {ignoreSearch: req.mode === 'navigate'}); })
-    .then(function(hit){ return hit || caches.match(req, {ignoreVary:true}); }).then(function(cached){
-    if(!cached && req.mode === 'navigate') return netP.catch(function(){ return caches.match('./index.html'); });
+    .then(function(hit){ return hit || inCaches(req, [ASSETS, MODELS_CACHE], {ignoreVary:true}); }).then(function(cached){
+    if(!cached && req.mode === 'navigate') return netP.catch(function(){ return inCaches(new URL('./index.html', self.location.href).href, [CACHE_NAME]); });
     if(!cached) return netP.catch(function(){ return Response.error(); });
     return cached;
   }));
