@@ -13657,9 +13657,11 @@ window.AID = {
   let S;
   try{ S = JSON.parse(localStorage.getItem(DK) || 'null'); }catch(e){}
   S = Object.assign({kashta:null, entry:null, tracks:[], rec:null, cfg:{}}, S || {});
-  S.cfg = Object.assign({ui:3, ic:'or', cmp:4, mk:'pickup', ft:'kufi'}, S.cfg);
+  S.cfg = Object.assign({ui:3, ic:'or', cmp:4, mk:'jeep', ft:'kufi'}, S.cfg);
   Object.assign(S.cfg, {ui:12, ic:'bw', cmp:4});
-  if(!['pickup', 'jeep', 'arrow'].includes(S.cfg.mk)) S.cfg.mk = 'pickup';   // النقطة وصورتي انشالت
+  // beta 250: الكل يتحول للجيب مرة وحدة (طلب حمد)، وبعدها اللي يختاره الشخص ينحفظ ويطلع له كل مرة
+  if(!S.cfg.mkJeep){ S.cfg.mk = 'jeep'; S.cfg.mkJeep = 1; try{ localStorage.setItem(DK, JSON.stringify(S)); }catch(e){} }
+  if(!['pickup', 'jeep', 'arrow'].includes(S.cfg.mk)) S.cfg.mk = 'jeep';
   /* beta 206: سجل الكشتات — كل كشتة لها رقم واسم، وفيها مكان الكشتة ومكان الدخلة مع بعض.
      S.camps = [{id, n, name, at, kashta:{lat,lng,at}|null, entry:{…}|null}] · S.act = الكشتة المعروضة الحين
      S.kashta / S.entry = نقاط الكشتة المعروضة (باقي الكود يقرا منهم) */
@@ -14658,7 +14660,7 @@ window.AID = {
   function setHTML(){
     const opt = (key, v, label, extra = '') => `<button class="tm-op ${S.cfg[key] === v ? 'on' : ''}" data-cfg="${key}" data-v="${v}">${extra}<span>${label}</span></button>`;
     // beta 249: بس البيك أب والجيب والسهم، وبدون أرقام تحتها (طلب حمد)
-    return `<div class="tm-sec">أيقونة موقعك على الخريطة</div><div class="tm-ops mk mk3">${MKS.slice(0, 3).map(([k]) => opt('mk', k, '', `<i class="tm-mkp">${carHTML(k)}</i>`)).join('')}</div>`;
+    return `<div class="tm-sec">أيقونة موقعك على الخريطة</div><div class="tm-ops mk mk3">${[MKS[1], MKS[0], MKS[2]].map(([k]) => opt('mk', k, '', `<i class="tm-mkp">${carHTML(k)}</i>`)).join('')}</div>`;
   }
   function openSet(){ sheet('إعدادات TRACK ME', setHTML(), 'set'); }
   function pickPhoto(){
