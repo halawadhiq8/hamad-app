@@ -8693,7 +8693,7 @@ window.WX = (function(){
   // لما توصل البيانات الكاملة نبدلها بدون ما نغير الوقت اللي واقف عليه
   function adopt(d, guard){
     if(guard && !guard()) return; const keepT = times[Math.round(tIdx)]; data = d; times = d.time;
-    const i = times.indexOf(keepT); tIdx = i >= 0 ? i : Math.min(tIdx, times.length - 1); alignFine(); buildTimeline(); setTime(tIdx);
+    tIdx = nearIdx(keepT); alignFine(); buildTimeline(); setTime(tIdx);
   }
 
   // u/v من السرعة والاتجاه (الاتجاه = من وين تهب)
@@ -8845,6 +8845,9 @@ window.WX = (function(){
     });
     tr.innerHTML = html + '<em class="now" style="right:' + (nowIdx() / (times.length - 1) * 100) + '%"></em>';
   }
+  /* 13 Dec 2026: لما تتغير البيانات (نموذج ثاني أو تحميل كامل) نحافظ على نفس الساعة، مو نفس الترتيب:
+     النماذج خطوتها مختلفة (كل ساعة / كل 3 ساعات)، فالترتيب نفسه كان يقفز يوم قدّام أو ورا */
+  const nearIdx = t => { if(!t || !times.length) return nowIdx(); const i = times.indexOf(t); if(i >= 0) return i; const n = new Date(t + 'Z'); let best = 0; times.forEach((x, j) => { if(Math.abs(new Date(x + 'Z') - n) < Math.abs(new Date(times[best] + 'Z') - n)) best = j; }); return best; };
   const nowIdx = () => { const n = Date.now(); let best = 0; times.forEach((t, i) => { if(Math.abs(new Date(t + 'Z') - n) < Math.abs(new Date(times[best] + 'Z') - n)) best = i; }); return best; };
   function updateTimeUI(){
     if(!times.length) return; const f = tIdx / (times.length - 1);
@@ -8960,7 +8963,7 @@ window.WX = (function(){
     const my = ++gridSeq, keepT = times[Math.round(tIdx)];
     $('.wx-load').classList.add('on');
     try{ const mm = model, d = await fetchModel(mm, g, full => adopt(full, () => my === gridSeq && G === g && model === mm)); if(my !== gridSeq) return; G = g; data = d; times = d.time; alignFine();
-      const i = times.indexOf(keepT); tIdx = i >= 0 ? i : nowIdx(); setLayer(layer); }
+      tIdx = nearIdx(keepT); setLayer(layer); }
     catch(e){ $('.wx-bubble').textContent = String(e.message) === '429' ? 'وصلنا حد الخدمة المجانية، جرب بعد شوي' : 'تعذر تحميل توقعات هالمنطقة'; }
     if(my === gridSeq) $('.wx-load').classList.remove('on');
   }
@@ -8991,11 +8994,11 @@ window.WX = (function(){
   async function setModel(m){
     model = m; root.querySelectorAll('.wx-models button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
     $('.wx-load').classList.add('on');
-    fine = null; const my = ++gridSeq;
+    fine = null; const my = ++gridSeq, keepM = times[Math.round(tIdx)];
     try{ data = await fetchModel(m, G, d => adopt(d, () => my === gridSeq && model === m)); times = data.time; }catch(e){ $('.wx-bubble').textContent = String(e.message) === '429' ? 'وصلنا حد الخدمة المجانية، جرب بعد شوي' : 'تعذر تحميل التوقعات'; }
     $('.wx-load').classList.remove('on');
     if(!times.length) return;
-    if(!setModel.done){ tIdx = nowIdx(); setModel.done = true; }
+    if(!setModel.done){ tIdx = nowIdx(); setModel.done = true; } else tIdx = nearIdx(keepM);
     setLayer(layer);
     try{ localStorage.setItem('wx_model', m); }catch(e){}
   }
