@@ -13811,11 +13811,19 @@ window.AID = {
   }
   async function removePack(p){
     if(DL[p.id]) DL[p.id].stop = true;
-    await caches.delete(cacheName(p.id)); delete MS[p.id]; saveMS(); drawMaps();
+    await caches.delete(cacheName(p.id)); delete pkC[p.id]; delete MS[p.id]; saveMS(); drawMaps();
   }
 
   /* طبقة القمر الصناعي: من الجهاز أول، بعدين النت، ولو ما فيه شي نكبّر مربع أبعد محفوظ */
-  async function cached(u){ try{ const r = await caches.match(u); return r ? await r.blob() : null; }catch(e){ return null; } }
+  /* beta 248: ندوّر بكاشات الخرايط المنزّلة بس (قبل كان يدوّر بكل كاشات التطبيق لكل مربع) */
+  const pkC = {};
+  async function cached(u){
+    try{
+      for(const p of PACKS){ if(!MS[p.id]) continue;
+        const c = pkC[p.id] || (pkC[p.id] = await caches.open(cacheName(p.id))); const r = await c.match(u); if(r) return await r.blob(); }
+    }catch(e){}
+    return null;
+  }
   /* النت: نجرّب المربع بمهلة 6 ثواني. لو فشل نوقف نحاول بالنت دقيقة كاملة (توفّر بطارية وما تعلّق الخريطة) */
   let netBad = 0;
   const netOK = () => navigator.onLine && Date.now() - netBad > 60000;
