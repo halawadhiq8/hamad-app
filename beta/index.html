@@ -13750,7 +13750,7 @@ window.AID = {
     let man = null;
     try{ const r = await fetch(MAPS + p.id + '/m.json', {mode:'cors', cache:'no-store'}); if(r.ok) man = await r.json(); }catch(e){}
     if(!man || !man.n) return downloadTiles(p);
-    poi('places'); poi('borders'); poi('fuel'); saveDem(p);   // الأسماء والحدود والمحطات والارتفاعات تنحفظ مع الخرايط
+    poi('places'); poi('borders'); poi('fuel'); saveDem(p).then(ok => { if(ok && MS[p.id]){ MS[p.id].dem = DEMV; saveMS(); } });   // الأسماء والحدود والمحطات والارتفاعات تنحفظ مع الخرايط
     const c = await caches.open(cacheName(p.id));
     const have = new Set((await c.keys()).map(r => r.url));
     const prev = MS[p.id] || {}, ck = new Set(prev.v === man.v && Array.isArray(prev.ck) ? prev.ck : []);
@@ -13984,13 +13984,29 @@ window.AID = {
     if(on){ if(cont) cont.remove(); cont = makeContours().addTo(map); } else if(cont){ cont.remove(); cont = null; }
   }
   // مع الخرايط: نحفظ ارتفاعات المنطقة (أعلى دقة ما تتعدى ~500 مربع)
-  async function saveDem(p){
+  async function saveDem(p, conc){
     let z = Math.min(12, p.z1), list = [];
     for(; z >= 6; z--){ list = []; const x0 = lon2x(p.b[1], z), x1 = lon2x(p.b[3], z), y0 = lat2y(p.b[2], z), y1 = lat2y(p.b[0], z); if((x1 - x0 + 1) * (y1 - y0 + 1) > 500) continue;
       for(let zz = Math.max(5, z - 3); zz <= z; zz++){ const a0 = lon2x(p.b[1], zz), a1 = lon2x(p.b[3], zz), b0 = lat2y(p.b[2], zz), b1 = lat2y(p.b[0], zz); for(let x = a0; x <= a1; x++) for(let y = b0; y <= b1; y++) list.push(DEMU(zz, x, y)); }
       break; }
+    let fail = 0;
     try{ const c = await caches.open(DEMC), have = new Set((await c.keys()).map(r => r.url)); let i = 0;
-      await Promise.all(Array.from({length:4}, async () => { while(i < list.length){ const u = list[i++]; if(have.has(u)) continue; try{ const r = await fetch(u, {mode:'cors'}); if(r.ok) await c.put(u, r); }catch(e){} } })); }catch(e){}
+      await Promise.all(Array.from({length:conc || 4}, async () => { while(i < list.length){ if(!navigator.onLine){ fail++; return; } const u = list[i++]; if(have.has(u)) continue; try{ const r = await fetch(u, {mode:'cors'}); if(r.ok) await c.put(u, r); else fail++; }catch(e){ fail++; } } })); }catch(e){ fail++; }
+    return fail === 0;
+  }
+  /* beta 247: الخرايط اللي انحفظت قبل: نكمّل لها الأشياء الجديدة (الارتفاعات) بهدوء ورا الكواليس، بدون ما نمسح شي
+     ولا نطلب من أحد يعيد التنزيل. صور الستلايت نفسها ما تغيرت فما تنعاد. نوقف لو المستخدم مفعّل توفير البيانات */
+  const DEMV = 1; let upBusy = false;
+  addEventListener('load', () => setTimeout(autoUpgrade, 20000));   // حتى لو ما فتح TRACK ME
+  async function autoUpgrade(){
+    if(upBusy || !navigator.onLine || (navigator.connection && navigator.connection.saveData)) return; upBusy = true;
+    for(const p of PACKS){
+      const st = MS[p.id]; if(!st || !st.ok || st.dem === DEMV || DL[p.id]) continue;
+      if(await saveDem(p, 2)){ MS[p.id].dem = DEMV; saveMS(); if(cont) cont.redraw(); }
+      if(!navigator.onLine) break;
+    }
+    poi('places'); poi('borders'); poi('fuel');
+    upBusy = false;
   }
 
   /* ---------- أسماء الأماكن وحدود الدول بالعربي (تشتغل بدون نت) ----------
@@ -14742,6 +14758,7 @@ window.AID = {
     if(tb){ document.querySelectorAll('.tabbtn').forEach(b => b.classList.remove('active')); tb.classList.add('active'); if(typeof positionTabIndicator === 'function') positionTabIndicator(tb); }
     root.className = cls(); drawBars();
     mountMap(); setTimeout(() => map && map.invalidateSize(), 60);
+    setTimeout(autoUpgrade, 4000);
     startWatch(); startOri();
     history.pushState({tm:1}, '');
   }
