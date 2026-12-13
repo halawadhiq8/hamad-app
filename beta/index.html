@@ -1607,6 +1607,12 @@ body:has(#tab-radar.active){overflow:hidden;}
 .ar-hsrc.gps{border-color:#3fd07f;color:#9ff0c0}
 .ar-hsrc:empty{display:none}
 
+/* beta 237: عناوين طرفي الخط الزمني داخل الخانة (قبل كان «آخر رصد» يطلع برّا ويغطي زر الحين) */
+.wx-track span.day{right:0}
+.wx-track span.day.end{right:auto;left:0;padding-right:0;padding-left:4px}
+.wx-track span.day.end::after{right:auto;left:0}
+.wx-track span.day{transition:opacity .2s}
+
 /* ================= صحتي: أسود + ليموني على نفس الصورة المرجعية ================= */
 #tab-health{background:#000;}
 .hp{--lime:#E4FF1A; --card:#1C1C1E; --card2:#2C2C2E; --mut:#8f8f8f; --or:#FF6B2C; --bl:#3D8BFF;
@@ -8502,7 +8508,8 @@ window.WX = (function(){
   // كم يوم يغطي كل نموذج (ICON أقصر، ECMWF الأدق لأسبوعين)
   const DAYS = {icon_seamless:8, ecmwf_ifs:14, ukmo_global_deterministic_10km:7, gfs_seamless:14};
   // صور EUMETSAT الحقيقية (القمر فوق المحيط الهندي يغطي الخليج): مطر مرصود وغيوم، كل 15 دقيقة
-  const EUM = 'https://view.eumetsat.int/geoserver/ows', EUM_MAXZ = 10;
+  // beta 237: صور EUMETSAT تمر على سيرفر كشكولي: كل الناس ياخذون نفس النسخة المحفوظة، فتطلع بسرعة بدل ما ننتظر EUMETSAT يرسمها
+  const WXW = 'https://kashkoli-wx.kashkoli-wx.workers.dev', EUM = WXW + '/eum/wms', EUM_MAXZ = 10;
   const EUM_LAYERS = {obsrain:{top:'msg_iodc:h63', base:'msg_iodc:ir108', baseOp:.5}, clouds:{top:'msg_iodc:ir108', topOp:.85}};
   const OBS = k => k === 'radar' || k === 'obsrain' || k === 'clouds', NOFIELD = k => OBS(k) || k === 'sat';
   // القائمة المختصرة: 6 خرائط بس، وتحت كل وحدة شرح بسيط
@@ -8742,8 +8749,9 @@ window.WX = (function(){
       if(pr > maxTier || !bnd.contains([la, lo])) return;
       const val = key ? fmtVal(sample(key, la, lo, tIdx)) : '', withVal = showValues && key && (pr <= 2 || z >= 7.5);
       const small = pr >= 3, w = Math.max(n.length * (small ? 5.6 : 6.4), withVal ? 34 : 0), h = small ? (withVal ? 30 : 16) : (withVal ? 34 : 18);
+      if(!withVal && window._wxLab) return;   // الاسم موجود بطبقة الأسماء فوق، فما نكرره
       if(!free(map.latLngToContainerPoint([la, lo]), w, h, 0)) return;
-      const html = '<div class="wx-city' + (small ? ' sm' : '') + '"><b>' + n + '</b>' + (withVal ? '<span class="' + (val === '—' ? 'nil' : '') + '">' + val + '</span>' : '') + '<i></i></div>';
+      const html = '<div class="wx-city' + (small ? ' sm' : '') + '">' + (window._wxLab ? '' : '<b>' + n + '</b>') + (withVal ? '<span class="' + (val === '—' ? 'nil' : '') + '">' + val + '</span>' : '') + '<i></i></div>';
       L.marker([la, lo], {icon:L.divIcon({className:'', html, iconSize:[0, 0]}), interactive:false, keyboard:false}).addTo(cityLayer);
     });
     if(false) REGIONS.forEach(([n, la, lo, sea]) => {
@@ -8822,14 +8830,16 @@ window.WX = (function(){
           radar.frames.forEach((f, j) => { const keep = j === i || j === (i + 1) % n;
             if(keep){ if(!map.hasLayer(f.layer)) f.layer.addTo(map); f.layer.setOpacity(j === i ? .85 : 0); }
             else if(map.hasLayer(f.layer)) map.removeLayer(f.layer); }); const d = new Date(radar.frames[i].time * 1000);
-          $('.wx-bubble').textContent = 'رصد ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); $('.wx-thumb').style.right = (i / (radar.frames.length - 1) * 100) + '%'; };
+          $('.wx-bubble').textContent = 'رصد ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); $('.wx-thumb').style.right = (i / (radar.frames.length - 1) * 100) + '%'; tlEnds(i / (radar.frames.length - 1)); };
         radar.last = meta.radar.past.length - 1;
       }catch(e){ $('.wx-bubble').textContent = 'الرادار غير متاح'; return; }
     }
-    $('.wx-track').innerHTML = '<span class="day" style="right:0%">قبل ساعتين</span><span class="day" style="right:100%">الحين</span>';
+    $('.wx-track').innerHTML = '<span class="day">قبل ساعتين</span><span class="day end">آخر رصد</span>';
     radar.show(radar.last);
   }
 
+  /* عناوين طرفي الخط الزمني: تختفي لما فقاعة الوقت توصل عندها عشان ما يتراكبون */
+  function tlEnds(p){ const sp = root.querySelectorAll('.wx-track span.day'); if(sp.length !== 2) return; sp[0].style.opacity = p < .3 ? 0 : 1; sp[1].style.opacity = p > .7 ? 0 : 1; const bb = root.querySelector('.wx-bubble'); if(bb) bb.style.transform = 'translateX(' + (p > .85 ? 88 : p < .15 ? 12 : 50) + '%)'; }
   /* ---------- صور EUMETSAT: مطر مرصود وغيوم (آخر 3 ساعات، كل 15 دقيقة) ---------- */
   const eum = {};
   const curFrames = () => layer === 'radar' ? radar : eum[layer];
@@ -8838,21 +8848,21 @@ window.WX = (function(){
     if(!on) return;
     if(!eum[k]){
       const cfg = EUM_LAYERS[k]; let end;
-      try{ const x = await fetch('https://view.eumetsat.int/geoserver/' + cfg.top.replace(':', '/') + '/ows?service=WMS&request=GetCapabilities&version=1.3.0').then(r => r.text()); end = new Date(x.match(/<Dimension name="time"[^>]*default="([^"]+)"/)[1]); }
+      try{ const x = await fetch(WXW + '/eum/time?l=' + encodeURIComponent(cfg.top)).then(r => r.ok ? r.text() : Promise.reject()); end = new Date(x.trim()); if(isNaN(end)) throw 0; }
       catch(e){ end = new Date(Math.floor((Date.now() - 40 * 6e4) / 9e5) * 9e5); }
       if(layer !== k) return;
       const N = 12, frames = [];
-      const mk = (lay, iso) => L.tileLayer.wms(EUM, {layers:lay, format:'image/png', transparent:true, version:'1.3.0', time:iso, opacity:0, zIndex:6, maxNativeZoom:7, maxZoom:EUM_MAXZ, updateWhenZooming:false, keepBuffer:1});
+      const mk = (lay, iso) => L.tileLayer.wms(EUM, {layers:lay, format:'image/png', transparent:true, version:'1.3.0', time:iso, opacity:0, zIndex:6, tileSize:512, maxNativeZoom:7, maxZoom:EUM_MAXZ, updateWhenZooming:false, updateWhenIdle:true, keepBuffer:0});
       for(let i = N - 1; i >= 0; i--){ const t = new Date(end.getTime() - i * 9e5), iso = t.toISOString().replace('.000', ''); frames.push({time:t.getTime() / 1000, layer:mk(cfg.top, iso), base:cfg.base ? mk(cfg.base, iso) : null}); }
       const o = {idx:N - 1, last:N - 1, frames};
       o.show = i => { o.idx = i; const n = frames.length;
-        frames.forEach((f, j) => { const keep = j === i || j === (i + 1) % n;
+        frames.forEach((f, j) => { const keep = j === i || (playing && j === (i + 1) % n);   // الإطار الجاي بس وقت التشغيل
           [[f.base, cfg.baseOp || .5], [f.layer, cfg.topOp || .92]].forEach(([l, op]) => { if(!l) return; if(keep){ if(!map.hasLayer(l)) l.addTo(map); l.setOpacity(j === i ? op : 0); } else if(map.hasLayer(l)) map.removeLayer(l); }); });
-        const d = new Date(frames[i].time * 1000); $('.wx-bubble').textContent = 'رصد ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); $('.wx-thumb').style.right = (i / (n - 1) * 100) + '%'; };
+        const d = new Date(frames[i].time * 1000); $('.wx-bubble').textContent = 'رصد ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); $('.wx-thumb').style.right = (i / (n - 1) * 100) + '%'; tlEnds(i / (n - 1)); };
       eum[k] = o;
     }
     if(layer !== k) return;
-    $('.wx-track').innerHTML = '<span class="day" style="right:0%">قبل 3 ساعات</span><span class="day" style="right:100%">آخر رصد</span>';
+    $('.wx-track').innerHTML = '<span class="day">قبل 3 ساعات</span><span class="day end">آخر رصد</span>';
     eum[k].show(eum[k].last);
   }
 
@@ -9378,8 +9388,9 @@ window.WX = (function(){
       }
       const AR = ['case', ['any', ['==', ['get', 'name_en'], 'Israel'], ['==', ['get', 'name:en'], 'Israel'], ['==', ['get', 'name:ar'], 'إسرائيل'], ['==', ['get', 'name'], 'ישראל']], 'فلسطين',
         ['coalesce', ['get', 'name:ar'], ['get', 'name'], ['get', 'name_en']]];
-      const COL = {place_city_large:'#ececec', place_city:'#e2e2e2', place_town:'#cfcfcf', place_village:'#b3b3b3', place_suburb:'#a9a9a9', place_other:'#9f9f9f', place_state:'#8e8e8e',
-        place_country_major:'#bebebe', place_country_minor:'#b3b3b3', place_country_other:'#a9a9a9', highway_name_other:'#989898', highway_name_motorway:'#8a8a8a', water_name:'#9f9f9f'};
+      // beta 237: أسماء أوضح (حمد: مو واضحة بالخرائط)، ألوان أفتح وحدود سودا أعرض
+      const COL = {place_city_large:'#FFFFFF', place_city:'#f6f6f6', place_town:'#eaeaea', place_village:'#d9d9d9', place_suburb:'#d2d2d2', place_other:'#cbcbcb', place_state:'#c4c4c4',
+        place_country_major:'#f1f1f1', place_country_minor:'#e6e6e6', place_country_other:'#dcdcdc', highway_name_other:'#b9b9b9', highway_name_motorway:'#b0b0b0', water_name:'#bbbbbb'};
       // أحجام خطوط أكبر وأسماء تبقى ظاهرة بكل مستويات التقريب، وحدود المناطق الإدارية أوضح
       const SZ = {place_city_large:[4,12,8,16,12,20], place_city:[5,11,9,15,13,18], place_town:[6,10.5,10,14,14,16], place_village:[8,10,12,13,15,15],
         place_suburb:[10,10.5,14,14,16,15], place_other:[11,10,15,13], place_state:[4,11,8,14]};
@@ -9397,13 +9408,23 @@ window.WX = (function(){
       style.layers.forEach(l => {
         const t = l.layout && l.layout['text-field']; if(!t) return;
         if(JSON.stringify(t).includes('name')) l.layout['text-field'] = AR;
-        if(COL[l.id]){ l.paint = Object.assign({}, l.paint, {'text-color':COL[l.id], 'text-halo-color':'rgba(0,0,0,.85)', 'text-halo-width':1.4}); }
+        if(COL[l.id]){ l.paint = Object.assign({}, l.paint, {'text-color':COL[l.id], 'text-halo-color':'rgba(0,0,0,.95)', 'text-halo-width':1.9, 'text-halo-blur':.4}); }
       });
+      /* beta 237: الأسماء والحدود بطبقة منفصلة فوق الغيوم والأمطار (قبل كانت تحتها فتطلع باهتة).
+         الخريطة الأساسية بدون أسماء، وطبقة الأسماء شفافة فوق كل طبقات الطقس */
+      const isLab = l => l.type === 'symbol' || /^boundary/.test(l.id);
+      const labStyle = Object.assign({}, style, {layers:style.layers.filter(isLab)});
+      const baseStyle = Object.assign({}, style, {layers:style.layers.filter(l => !isLab(l))});
+      if(!map.getPane('wxLabels')){ const pn = map.createPane('wxLabels'); pn.style.zIndex = 390; pn.style.pointerEvents = 'none'; }
       // الجوال: دقة رسم أخف وكاش أصغر عشان ما ينفصل كرت الشاشة مع التكبير، ولو انفصل نرجّع الخريطة بروحها
       const MOB = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
       let lost = 0;
       const mk = () => {
-        const lay = L.maplibreGL({style, attributionControl:false, pixelRatio:Math.min(devicePixelRatio || 1, MOB ? 1.5 : 2), maxTileCacheSize:MOB ? 40 : 120, fadeDuration:0, antialias:false, refreshExpiredTiles:false}).addTo(map);
+        const PR = Math.min(devicePixelRatio || 1, MOB ? 1.5 : 2);
+        const lay = L.maplibreGL({style:baseStyle, attributionControl:false, pixelRatio:PR, maxTileCacheSize:MOB ? 40 : 120, fadeDuration:0, antialias:false, refreshExpiredTiles:false}).addTo(map);
+        try{ if(window._wxLab) map.removeLayer(window._wxLab); }catch(e){}
+        // الأسماء بدقة الشاشة الكاملة عشان تكون حادة
+        window._wxLab = L.maplibreGL({style:labStyle, pane:'wxLabels', attributionControl:false, pixelRatio:Math.min(devicePixelRatio || 1, 2), maxTileCacheSize:MOB ? 30 : 80, fadeDuration:0, antialias:false, refreshExpiredTiles:false}).addTo(map);
         const gm = lay.getMaplibreMap && lay.getMaplibreMap();
         if(gm) gm.once('idle', () => { if(ras && map.hasLayer(ras)) setTimeout(() => { if(ras){ map.removeLayer(ras); ras = null; } }, 150); });
         if(gm) gm.on('webglcontextlost', () => { lost++; setTimeout(() => { try{ map.removeLayer(lay); }catch(e){} if(lost <= 2) window._wxBase = mk(); else fallback(); }, 400); });
