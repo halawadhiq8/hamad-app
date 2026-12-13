@@ -1,5 +1,5 @@
 // التجريبي: يمسح بس كاشات beta-cache- القديمة، وما يلمس كاش التطبيق الأصلي
-const CACHE_NAME = 'beta-cache-252';
+const CACHE_NAME = 'beta-cache-253';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -10,7 +10,7 @@ const STATIC_HOSTS = ['cdn.jsdelivr.net', 'staticimgly.com', 'cdnjs.cloudflare.c
 const SWR_HOSTS = ['fonts.googleapis.com', 'tiles.openfreemap.org', 'server.arcgisonline.com'];
 // بيانات حية: من النت أول، ولو ما فيه نت آخر نسخة محفوظة
 const LIVE_HOSTS = ['kashkoli-wx.kashkoli-wx.workers.dev', 'api.open-meteo.com', 'air-quality-api.open-meteo.com', 'api.bigdatacloud.net', 'api.rainviewer.com', 'tilecache.rainviewer.com', 'gibs.earthdata.nasa.gov'];
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png', './favicon-16.png', './favicon.ico', './kashta/inl/hero.jpg', './kashta/inl/topbar.jpg', './kashta/inl/casio.jpg', './kashta/inl/moon.png'];
+const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png', './favicon-16.png', './favicon.ico', './kashta/inl/hero.jpg', './kashta/inl/topbar.jpg', './kashta/inl/casio.jpg', './kashta/inl/moon.png', './lib/leaflet.min.js', './lib/leaflet.min.css', './lib/images/layers.png', './lib/images/layers-2x.png', './lib/images/marker-icon.png', './lib/images/marker-icon-2x.png', './lib/images/marker-shadow.png', './lib/maplibre-gl.js', './lib/maplibre-gl.css', './lib/leaflet-maplibre-gl.js', './lib/mapbox-gl-rtl-text.min.js', './lib/adhan.umd.min.js', './lib/suncalc.js', './lib/tesseract.min.js'];
 
 self.addEventListener('install', function(event){
   self.skipWaiting();
