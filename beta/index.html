@@ -3998,6 +3998,8 @@ html.tm-open .tabbar{z-index:2600}
 #tmRoot[data-ly="topo"] .tm-topo{filter:brightness(.8) sepia(.3) saturate(.75) contrast(1.05)}   /* beta 244: خلفية هادية، والكنتور الأسود من طبقتنا فوقها */
 #tmRoot[data-ly="topo"] #tmMap{background:#6d6455}
 #tmRoot[data-ly="mix"] .tm-topo{mix-blend-mode:multiply;filter:grayscale(1) contrast(2.1) brightness(1.08)}
+.tm-ops.mk3{grid-template-columns:repeat(3,1fr)!important}
+.tm-ops.mk3 .tm-op span:empty{display:none}
 
 </style>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
@@ -9439,6 +9441,7 @@ window.WX = (function(){
       /* beta 237: الأسماء والحدود بطبقة منفصلة فوق الغيوم والأمطار (قبل كانت تحتها فتطلع باهتة).
          الخريطة الأساسية بدون أسماء، وطبقة الأسماء شفافة فوق كل طبقات الطقس */
       const isLab = l => l.type === 'symbol' || /^boundary/.test(l.id);
+      style.layers.forEach(l => { if(/^boundary/.test(l.id)) l.filter = l.filter ? ['all', l.filter, ['!=', ['get', 'maritime'], 1], ['!', ['has', 'claimed_by']]] : ['all', ['!=', ['get', 'maritime'], 1], ['!', ['has', 'claimed_by']]]; });   // beta 249: بدون حدود البحر
       const labStyle = Object.assign({}, style, {layers:style.layers.filter(isLab)});
       const baseStyle = Object.assign({}, style, {layers:style.layers.filter(l => !isLab(l))});
       if(!map.getPane('wxLabels')){ const pn = map.createPane('wxLabels'); pn.style.zIndex = 390; pn.style.pointerEvents = 'none'; }
@@ -13656,6 +13659,7 @@ window.AID = {
   S = Object.assign({kashta:null, entry:null, tracks:[], rec:null, cfg:{}}, S || {});
   S.cfg = Object.assign({ui:3, ic:'or', cmp:4, mk:'pickup', ft:'kufi'}, S.cfg);
   Object.assign(S.cfg, {ui:12, ic:'bw', cmp:4});
+  if(!['pickup', 'jeep', 'arrow'].includes(S.cfg.mk)) S.cfg.mk = 'pickup';   // النقطة وصورتي انشالت
   /* beta 206: سجل الكشتات — كل كشتة لها رقم واسم، وفيها مكان الكشتة ومكان الدخلة مع بعض.
      S.camps = [{id, n, name, at, kashta:{lat,lng,at}|null, entry:{…}|null}] · S.act = الكشتة المعروضة الحين
      S.kashta / S.entry = نقاط الكشتة المعروضة (باقي الكود يقرا منهم) */
@@ -14141,7 +14145,15 @@ window.AID = {
     if(!fuelLayer) fuelLayer = L.layerGroup().addTo(map);
     fuelLayer.clearLayers();
     const z = map.getZoom(), b = map.getBounds().pad(.15); let n = 0;
-    if(z < 11){ if(!drawFuel.hint){ drawFuel.hint = 1; toast('قرّب على الخريطة عشان تطلع المحطات'); } return; }   // أبعد من كذا تزحم الشاشة وتغطي الأسماء
+    if(z < 6) return;
+    if(z < 11){   // beta 249: من بعيد نقاط صغيرة بدل الأيقونات، فتشوف المحطات بدون ما تقرّب
+      const R = drawFuel.R || (drawFuel.R = L.canvas({padding:.2}));
+      for(const f of FUEL){ if(!b.contains([f[0], f[1]])) continue; if(++n > 2500) break;
+        const on = S.fuelSel && Math.abs(S.fuelSel.lat - f[0]) < 1e-5 && Math.abs(S.fuelSel.lng - f[1]) < 1e-5;
+        L.circleMarker([f[0], f[1]], {renderer:R, radius:on ? 6 : (z < 8 ? 2.6 : 3.6), color:'#fff', weight:z < 8 ? .8 : 1.2, fillColor:'#ff4d4d', fillOpacity:1, bubblingMouseEvents:false})
+          .on('click', () => pickFuel(f)).addTo(fuelLayer); }
+      return;
+    }
     for(const f of FUEL){
       if(!b.contains([f[0], f[1]])) continue; if(++n > 350) break;
       const on = S.fuelSel && Math.abs(S.fuelSel.lat - f[0]) < 1e-5 && Math.abs(S.fuelSel.lng - f[1]) < 1e-5;
@@ -14163,7 +14175,7 @@ window.AID = {
     if(!S.cfg.fuel){ S.fuelSel = null; save(); drawFuel(); drawBars(); return; }
     if(!FUEL){ toast('نحمّل محطات البنزين…'); await loadFuel(); }
     if(!FUEL){ S.cfg.fuel = false; save(); if(b) b.classList.remove('on'); return toast('تحتاج نت أول مرة عشان تنحفظ المحطات بالجهاز'); }
-    if(map && map.getZoom() < 11) map.setZoom(12);
+    if(map && map.getZoom() < 7) map.setZoom(8);
     if(me && map) map.panTo([me.lat, me.lng]);
     drawFuel(); toast('اضغط على أي محطة يطلع لك بُعدها فوق');
   }
@@ -14645,7 +14657,8 @@ window.AID = {
   /* الإعدادات */
   function setHTML(){
     const opt = (key, v, label, extra = '') => `<button class="tm-op ${S.cfg[key] === v ? 'on' : ''}" data-cfg="${key}" data-v="${v}">${extra}<span>${label}</span></button>`;
-    return `<div class="tm-sec">أيقونة موقعك على الخريطة</div><div class="tm-ops mk">${MKS.map(([k], i) => opt('mk', k, String(i + 1), `<i class="tm-mkp">${carHTML(k)}</i>`)).join('')}</div>`;
+    // beta 249: بس البيك أب والجيب والسهم، وبدون أرقام تحتها (طلب حمد)
+    return `<div class="tm-sec">أيقونة موقعك على الخريطة</div><div class="tm-ops mk mk3">${MKS.slice(0, 3).map(([k]) => opt('mk', k, '', `<i class="tm-mkp">${carHTML(k)}</i>`)).join('')}</div>`;
   }
   function openSet(){ sheet('إعدادات TRACK ME', setHTML(), 'set'); }
   function pickPhoto(){
