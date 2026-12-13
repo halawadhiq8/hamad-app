@@ -13952,7 +13952,7 @@ window.AID = {
           let mn = 1e9, mx = -1e9; for(const v of H){ if(v < mn) mn = v; if(v > mx) mx = v; }
           // المسافة بين الخطوط تكبر بالجبال عشان ما تتزاحم (نحسبها من مربع الارتفاعات كامل، فالمربعات الجيران نفس الشي)
           let st = CSTEP(co.z); if(!src.rng){ let a1 = 1e9, a2 = -1e9; for(let q = 0; q < 65536; q += 7){ const v = E[q]; if(v < a1) a1 = v; if(v > a2) a2 = v; } src.rng = (a2 - a1) / f; }
-          const NICE = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000]; let ni = NICE.indexOf(st); while(ni < NICE.length - 1 && src.rng / NICE[ni] > 16) ni++; st = NICE[Math.max(0, ni)];
+          const NICE = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000]; let ni = NICE.indexOf(st); while(ni < NICE.length - 1 && src.rng / NICE[ni] > 12) ni++; st = NICE[Math.max(0, ni)];
           const g = cv.getContext('2d'), k = 256 * R / N, mix = S.cfg.lyr === 'mix';
           g.lineCap = g.lineJoin = 'round';
           const segs = {minor:[], major:[]};
@@ -13968,8 +13968,9 @@ window.AID = {
             }
           }
           const stroke = (arr, w, col) => { if(!arr.length) return; g.beginPath(); for(let q = 0; q < arr.length; q += 2){ g.moveTo(arr[q][0], arr[q][1]); g.lineTo(arr[q + 1][0], arr[q + 1][1]); } g.lineWidth = w * R; g.strokeStyle = col; g.stroke(); };
-          if(mix){ stroke(segs.minor, 2.6, 'rgba(255,255,255,.35)'); stroke(segs.major, 4, 'rgba(255,255,255,.5)'); }
-          stroke(segs.minor, 1.1, 'rgba(0,0,0,.8)'); stroke(segs.major, 2.1, '#000');
+          // beta 245: أخف شوي (حمد: مبالغ فيها)
+          if(mix){ stroke(segs.minor, 2, 'rgba(255,255,255,.2)'); stroke(segs.major, 3, 'rgba(255,255,255,.3)'); }
+          stroke(segs.minor, .8, 'rgba(0,0,0,.55)'); stroke(segs.major, 1.5, 'rgba(0,0,0,.78)');
           done(null, cv);
         });
         return cv;
