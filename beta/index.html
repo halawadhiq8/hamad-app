@@ -9351,6 +9351,15 @@ window.WX = (function(){
   const loadJs = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
   // نحمّل مكتبة الخريطة التفصيلية وستايلها مرة وحدة (وبالخلفية بعد ما يفتح التطبيق، عشان الرادار يفتح بسرعة)
   let mapLibs = null;
+  /* beta 238: اسم المكان بالعربي، وما نعرض أي كتابة بالعبري أبد (طلب حمد).
+     العربي أول؛ لو ما فيه: الاسم الأصلي إلا إذا فيه حروف عبرية، وقتها الإنجليزي. وإسرائيل = فلسطين */
+  const HE = ['א','ב','ג','ד','ה','ו','ז','ח','ט','י','כ','ל','מ','נ','ס','ע','פ','צ','ק','ר','ש','ת','ם','ן','ץ','ף','ך'];
+  const NM = ['coalesce', ['get', 'name'], ''];
+  const HAS_HE = ['any', ...HE.map(c => ['>=', ['index-of', c, NM], 0])];
+  window.KASH_AR = ['case', ['any', ['==', ['get', 'name_en'], 'Israel'], ['==', ['get', 'name:en'], 'Israel'], ['==', ['get', 'name:ar'], 'إسرائيل'], ['==', ['get', 'name'], 'ישראל']], 'فلسطين',
+    ['has', 'name:ar'], ['get', 'name:ar'],
+    HAS_HE, ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ''],
+    ['coalesce', ['get', 'name'], ['get', 'name_en'], '']];
   function loadMapLibs(){
     if(mapLibs) return mapLibs;
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = CDN + 'maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(css);
@@ -9362,6 +9371,7 @@ window.WX = (function(){
     mapLibs.catch(() => { mapLibs = null; });
     return mapLibs;
   }
+  window.kashMapLibs = () => loadMapLibs();
   addEventListener('load', () => setTimeout(() => { if(navigator.onLine) loadMapLibs().catch(() => {}); if(window.WX && WX.prefetch) WX.prefetch(); }, 3500));
   async function detailedBase(map){
     // خريطة بسيطة تطلع فوراً، والتفصيلية تحل محلها أول ما تجهز
@@ -9386,8 +9396,7 @@ window.WX = (function(){
             'text-padding':4, 'symbol-sort-key':['get', 'r']},
           paint:{'text-color':['match', ['get', 't'], 1, '#dadada', '#b9b9b9'], 'text-halo-color':'rgba(0,0,0,.85)', 'text-halo-width':1.4}});
       }
-      const AR = ['case', ['any', ['==', ['get', 'name_en'], 'Israel'], ['==', ['get', 'name:en'], 'Israel'], ['==', ['get', 'name:ar'], 'إسرائيل'], ['==', ['get', 'name'], 'ישראל']], 'فلسطين',
-        ['coalesce', ['get', 'name:ar'], ['get', 'name'], ['get', 'name_en']]];
+      const AR = window.KASH_AR;
       // beta 237: أسماء أوضح (حمد: مو واضحة بالخرائط)، ألوان أفتح وحدود سودا أعرض
       const COL = {place_city_large:'#FFFFFF', place_city:'#f6f6f6', place_town:'#eaeaea', place_village:'#d9d9d9', place_suburb:'#d2d2d2', place_other:'#cbcbcb', place_state:'#c4c4c4',
         place_country_major:'#f1f1f1', place_country_minor:'#e6e6e6', place_country_other:'#dcdcdc', highway_name_other:'#b9b9b9', highway_name_motorway:'#b0b0b0', water_name:'#bbbbbb'};
@@ -13870,6 +13879,37 @@ window.AID = {
      الستلايت يظل تحته دايماً، فلو ما فيه نت تبين صور الستلايت المحفوظة. الأيقونات من Phosphor */
   const LYRS = [['sat', 'ستلايت', 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,16a87.5,87.5,0,0,1,48,14.28V74L153.83,99.74,122.36,104l-.31-.22L102.38,90.92A16,16,0,0,0,79.87,95.1L58.93,126.4a16,16,0,0,0-2.7,8.81L56,171.44l-3.27,2.15A88,88,0,0,1,128,40ZM62.29,186.47l2.52-1.65A16,16,0,0,0,72,171.53l.21-36.23L93.17,104a3.62,3.62,0,0,0,.32.22l19.67,12.87a15.94,15.94,0,0,0,11.35,2.77L156,115.59a16,16,0,0,0,10-5.41l22.17-25.76A16,16,0,0,0,192,74V67.67A87.87,87.87,0,0,1,211.77,155l-16.14-14.76a16,16,0,0,0-16.93-3l-30.46,12.65a16.08,16.08,0,0,0-9.68,12.45l-2.39,16.19a16,16,0,0,0,11.77,17.81L169.4,202l2.36,2.37A87.88,87.88,0,0,1,62.29,186.47ZM185,195l-4.3-4.31a16,16,0,0,0-7.26-4.18L152,180.85l2.39-16.19L184.84,152,205,170.48A88.43,88.43,0,0,1,185,195Z'], ['topo', 'طبوغرافي', 'M164,80a28,28,0,1,0-28-28A28,28,0,0,0,164,80Zm0-40a12,12,0,1,1-12,12A12,12,0,0,1,164,40Zm90.88,155.92-54.56-92.08A15.87,15.87,0,0,0,186.55,96h0a15.85,15.85,0,0,0-13.76,7.84L146.63,148l-44.84-76.1a16,16,0,0,0-27.58,0L1.11,195.94A8,8,0,0,0,8,208H248a8,8,0,0,0,6.88-12.08ZM88,80l23.57,40H64.43ZM22,192l33-56h66l18.74,31.8,0,0L154,192Zm150.57,0-16.66-28.28L186.55,112,234,192Z'], ['mix', 'دمج', 'M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z']];
   let topo = null;
+  /* المنطقة اللي خرايط OpenTopoMap فيها مكتوبة بالعبري: نخفي مربعاتها (طلب حمد: ولا كتابة عبرية) */
+  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  const HEB = [29.45, 34.15, 33.4, 35.95];
+  function heTile(c){ const n = 2 ** c.z, lo0 = c.x / n * 360 - 180, lo1 = (c.x + 1) / n * 360 - 180;
+    const la = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, la0 = la(c.y + 1), la1 = la(c.y);
+    return la1 > HEB[0] && la0 < HEB[2] && lo1 > HEB[1] && lo0 < HEB[3]; }
+
+  /* ---------- أسماء الأماكن بالعربي فوق الخريطة (نفس خرايط رادار الطقس، تحتاج نت) ---------- */
+  let labLayer = null, labBusy = false;
+  async function addLabels(){
+    if(labLayer || labBusy || !map || !window.kashMapLibs || !navigator.onLine) return; labBusy = true;
+    try{
+      const [style0] = await window.kashMapLibs(); const st = JSON.parse(JSON.stringify(style0));
+      const W = ['place_city_large', 'place_city', 'place_town', 'place_village', 'place_suburb', 'place_other', 'place_state', 'place_country_major', 'place_country_minor', 'place_country_other', 'water_name', 'boundary_country', 'boundary_country_z0-4', 'boundary_country_z5-'];
+      const SZ = {place_city_large:[4,13,8,17,12,21], place_city:[5,12,9,16,13,19], place_town:[6,11.5,10,15,14,17], place_village:[8,11,12,14,15,16], place_suburb:[10,11,14,15,16,16], place_other:[11,11,15,14], place_state:[4,12,8,15], place_country_major:[2,12,6,17], place_country_minor:[3,11,6,15], place_country_other:[3,11,6,14], water_name:[5,11,10,14]};
+      st.layers = st.layers.filter(l => W.includes(l.id) || (/^boundary_country/.test(l.id)));
+      st.layers.forEach(l => {
+        if(l.type === 'symbol'){
+          l.layout = Object.assign({}, l.layout, {'text-field':window.KASH_AR, 'text-font':['Noto Sans Bold'], 'text-padding':3});
+          if(/^place_(town|village|suburb|other|city)/.test(l.id)){ delete l.layout['icon-image']; delete l.layout['icon-size']; Object.assign(l.layout, {'text-anchor':'center', 'text-offset':[0, 0]}); }
+          if(SZ[l.id]){ const e = ['interpolate', ['linear'], ['zoom']]; SZ[l.id].forEach(v => e.push(v)); l.layout['text-size'] = e; delete l.maxzoom; }
+          l.paint = {'text-color':l.id === 'water_name' ? '#BFE0FF' : /country/.test(l.id) ? '#FFF6E0' : '#FFFFFF', 'text-halo-color':'rgba(0,0,0,.92)', 'text-halo-width':2, 'text-halo-blur':.3};
+        } else l.paint = Object.assign({}, l.paint, {'line-color':'rgba(255,255,255,.7)', 'line-width':['interpolate', ['linear'], ['zoom'], 3, .8, 10, 1.8]});
+      });
+      if(!map.getPane('tmLabels')){ const pn = map.createPane('tmLabels'); pn.style.zIndex = 450; pn.style.pointerEvents = 'none'; }
+      labLayer = L.maplibreGL({style:st, pane:'tmLabels', attributionControl:false, interactive:false, pixelRatio:Math.min(devicePixelRatio || 1, 2), maxTileCacheSize:40, fadeDuration:0, antialias:false}).addTo(map);
+      const gm = labLayer.getMaplibreMap && labLayer.getMaplibreMap();
+      if(gm) gm.on('webglcontextlost', () => { try{ map.removeLayer(labLayer); }catch(e){} labLayer = null; });
+    }catch(e){}
+    labBusy = false;
+  }
   const GAS = 'M241,69.66,221.66,50.34a8,8,0,0,0-11.32,11.32L229.66,81A8,8,0,0,1,232,86.63V168a8,8,0,0,1-16,0V128a24,24,0,0,0-24-24H176V56a24,24,0,0,0-24-24H72A24,24,0,0,0,48,56V208H32a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16H176V120h16a8,8,0,0,1,8,8v40a24,24,0,0,0,48,0V86.63A23.85,23.85,0,0,0,241,69.66ZM64,208V56a8,8,0,0,1,8-8h80a8,8,0,0,1,8,8V208Zm80-96a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h48A8,8,0,0,1,144,112Z', MAG = 'M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z', XI = 'M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z';
   /* سهم الشمال: تصميم 2 «قرص بوصلة» (اعتمده حمد 13 ديسمبر) */
   const NORTH = (() => { let t = '';
@@ -13924,7 +13964,7 @@ window.AID = {
     if(!fuelLayer) fuelLayer = L.layerGroup().addTo(map);
     fuelLayer.clearLayers();
     const z = map.getZoom(), b = map.getBounds().pad(.15); let n = 0;
-    if(z < 8){ return; }
+    if(z < 11){ if(!drawFuel.hint){ drawFuel.hint = 1; toast('قرّب على الخريطة عشان تطلع المحطات'); } return; }   // أبعد من كذا تزحم الشاشة وتغطي الأسماء
     for(const f of FUEL){
       if(!b.contains([f[0], f[1]])) continue; if(++n > 350) break;
       const on = S.fuelSel && Math.abs(S.fuelSel.lat - f[0]) < 1e-5 && Math.abs(S.fuelSel.lng - f[1]) < 1e-5;
@@ -13944,7 +13984,7 @@ window.AID = {
     if(!S.cfg.fuel){ S.fuelSel = null; save(); drawFuel(); drawBars(); return; }
     if(!FUEL){ toast('نحمّل محطات البنزين…'); await loadFuel(); }
     if(!FUEL){ S.cfg.fuel = false; save(); if(b) b.classList.remove('on'); return toast('تحتاج نت أول مرة عشان تنحفظ المحطات بالجهاز'); }
-    if(map && map.getZoom() < 8) map.setZoom(me ? 11 : 9);
+    if(map && map.getZoom() < 11) map.setZoom(12);
     if(me && map) map.panTo([me.lat, me.lng]);
     drawFuel(); toast('اضغط على أي محطة يطلع لك بُعدها فوق');
   }
@@ -13962,7 +14002,7 @@ window.AID = {
     root.querySelectorAll('[data-lyr]').forEach(b => b.classList.toggle('on', b.dataset.lyr === k));
     if(!map) return;
     if(k === 'sat'){ if(topo) topo.remove(); return; }
-    if(!topo) topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {subdomains:'abc', maxZoom:19, maxNativeZoom:17, className:'tm-topo',
+    if(!topo) topo = new (L.TileLayer.extend({getTileUrl(c){ return heTile(c) ? BLANK : L.TileLayer.prototype.getTileUrl.call(this, c); }}))('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {subdomains:'abc', maxZoom:19, maxNativeZoom:17, className:'tm-topo',
       attribution:'خريطة: © <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA) · بيانات: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, SRTM'});
     if(!map.hasLayer(topo)) topo.addTo(map);
     topo.setOpacity(k === 'mix' ? .5 : 1);
@@ -14055,6 +14095,7 @@ window.AID = {
     sat = makeLayer().addTo(map);
     setLyr(S.cfg.lyr || 'sat', true);
     map.on('moveend', drawFuel);
+    addLabels(); addEventListener('online', addLabels);
     if(S.cfg.fuel) loadFuel().then(drawFuel);
     L.control.scale({imperial:false, position:'bottomleft'}).addTo(map);
     map.on('dragstart', () => { if(follow) setFollow(false); });
