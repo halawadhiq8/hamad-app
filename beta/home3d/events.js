@@ -33,9 +33,11 @@ function elong(helio, k, d){ const e = helio('earth', d), p = helio(k, d), a = p
 export function buildEvents(helio, from = new Date(), span = 550){
   const out = [], end = new Date(from.getTime() + span * DAY), within = d => d >= from && d <= end;
   // الشهب
-  for(let y = from.getFullYear(); y <= end.getFullYear(); y++) METEORS.forEach(([n, m, dd, z, note]) => { const d = new Date(y, m - 1, dd, 2); if(!within(d)) return;
+  // الزخة تظل شغالة كم يوم بعد الذروة: نخليها بالقائمة يومين بعدها (قبل كانت تختفي يوم الذروة نفسه الساعة 2 الفجر)
+  for(let y = from.getFullYear() - 1; y <= end.getFullYear(); y++) METEORS.forEach(([n, m, dd, z, note]) => { const d = new Date(y, m - 1, dd, 2), past = d < from;
+    if(!(d <= end && d.getTime() >= from.getTime() - 2.5 * DAY)) return;
     const ill = Math.round(SunCalc.getMoonIllumination(d).fraction * 100);
-    out.push({d, type:'meteor', title:'ذروة شهب ' + n, sub:note + ' · حتى ' + z + ' شهاب بالساعة', tag:ill > 55 ? 'القمر منور ' + ill + '% ويضايق الرؤية' : 'القمر خفيف ' + ill + '%، مشاهدة ممتازة', good:ill <= 55, imp:z >= 50}); });
+    out.push({d, type:'meteor', title:(past ? 'شهب ' + n + ' شغالة الحين' : 'ذروة شهب ' + n), sub:(past ? 'ذروتها كانت فجر ' + d.getDate() + ' وللحين تقدر تشوفها الليلة بعدد أقل · ' : '') + note + ' · حتى ' + z + ' شهاب بالساعة وقت الذروة', tag:ill > 55 ? 'القمر منور ' + ill + '% ويضايق الرؤية' : 'القمر خفيف ' + ill + '%، مشاهدة ممتازة', good:ill <= 55, imp:z >= 50, live:past}); });
   ECLIPSES.forEach(([ds, kind, t, s]) => { const d = new Date(ds + 'T12:00:00Z'); if(within(d)) out.push({d, type:'eclipse', kind, title:t, sub:s, good:/بالكويت جزئي|من آسيا/.test(s), imp:!/شبه ظلي/.test(t)}); });
   SEASONS.forEach(([ds, t, s]) => { const d = new Date(ds + 'T12:00:00'); if(within(d)) out.push({d, type:'season', title:t, sub:s, imp:true}); });
   for(let y = from.getFullYear(); y <= end.getFullYear(); y++){ const d = new Date(y, 7, 24, 4); if(within(d)) out.push({d, type:'season', title:'طلوع سهيل', sub:'يبان سهيل جهة الجنوب قبل الفجر، وتبدأ الحرارة تخف شوي شوي', imp:true}); }
