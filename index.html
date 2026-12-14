@@ -1601,6 +1601,23 @@ body:has(#tab-radar.active){overflow:hidden;}
 .wx-track span.day.end{right:auto;left:0;padding-right:0;padding-left:4px}
 .wx-track span.day.end::after{right:auto;left:0}
 .wx-track span.day{transition:opacity .2s}
+/* الرئيسية: سماء الأسبوع */
+.skw-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.skw-h b{font-size:16px;font-weight:700}
+.skw-h span{font-size:12px;color:var(--muted)}
+.skw-l{display:flex;flex-direction:column;gap:2px}
+.skw-r{display:grid;grid-template-columns:62px 34px 1fr;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border)}
+.skw-r:first-child{border-top:0;padding-top:2px}
+.skw-d{display:flex;flex-direction:column;line-height:1.25}
+.skw-d b{font-size:13.5px;font-weight:700}
+.skw-d{font-size:11.5px;color:var(--muted)}
+.skw-r.live .skw-d b{color:#7DDC9B}
+.skw-i svg{width:34px;height:34px;display:block}
+.skw-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.skw-t b{font-size:14px;font-weight:600;line-height:1.35}
+.skw-t small{font-size:11.5px;color:var(--muted);line-height:1.4}
+.skw-t small.g{color:#7DDC9B}
+.skw-e{font-size:13px;color:var(--muted);line-height:1.7;margin:0}
 
 /* ================= صحتي: أسود + ليموني على نفس الصورة المرجعية ================= */
 #tab-health{background:#000;}
@@ -4095,6 +4112,10 @@ html.tm-open .tabbar{z-index:2600}
     <div class="obs-wk" id="twWk"></div>
 
     <button class="obs-go tw-radar" onclick="goToTab('tab-radar')"><span><span class="dot"></span>افتح رادار الطقس</span><span>←</span></button>
+  </div>
+  <div class="card skw" id="skwCard">
+    <div class="skw-h"><b>سماء الأسبوع</b><span id="skwRange">—</span></div>
+    <div class="skw-l" id="skwList"><p class="skw-e">…</p></div>
   </div>
 
   <div class="card">
@@ -9531,6 +9552,44 @@ window.WX = (function(){
   setTimeout(syncTabbar, 600); if(document.fonts && document.fonts.ready) document.fonts.ready.then(syncTabbar);
   setTimeout(syncSunBtn, 800); setInterval(syncSunBtn, 60000);
   setInterval(() => { if($('tab-home').classList.contains('active')) load(); }, 15 * 60 * 1000);
+})();
+
+/* ================= الرئيسية: قائمة بسيطة بأحداث الأسبوع الفلكية (الشهب، البدر والمحاق، الكسوف، الفصول) ================= */
+(function(){
+  const box = document.getElementById('skwList'); if(!box) return;
+  // أول شي بالرئيسية: تحت الـChecklist إذا موجودة (هي تنضاف فوق بـprepend فتظل فوقها)، وإلا فوق الكل
+  (function place(){ const c = document.getElementById('skwCard'), home = document.getElementById('tab-home'); if(!c || !home) return;
+    const ck = document.getElementById('homeCk'); ck && ck.parentElement === home ? ck.after(c) : home.prepend(c); })();
+  const DS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const MS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  // الكواكب تحتاج مجسم المجموعة الشمسية (ثقيل)، فهني نكتفي بالباقي
+  const noPlanets = () => ({x:1, z:0, clone(){ return this; }, sub(){ return this; }, negate(){ return this; }, dot(){ return 1; }, length(){ return 1; }, distanceTo(){ return 1; }});
+  const day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const when = d => { const n = Math.round((day0(d) - day0(new Date())) / 864e5); return n === 0 ? 'الليلة' : n === 1 ? 'باچر' : DS[d.getDay()]; };
+  async function draw(){
+    try{
+      if(!window.SunCalc) await js('lib/suncalc.js');
+      const {buildEvents, icon} = await import('./home3d/events.js?v=4');
+      const now = new Date(), end = new Date(day0(now).getTime() + 7 * 864e5);
+      const ev = buildEvents(noPlanets, now, 8).filter(e => e.d < end && e.type !== 'planet');
+      // التربيع الأول والأخير (نص القمر): ما يطلعون بقائمة الأحداث الكبيرة، بس يفيدون بالأسبوع
+      let pv = SunCalc.getMoonIllumination(now).phase;
+      for(let t = now.getTime() + 3 * 3600e3; t < end; t += 3 * 3600e3){ const ph = SunCalc.getMoonIllumination(new Date(t)).phase;
+        [[.25, 'تربيع أول (نص قمر)', 'يطلع الظهر ويغيب نص الليل · النص الثاني من الليل مظلم للتصوير'], [.75, 'تربيع أخير (نص قمر)', 'يطلع نص الليل · أول الليل مظلم ومناسب للنجوم']].forEach(([x, t1, s1]) => {
+          if(pv < x && ph >= x) ev.push({d:new Date(t), type:'moon', phase:.5, title:t1, sub:s1, ico:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="#1f1f1f" stroke="#656565" stroke-width="1.2"/><path d="M20 8 A12 12 0 0 ' + (x < .5 ? 1 : 0) + ' 20 32 Z" fill="#ECE6D8"/></svg>'}); }); pv = ph; }
+      ev.sort((a, b) => a.d - b.d);
+      document.getElementById('skwRange').textContent = now.getDate() + ' – ' + new Date(end - 864e5).getDate() + ' ' + MS[new Date(end - 864e5).getMonth()];
+      if(!ev.length){ const nx = buildEvents(noPlanets, now, 60).find(e => e.type !== 'planet');
+        box.innerHTML = '<p class="skw-e">ما فيه أحداث فلكية هالأسبوع' + (nx ? ' · الجاي: ' + nx.title + ' (' + nx.d.getDate() + ' ' + MS[nx.d.getMonth()] + ')' : '') + '</p>'; return; }
+      box.innerHTML = ev.map(e => '<div class="skw-r' + (e.live ? ' live' : '') + '"><span class="skw-d"><b>' + (e.live ? 'الحين' : when(e.d)) + '</b>' + (e.live ? 'شغالة' : e.d.getDate() + ' ' + MS[e.d.getMonth()]) + '</span><span class="skw-i">' + (e.ico || icon(e)) + '</span>' +
+        '<span class="skw-t"><b>' + e.title + '</b>' + (e.tag ? '<small class="' + (e.good ? 'g' : '') + '">' + e.tag + '</small>' : '<small>' + e.sub.split(' · ')[0] + '</small>') + '</span></div>').join('');
+    }catch(err){ box.innerHTML = '<p class="skw-e">ما قدرنا نحسب أحداث الأسبوع</p>'; }
+  }
+  const go = () => (window.requestIdleCallback || setTimeout)(draw, {timeout:2500});
+  document.readyState === 'complete' ? go() : addEventListener('load', go);
+  // كل يوم جديد نعيد الحساب
+  let last = new Date().getDate(); setInterval(() => { if(new Date().getDate() !== last){ last = new Date().getDate(); draw(); } }, 60000);
 })();
 
 /* ================= كشكولي · دليل النجوم (خريطة السماء الحين + كيف تعرف الشمال) ================= */
