@@ -9568,6 +9568,9 @@ window.WX = (function(){
 /* ================= الرئيسية: قائمة بسيطة بأحداث الأسبوع الفلكية (الشهب، البدر والمحاق، الكسوف، الفصول) ================= */
 (function(){
   const box = document.getElementById('skwList'); if(!box) return;
+  // أول شي بالرئيسية: تحت الـChecklist إذا موجودة (هي تنضاف فوق بـprepend فتظل فوقها)، وإلا فوق الكل
+  (function place(){ const c = document.getElementById('skwCard'), home = document.getElementById('tab-home'); if(!c || !home) return;
+    const ck = document.getElementById('homeCk'); ck && ck.parentElement === home ? ck.after(c) : home.prepend(c); })();
   const DS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   const MS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
