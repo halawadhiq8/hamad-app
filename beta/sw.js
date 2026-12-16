@@ -1,5 +1,5 @@
 // التجريبي: يمسح بس كاشات beta-cache- القديمة، وما يلمس كاش التطبيق الأصلي
-const CACHE_NAME = 'beta-cache-261';
+const CACHE_NAME = 'beta-cache-262';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -76,10 +76,15 @@ self.addEventListener('fetch', function(event){
   });
   event.waitUntil(netP.then(function(){ return putP; }).catch(function(){}));
   // ندوّر بكاش التطبيق بس (مو بكل الكاشات، فيها أداة إزالة الخلفية ~120 ميقا): أول ما يصحى التطبيق كان ياخذ وقت هني
-  const key = req.mode === 'navigate' ? new URL('./index.html', self.location.href).href : req;
-  event.respondWith(caches.open(CACHE_NAME).then(function(c){ return c.match(key, {ignoreSearch: req.mode === 'navigate'}); })
+  // صفحة التطبيق نفسها بس (الجذر أو index.html). الإطارات مثل homeedit/design.html طلبها «navigate» بعد،
+  // ولو رجعنا لها index.html ينفتح التطبيق داخل نفسه بلا نهاية ويعلّق الجوال
+  const root = new URL('./', self.location.href).pathname, isApp = req.mode === 'navigate' && (url.pathname === root || url.pathname === root + 'index.html');
+  const key = isApp ? new URL('./index.html', self.location.href).href : req;
+  event.respondWith(caches.open(CACHE_NAME).then(function(c){ return c.match(key, {ignoreSearch: isApp}); })
     .then(function(hit){ return hit || inCaches(req, [ASSETS, MODELS_CACHE], {ignoreVary:true}); }).then(function(cached){
-    if(!cached && req.mode === 'navigate') return netP.catch(function(){ return inCaches(new URL('./index.html', self.location.href).href, [CACHE_NAME]); });
+    if(!cached && isApp) return netP.catch(function(){ return Response.error(); });
+    // إطار أو صفحة ثانية بدون نت: نفس الملف حتى لو تغيّر رقم الإصدار بالرابط
+    if(!cached && req.mode === 'navigate') return netP.catch(function(){ return inCaches(req, [CACHE_NAME, ASSETS], {ignoreSearch:true}).then(function(r){ return r || Response.error(); }); });
     if(!cached) return netP.catch(function(){ return Response.error(); });
     return cached;
   }));
