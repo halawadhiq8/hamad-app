@@ -1629,6 +1629,8 @@ body:has(#tab-radar.active){overflow:hidden;}
 .skw-t small{font-size:11.5px;color:var(--muted);line-height:1.4}
 .skw-t small.g{color:#7DDC9B}
 .skw-e{font-size:13px;color:var(--muted);line-height:1.7;margin:0}
+/* خرائط الإحداثيات: تعبّي المربع كامل (الطول 100% ما يشتغل داخل min-height فكانت توقف على 150) */
+.coords-map-wrap .coords-map{position:absolute;inset:0;width:100%;height:100%}
 
 /* ================= صحتي: أسود + ليموني على نفس الصورة المرجعية ================= */
 #tab-health{background:#000;}
@@ -9555,6 +9557,9 @@ window.WX = (function(){
     if(id === 'tab-radar') setTimeout(openRadarTab, 30);
     else if(RMAP && window.WX) WX.pause();
     if(id === 'tab-sun') syncSunBtn();
+    // المحفظة: الشريط ينرسم والصفحة مخفية فما يقدر يتحرك، نوسّط الشهر المختار أول ما تنفتح
+    if(id === 'tab-wallet'){ const st = document.getElementById('walletMonthStrip'), c = st && st.querySelector('.wallet-month-chip.active');
+      if(c){ const a = st.getBoundingClientRect(), b = c.getBoundingClientRect(); st.scrollLeft += (b.left + b.width / 2) - (a.left + a.width / 2); } }
     if(id === 'tab-prayer'){ try{ if(!compassEnabled) enableCompass(); if(typeof updateCompassArrows === 'function') updateCompassArrows(); }catch(e){} }
   };
 
