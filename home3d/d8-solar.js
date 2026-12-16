@@ -5,7 +5,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {DAYS, MONTHS, t12, ap, nextPrayer, remain, remainAr, hijri, loop, reduce} from './data.js';
-import {buildEvents, TYPES, icon} from './events.js?v=4';
+import {buildEvents, TYPES, icon} from './events.js?v=5';
 export const note = 'المجموعة الشمسية 3D بمواقع الكواكب الحقيقية اليوم: شمس متوهجة، مدارات منورة ووراء كل كوكب ذيل ضو. اضغط على أي كوكب تطير له وتطلع معلوماته وبعده عن الأرض الحين. ▶ يسرّع الزمن.';
 
 const TX = 'https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/';

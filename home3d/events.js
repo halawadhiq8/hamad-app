@@ -30,6 +30,16 @@ function elong(helio, k, d){ const e = helio('earth', d), p = helio(k, d), a = p
   const ang = Math.acos(Math.max(-1, Math.min(1, a.dot(s) / a.length() / s.length()))) * 180 / Math.PI;
   let east = (lonOf(a) - lonOf(s)) * 180 / Math.PI; east = ((east % 360) + 360) % 360; return {ang, evening:east < 180}; }
 
+const WD = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MOON_NOTE = {'2026-12':'أقرب بدر للأرض من يناير 2018'};
+// القمر بدقة عالية (معادلات Meeus فصل 47): فرق الطول عن الشمس + البعد. مكتبة SunCalc بعدها تقريبي وما ينزل تحت 364 ألف كم، فكان «البدر العملاق» ما يطلع أبد
+const MT = [[0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],[0,0,2,0,213618,-569925],[0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],[2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],[2,0,1,0,53322,-170733],[2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],[0,1,1,0,-30383,104755],[2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],[0,0,1,-2,10980,79661],[4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],[4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],[2,1,0,0,-6766,30824],[1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],[2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403]];
+export function moonGeo(t){ const r = Math.PI / 180, T = (t / DAY + 2440587.5 + 69.2 / 86400 - 2451545) / 36525, T2 = T * T;
+  const D = 297.8501921 + 445267.1114034 * T - .0018819 * T2, M = 357.5291092 + 35999.0502909 * T, P = 134.9633964 + 477198.8675055 * T + .0087414 * T2, F = 93.272095 + 483202.0175233 * T - .0036539 * T2, L = 218.3164477 + 481267.88123421 * T - .0015786 * T2, E = 1 - .002516 * T;
+  let l = 0, R = 0; for(const [a, b, c, f, x, y] of MT){ const g = (a * D + b * M + c * P + f * F) * r, e = b ? E : 1; l += x * e * Math.sin(g); R += y * e * Math.cos(g); }
+  const sun = 280.46646 + 36000.76983 * T + (1.914602 - .004817 * T) * Math.sin(M * r) + .019993 * Math.sin(2 * M * r) + .000289 * Math.sin(3 * M * r) - .00569;
+  return {el:((L + l / 1e6 - sun) % 360 + 360) % 360, km:385000.56 + R / 1000}; }
+
 export function buildEvents(helio, from = new Date(), span = 550){
   const out = [], end = new Date(from.getTime() + span * DAY), within = d => d >= from && d <= end;
   // الشهب
@@ -42,16 +52,19 @@ export function buildEvents(helio, from = new Date(), span = 550){
   SEASONS.forEach(([ds, t, s]) => { const d = new Date(ds + 'T12:00:00'); if(within(d)) out.push({d, type:'season', title:t, sub:s, imp:true}); });
   for(let y = from.getFullYear(); y <= end.getFullYear(); y++){ const d = new Date(y, 7, 24, 4); if(within(d)) out.push({d, type:'season', title:'طلوع سهيل', sub:'يبان سهيل جهة الجنوب قبل الفجر، وتبدأ الحرارة تخف شوي شوي', imp:true}); }
   // أطوار القمر (بدر ومحاق) + البدر العملاق
-  let prev = SunCalc.getMoonIllumination(from).phase;
-  for(let t = from.getTime() + 6 * 3600e3; t < end.getTime(); t += 6 * 3600e3){
-    const ph = SunCalc.getMoonIllumination(new Date(t)).phase;
-    const cross = (a, b, x) => (a < x && b >= x);
-    if(cross(prev, ph, .5) || (prev > ph && false)){ let lo = t - 6 * 3600e3, hi = t; for(let i = 0; i < 20; i++){ const m = (lo + hi) / 2; SunCalc.getMoonIllumination(new Date(m)).phase < .5 ? lo = m : hi = m; }
-      const d = new Date(hi), dist = SunCalc.getMoonPosition(d, 29.37, 47.98).distance, sup = dist < 362000;
-      out.push({d, type:'moon', phase:.5, title:sup ? 'بدر عملاق' : 'بدر', sub:(sup ? 'القمر أقرب من العادة ويبان أكبر وأنور · ' : '') + 'بعده ' + Math.round(dist).toLocaleString('en') + ' كم', time:true, good:sup, imp:sup}); }
-    if(prev > .9 && ph < .1){ let lo = t - 6 * 3600e3, hi = t; for(let i = 0; i < 20; i++){ const m = (lo + hi) / 2; SunCalc.getMoonIllumination(new Date(m)).phase > .5 ? lo = m : hi = m; }
-      out.push({d:new Date(hi), type:'moon', phase:0, title:'محاق (قمر جديد)', sub:'ليالي ما فيها قمر: أحسن وقت لتصوير النجوم والمجرة', time:true}); }
-    prev = ph;
+  // نبدأ قبل 18 ساعة عشان البدر العملاق يظل ظاهر بنفس ليلته حتى لو اكتمل الفجر
+  const t0 = from.getTime() - 18 * 3600e3, H6 = 6 * 3600e3; let prev = moonGeo(t0).el;
+  const cross = (hi, f) => { let lo = hi - H6; for(let i = 0; i < 22; i++){ const m = (lo + hi) / 2; f(moonGeo(m).el) ? lo = m : hi = m; } return new Date(hi); };
+  for(let t = t0 + H6; t < end.getTime() + H6; t += H6){
+    const el = moonGeo(t).el;
+    if(prev < 180 && el >= 180){ const d = cross(t, x => x < 180), dist = moonGeo(d.getTime()).km, sup = dist < 362000;
+      // اللي يكتمل قبل الظهر أحسن ليلة له هي اللي قبلها
+      const nt = new Date(d.getTime() - (d.getHours() < 12 ? DAY / 2 : 0)), note = MOON_NOTE[d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1)];
+      if(d <= end && (d >= from || sup)) out.push({d, type:'moon', phase:.5, title:sup ? 'بدر عملاق' : 'بدر', sub:(sup ? (note || 'القمر أقرب من العادة ويبان أكبر وأنور') + ' · ' : '') + 'بعده ' + (Math.round(dist / 100) * 100).toLocaleString('en') + ' كم',
+        tag:sup ? 'أحسن مشاهدة ليلة ' + WD[nt.getDay()] + ' ' + nt.getDate() + ' من المغرب للفجر' : undefined, time:true, good:sup, imp:sup}); }
+    if(prev > 270 && el < 90){ const d = cross(t, x => x > 180);
+      if(within(d)) out.push({d, type:'moon', phase:0, title:'محاق (قمر جديد)', sub:'ليالي ما فيها قمر: أحسن وقت لتصوير النجوم والمجرة', time:true}); }
+    prev = el;
   }
   // التقابل (أحسن وقت تشوف الكوكب طول الليل) والاستطالة العظمى للزهرة وعطارد
   const keys = ['mercury','venus','mars','jupiter','saturn','uranus','neptune'], E = {};
