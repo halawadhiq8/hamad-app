@@ -16,7 +16,7 @@ export default async function start(host, VER){
   const byId = {}, ready = {}; FONTS.forEach(f => byId[f.id] = f);
   const files = f => [f.ar && ['ar', R_AR], f.la && ['la', R_LA]].filter(Boolean).map(([s, r]) => ['./design/fonts/' + f.id + '-' + s + '.woff2', r]);
   function loadFont(id){
-    const f = byId[id]; if(!f || f.own) return Promise.resolve();
+    const f = byId[id]; if(!f) return Promise.resolve(); if(f.own) return loadOwn(id);
     return ready[id] || (ready[id] = Promise.all(files(f).map(async ([u, r]) => { const ff = new FontFace('dz-' + id, 'url(' + u + ')', {unicodeRange:r, weight:f.w ? f.w.join(' ') : '400'}); await ff.load(); document.fonts.add(ff); })).catch(e => { delete ready[id]; throw e; }));
   }
   let previews = null;
@@ -24,15 +24,23 @@ export default async function start(host, VER){
   // خطوط المستخدم: تنحفظ بالجوال (IndexedDB)
   const db = (mode, fn) => new Promise((ok, no) => { const r = indexedDB.open('kash_design', 1); r.onupgradeneeded = () => r.result.createObjectStore('fonts', {keyPath:'id'}); r.onerror = () => no(r.error);
     r.onsuccess = () => { const t = r.result.transaction('fonts', mode), q = fn(t.objectStore('fonts')); t.oncomplete = () => { ok(q.result); r.result.close(); }; t.onerror = t.onabort = () => { no(t.error); r.result.close(); }; }; });
-  async function addOwn(o){ const ff = new FontFace('dz-' + o.id, o.buf); await ff.load(); document.fonts.add(ff); byId[o.id] = {id:o.id, n:o.n, g:'own', own:true}; FONTS.push(byId[o.id]); }
-  try{ for(const o of await db('readonly', s => s.getAll())) await addOwn(o).catch(() => {}); }catch(e){}
+  // الفهرس '_idx' بسجل واحد، وملف الخط نفسه ينقرا بس لما يظهر زره أو ينختار (يتحمل مئات الخطوط)
+  const loadOwn = id => ready[id] || (ready[id] = db('readonly', s => s.get(id)).then(async o => { const ff = new FontFace('dz-' + id, o.buf); await ff.load(); document.fonts.add(ff); }).catch(e => { delete ready[id]; throw e; }));
+  const regOwn = o => { if(byId[o.id]) return; byId[o.id] = {id:o.id, n:o.n, l:o.l || 'ar', g:'own', own:true}; FONTS.push(byId[o.id]); };
+  const langOf = buf => { // يقرا جدول cmap: فيه حرف السين = عربي
+    try{ const v = new DataView(buf), n = v.getUint16(4); for(let i = 0; i < n; i++){ const e = 12 + i * 16; if(v.getUint32(e) !== 0x636d6170) continue; const c = v.getUint32(e + 8), k = v.getUint16(c + 2);
+        for(let j = 0; j < k; j++){ const t = c + v.getUint32(c + 8 + j * 8); if(v.getUint16(t) !== 4) continue; const g = v.getUint16(t + 6); for(let q = 0; q < g; q += 2) if(v.getUint16(t + 14 + q) >= 0x633) return v.getUint16(t + 16 + g + q) <= 0x633 ? 'ar' : 'en'; } return 'en'; } }catch(e){} return 'ar'; };
+  const saveOwn = ls => db('readwrite', s => { ls.forEach(o => s.put(o)); return s.put({id:'_idx', list:[...FONTS.filter(f => f.own).map(f => ({id:f.id, n:f.n, l:f.l})), ...ls.filter(o => !byId[o.id]).map(o => ({id:o.id, n:o.n, l:o.l}))]}); });
+  async function unpack(file){ // ملف .kfonts: مجموعة خطوط بملف واحد (build/my_pack.py)
+    const buf = await file.arrayBuffer(), n = new DataView(buf).getUint32(5), z = 9 + n; return JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 9, n))).map(o => ({id:o.id, n:o.n, l:o.l, buf:buf.slice(z + o.o, z + o.o + o.s)})); }
+  try{ const x = await db('readonly', s => s.get('_idx')); if(x) x.list.forEach(regOwn); else { const old = await db('readonly', s => s.getAll()); if(old.length){ old.forEach(o => { o.l = langOf(o.buf); regOwn(o); }); await saveOwn([]); } } }catch(e){}
 
   /* ---------- الحالة ---------- */
   const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   const MAXPX = IOS ? 12e6 : 24e6;
   const RAT = {orig:['الأصل', 0], story:['ستوري', 9 / 16], post:['بوست', 4 / 5], sq:['مربع', 1]};
   const S = {img:null, ratio:'orig', z:1, cx:.5, cy:.5, preset:'none', k:1, adj:{bri:0, con:0, sat:0, warm:0, fade:0, vig:0, grain:0}, layers:[], sel:-1};
-  let panel = 'font', fgroup = 'all', target = 'c1', picking = null, name = 'تصميم';
+  let panel = 'font', lang = 'ar', fgroup = {ar:'all', en:'all', own:'ar'}, target = 'c1', picking = null, name = 'تصميم';
   const L = () => S.layers[S.sel];
   const newLayer = (t, from) => Object.assign({font:'lalezar', w:700, size:.15, rot:0, align:'center', lh:1.15, op:1, c1:'#ffffff', c2:null, gv:true, sh:{m:'soft', c:'#000000', d:.05, a:90, b:.14, op:.6}, st:{w:0, c:'#000000'}}, from ? structuredClone(from) : {}, {t, x:.5, y:.5});
 
@@ -87,8 +95,8 @@ export default async function start(host, VER){
   }
 
   /* ---------- الواجهة ---------- */
-  host.innerHTML = `<input type="file" accept="image/*" id="dzFile" hidden><input type="file" id="dzOwn" hidden>
-    <div class="dz-empty" id="dzEmpty"><span class="pv">تصميم</span><b>اكتب فوق صورتك</b><small>${FONTS.filter(f => f.g !== 'e' && !f.own).length} خط عربي و${FONTS.filter(f => f.g === 'e').length} إنجليزي، وألوان وظل وفلاتر.<br>صورتك ما تطلع من جوالك.</small><span class="dz-go">${ic('photo')}اختر صورة</span></div>
+  host.innerHTML = `<input type="file" accept="image/*" id="dzFile" hidden><input type="file" id="dzOwn" multiple hidden>
+    <div class="dz-empty" id="dzEmpty"><span class="pv">تصميم</span><b>اكتب فوق صورتك</b><small>${FONTS.filter(f => f.g[0] !== 'e' && !f.own).length} خط عربي و${FONTS.filter(f => f.g[0] === 'e').length} إنجليزي، وألوان وظل وفلاتر.<br>صورتك ما تطلع من جوالك.</small><span class="dz-go">${ic('photo')}اختر صورة</span></div>
     <div class="dz-top" hidden><button class="dz-ic" id="dzNew" aria-label="غيّر الصورة">${ic('photo')}</button><div class="dz-rt">${Object.entries(RAT).map(([k, v]) => `<button data-r="${k}">${v[0]}</button>`).join('')}</div><button class="dz-save" id="dzSave">حفظ</button></div>
     <div class="dz-tx" hidden><textarea id="dzText" rows="1" placeholder="اكتب كلمتك"></textarea><button class="dz-add" id="dzAdd">كلمة${ic('plus')}</button></div>
     <div class="dz-stage" hidden><canvas id="dzC"></canvas><span class="dz-hint off" id="dzHint"></span></div>
@@ -133,7 +141,7 @@ export default async function start(host, VER){
   cv.addEventListener('wheel', e => { e.preventDefault(); const o = L(), k = e.deltaY < 0 ? 1.06 : .94; if(o) o.size = clamp(o.size * k, .02, 1.2); else S.z = clamp(S.z * k, 1, 5); dirty(!o); }, {passive:false});
 
   /* ---------- الكلمات ---------- */
-  function select(i){ S.sel = i; const o = L(); txt.value = o ? o.t : ''; txt.disabled = !o; txt.placeholder = o ? 'اكتب كلمتك' : 'اضغط على الكلمة عشان تعدلها'; grow(); if(panel !== 'filter' && panel !== 'adj') render(); dirty(); }
+  function select(i){ S.sel = i; const o = L(), lf = o && byId[o.font]; if(lf) lang = lf.own ? 'own' : lf.g[0] === 'e' ? 'en' : 'ar'; if(lf && lf.own) fgroup.own = lf.l; txt.value = o ? o.t : ''; txt.disabled = !o; txt.placeholder = o ? 'اكتب كلمتك' : 'اضغط على الكلمة عشان تعدلها'; grow(); if(panel !== 'filter' && panel !== 'adj') render(); dirty(); }
   const grow = () => { txt.style.height = '42px'; txt.style.height = Math.min(88, Math.max(42, txt.scrollHeight + 2)) + 'px'; };
   txt.oninput = () => { const o = L(); if(o){ o.t = txt.value; dirty(); } const h = txt.offsetHeight; grow(); if(h !== txt.offsetHeight) layout(); };
   txt.onfocus = () => { if(txt.value === 'اكتب هني') txt.select(); };
@@ -141,7 +149,7 @@ export default async function start(host, VER){
   $('#dzAdd').onclick = () => { const p = L() || S.layers[S.layers.length - 1], o = newLayer('', p); o.y = clamp((p ? p.y : .3) + .18, .12, .88); o.rot = 0; S.layers.push(o); select(S.layers.length - 1); txt.focus(); };
   async function setFont(id){ const o = L(); if(!o) return; const b = P.querySelector('[data-f="' + id + '"]'); if(b) b.classList.add('ld');
     try{ await loadFont(id); o.font = id; const f = byId[id]; if(f.w) o.w = clamp(o.w, f.w[0], f.w[1]); P.querySelectorAll('.dz-f').forEach(x => x.classList.toggle('on', x.dataset.f === id)); dirty();
-      if(f.g === 'e' && /[؀-ۿ]/.test(o.t)) say('هالخط إنجليزي بس'); }
+      if((f.g[0] === 'e' || f.l === 'en') && /[؀-ۿ]/.test(o.t)) say('هالخط إنجليزي، اكتب الكلمة بالإنجليزي'); }
     catch(e){ say('هالخط ما نزل بعد، يحتاج نت أول مرة'); } if(b) b.classList.remove('ld'); }
 
   /* ---------- اللوحات ---------- */
@@ -152,9 +160,12 @@ export default async function start(host, VER){
   const pc = v => Math.round(v) + '%', no = '<div class="dz-no">اضغط على الكلمة بالصورة عشان تعدلها،<br>أو أضف كلمة جديدة</div>';
   const SHM = {none:['بدون'], soft:['ناعم', {d:.05, b:.14, op:.6, c:'#000000'}], strong:['قوي', {d:.06, b:.2, op:1, c:'#000000'}], hard:['حاد', {d:.06, b:0, op:1, a:45}], '3d':['ثلاثي الأبعاد', {d:.14, b:0, op:1, a:45}], neon:['نيون', {d:0, b:.3, op:1}]};
   const VIEW = {
-    font(){ const o = L(); if(!o) return no; const G = [['all', 'الكل'], ['b', 'عريض'], ['k', 'كوفي'], ['n', 'نسخ'], ['h', 'خط يد ورقعة'], ['s', 'بسيط'], ['e', 'English'], ['own', 'خطوطي']], ls = FONTS.filter(f => fgroup === 'all' || f.g === fgroup); let off = false; try{ off = localStorage.getItem('dz_fonts_off') === VER; }catch(e){}
-      return `<div class="dz-row">${G.map(([k, n]) => `<button class="dz-chip${k === fgroup ? ' on' : ''}" data-g="${k}">${n}</button>`).join('')}</div><div class="dz-fonts">${ls.map(f => `<button class="dz-f${f.id === o.font ? ' on' : ''}${f.own ? ' own' : ''}" data-f="${f.id}" style="font-family:'${f.own ? 'dz-' : 'dzp-'}${f.id}'${!f.own && f.n.length > 9 ? ';font-size:16px' : ''}">${esc(f.n)}</button>`).join('')}</div>` +
-        (fgroup === 'own' ? `<div class="dz-off"><span>عندك ملف خط (TTF أو OTF)؟ أضفه ويظل محفوظ بجوالك.</span><button class="dz-chip" data-own>${ic('plus')}أضف خط</button></div>` : `<div class="dz-off"><span>${off ? 'كل الخطوط محفوظة، تشتغل بدون نت' : 'الخط ينزل لما تختاره. بتطلع البر؟ نزّلهم كلهم.'}</span>${off ? '' : '<button class="dz-chip" data-all>نزّل الكل · ' + (FONTS.reduce((a, f) => a + (f.kb || 0), 0) / 1024).toFixed(1) + ' ميقا</button>'}</div>`); },
+    font(){ const o = L(); if(!o) return no; const own = lang === 'own', cur = fgroup[lang], mine = FONTS.filter(f => f.own);
+      const G = {ar:[['all', 'الكل'], ['b', 'عريض'], ['k', 'كوفي'], ['n', 'نسخ'], ['h', 'خط يد ورقعة'], ['s', 'بسيط']], en:[['all', 'الكل'], ['eb', 'عريض'], ['es', 'خط يد'], ['ec', 'كلاسيك'], ['em', 'بسيط'], ['ed', 'ديكور']], own:mine.length ? [['ar', 'عربي'], ['en', 'إنجليزي']] : []}[lang];
+      const ls = own ? mine.filter(f => f.l === cur) : FONTS.filter(f => !f.own && (f.g[0] === 'e') === (lang === 'en') && (cur === 'all' || f.g === cur)); let off = false; try{ off = localStorage.getItem('dz_fonts_off') === VER; }catch(e){}
+      return `<div class="dz-lang">${[['ar', 'عربي'], ['en', 'إنجليزي'], ['own', 'خطوطي']].map(([k, n]) => `<button class="${k === lang ? 'on' : ''}" data-lang="${k}">${n}</button>`).join('')}</div>` + (G.length || own ? `<div class="dz-row">${own ? `<button class="dz-chip" data-own>${ic('plus')}أضف خطوط</button>` : ''}${G.map(([k, n]) => `<button class="dz-chip${k === cur ? ' on' : ''}" data-g="${k}">${n}</button>`).join('')}</div>` : '') +
+        `<div class="dz-fonts${lang === 'en' ? ' en' : ''}">${ls.map(f => `<button class="dz-f${f.id === o.font ? ' on' : ''}${f.own ? ' own' : ''}" data-f="${f.id}"${f.own ? '' : ` style="font-family:'dzp-${f.id}'${f.n.length > 9 ? ';font-size:16px' : ''}"`}>${f.own ? `<span style="font-family:'dz-${f.id}'">${f.l === 'en' ? 'Desert' : 'كشتة'}</span><small dir="auto">${esc(f.n)}</small>` : esc(f.n)}</button>`).join('')}</div>` +
+        (own ? `<div class="dz-off"><span>${mine.length ? 'محفوظة بجوالك بس، وتشتغل بدون نت.' : 'عندك خطوط (TTF أو OTF)؟ أضفها، تقدر تختار أكثر من ملف مرة وحدة. تظل محفوظة بجوالك.'}</span></div>` : `<div class="dz-off"><span>${off ? 'كل الخطوط محفوظة، تشتغل بدون نت' : 'الخط ينزل لما تختاره. بتطلع البر؟ نزّلهم كلهم.'}</span>${off ? '' : '<button class="dz-chip" data-all>نزّل الكل · ' + (FONTS.reduce((a, f) => a + (f.kb || 0), 0) / 1024).toFixed(1) + ' ميقا</button>'}</div>`); },
     color(){ const o = L(); if(!o) return no; if(!o.c2) target = 'c1'; return `<div class="dz-row"><button class="dz-chip${o.c2 ? '' : ' on'}" data-x="one">لون واحد</button><button class="dz-chip${o.c2 ? ' on' : ''}" data-x="two">لونين متدرجين</button>${o.c2 ? `<button class="dz-chip" data-x="dir">${o.gv ? 'من فوق لتحت' : 'من اليمين لليسار'}</button>` : ''}</div>` +
       (o.c2 ? `<div class="dz-row"><button class="dz-chip${target === 'c1' ? ' on' : ''}" data-x="c1">اللون الأول</button><button class="dz-chip${target === 'c2' ? ' on' : ''}" data-x="c2">اللون الثاني</button></div>` : '') + sws(o[target], 'text') + sl('op', 'الوضوح', 5, 100, 1, () => o.op * 100, v => o.op = v / 100, pc); },
     shadow(){ const o = L(); if(!o) return no; const s = o.sh, d3 = s.m === '3d'; return `<div class="dz-row">${Object.entries(SHM).map(([k, v]) => `<button class="dz-chip${s.m === k ? ' on' : ''}" data-sh="${k}">${v[0]}</button>`).join('')}</div>` + (s.m === 'none' ? '' : sws(s.c, 'shadow') +
@@ -164,8 +175,9 @@ export default async function start(host, VER){
       sl('size', 'الحجم', 2, 80, .5, () => Math.min(80, o.size * 100), v => o.size = v / 100, v => Math.round(v)) + (f.w ? sl('w', 'سماكة الخط', f.w[0], f.w[1], 10, () => clamp(o.w, ...f.w), v => o.w = v, v => v) : '') + sl('rot', 'الميلان', -180, 180, 1, () => Math.round(o.rot * 180 / Math.PI), v => o.rot = v * Math.PI / 180, v => v + '°') + sl('lh', 'بين السطور', 60, 250, 5, () => o.lh * 100, v => o.lh = v / 100, pc); },
     filter(){ return `<div class="dz-row" style="margin-bottom:6px">${Object.entries(PRE).map(([k, v]) => `<button class="dz-fl${S.preset === k ? ' on' : ''}" data-fl="${k}"><canvas width="132" height="156"></canvas>${v[0]}</button>`).join('')}</div>` + (S.preset === 'none' ? '' : sl('k', 'قوة الفلتر', 0, 100, 1, () => S.k * 100, v => S.k = v / 100, pc)); },
     adj(){ return [['bri', 'السطوع', -100], ['con', 'التباين', -100], ['sat', 'التشبع', -100], ['warm', 'الحرارة', -100], ['fade', 'البهتان', 0], ['vig', 'تغميق الأطراف', 0], ['grain', 'حبيبات', 0]].map(([k, n, a]) => sl(k, n, a, 100, 1, () => Math.round(S.adj[k] * 100), v => S.adj[k] = v / 100, v => v)).join('') + '<button class="dz-chip" data-do="reset">رجّع الأصل</button>'; }};
-  let thumb = null;
-  function render(){ host.querySelectorAll('.dz-tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === panel)); P.innerHTML = VIEW[panel]();
+  let tall = false; const fitNames = () => { const r = [...P.querySelectorAll('.dz-f:not(.own)')].map(b => { const t = document.createRange(); t.selectNodeContents(b); return [b, t.getBoundingClientRect().width, b.clientWidth - 12]; }); r.forEach(([b, w, m]) => { if(w > m && m > 0) b.style.fontSize = Math.max(9, parseFloat(getComputedStyle(b).fontSize) * m / w) + 'px'; }); };
+  let thumb = null; const see = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ see.unobserve(e.target); loadOwn(e.target.dataset.f).catch(() => e.target.classList.add('bad')); } }), {root:P, rootMargin:'120px'});
+  function render(){ host.querySelectorAll('.dz-tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === panel)); if(P.classList.toggle('tall', panel === 'font') !== tall){ tall = !tall; layout(); } P.innerHTML = VIEW[panel](); if(panel === 'font') loadPreviews().then(fitNames); see.disconnect(); if(panel === 'font' && lang === 'own') P.querySelectorAll('.dz-f.own').forEach(b => see.observe(b));
     if(panel === 'filter'){ if(!thumb){ const iw = S.img.width, ih = S.img.height, r = 132 / 156; let w = iw, h = iw / r; if(h > ih){ h = ih; w = h * r; } thumb = mk(132, 156); const g = thumb.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(S.img, (iw - w) / 2, (ih - h) / 2, w, h, 0, 0, 132, 156); }
       P.querySelectorAll('.dz-fl').forEach(b => { const g = b.firstChild.getContext('2d', {willReadFrequently:true}); g.drawImage(thumb, 0, 0); process(g, 132, 156, params(b.dataset.fl, 1)); }); const on = P.querySelector('.dz-fl.on'); if(on && S.preset !== 'none') on.scrollIntoView({inline:'center', block:'nearest'}); } }
   host.querySelector('.dz-tabs').onclick = e => { const b = e.target.closest('button'); if(b){ panel = b.dataset.p; picking = null; render(); P.scrollTop = 0; } };
@@ -173,7 +185,7 @@ export default async function start(host, VER){
   P.addEventListener('input', e => { const t = e.target; if(t.dataset.s){ const d = SL[t.dataset.s], v = +t.value; d[5](v); t.nextElementSibling.textContent = d[6] ? d[6](v) : v; dirty(panel === 'filter' || panel === 'adj'); }
     else if(t.type === 'color'){ const k = t.closest('[data-k]'); setColor(k.dataset.k, t.value); k.querySelectorAll('.on').forEach(x => x.classList.remove('on')); t.parentElement.classList.add('on'); } });
   P.addEventListener('click', async e => { const b = e.target.closest('button'); if(!b) return; const o = L(), d = b.dataset, keep = () => { const y = P.scrollTop, r = [...P.querySelectorAll('.dz-row')].map(x => x.scrollLeft); render(); P.scrollTop = y; P.querySelectorAll('.dz-row').forEach((x, i) => x.scrollLeft = r[i] || 0); };
-    if(d.g){ fgroup = d.g; keep(); } else if(d.f) setFont(d.f); else if(d.c){ setColor(b.parentElement.dataset.k, d.c); keep(); }
+    if(d.lang){ lang = d.lang; render(); P.scrollTop = 0; } else if(d.g){ fgroup[lang] = d.g; render(); P.scrollTop = 0; } else if(d.f) setFont(d.f); else if(d.c){ setColor(b.parentElement.dataset.k, d.c); keep(); }
     else if('pick' in d){ const k = b.parentElement.dataset.k; b.classList.add('on'); say('اضغط على اللون اللي تبيه بالصورة', 6000); picking = c => { setColor(k, c); hint.classList.add('off'); keep(); }; }
     else if(d.x){ if(d.x === 'one') o.c2 = null; else if(d.x === 'two'){ o.c2 = o.c2 || '#F4B860'; target = 'c2'; } else if(d.x === 'dir') o.gv = !o.gv; else target = d.x; keep(); dirty(); }
     else if(d.sh){ o.sh.m = d.sh; Object.assign(o.sh, SHM[d.sh][1] || {}); if(d.sh === 'neon') o.sh.c = o.c1.toLowerCase() === '#ffffff' ? '#4CC9F0' : o.c1; keep(); dirty(); }
@@ -188,8 +200,12 @@ export default async function start(host, VER){
   /* ---------- الصورة ---------- */
   const open = () => $('#dzFile').click(); $('#dzEmpty').onclick = open; $('#dzNew').onclick = open;
   $('#dzFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) take(f); };
-  $('#dzOwn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return; const o = {id:'own' + Date.now(), n:f.name.replace(/\.[^.]+$/, '').slice(0, 24), buf:await f.arrayBuffer()};
-    try{ await addOwn(o); }catch(_){ say('هالملف مو خط. اختار TTF أو OTF'); return; } try{ await db('readwrite', s => s.put(o)); }catch(_){ say('الخط اشتغل بس ما انحفظ بالجوال'); } fgroup = 'own'; render(); setFont(o.id); };
+  $('#dzOwn').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if(!fs.length) return; let ls = [], bad = 0; say('لحظة، أضيف الخطوط…', 60000);
+    for(const f of fs) try{ const h = new TextDecoder().decode(await f.slice(0, 5).arrayBuffer()); if(h === 'KFNT1'){ ls.push(...await unpack(f)); continue; }
+        const buf = await f.arrayBuffer(); await new FontFace('dz-try', buf.slice(0)).load(); ls.push({id:'own' + Date.now() + ls.length, n:f.name.replace(/\.[^.]+$/, '').slice(0, 34), l:langOf(buf), buf}); }catch(_){ bad++; }
+    if(!ls.length){ say('هالملف مو خط. اختار TTF أو OTF'); return; }
+    try{ for(let i = 0; i < ls.length; i += 40){ const part = ls.slice(i, i + 40); await saveOwn(part); part.forEach(regOwn); } if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }catch(_){ say('ما انحفظت كل الخطوط. يمكن مساحة الجوال ما تكفي', 5000); lang = 'own'; render(); return; }
+    lang = 'own'; fgroup.own = ls[0].l; panel = 'font'; render(); say((ls.length === 1 ? 'انضاف الخط' : 'انضاف ' + ls.length + ' خط') + (bad ? '، و' + bad + ' ملف مو خط' : ''), 4000); if(ls.length === 1) setFont(ls[0].id); };
   async function take(f){ const url = URL.createObjectURL(f), im = new Image(); im.src = url; try{ await im.decode(); }catch(_){ URL.revokeObjectURL(url); const m = $('#dzEmpty small'); m.textContent = 'ما قدرت أفتح هالصورة. جرب JPG أو PNG.'; say('ما قدرت أفتح هالصورة'); return; }
     const k = Math.min(1, 4096 / Math.max(im.naturalWidth, im.naturalHeight), Math.sqrt(MAXPX / (im.naturalWidth * im.naturalHeight))), c = mk(im.naturalWidth * k, im.naturalHeight * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
     const first = !S.img; if(S.img) S.img.width = S.img.height = 0; S.img = c; thumb = null; S.z = 1; S.cx = S.cy = .5; name = (f.name || 'صورة').replace(/\.[^.]+$/, '');
