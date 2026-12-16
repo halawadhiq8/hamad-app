@@ -4,6 +4,7 @@ export default async function start(host, VER){
   const FONTS = await (await fetch('./design/fonts.json?v=' + VER)).json();
   const I = {
     photo:'<path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/>',
+    undo:'<path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>',
     plus:'<path d="M12 5l0 14"/><path d="M5 12l14 0"/>', pick:'<path d="M11 7l6 6"/><path d="M4 16l11.7 -11.7a1 1 0 0 1 1.4 0l2.6 2.6a1 1 0 0 1 0 1.4l-11.7 11.7h-4v-4z"/>',
     ar:'<path d="M4 6l16 0"/><path d="M10 12l10 0"/><path d="M6 18l14 0"/>', ac:'<path d="M4 6l16 0"/><path d="M8 12l8 0"/><path d="M6 18l12 0"/>', al:'<path d="M4 6l16 0"/><path d="M4 12l10 0"/><path d="M4 18l14 0"/>'};
   const ic = k => '<svg viewBox="0 0 24 24">' + I[k] + '</svg>';
@@ -99,7 +100,7 @@ export default async function start(host, VER){
     <div class="dz-empty" id="dzEmpty"><span class="pv">تصميم</span><b>اكتب فوق صورتك</b><small>${FONTS.filter(f => f.g[0] !== 'e' && !f.own).length} خط عربي و${FONTS.filter(f => f.g[0] === 'e').length} إنجليزي، وألوان وظل وفلاتر.<br>صورتك ما تطلع من جوالك.</small><span class="dz-go">${ic('photo')}اختر صورة</span></div>
     <div class="dz-top" hidden><button class="dz-ic" id="dzNew" aria-label="غيّر الصورة">${ic('photo')}</button><div class="dz-rt">${Object.entries(RAT).map(([k, v]) => `<button data-r="${k}">${v[0]}</button>`).join('')}</div><button class="dz-save" id="dzSave">حفظ</button></div>
     <div class="dz-tx" hidden><textarea id="dzText" rows="1" placeholder="اكتب كلمتك"></textarea><button class="dz-add" id="dzAdd">كلمة${ic('plus')}</button></div>
-    <div class="dz-stage" hidden><canvas id="dzC"></canvas><span class="dz-hint off" id="dzHint"></span></div>
+    <div class="dz-stage" hidden><canvas id="dzC"></canvas><button class="dz-undo" id="dzUndo" dir="ltr" disabled>${ic('undo')}Undo</button><span class="dz-hint off" id="dzHint"></span></div>
     <div class="dz-tabs" hidden>${[['font', 'الخط'], ['color', 'اللون'], ['shadow', 'الظل'], ['stroke', 'الحد'], ['place', 'الحجم'], ['filter', 'فلاتر'], ['adj', 'تعديل']].map(([k, n]) => `<button data-p="${k}">${n}</button>`).join('')}</div>
     <div class="dz-panel" hidden></div>`;
   const $ = s => host.querySelector(s), cv = $('#dzC'), cx = cv.getContext('2d'), txt = $('#dzText'), P = $('.dz-panel'), hint = $('#dzHint'), base = mk(1, 1);
@@ -112,7 +113,18 @@ export default async function start(host, VER){
   function layout(){ if(!S.img) return; const st = $('.dz-stage'), r = crop().r, w = Math.min(st.clientWidth, st.clientHeight * r), h = w / r, k = Math.min(devicePixelRatio || 1, 3, 1300 / Math.max(w, h)); if(w < 5) return;
     CW = w; CH = h; cv.style.width = w + 'px'; cv.style.height = h + 'px'; const pw = Math.round(w * k), ph = Math.round(h * k); if(cv.width !== pw || cv.height !== ph){ cv.width = base.width = pw; cv.height = base.height = ph; } dirty(true); }
   let raf = 0, dBase = false, guide = [0, 0], touching = false;
-  function dirty(b){ if(b) dBase = true; if(!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
+  /* Undo: لقطة من كل الإعدادات بعد كل تغيير يهدأ (السحبة الوحدة = خطوة وحدة)، لكل اللوحات والكلمات والقص */
+  const hist = []; let last = '', hTm = 0, held = false;
+  const snap = () => JSON.stringify({ratio:S.ratio, z:S.z, cx:S.cx, cy:S.cy, preset:S.preset, k:S.k, adj:S.adj, layers:S.layers.map(o => ({...o, box:undefined}))});
+  const undoBtn = () => { $('#dzUndo').disabled = !hist.length; };
+  function commit(){ clearTimeout(hTm); if(!S.img || !last) return; const n = snap(); if(n === last) return; hist.push([last, lastSel]); if(hist.length > 80) hist.shift(); last = n; lastSel = S.sel; undoBtn(); }
+  let lastSel = -1; const later = () => { clearTimeout(hTm); hTm = setTimeout(() => held ? later() : commit(), 450); };
+  function resetHist(){ clearTimeout(hTm); hist.length = 0; last = snap(); lastSel = S.sel; undoBtn(); }
+  function undo(){ commit(); const h = hist.pop(); if(!h) return; picking = null; hint.classList.add('off'); const o = JSON.parse(h[0]); Object.assign(S, o); last = h[0]; S.sel = Math.min(h[1], S.layers.length - 1); lastSel = S.sel;
+    ratio(S.ratio); const y = P.scrollTop, g = lang; select(S.sel); lang = g; render(); P.scrollTop = y; dirty(true); undoBtn(); }
+  host.addEventListener('pointerdown', () => held = true, true); ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => held = false, true));
+  $('#dzUndo').onclick = undo;
+  function dirty(b){ later(); if(b) dBase = true; if(!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
   function paint(){ if(!S.img) return; if(dBase){ dBase = false; drawPhoto(base, params(S.preset, S.k, S.adj)); }
     const W = cv.width, H = cv.height, k = W / CW; cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(base, 0, 0); S.layers.forEach(o => drawText(cx, o, W, H));
     const o = L(); if(o && o.box){ cx.save(); cx.translate(o.x * W, o.y * H); cx.rotate(o.rot); cx.setLineDash([5 * k, 4 * k]); cx.lineWidth = 1.2 * k; cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.shadowColor = 'rgba(0,0,0,.7)'; cx.shadowBlur = 2 * k; cx.strokeRect(-o.box.w / 2, -o.box.h / 2, o.box.w, o.box.h); cx.restore(); }
@@ -167,14 +179,14 @@ export default async function start(host, VER){
         `<div class="dz-fonts${lang === 'en' ? ' en' : ''}">${ls.map(f => `<button class="dz-f${f.id === o.font ? ' on' : ''}${f.own ? ' own' : ''}" data-f="${f.id}"${f.own ? '' : ` style="font-family:'dzp-${f.id}'${f.n.length > 9 ? ';font-size:16px' : ''}"`}>${f.own ? `<span style="font-family:'dz-${f.id}'">${f.l === 'en' ? 'Desert' : 'كشتة'}</span><small dir="auto">${esc(f.n)}</small>` : esc(f.n)}</button>`).join('')}</div>` +
         (own ? `<div class="dz-off"><span>${mine.length ? 'محفوظة بجوالك بس، وتشتغل بدون نت.' : 'عندك خطوط (TTF أو OTF)؟ أضفها، تقدر تختار أكثر من ملف مرة وحدة. تظل محفوظة بجوالك.'}</span></div>` : `<div class="dz-off"><span>${off ? 'كل الخطوط محفوظة، تشتغل بدون نت' : 'الخط ينزل لما تختاره. بتطلع البر؟ نزّلهم كلهم.'}</span>${off ? '' : '<button class="dz-chip" data-all>نزّل الكل · ' + (FONTS.reduce((a, f) => a + (f.kb || 0), 0) / 1024).toFixed(1) + ' ميقا</button>'}</div>`); },
     color(){ const o = L(); if(!o) return no; if(!o.c2) target = 'c1'; return `<div class="dz-row"><button class="dz-chip${o.c2 ? '' : ' on'}" data-x="one">لون واحد</button><button class="dz-chip${o.c2 ? ' on' : ''}" data-x="two">لونين متدرجين</button>${o.c2 ? `<button class="dz-chip" data-x="dir">${o.gv ? 'من فوق لتحت' : 'من اليمين لليسار'}</button>` : ''}</div>` +
-      (o.c2 ? `<div class="dz-row"><button class="dz-chip${target === 'c1' ? ' on' : ''}" data-x="c1">اللون الأول</button><button class="dz-chip${target === 'c2' ? ' on' : ''}" data-x="c2">اللون الثاني</button></div>` : '') + sws(o[target], 'text') + sl('op', 'الوضوح', 5, 100, 1, () => o.op * 100, v => o.op = v / 100, pc); },
+      (o.c2 ? `<div class="dz-row"><button class="dz-chip${target === 'c1' ? ' on' : ''}" data-x="c1">اللون الأول</button><button class="dz-chip${target === 'c2' ? ' on' : ''}" data-x="c2">اللون الثاني</button></div>` : '') + sws(o[target], 'text') + sl('op', 'الشفافية', 0, 95, 1, () => 100 - o.op * 100, v => o.op = 1 - v / 100, pc); },
     shadow(){ const o = L(); if(!o) return no; const s = o.sh, d3 = s.m === '3d'; return `<div class="dz-row">${Object.entries(SHM).map(([k, v]) => `<button class="dz-chip${s.m === k ? ' on' : ''}" data-sh="${k}">${v[0]}</button>`).join('')}</div>` + (s.m === 'none' ? '' : sws(s.c, 'shadow') +
       sl('sop', 'القوة', 5, 100, 1, () => s.op * 100, v => s.op = v / 100, pc) + (d3 ? '' : sl('sb', 'النعومة', 0, 60, 1, () => s.b * 100, v => s.b = v / 100, v => v)) + sl('sd', d3 ? 'العمق' : 'البعد', 0, 50, 1, () => s.d * 100, v => s.d = v / 100, v => v) + sl('sa', 'الاتجاه', 0, 360, 5, () => s.a, v => s.a = v, v => v + '°')); },
     stroke(){ const o = L(); if(!o) return no; return sl('stw', 'سماكة الحد', 0, 20, 1, () => o.st.w * 100, v => o.st.w = v / 100, v => v || 'بدون') + sws(o.st.c, 'stroke'); },
     place(){ const o = L(); if(!o) return no; const f = byId[o.font] || {}; return `<div class="dz-row">${[['right', 'ar'], ['center', 'ac'], ['left', 'al']].map(([k, i]) => `<button class="dz-chip${o.align === k ? ' on' : ''}" data-al="${k}" aria-label="محاذاة">${ic(i)}</button>`).join('')}<button class="dz-chip" data-do="mid">بالنص</button><button class="dz-chip" data-do="dup">نسخ</button><button class="dz-chip" data-do="front">قدّام</button><button class="dz-chip" data-do="del">حذف</button></div>` +
       sl('size', 'الحجم', 2, 80, .5, () => Math.min(80, o.size * 100), v => o.size = v / 100, v => Math.round(v)) + (f.w ? sl('w', 'سماكة الخط', f.w[0], f.w[1], 10, () => clamp(o.w, ...f.w), v => o.w = v, v => v) : '') + sl('rot', 'الميلان', -180, 180, 1, () => Math.round(o.rot * 180 / Math.PI), v => o.rot = v * Math.PI / 180, v => v + '°') + sl('lh', 'بين السطور', 60, 250, 5, () => o.lh * 100, v => o.lh = v / 100, pc); },
     filter(){ return `<div class="dz-row" style="margin-bottom:6px">${Object.entries(PRE).map(([k, v]) => `<button class="dz-fl${S.preset === k ? ' on' : ''}" data-fl="${k}"><canvas width="132" height="156"></canvas>${v[0]}</button>`).join('')}</div>` + (S.preset === 'none' ? '' : sl('k', 'قوة الفلتر', 0, 100, 1, () => S.k * 100, v => S.k = v / 100, pc)); },
-    adj(){ return [['bri', 'السطوع', -100], ['con', 'التباين', -100], ['sat', 'التشبع', -100], ['warm', 'الحرارة', -100], ['fade', 'البهتان', 0], ['vig', 'تغميق الأطراف', 0], ['grain', 'حبيبات', 0]].map(([k, n, a]) => sl(k, n, a, 100, 1, () => Math.round(S.adj[k] * 100), v => S.adj[k] = v / 100, v => v)).join('') + '<button class="dz-chip" data-do="reset">رجّع الأصل</button>'; }};
+    adj(){ return [['bri', 'السطوع', -100], ['con', 'التباين', -100], ['sat', 'التشبع', -100], ['warm', 'الحرارة', -100], ['fade', 'البهتان', 0], ['vig', 'تغميق الأطراف', 0], ['grain', 'حبيبات', 0]].map(([k, n, a]) => sl(k, n, a, 100, 1, () => Math.round(S.adj[k] * 100), v => S.adj[k] = v / 100, v => v)).join('') ; }};
   let tall = false; const fitNames = () => { const r = [...P.querySelectorAll('.dz-f:not(.own)')].map(b => { const t = document.createRange(); t.selectNodeContents(b); return [b, t.getBoundingClientRect().width, b.clientWidth - 12]; }); r.forEach(([b, w, m]) => { if(w > m && m > 0) b.style.fontSize = Math.max(9, parseFloat(getComputedStyle(b).fontSize) * m / w) + 'px'; }); };
   let thumb = null; const see = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ see.unobserve(e.target); loadOwn(e.target.dataset.f).catch(() => e.target.classList.add('bad')); } }), {root:P, rootMargin:'120px'});
   function render(){ host.querySelectorAll('.dz-tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === panel)); if(P.classList.toggle('tall', panel === 'font') !== tall){ tall = !tall; layout(); } P.innerHTML = VIEW[panel](); if(panel === 'font') loadPreviews().then(fitNames); see.disconnect(); if(panel === 'font' && lang === 'own') P.querySelectorAll('.dz-f.own').forEach(b => see.observe(b));
@@ -192,7 +204,6 @@ export default async function start(host, VER){
     else if(d.al){ o.align = d.al; keep(); dirty(); } else if(d.fl){ S.preset = d.fl; S.k = 1; keep(); dirty(true); }
     else if(d.do === 'mid'){ o.x = o.y = .5; dirty(); } else if(d.do === 'dup'){ const n = newLayer(o.t, o); n.x = clamp(o.x + .04, 0, 1); n.y = clamp(o.y + .1, 0, .95); S.layers.push(n); select(S.layers.length - 1); } else if(d.do === 'front'){ S.layers.splice(S.sel, 1); S.layers.push(o); S.sel = S.layers.length - 1; dirty(); }
     else if(d.do === 'del'){ if(!b.classList.contains('warn')){ b.classList.add('warn'); b.textContent = 'تأكيد الحذف'; setTimeout(() => { if(b.isConnected){ b.classList.remove('warn'); b.textContent = 'حذف'; } }, 2500); return; } S.layers.splice(S.sel, 1); select(-1); }
-    else if(d.do === 'reset'){ Object.keys(S.adj).forEach(k => S.adj[k] = 0); keep(); dirty(true); }
     else if('own' in d) $('#dzOwn').click();
     else if('all' in d){ b.disabled = true; const ls = FONTS.filter(f => !f.own).flatMap(files).map(x => x[0]); let i = 0, n = 0, bad = 0; await Promise.all(Array.from({length:5}, async () => { while(i < ls.length){ const u = ls[i++]; try{ const r = await fetch(u); if(!r.ok) throw 0; await r.arrayBuffer(); }catch(e){ bad++; } n++; b.textContent = Math.round(n / ls.length * 100) + '%'; } }));
       if(!bad) try{ localStorage.setItem('dz_fonts_off', VER); }catch(e){} say(bad ? 'بعض الخطوط ما نزلت، جرب مرة ثانية' : 'كل الخطوط صارت بجوالك'); if(panel === 'font') keep(); } });
@@ -210,7 +221,7 @@ export default async function start(host, VER){
     const k = Math.min(1, 4096 / Math.max(im.naturalWidth, im.naturalHeight), Math.sqrt(MAXPX / (im.naturalWidth * im.naturalHeight))), c = mk(im.naturalWidth * k, im.naturalHeight * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
     const first = !S.img; if(S.img) S.img.width = S.img.height = 0; S.img = c; thumb = null; S.z = 1; S.cx = S.cy = .5; name = (f.name || 'صورة').replace(/\.[^.]+$/, '');
     if(first){ $('#dzEmpty').hidden = true; ['.dz-top', '.dz-tx', '.dz-stage', '.dz-tabs', '.dz-panel'].forEach(s => $(s).hidden = false); S.layers = [newLayer('اكتب هني')]; await loadFont('lalezar').catch(() => {}); select(0); }
-    ratio(S.ratio); render(); if(first) say('حرّكها بصبعك، وكبّرها ولفّها بصبعين', 4200); }
+    ratio(S.ratio); render(); resetHist(); if(first) say('حرّكها بصبعك، وكبّرها ولفّها بصبعين', 4200); }
   function ratio(r){ S.ratio = r; host.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === r)); fit(); }
   $('.dz-rt').onclick = e => { const b = e.target.closest('button'); if(b){ S.z = 1; S.cx = S.cy = .5; ratio(b.dataset.r); } };
 
