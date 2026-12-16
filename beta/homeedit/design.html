@@ -325,7 +325,7 @@ function tripCap(){
 }
 /* beta 110: القمر بنفس شكل قسم «القمر والشمس» (الصورة + الظل حسب الطور) */
 function moonNow(){
-  const o = {img:'', off:-38, name:'أحدب', pct:62, rise:'—', set:'—'};
+  const o = {img:'', off:0, name:'—', pct:0, rise:'—', set:'—'};
   try{
     const P = parent.document, im = P.querySelector('.moon-photo'); if(im) o.img = im.src;
     if(typeof parent.getMoonIllumination === 'function'){
@@ -338,36 +338,48 @@ function moonNow(){
   }catch(e){}
   return o;
 }
+/* كل الأرقام حقيقية من التطبيق نفسه (window.kashLive في home.js). اللي ما توفر يطلع «—» */
+const live = () => { try{ return (parent !== window && parent.kashLive && parent.kashLive()) || {}; }catch(e){ return {}; } };
+const hijriNow = () => { try{ return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', {day:'numeric', month:'long', year:'numeric'}).format(new Date()).replace(/\s*هـ$/, ''); }catch(e){ return ''; } };
+function tripNow(){
+  let t = null; try{ t = (JSON.parse(localStorage.getItem('kash_kashta_v1') || 'null') || {}).trip; }catch(e){}
+  if(!t || !(t.name || t.dest)) return null;
+  const f = d => d.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'}), km = +t.km ? (+t.km).toLocaleString('en') + ' كم' : '';
+  if(!t.start) return {name:esc(t.name || t.dest), dates:'التاريخ ما تحدد', km};
+  const a = new Date(t.start + 'T00:00:00'), b = t.end ? new Date(t.end + 'T00:00:00') : new Date(a); if(!t.end && parseInt(t.nights)) b.setDate(b.getDate() + parseInt(t.nights));
+  const td = new Date(); td.setHours(0, 0, 0, 0); if(isNaN(a) || b < td) return null;
+  return {name:esc(t.name || t.dest), dates:+b > +a ? 'من ' + f(a) + ' إلى ' + f(b) : f(a), km};
+}
 function body(id, size){
-  const now = new Date(), big = size !== 's';
+  const now = new Date(), big = size !== 's', D = id === 'photo' || id === 'clock' ? {} : live(), X = D.wx || {}, P = D.prayer || {}, v_ = (v, u = '') => v == null || v !== v ? '—' : v + u, pl = D.place ? esc((D.place.area || '').split('، ')[0] || D.place.country || '') : '';
   const ic = k => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
   const T_ = (k, n) => `<div class="t" data-k="t">${ic(k)}${n}</div>`;
   const cell = (k, v, n, mono) => `<div data-k="${k}"><b${mono ? ' class="mono"' : ''}>${v}</b><span>${n}</span></div>`;
   switch(id){
     case 'photo': { const tc = tripCap(), cap = tc ? `<div class="pc">${tc[0]}<small>${tc[1]}</small></div>` : '';
       return '<div class="phint"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>اسحب الصورة</div>' + (T === 3 ? `<div class="ring"></div>${cap}` : cap); }
-    case 'clock': return T_('clock', now.toLocaleDateString('ar-KW', {weekday:'long'})) + `<div class="v mono" data-clock data-k="time">${pad(now.getHours())}:${pad(now.getMinutes())}</div><div class="s"><span data-k="date">${now.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'})}</span><span data-k="hijri">26 جمادى الآخرة 1448</span></div>`;
-    case 'weather': return T_('weather', 'الطقس · الكويت') + `<div class="v"><span data-k="temp">18°</span><small data-k="cond">غائم جزئياً</small></div>` + (big ? `<div class="row">${cell('hi', '23°', 'العظمى')}${cell('lo', '14°', 'الصغرى')}${cell('rain', '20%', 'مطر')}${cell('hum', '48%', 'رطوبة')}</div>` : `<div class="s"><span data-k="hi">العظمى 23°</span><span data-k="lo">الصغرى 14°</span></div>`);
-    case 'prayer': return T_('prayer', 'الصلاة القادمة') + `<div class="v"><span data-k="name">العصر</span><small data-k="left">بعد 1 س 32 د</small></div>` + (big ? `<div class="row">${cell('fajr', '5:01', 'الفجر', 1)}${cell('dhuhr', '11:42', 'الظهر', 1)}${cell('asr', '2:32', 'العصر', 1)}${cell('maghrib', '4:52', 'المغرب', 1)}</div>` : `<div class="s mono" style="text-align:right" data-k="ntime">2:32 م</div>`);
-    case 'air': return T_('air', 'جودة الهوا') + `<div class="v"><span data-k="val">72</span><small data-k="lbl">مقبول</small></div><div class="bar" data-k="bar"><i style="width:48%"></i></div>`;
-    case 'uv': return T_('uv', 'الأشعة UV') + `<div class="v"><span data-k="val">4</span><small data-k="lbl">متوسط</small></div><div class="bar" data-k="bar"><i style="width:36%"></i></div>`;
-    case 'dust': return T_('dust', 'الغبار') + `<div class="v"><span data-k="val">187</span><small data-k="unit">µg/m³</small></div><div class="s" data-k="lbl">غبار كثيف</div>`;
-    case 'wind': return T_('wind', 'الرياح') + `<div class="v"><span data-k="val">22</span><small data-k="unit">كم/س</small></div><div class="s" data-k="dir">من الشمال الغربي</div>`;
-    case 'sun': return T_('sun', 'الشروق والغروب') + `<div class="row">${cell('rise', '6:27', 'الشروق', 1)}${cell('set', '4:52', 'الغروب', 1)}</div>`;
+    case 'clock': return T_('clock', now.toLocaleDateString('ar-KW', {weekday:'long'})) + `<div class="v mono" data-clock data-k="time">${pad(now.getHours())}:${pad(now.getMinutes())}</div><div class="s"><span data-k="date">${now.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'})}</span><span data-k="hijri">${hijriNow()}</span></div>`;
+    case 'weather': return T_('weather', 'الطقس' + (pl ? ' · ' + pl : '')) + `<div class="v"><span data-k="temp">${v_(X.temp, "°")}</span><small data-k="cond">${X.cond || ""}</small></div>` + (big ? `<div class="row">${cell('hi', v_(X.hi, '°'), 'العظمى')}${cell('lo', v_(X.lo, '°'), 'الصغرى')}${cell('rain', v_(X.rain, '%'), 'مطر')}${cell('hum', v_(X.hum, '%'), 'رطوبة')}</div>` : `<div class="s"><span data-k="hi">العظمى ${v_(X.hi, '°')}</span><span data-k="lo">الصغرى ${v_(X.lo, '°')}</span></div>`);
+    case 'prayer': return T_('prayer', 'الصلاة القادمة') + `<div class="v"><span data-k="name">${v_(P.name)}</span><small data-k="left">${P.left || ''}</small></div>` + (big ? `<div class="row">${cell('fajr', v_(P.fajr), 'الفجر', 1)}${cell('dhuhr', v_(P.dhuhr), 'الظهر', 1)}${cell('asr', v_(P.asr), 'العصر', 1)}${cell('maghrib', v_(P.maghrib), 'المغرب', 1)}${cell('isha', v_(P.isha), 'العشاء', 1)}</div>` : `<div class="s mono" style="text-align:right" data-k="ntime">${v_(P.at)}</div>`);
+    case 'air': return T_('air', 'جودة الهوا') + `<div class="v"><span data-k="val">${D.aqi ? D.aqi[0] : "—"}</span><small data-k="lbl">${D.aqi ? D.aqi[1] : ""}</small></div><div class="bar" data-k="bar"><i style="width:${D.aqi ? Math.min(100, D.aqi[0] / 2.5) : 0}%"></i></div>`;
+    case 'uv': return T_('uv', 'الأشعة UV') + `<div class="v"><span data-k="val">${v_(X.uv)}</span><small data-k="lbl">${X.uvL || ""}</small></div><div class="bar" data-k="bar"><i style="width:${Math.min(100, (X.uv || 0) / 11 * 100)}%"></i></div>`;
+    case 'dust': return T_('dust', 'الغبار') + `<div class="v"><span data-k="val">${D.dust ? D.dust[0] : "—"}</span><small data-k="unit">µg/m³</small></div><div class="s" data-k="lbl">${D.dust ? D.dust[1] : ""}</div>`;
+    case 'wind': return T_('wind', 'الرياح') + `<div class="v"><span data-k="val">${v_(X.wind)}</span><small data-k="unit">كم/س</small></div><div class="s" data-k="dir">${X.dir || ""}</div>`;
+    case 'sun': return T_('sun', 'الشروق والغروب') + `<div class="row">${cell('rise', v_(P.sunrise), 'الشروق', 1)}${cell('set', v_(P.maghrib), 'الغروب', 1)}</div>`;
     case 'moon': { const m = moonNow();
       return T_('moon', 'القمر') + `<div class="mn"><div class="md" data-k="img">${m.img ? `<img src="${m.img}" alt="">` : ''}<i style="transform:translateX(${m.off}%)"></i></div><div class="mnt"><div class="mnn" data-k="name">${m.name}</div><div class="s" data-k="pct">${m.pct}٪ مضيء</div></div></div>`; }
     case 'moonrs': { const m = moonNow();
       return T_('moonrs', 'شروق وغروب القمر') + `<div class="row">${cell('rise', m.rise, 'الشروق', 1)}${cell('set', m.set, 'الغروب', 1)}</div>`; }
-    case 'qibla': return T_('qibla', 'القبلة') + `<div class="v mono" data-k="deg">242°</div><div class="s" data-k="dir">جنوب غرب</div>`;
-    case 'coords': return T_('coords', 'إحداثياتي') + `<div class="v mono" style="font-size:19px" data-k="xy">29.37590, 47.97740</div><div class="s" data-k="place">الكويت · شرق، مدينة الكويت</div>`;
-    case 'trip': return T_('trip', 'رحلتي القادمة') + `<div class="v" style="font-size:20px" data-k="name">حايل ← تبوك</div><div class="s"><span data-k="dates">من 11 ديسمبر إلى 13 ديسمبر</span><span data-k="dist">1,420 كم</span></div>`;
+    case 'qibla': return T_('qibla', 'القبلة') + `<div class="v mono" data-k="deg">${D.qibla ? D.qibla[0] + "°" : "—"}</div><div class="s" data-k="dir">${D.qibla ? D.qibla[1] : ""}</div>`;
+    case 'coords': return T_('coords', 'إحداثياتي') + `<div class="v mono" style="font-size:19px" data-k="xy">${D.xy || "—"}</div><div class="s" data-k="place">${D.place ? esc([D.place.country, D.place.area].filter(Boolean).join(" · ")) : ""}</div>`;
+    case 'trip': { const t = tripNow(); return T_('trip', 'رحلتي القادمة') + `<div class="v" style="font-size:20px" data-k="name">${t ? t.name : 'ما فيه رحلة'}</div><div class="s"><span data-k="dates">${t ? t.dates : 'سجلها من كشوتي'}</span>${t && t.km ? `<span data-k="dist">${t.km}</span>` : ''}</div>`; }
   }
 }
 /* beta 114: معلومات كل مربع (تقدر تشيلها وترجعها)، وخط وحجم لكل مربع */
 const FIELDS = {
   clock:[['t','اليوم'],['time','الساعة'],['date','التاريخ الميلادي'],['hijri','التاريخ الهجري']],
   weather:[['t','العنوان'],['temp','درجة الحرارة'],['cond','حالة الجو'],['hi','العظمى'],['lo','الصغرى'],['rain','المطر'],['hum','الرطوبة']],
-  prayer:[['t','العنوان'],['name','الصلاة القادمة'],['left','الوقت الباقي'],['ntime','وقت الصلاة (المربع الصغير)'],['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب']],
+  prayer:[['t','العنوان'],['name','الصلاة القادمة'],['left','الوقت الباقي'],['ntime','وقت الصلاة (المربع الصغير)'],['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']],
   air:[['t','العنوان'],['val','الرقم'],['lbl','الوصف'],['bar','الشريط']],
   uv:[['t','العنوان'],['val','الرقم'],['lbl','الوصف'],['bar','الشريط']],
   dust:[['t','العنوان'],['val','الرقم'],['unit','الوحدة'],['lbl','الوصف']],
@@ -411,6 +423,15 @@ function render(){
   if(window.__pzReady) pzPlace();
 }
 render();
+/* نحدّث اللي تغيّر بس (بدون ما نعيد رسم الصفحة)، ونوقف وقت التعديل */
+function refresh(){
+  if(document.body.classList.contains('edit')) return;
+  document.querySelectorAll('#grid .w').forEach(w => { const it = S.items.find(i => i.id === w.dataset.id), b = w.querySelector('.wb'); if(!it || !b) return;
+    const x = document.createElement('div'); x.innerHTML = cardHTML(it); prune(x.firstElementChild, it); const a = x.querySelector('.wb'); if(a && a.innerHTML !== b.innerHTML) b.innerHTML = a.innerHTML; });
+  document.querySelector('[data-date]').textContent = new Date().toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long', day:'numeric', month:'long'});
+}
+for(let i = 1; i <= 10; i++) setTimeout(refresh, i * 1000);
+setInterval(refresh, 15000); document.addEventListener('visibilitychange', () => { if(!document.hidden) refresh(); });
 setInterval(() => { const n = new Date(); document.querySelectorAll('[data-clock]').forEach(e => e.textContent = pad(n.getHours()) + ':' + pad(n.getMinutes())); }, 5000);
 
 let tt; const toast = m => { const t = document.querySelector('[data-toast]'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1300); };
