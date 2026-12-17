@@ -247,3 +247,20 @@ body.dz-full #tab-design{padding:0;max-width:none}
 .dz-te .fs button.on{color:#fff;background:rgba(255,255,255,.1)}
 .dz-empty small:empty{display:none}
 .dz-pt .del.warn{color:#ff5a4e!important}
+/* الطبقات وصورة فوق الصورة */
+#dz[data-pm="image"] .dz-pn [data-g="image"]{display:flex}
+#dz[data-skin="pro"] .dz-panel[data-v="layers"]{max-height:42vh;padding-top:10px}
+.dz-lyadd{display:flex;gap:7px;margin-bottom:10px}
+.dz-ly{display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 4px;border-radius:12px;margin-bottom:4px;background:rgba(255,255,255,.03);border:1.5px solid transparent}
+.dz-ly.on{border-color:var(--accent);background:rgba(244,184,96,.08)}
+.dz-ly.hid{opacity:.45}
+.dz-ly .th{width:44px;height:44px;border-radius:8px;flex:none;display:grid;place-items:center;overflow:hidden;background:repeating-conic-gradient(#2a2a2a 0 25%,#1d1d1d 0 50%) 0 0/12px 12px}
+.dz-ly .th img{max-width:100%;max-height:100%;display:block}
+.dz-ly .th i{font-style:normal;font-size:20px;line-height:1}
+.dz-ly b{flex:1;min-width:0;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-ly small{font-size:11.5px;color:var(--muted)}
+.dz-ly button{width:36px;height:36px;border:0;background:none;display:grid;place-items:center;padding:0;color:rgba(255,255,255,.75)!important;flex:none}
+.dz-ly button:disabled{opacity:.2}
+#dz .dz-ly button svg{width:20px;height:20px}
+.dz-ly.base{background:none;border:1px dashed rgba(255,255,255,.12)}
+.dz-ly.base b{flex:none}
