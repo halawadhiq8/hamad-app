@@ -83,3 +83,11 @@
 .dz-ba canvas{width:100%;height:100%;display:block}
 .dz-ba figcaption{position:absolute;top:6px;right:6px;padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.65);color:#fff;font-size:11.5px}
 .dz-lv{margin:8px 0 4px;font-size:12px;color:var(--muted)}
+/* معاينة الصورة كاملة */
+.dz-undo.dz-see{left:auto;right:0}
+.dz-view{position:fixed;inset:0;z-index:3200;background:#000;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 8px) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 14px) env(safe-area-inset-left);touch-action:none}
+.dz-view .im{flex:1;min-height:0;width:100%;display:grid;place-items:center;overflow:hidden}
+.dz-view canvas{display:block}
+.dz-view button{flex:none;height:48px;padding:0 26px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font:700 15px 'Readex Pro',-apple-system,sans-serif;display:inline-flex;align-items:center;gap:8px}
+.dz-view svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (orientation:landscape){.dz-view{flex-direction:row;padding-left:calc(env(safe-area-inset-left) + 14px)}}

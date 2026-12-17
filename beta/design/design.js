@@ -5,6 +5,7 @@ export default async function start(host, VER){
   const I = {
     photo:'<path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/>',
     undo:'<path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>',
+    eye:'<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>', back:'<path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/>',
     plus:'<path d="M12 5l0 14"/><path d="M5 12l14 0"/>', pick:'<path d="M11 7l6 6"/><path d="M4 16l11.7 -11.7a1 1 0 0 1 1.4 0l2.6 2.6a1 1 0 0 1 0 1.4l-11.7 11.7h-4v-4z"/>',
     ar:'<path d="M4 6l16 0"/><path d="M10 12l10 0"/><path d="M6 18l14 0"/>', ac:'<path d="M4 6l16 0"/><path d="M8 12l8 0"/><path d="M6 18l12 0"/>', al:'<path d="M4 6l16 0"/><path d="M4 12l10 0"/><path d="M4 18l14 0"/>'};
   const ic = k => '<svg viewBox="0 0 24 24">' + I[k] + '</svg>';
@@ -108,7 +109,7 @@ export default async function start(host, VER){
     <div class="dz-empty" id="dzEmpty"><span class="pv">تصميم</span><b>اكتب فوق صورتك</b><small>${FONTS.filter(f => f.g[0] !== 'e' && !f.own).length} خط عربي و${FONTS.filter(f => f.g[0] === 'e').length} إنجليزي، و${Object.keys(LOOKS).length - 1} فلتر وإزالة Noise.<br>صورتك ما تطلع من جوالك.</small><span class="dz-go">${ic('photo')}اختر صورة</span></div>
     <div class="dz-top" hidden><button class="dz-ic" id="dzNew" aria-label="غيّر الصورة">${ic('photo')}</button><div class="dz-rt">${Object.entries(RAT).map(([k, v]) => `<button data-r="${k}">${v[0]}</button>`).join('')}</div><button class="dz-save" id="dzSave">حفظ</button></div>
     <div class="dz-tx" hidden><textarea id="dzText" rows="1" placeholder="اكتب كلمتك"></textarea><button class="dz-add" id="dzAdd">كلمة${ic('plus')}</button></div>
-    <div class="dz-stage" hidden><canvas id="dzC"></canvas><button class="dz-undo" id="dzUndo" dir="ltr" disabled>${ic('undo')}Undo</button><span class="dz-hint off" id="dzHint"></span></div>
+    <div class="dz-stage" hidden><canvas id="dzC"></canvas><button class="dz-undo" id="dzUndo" dir="ltr" disabled>${ic('undo')}Undo</button><button class="dz-undo dz-see" id="dzSee">${ic('eye')}معاينة</button><span class="dz-hint off" id="dzHint"></span></div>
     <div class="dz-tabs" hidden>${[['font', 'الخط'], ['color', 'اللون'], ['shadow', 'الظل'], ['stroke', 'الحد'], ['place', 'الحجم'], ['filter', 'فلاتر'], ['noise', 'Noise'], ['adj', 'تعديل']].map(([k, n]) => `<button data-p="${k}">${n}</button>`).join('')}</div>
     <div class="dz-panel" hidden></div>`;
   const $ = s => host.querySelector(s), cv = $('#dzC'), cx = cv.getContext('2d'), txt = $('#dzText'), P = $('.dz-panel'), hint = $('#dzHint'), base = mk(1, 1);
@@ -238,10 +239,17 @@ export default async function start(host, VER){
   function ratio(r){ S.ratio = r; host.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === r)); fit(); }
   $('.dz-rt').onclick = e => { const b = e.target.closest('button'); if(b){ S.z = 1; S.cx = S.cy = .5; ratio(b.dataset.r); } };
 
+  /* الصورة النهائية كاملة بكل التعديلات، للمعاينة وللحفظ */
+  async function compose(minW, maxSide){ await document.fonts.ready; await dnJob; const k = crop(); let w = Math.max(k.w, minW), h = w / k.r; const q = Math.min(1, maxSide / Math.max(w, h), Math.sqrt(MAXPX / (w * h))); w *= q; h *= q;
+    const c = mk(w, h); drawPhoto(c, params(S.preset, S.k, S.adj)); const g = c.getContext('2d'); S.layers.forEach(o => drawText(g, o, c.width, c.height)); return c; }
+  $('#dzSee').onclick = async () => { const b = $('#dzSee'); if(b.disabled || !S.img) return; b.disabled = true; txt.blur(); await new Promise(r => setTimeout(r, 30));
+    try{ const c = await compose(1080, 2400); dirty(); const o = document.createElement('div'); o.className = 'dz-view'; o.innerHTML = `<div class="im"></div><button>${ic('back')}رجوع</button>`; o.firstChild.append(c); document.body.append(o);
+      const size = () => { const m = o.firstChild, q = Math.min(m.clientWidth / c.width, m.clientHeight / c.height); c.style.width = c.width * q + 'px'; c.style.height = c.height * q + 'px'; }; size(); addEventListener('resize', size);
+      o.querySelector('button').onclick = () => { removeEventListener('resize', size); o.remove(); c.width = c.height = 0; }; }catch(e){ say('ما قدرت أعرض الصورة، جرب مرة ثانية'); } b.disabled = false; };
+
   /* ---------- الحفظ: بدقة الصورة الأصلية ---------- */
   $('#dzSave').onclick = async () => { const b = $('#dzSave'); if(b.disabled) return; b.disabled = true; b.textContent = '…'; await new Promise(r => setTimeout(r, 30));
-    try{ await document.fonts.ready; await dnJob; const k = crop(); let w = Math.max(k.w, 1080), h = w / k.r; const q = Math.min(1, 4096 / Math.max(w, h), Math.sqrt(MAXPX / (w * h))); w *= q; h *= q;
-      const c = mk(w, h); drawPhoto(c, params(S.preset, S.k, S.adj)); const g = c.getContext('2d'); S.layers.forEach(o => drawText(g, o, c.width, c.height)); const dim = c.width + '×' + c.height;
+    try{ const c = await compose(1080, 4096), dim = c.width + '×' + c.height;
       const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .95)); c.width = c.height = 0; dirty(); if(!blob) throw 0; const file = new File([blob], name + '-kashkoli.jpg', {type:'image/jpeg'}), url = URL.createObjectURL(blob);
       const can = navigator.canShare && navigator.canShare({files:[file]}), o = document.createElement('div'); o.className = 'dz-out'; o.id = 'dzOut'; o.innerHTML = `<img alt="التصميم النهائي"><p>${dim} · ${(blob.size / 1048576).toFixed(1)} ميقا${can ? '<br>اضغط حفظ، وبعدها اختار «حفظ الصورة»' : ''}</p><div><button class="no">رجوع</button><button class="ok">${can ? 'حفظ أو مشاركة' : 'تنزيل'}</button></div>`;
       o.querySelector('img').src = url; document.body.append(o);
