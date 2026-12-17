@@ -390,11 +390,15 @@ export default async function start(host, VER){
     if(!o) return; const was = {t:o.t, font:o.font, align:o.align}, AL = {right:'ar', center:'ac', left:'al'};
     const d = document.createElement('div'); d.className = 'dz-te';
     d.innerHTML = `<div class="tb"><button class="x" aria-label="إلغاء">${ic('x')}</button><button class="al" aria-label="محاذاة">${ic(AL[o.align] || 'ac')}</button><button class="ok" aria-label="تم">${ic('check')}</button></div><div class="ar"><textarea rows="1" dir="auto" placeholder="اكتب هني" enterkeyhint="enter"></textarea></div>
-      <div class="fs">${FONTS.filter(f => !f.own).map(f => `<button data-f="${f.id}" class="${f.id === o.font ? 'on' : ''}" style="font-family:'dzp-${f.id}','dz-${f.id}'">${esc(f.n)}</button>`).join('')}</div>`;
-    document.body.append(d); const ta = d.querySelector('textarea'), fs = d.querySelector('.fs');
+      <div class="lg"><button data-l="ar">عربي</button><button data-l="en">إنجليزي</button></div><div class="fs"></div>`;
+    document.body.append(d); const ta = d.querySelector('textarea'), fs = d.querySelector('.fs'), lg = d.querySelector('.lg');
+    const cf = byId[o.font]; let tl = cf && (cf.g[0] === 'e' || cf.l === 'en') ? 'en' : 'ar';
+    const strip = () => { lg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === tl)); fs.classList.toggle('en', tl === 'en');
+      fs.innerHTML = FONTS.filter(f => !f.own && (f.g[0] === 'e') === (tl === 'en')).map(f => `<button data-f="${f.id}" class="${f.id === o.font ? 'on' : ''}" style="font-family:'dzp-${f.id}','dz-${f.id}'">${esc(f.n)}</button>`).join(''); fs.scrollLeft = 0;
+      const on = fs.querySelector('.on'); if(on) requestAnimationFrame(() => on.scrollIntoView({inline:'center', block:'nearest'})); };
+    strip(); lg.onpointerdown = e => e.preventDefault(); lg.onclick = e => { const b = e.target.closest('[data-l]'); if(b && b.dataset.l !== tl){ tl = b.dataset.l; strip(); } };
     const look = () => { ta.style.fontFamily = `'dz-${o.font}','dzp-${o.font}','Readex Pro',sans-serif`; ta.style.setProperty('font-size', (ta.value.length > 60 ? 28 : ta.value.length > 30 ? 34 : 42) + 'px', 'important'); ta.style.setProperty('line-height', '1.45', 'important'); ta.style.textAlign = o.align; ta.style.color = o.c1; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, d.querySelector('.ar').clientHeight - 10) + 'px'; };
     ta.value = o.t === 'اكتب هني' ? '' : o.t; ta.focus(); look(); loadPreviews();
-    const on = fs.querySelector('.on'); if(on) requestAnimationFrame(() => on.scrollIntoView({inline:'center', block:'nearest'}));
     const vv = window.visualViewport, sz = () => { if(!vv) return; d.style.height = vv.height + 'px'; d.style.top = vv.offsetTop + 'px'; d.classList.toggle('kb', vv.height < innerHeight * .8); look(); }; if(vv){ vv.addEventListener('resize', sz); vv.addEventListener('scroll', sz); } sz();
     ta.oninput = () => { o.t = ta.value; dirty(); look(); };
     fs.onpointerdown = e => e.preventDefault(); // الكيبورد يظل مفتوح

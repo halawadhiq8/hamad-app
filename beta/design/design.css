@@ -267,3 +267,8 @@ body.dz-full #tab-design{padding:0;max-width:none}
 /* شريط الخطوط: لما الكيبورد مسكّر يرتفع فوق خط الآيفون */
 .dz-te:not(.kb) .fs{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 .dz-back{align-self:center;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:99px;border:1px solid var(--border);background:var(--card2);font-size:14px;font-weight:600;flex:none}
+.dz-te .lg{flex:none;display:flex;justify-content:center;gap:4px;padding:8px 0 0;background:#171717;border-top:1px solid rgba(255,255,255,.06)}
+.dz-te .lg button{height:32px;padding:0 18px;border:0;border-radius:99px;background:none;color:rgba(255,255,255,.5);font:600 14px 'Readex Pro',sans-serif;-webkit-tap-highlight-color:transparent}
+.dz-te .lg button.on{background:#f2f2f2;color:#111}
+.dz-te .lg+.fs{border-top:0}
+.dz-te .fs.en{direction:ltr}
