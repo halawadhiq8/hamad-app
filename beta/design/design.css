@@ -266,3 +266,4 @@ body.dz-full #tab-design{padding:0;max-width:none}
 .dz-ly.base b{flex:none}
 /* شريط الخطوط: لما الكيبورد مسكّر يرتفع فوق خط الآيفون */
 .dz-te:not(.kb) .fs{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.dz-back{align-self:center;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:99px;border:1px solid var(--border);background:var(--card2);font-size:14px;font-weight:600;flex:none}

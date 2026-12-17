@@ -147,14 +147,14 @@ export default async function start(host, VER){
   const PRO = () => skin === 'pro'; let pm = 'main', po = false, adjKey = 'bri';
   host.dataset.skin = skin; host.dataset.m = 'text'; host.dataset.pm = 'main';
   host.innerHTML = `<input type="file" accept="image/*" id="dzFile" hidden><input type="file" id="dzOwn" multiple hidden><input type="file" accept="image/*" id="dzAddImg" hidden>
-    <div class="dz-empty" id="dzEmpty"><span class="pv">تصميم</span><b>اكتب فوق صورتك</b><small></small><span class="dz-go">${ic('photo')}اختر صورة</span></div>
+    <button class="dz-back" id="dzBack" hidden><svg viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6"/></svg>رجوع للتصميم السابق</button><div class="dz-empty" id="dzEmpty"><span class="pv">تصميم</span><b>اكتب فوق صورتك</b><small></small><span class="dz-go">${ic('photo')}اختر صورة</span></div>
     <div class="dz-top" hidden><button class="dz-ic" id="dzNew" aria-label="غيّر الصورة">${ic('photo')}</button><div class="dz-rt">${Object.entries(RAT).map(([k, v]) => `<button data-r="${k}">${v[0]}</button>`).join('')}</div><button class="dz-save" id="dzSave">حفظ</button><button class="dz-ic dz-skb" id="dzSkin" aria-label="شكل القسم">${ic('skin')}</button></div>
     <div class="dz-mode" hidden><button data-m="text">${ic('letter')}الكتابة</button><button data-m="photo">${ic('photo')}الصورة</button></div>
     <div class="dz-tx" hidden><textarea id="dzText" rows="1" placeholder="اكتب كلمتك"></textarea><button class="dz-add" id="dzAdd">كلمة${ic('plus')}</button></div>
     <div class="dz-stage" hidden><canvas id="dzC"></canvas><button class="dz-undo" id="dzUndo" data-undo dir="ltr" disabled>${ic('undo')}Undo</button><button class="dz-undo dz-see" id="dzSee">${ic('eye')}معاينة</button><span class="dz-hint off" id="dzHint"></span></div>
     <div class="dz-tabs" hidden>${TABS.map(([k, n, m]) => `<button data-p="${k}" data-g="${m}">${ic('t_' + k)}<span>${n}</span><small></small></button>`).join('')}</div>
     <div class="dz-panel" hidden></div>
-    <div class="dz-pt" hidden><div class="m"><button data-pa="exit" aria-label="خروج">${ic('down')}</button><button data-pa="undo" data-undo disabled aria-label="تراجع">${ic('undo')}</button><button data-pa="layers" aria-label="الطبقات">${ic('layers')}</button><button data-pa="see" aria-label="معاينة">${ic('eye')}</button><button data-pa="skin" aria-label="شكل القسم">${ic('skin')}</button><button data-pa="del" class="del" aria-label="حذف">${ic('trash')}</button><button data-pa="save" class="sv" aria-label="حفظ">${ic('dl')}</button></div>
+    <div class="dz-pt" hidden><div class="m"><button data-pa="exit" aria-label="تصميم جديد">${ic('down')}</button><button data-pa="undo" data-undo disabled aria-label="تراجع">${ic('undo')}</button><button data-pa="layers" aria-label="الطبقات">${ic('layers')}</button><button data-pa="see" aria-label="معاينة">${ic('eye')}</button><button data-pa="skin" aria-label="شكل القسم">${ic('skin')}</button><button data-pa="del" class="del" aria-label="حذف">${ic('trash')}</button><button data-pa="save" class="sv" aria-label="حفظ">${ic('dl')}</button></div>
       <div class="p"><button data-pa="cancel" aria-label="إلغاء">${ic('x')}</button><button data-pa="undo" data-undo disabled aria-label="تراجع">${ic('undo')}</button><b>الصورة</b><button data-pa="ok" class="ok" aria-label="تم">${ic('check')}</button></div></div>
     <div class="dz-pn" hidden><div data-g="main"><button data-t="img">${ic('t_filter')}<span>الصورة</span></button><button data-t="txt">${ic('letter')}<span>نص</span></button><button data-t="addimg">${ic('addimg')}<span>صورة فوق</span></button><button data-t="new">${ic('photo')}<span>صورة ثانية</span></button></div>
       <div data-g="text"><button data-t="done">${ic('check')}<span>تم</span></button><button data-t="edit">${ic('edit')}<span>تعديل</span></button>${TABS.filter(t => t[2] === 'text').map(([k, n]) => `<button data-t="${k}">${ic('t_' + k)}<span>${n}</span></button>`).join('')}<button data-t="txt">${ic('plus')}<span>نص ثاني</span></button></div>
@@ -357,7 +357,7 @@ export default async function start(host, VER){
       if(one){ S.layers.splice(S.sel, 1); select(-1); dirty(); } else wipe(); }
     else if(a === 'layers') popen('layers');
     else if(a === 'cancel') photoOut(false); else if(a === 'ok') photoOut(true);
-    else if(a === 'exit'){ document.body.classList.remove('dz-full'); if(window.goToTab) goToTab('tab-home'); } };
+    else if(a === 'exit') swap(); };
   new ResizeObserver(() => { if(S.img) layout(); }).observe($('.dz-stage'));
   const tabEl = host.closest('.tab'); if(tabEl) new MutationObserver(() => fit()).observe(tabEl, {attributes:true, attributeFilter:['class']});
   /* كتابة النص: شاشة سودا كاملة، النص كبير بخطه، وشريط الخطوط فوق الكيبورد */
@@ -370,10 +370,19 @@ export default async function start(host, VER){
     const id = 'im' + (++imgN); IMGS[id] = c; const r = crop().r, ar = c.height / c.width; let size = .6; if(size * ar * r > .6) size = .6 / (ar * r);
     if(pm === 'photo') photoOut(true); S.layers.push({im:id, x:.5, y:.5, size, rot:0, op:1, flip:false}); select(S.layers.length - 1); dirty(); if(po && panel === 'layers') render(); say('حرّكها بصبعك، وكبّرها ولفّها بصبعين'); };
   P.addEventListener('click', e => { if(e.target.closest('button')) return; const r = e.target.closest('[data-ly]'); if(r){ const i = +r.dataset.ly; if(S.layers[i] && S.layers[i].hid){ S.layers[i].hid = false; dirty(); } select(i); return; } if(e.target.closest('[data-lbase]')){ pclose(); photoIn(); } });
-  function wipe(){ if(S.img) S.img.width = S.img.height = 0; S.img = null; thumb = null; Object.keys(IMGS).forEach(k => { IMGS[k].width = 0; delete IMGS[k]; delete TH[k]; }); job++; clean = null; cleanKey = ''; profP = null; spot = null;
+  function wipe(keep){ if(!keep){ const st = stash ? stash.st : ''; if(S.img) S.img.width = S.img.height = 0; S.layers.forEach(o => { if(o.im && IMGS[o.im] && !st.includes('"' + o.im + '"')){ IMGS[o.im].width = 0; delete IMGS[o.im]; delete TH[o.im]; } }); }
+    S.img = null; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null;
     Object.assign(S, {ratio:'orig', z:1, cx:.5, cy:.5, preset:'none', k:1, adj:{bri:0, con:0, sat:0, warm:0, fade:0, vig:0, grain:0}, dn:{y:0, c:0, d:0}, layers:[], sel:-1});
     hist.length = 0; last = ''; undoBtn(); pm = 'main'; host.dataset.pm = 'main'; pclose(); ratio('orig');
-    ['.dz-top', '.dz-mode', '.dz-tx', '.dz-stage', '.dz-tabs', '.dz-panel', '.dz-pt', '.dz-pn'].forEach(s => $(s).hidden = true); $('#dzEmpty').hidden = false; host.style.height = ''; fit(); }
+    ['.dz-top', '.dz-mode', '.dz-tx', '.dz-stage', '.dz-tabs', '.dz-panel', '.dz-pt', '.dz-pn'].forEach(s => $(s).hidden = true); $('#dzEmpty').hidden = false; host.style.height = ''; $('#dzBack').hidden = !stash; fit(); }
+  /* زر ˅: يحفظ التصميم الحالي على جنب ويفتح صورة جديدة، ومرة ثانية يرجّعه (ويحفظ الجديد مكانه) */
+  let stash = null;
+  function swap(){ commit(); const cur = S.img ? {img:S.img, st:JSON.stringify({...JSON.parse(snap()), sel:S.sel}), name} : null, back = stash; stash = cur;
+    if(!back){ wipe(true); return; }
+    const o = JSON.parse(back.st); S.img = back.img; name = back.name; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null; Object.assign(S, o); S.sel = Math.min(o.sel, S.layers.length - 1);
+    $('#dzEmpty').hidden = true; $('#dzBack').hidden = true; ['.dz-top', '.dz-mode', '.dz-tx', '.dz-stage', '.dz-tabs', '.dz-panel', '.dz-pt', '.dz-pn'].forEach(s => $(s).hidden = false);
+    pm = 'main'; host.dataset.pm = 'main'; pclose(); ratio(S.ratio); select(S.sel); resetHist(); dnSync(); dirty(true); say(stash ? 'رجعت للتصميم الثاني. اضغط ˅ عشان ترجع' : 'رجع تصميمك'); }
+  $('#dzBack').onclick = swap;
   function te(isNew){ if(document.querySelector('.dz-te')) return; let o;
     if(isNew){ const p = lastTxt(); o = newLayer('', p); o.x = .5; o.y = p ? clamp(p.y + .18, .12, .88) : .5; o.rot = 0; o.kw = []; S.layers.push(o); select(S.layers.length - 1); } else o = L();
     if(!o) return; const was = {t:o.t, font:o.font, align:o.align}, AL = {right:'ar', center:'ac', left:'al'};
