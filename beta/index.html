@@ -4063,8 +4063,67 @@ html.tm-open .tabbar{z-index:2600}
 .tm-ops.mk3{grid-template-columns:repeat(3,1fr)!important}
 .tm-ops.mk3 .tm-op span:empty{display:none}
 
+/* ===== TRACK ME بالعرض: «شريط الاتجاه» ===== */
+html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden!important;pointer-events:none!important}
+.tm-tape,.tm-tptr,.tm-tdeg,.tm-lb,.tm-lcol,.tm-lmn{display:none}
+.tm.ls{--sl:max(18px,env(safe-area-inset-left));--sr:max(18px,env(safe-area-inset-right));--gl:rgba(12,12,12,.86)}
+.tm.ls.il{--sr:20px}.tm.ls.ir{--sl:20px}
+.tm.ls .tm-side,.tm.ls .tm-north,.tm.ls .tm-top{display:none!important}
+.tm.ls .tm-tape{display:block;position:absolute;z-index:1000;top:12px;left:50%;width:min(600px,calc(100% - 2*(max(var(--sl),var(--sr)) + 60px)));height:52px;transform:translateX(-50%);padding:0;border:1px solid rgba(255,255,255,.17);border-radius:18px;background:var(--gl);overflow:hidden;direction:ltr}
+.tm-tape svg{position:absolute;top:0;left:50%;overflow:visible;transition:transform .16s linear;will-change:transform}
+.tm-tape::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0f0f0f,rgba(15,15,15,0) 15%,rgba(15,15,15,0) 85%,#0f0f0f)}
+.tm-tape text{font:600 15px 'Barlow Condensed',var(--tf);fill:#bbb;text-anchor:middle}
+.tm-tape text.n{font:700 14px var(--tf);fill:#fff}.tm-tape text.no{fill:#ff5a4f}
+.tm.ls .tm-tptr{display:block;position:absolute;z-index:1001;top:42px;left:50%;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom:15px solid #ff4236;pointer-events:none}
+.tm.ls .tm-tdeg{display:block;position:absolute;z-index:1001;top:56px;left:50%;transform:translateX(-50%);min-width:48px;text-align:center;padding:6px 10px;border-radius:9px;background:#ff4236;color:#fff;font:600 21px/.95 'Barlow Condensed',var(--tn);direction:ltr;pointer-events:none}
+.tm.ls .tm-lb{display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.17);background:var(--gl);color:#f2f2f2}
+.tm-lb svg{width:22px;height:22px;fill:currentColor}
+.tm-lb.bk svg,.tm-lb.me svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tm.ls .tm-lb.bk{position:absolute;z-index:1000;left:var(--sl);top:14px}
+.tm.ls .tm-lcol{display:flex;flex-direction:column;gap:10px;position:absolute;z-index:1000;right:var(--sr);top:76px}
+.tm.ls .tm-lb.on,.tm.ls.so [data-a="srch"],.tm.ls.lo [data-a="lyrs"]{background:#f2f2f2;color:#0b0b0b}
+.tm.ls .tm-bot{position:absolute;z-index:1000;left:var(--sl);right:var(--sr);bottom:max(14px,calc(env(safe-area-inset-bottom) - 5px));height:66px;border-radius:33px;padding:0 6px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;direction:rtl;border:1px solid rgba(255,255,255,.16);background:linear-gradient(rgba(11,11,11,.84),rgba(11,11,11,.9)),url(kashta/topo-lines.png) center/460px,#0b0b0b;box-shadow:0 8px 20px rgba(0,0,0,.35);color:#f2f2f2}
+.tm.ls .tm-bot button{border:0;background:none;color:inherit;padding:0;height:100%;display:flex;align-items:center}
+.tm.ls .tm-bot small{font-size:10.5px;font-weight:500;color:#b8b8b8;white-space:nowrap}
+.tm.ls .tm-bot b{font:600 17px/1 'Barlow Condensed',var(--tf);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tm.ls .tm-bot .lrec{height:50px;gap:10px;padding:0 17px;border-radius:25px;background:#0c0c0c;border:2px solid #ff5a4f;flex:none}
+.tm.ls .lrec i{width:12px;height:12px;border-radius:50%;background:#ff4d4d;flex:none}
+.tm.ls .lrec.on i{border-radius:3px}
+.tm.ls .lrec.on{animation:tmRing 1.2s ease-in-out infinite}
+.tm.ls .lrec span{display:flex;flex-direction:column;align-items:flex-start;gap:4px;direction:ltr}
+.tm.ls .tm-bot .lrec b{font:700 14.5px/1 'Barlow Condensed',sans-serif;letter-spacing:2px}
+.tm.ls .lrec em{font:600 12.5px/1 var(--tn);color:#3ddc84}.tm.ls .lrec.on em{color:#ff8a7f}
+.tm.ls .ln{display:flex;align-items:baseline!important;gap:6px;height:auto!important}
+.tm.ls .tm-bot .ln b{font-size:29px;min-width:28px;text-align:center}.tm.ls .tm-bot .ln.sp b{font-size:46px;min-width:42px}
+.tm.ls .tm-bot .ln small.fu{color:#ff8a7f}
+.tm.ls .tm-bot u{width:1px;height:34px;background:rgba(255,255,255,.2);flex:none}
+.tm.ls .lg{gap:7px}.tm.ls .lg .tm-ic{width:42px;height:42px}
+.tm.ls .lg span{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.tm.ls .tm-bot .lg small{color:#eee}
+.tm.ls .tm-bot .lmore{width:44px;justify-content:center}.lmore svg{width:26px;height:26px;fill:currentColor}
+@media (max-width:800px){.tm.ls .tm-bot .lrec{padding:0 13px;gap:8px}.tm.ls .tm-bot .ln.sp b{font-size:38px;min-width:35px}.tm.ls .tm-bot .ln b{font-size:24px}.tm.ls .lg{gap:5px}.tm.ls .lg .tm-ic{width:36px;height:36px}.tm.ls .tm-bot .lmore{width:36px}}
+@media (max-width:700px){.tm.ls .tm-bot u{display:none}.tm.ls .lg .tm-ic{width:32px;height:32px}.tm.ls .tm-bot .lrec b{letter-spacing:1px}}
+/* البحث والطبقات وقائمة المزيد: مخفية لين تنضغط */
+.tm.ls .tm-srch{display:none;top:12px;left:50%;right:auto;transform:translateX(-50%);width:min(600px,calc(100% - 2*(max(var(--sl),var(--sr)) + 60px)));height:52px;border-radius:18px;background:#0f0f0f;z-index:1100}
+.tm.ls.so .tm-srch{display:flex}.tm.ls .tm-sres{top:56px;max-height:calc(100vh - 160px)}
+.tm.ls .tm-lyr{display:none;flex-direction:row;top:130px!important;right:calc(var(--sr) + 56px)!important;background:var(--gl);z-index:1000}
+.tm.ls.lo .tm-lyr{display:flex}.tm.ls .tm-lsep{width:1px;height:auto;margin:4px 2px}
+.tm.ls .tm-lyr button{width:50px;padding:7px 0 6px}
+.tm.ls.mo .tm-lmn{display:flex;gap:4px;position:absolute;z-index:1001;left:var(--sl);bottom:calc(max(14px,env(safe-area-inset-bottom) - 5px) + 74px);padding:6px;border-radius:20px;background:#0f0f0f;border:1px solid rgba(255,255,255,.17);box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.tm-lmn button{width:70px;height:68px;border:0;border-radius:14px;background:none;color:#f2f2f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:600;padding:0}
+.tm-lmn .tm-ic,.tm-lmn svg{width:34px;height:34px}.tm-lmn svg{fill:currentColor;padding:3px}.tm-lmn .s{color:#ff5a4f}
+.tm.ls .tm-guide{left:var(--sl);right:auto;top:72px;width:236px}
+.tm.ls .tm-toast{bottom:104px}
+#tmRoot.ls .leaflet-control-scale{margin-bottom:calc(max(14px,env(safe-area-inset-bottom) - 5px) + 76px)!important;margin-left:var(--sl)!important}
+#tmRoot.ls .leaflet-control-attribution{margin-right:64px;font-size:8px}
+/* الصفحات المنبثقة بالعرض: لوح جانبي بطول الشاشة بدل ما تغطي الخريطة كلها */
+.tm.ls .tm-shp{top:0;left:auto;width:min(440px,62vw);max-height:none;border-radius:26px 0 0 26px;border-top:0;border-left:1px solid rgba(255,255,255,.16);padding:12px calc(var(--sr) + 2px) 0 16px}
+.tm.ls .tm-shc{padding-bottom:22px}.tm.ls .tm-grab{display:none}
+@media (prefers-reduced-motion:reduce){.tm.ls .lrec.on{animation:none}.tm-tape svg{transition:none}}
+.tm.ls .tm-bot .lg b.w{font:600 11.5px/1.2 var(--tf);color:#b8b8b8}
+.tm.ls .tm-cmp{gap:4px}.tm.ls .tm-cmp svg{width:min(52vw,calc(100vh - 130px))}.tm.ls .tm-cmp .tm-note{display:none}
+
 </style>
-<script>var _dz=null;function designOpen(){var h=document.getElementById('dz'),V='1a04b020';if(_dz){_dz.then(function(a){a&&a.fit()});return}h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted)">لحظة…</p>';var c=new Promise(function(ok,no){var l=document.createElement('link');l.rel='stylesheet';l.href='./design/design.css?v='+V;l.onload=ok;l.onerror=no;document.head.appendChild(l)});_dz=Promise.all([import('./design/design.js?v='+V),c]).then(function(r){return r[0].default(h,V)}).catch(function(){_dz=null;h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted);line-height:1.9">القسم يحتاج نت أول مرة تفتحه.</p>'})}</script>
+<script>var _dz=null;function designOpen(){var h=document.getElementById('dz'),V='1e6251a3';if(_dz){_dz.then(function(a){a&&a.fit()});return}h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted)">لحظة…</p>';var c=new Promise(function(ok,no){var l=document.createElement('link');l.rel='stylesheet';l.href='./design/design.css?v='+V;l.onload=ok;l.onerror=no;document.head.appendChild(l)});_dz=Promise.all([import('./design/design.js?v='+V),c]).then(function(r){return r[0].default(h,V)}).catch(function(){_dz=null;h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted);line-height:1.9">القسم يحتاج نت أول مرة تفتحه.</p>'})}</script>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
 <script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
@@ -14351,7 +14410,7 @@ window.AID = {
   }
   function srchGo(x){
     if(x.fuel){ if(!S.cfg.fuel){ S.cfg.fuel = true; save(); const fb = root.querySelector('[data-fuel]'); if(fb) fb.classList.add('on'); } pickFuel(x.fuel); }
-    const f = root.querySelector('.tm-srch'), box = f.querySelector('.tm-sres'); box.hidden = true; f.querySelector('input').blur();
+    const f = root.querySelector('.tm-srch'), box = f.querySelector('.tm-sres'); box.hidden = true; f.querySelector('input').blur(); landOff();
     if(!map) return; if(follow) setFollow(false);
     if(srchPin) srchPin.remove();
     srchPin = L.marker([x.lat, x.lng], {icon:L.divIcon({className:'tm-spin', html:'<i></i>', iconSize:[22, 22], iconAnchor:[11, 11]}), zIndexOffset:800}).addTo(map)
@@ -14462,13 +14521,67 @@ window.AID = {
       <form class="tm-srch" autocomplete="off" onsubmit="return false"><svg viewBox="0 0 256 256"><path d="${MAG}"/></svg><input type="search" enterkeyhint="search" placeholder="ابحث عن مكان، مدينة، وادي…" aria-label="بحث"><button type="button" data-sx hidden aria-label="مسح"><svg viewBox="0 0 256 256"><path d="${XI}"/></svg></button><div class="tm-sres" hidden></div></form>
       <div class="tm-top"></div>
       <div class="tm-side"><button data-a="close" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button data-a="set" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button data-a="me" aria-label="موقعي"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></button></div>
+      <button class="tm-tape" data-a="compass" aria-label="البوصلة">${TAPE}</button><i class="tm-tptr"></i><b class="tm-tdeg">---</b>
+      <button class="tm-lb bk" data-a="close" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="tm-lcol"><button class="tm-lb" data-a="srch" aria-label="بحث">${li('srch')}</button><button class="tm-lb" data-a="lyrs" aria-label="الطبقات">${li('lyrs')}</button><button class="tm-lb me" data-a="me" aria-label="موقعي"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
+      <div class="tm-lmn"><button data-a="maps">${ic('maps')}<span>الخرائط</span></button><button data-a="set"><svg viewBox="0 0 256 256"><path d="M128,76a52,52,0,1,0,52,52A52.06,52.06,0,0,0,128,76Zm0,80a28,28,0,1,1,28-28A28,28,0,0,1,128,156Zm113.86-49.57A12,12,0,0,0,236,98.34L208.21,82.49l-.11-31.31a12,12,0,0,0-4.25-9.12,116,116,0,0,0-38-21.41,12,12,0,0,0-9.68.89L128,37.27,99.83,21.53a12,12,0,0,0-9.7-.9,116.06,116.06,0,0,0-38,21.47,12,12,0,0,0-4.24,9.1l-.14,31.34L20,98.35a12,12,0,0,0-5.85,8.11,110.7,110.7,0,0,0,0,43.11A12,12,0,0,0,20,157.66l27.82,15.85.11,31.31a12,12,0,0,0,4.25,9.12,116,116,0,0,0,38,21.41,12,12,0,0,0,9.68-.89L128,218.73l28.14,15.74a12,12,0,0,0,9.7.9,116.06,116.06,0,0,0,38-21.47,12,12,0,0,0,4.24-9.1l.14-31.34,27.81-15.81a12,12,0,0,0,5.85-8.11A110.7,110.7,0,0,0,241.86,106.43Zm-22.63,33.18-26.88,15.28a11.94,11.94,0,0,0-4.55,4.59c-.54,1-1.11,1.93-1.7,2.88a12,12,0,0,0-1.83,6.31L184.13,199a91.83,91.83,0,0,1-21.07,11.87l-27.15-15.19a12,12,0,0,0-5.86-1.53h-.29c-1.14,0-2.3,0-3.44,0a12.08,12.08,0,0,0-6.14,1.51L93,210.82A92.27,92.27,0,0,1,71.88,199l-.11-30.24a12,12,0,0,0-1.83-6.32c-.58-.94-1.16-1.91-1.7-2.88A11.92,11.92,0,0,0,63.7,155L36.8,139.63a86.53,86.53,0,0,1,0-23.24l26.88-15.28a12,12,0,0,0,4.55-4.58c.54-1,1.11-1.94,1.7-2.89a12,12,0,0,0,1.83-6.31L71.87,57A91.83,91.83,0,0,1,92.94,45.17l27.15,15.19a11.92,11.92,0,0,0,6.15,1.52c1.14,0,2.3,0,3.44,0a12.08,12.08,0,0,0,6.14-1.51L163,45.18A92.27,92.27,0,0,1,184.12,57l.11,30.24a12,12,0,0,0,1.83,6.32c.58.94,1.16,1.91,1.7,2.88A11.92,11.92,0,0,0,192.3,101l26.9,15.33A86.53,86.53,0,0,1,219.23,139.61Z"/></svg><span>الإعدادات</span></button><button data-a="sos" class="s"><svg viewBox="0 0 256 256"><path d="M240.26,186.1,152.81,34.23h0a28.74,28.74,0,0,0-49.62,0L15.74,186.1a27.45,27.45,0,0,0,0,27.71A28.31,28.31,0,0,0,40.55,228h174.9a28.31,28.31,0,0,0,24.79-14.19A27.45,27.45,0,0,0,240.26,186.1Zm-20.8,15.7a4.46,4.46,0,0,1-4,2.2H40.55a4.46,4.46,0,0,1-4-2.2,3.56,3.56,0,0,1,0-3.73L124,46.2a4.77,4.77,0,0,1,8,0l87.44,151.87A3.56,3.56,0,0,1,219.46,201.8ZM116,136V104a12,12,0,0,1,24,0v32a12,12,0,0,1-24,0Zm28,40a16,16,0,1,1-16-16A16,16,0,0,1,144,176Z"/></svg><span>SOS</span></button></div>
       <div class="tm-guide" hidden></div>
       <div class="tm-bot"></div>
       <div class="tm-sh" hidden><div class="tm-shbg"></div><div class="tm-shp"><i class="tm-grab"></i><div class="tm-shh"><b></b><button data-x aria-label="إغلاق">✕</button></div><div class="tm-shc"></div></div></div>
       <div class="tm-toast" hidden></div>`;
     drawBars();
   }
-  const cls = () => 'tm u' + S.cfg.ui + ' f-' + S.cfg.ft;
+  const cls = () => 'tm ' + (LS ? 'ls' : 'u' + S.cfg.ui) + ' f-' + S.cfg.ft + (follow ? ' hu' : '');
+
+  /* ---------- الشاشة بالعرض: «شريط الاتجاه» (اعتمده حمد 17 ديسمبر) ----------
+     الاتجاه شريط فوق، وكل الباقي بشريط واحد تحت، وشريط الأقسام يختفي عشان الخريطة تاخذ الشاشة */
+  const LSQ = matchMedia('(orientation:landscape) and (max-height:520px) and (min-width:560px)');
+  let LS = LSQ.matches;
+  const TPX = 5.2, TP0 = -180;   // عرض الدرجة الوحدة، وأول درجة مرسومة (لفة ونص على كل صوب عشان ما ينقطع عند الشمال)
+  const TAPE = (() => { let t = '';
+    for(let a = TP0; a <= 540; a += 5){ const x = ((a - TP0) * TPX).toFixed(1), d = (a + 360) % 360, big = a % 15 === 0;
+      t += `<path d="M${x} 50V${big ? 38 : 43}" stroke="#fff" stroke-opacity="${big ? .95 : .45}" stroke-width="${big ? 2 : 1.3}"/>`;
+      if(d % 45 === 0) t += `<text x="${x}" y="27" class="n${d ? '' : ' no'}">${DIRS[d / 45]}</text>`; else if(big) t += `<text x="${x}" y="28">${d}</text>`; }
+    return `<svg width="${720 * TPX}" height="52">${t}</svg>`; })();
+  const LI = {srch:'M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z', lyrs:'M234.36,170A12,12,0,0,1,230,186.37l-96,56a12,12,0,0,1-12.1,0l-96-56a12,12,0,0,1,12.09-20.74l90,52.48L218,165.63A12,12,0,0,1,234.36,170ZM218,117.63,128,170.11,38.05,117.63A12,12,0,0,0,26,138.37l96,56a12,12,0,0,0,12.1,0l96-56A12,12,0,0,0,218,117.63ZM20,80a12,12,0,0,1,6-10.37l96-56a12.06,12.06,0,0,1,12.1,0l96,56a12,12,0,0,1,0,20.74l-96,56a12,12,0,0,1-12.1,0l-96-56A12,12,0,0,1,20,80Zm35.82,0L128,122.11,200.18,80,128,37.89Z', more:'M112,60a16,16,0,1,1,16,16A16,16,0,0,1,112,60Zm16,52a16,16,0,1,0,16,16A16,16,0,0,0,128,112Zm0,68a16,16,0,1,0,16,16A16,16,0,0,0,128,180Z'};
+  const li = k => `<svg viewBox="0 0 256 256"><path d="${LI[k]}"/></svg>`;
+  let tapeH = null;
+  function drawTape(){
+    if(!LS || root.hidden) return; const el = root.querySelector('.tm-tape svg'), b = root.querySelector('.tm-tdeg'); if(!el) return;
+    const h = head == null ? 0 : (head % 360 + 360) % 360; b.textContent = head == null ? '---' : Math.round(h) % 360 + '°';
+    const jump = tapeH == null || Math.abs(h - tapeH) > 180; tapeH = h;   // عبور الشمال: ننقل الشريط بدون حركة
+    el.style.transition = jump ? 'none' : ''; el.style.transform = `translateX(${(-(h - TP0) * TPX).toFixed(1)}px)`;
+  }
+  function drawLand(){
+    const rec = !!S.rec, dist1 = k => S[k] ? (me ? (dist(me, S[k]) / 1000).toFixed(1) : 'محفوظ') : 'احفظ';
+    const sp = me && me.spd != null && !isNaN(me.spd) && me.spd >= 0 ? Math.round(me.spd * 3.6) : '--';
+    const go = (k, t, v) => `<button data-a="${k}" class="lg">${ic(k)}<span><small>${t}</small><b${isNaN(v) ? ' class="w"' : ''}>${v}</b></span></button>`;
+    viaMorph(root.querySelector('.tm-top')).innerHTML = '';
+    viaMorph(root.querySelector('.tm-bot')).innerHTML = `<button data-a="rec" class="lrec${rec ? ' on' : ''}" aria-label="TRACK ME"><i></i><span><b>TRACK ME</b><em>${rec ? recTime() : '00:00'}</em></span></button>`
+      + `<div class="ln sp"><b>${sp}</b><small>كم/س</small></div>`
+      + (S.fuelSel ? `<button data-a="fuelx" class="ln"><b>${me ? (fuelDist() / 1000).toFixed(fuelDist() < 10000 ? 1 : 0) : '--'}</b><small class="fu">كم للمحطة</small></button>`
+        : `<div class="ln"><b>${rec ? (pathLen(S.rec.pts) / 1000).toFixed(1) : '--'}</b><small>كم المسار</small></div>`)
+      + '<u></u>' + go('kashta', 'الكشتة', dist1('kashta')) + go('entry', 'الدخلة', dist1('entry')) + go('log', 'السجل', S.tracks.length + S.camps.length)
+      + `<button data-a="more" class="lmore" aria-label="المزيد">${li('more')}</button>`;
+    drawTape(); drawGuide(); drawFuelLine();
+  }
+  const landOff = () => root.classList.remove('so', 'lo', 'mo');
+  function openSrch(){ const on = !root.classList.contains('so'); landOff(); root.classList.toggle('so', on); const i = root.querySelector('.tm-srch input'); if(on) i.focus(); else { i.blur(); root.querySelector('.tm-sres').hidden = true; } }
+  /* مكان الشاشة: بالطول فوق شريط الأقسام، وبالعرض كامل */
+  function place(){
+    const bar = document.querySelector('.tabbar'); document.documentElement.classList.toggle('tm-ls', LS);
+    if(!LS && bar && getComputedStyle(bar).display !== 'none'){ root.style.bottom = bar.offsetHeight + 'px'; root.style.setProperty('--tmsb', '0px'); }
+    else { root.style.bottom = '0'; root.style.removeProperty('--tmsb'); }
+    /* الآيفون يعطي نفس الهامش للجهتين، والجزيرة بجهة وحدة بس */
+    const an = screen.orientation ? screen.orientation.angle : window.orientation; root.classList.toggle('il', LS && an === 90); root.classList.toggle('ir', LS && (an === 270 || an === -90));
+  }
+  function relayout(){
+    LS = LSQ.matches; if(root.hidden) return; tapeH = null;
+    root.className = cls(); place(); drawBars(); turnMap();
+    setTimeout(() => { if(!map || root.hidden) return; map.invalidateSize({pan:!follow}); if(follow && me) map.setView([me.lat, me.lng], map.getZoom(), {animate:false}); }, 80);
+  }
+  LSQ.addEventListener('change', relayout);
+  if(screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => { if(!root.hidden) place(); }); else addEventListener('orientationchange', () => { if(!root.hidden) place(); });
   /* الخطوط المعتمدة (beta 146): 2 نوتو كوفي + JetBrains Mono · 4 القاهرة */
   let fontsIn = false;
   function loadFonts(){ if(fontsIn) return; fontsIn = true; const l = document.createElement('link'); l.rel = 'stylesheet';
@@ -14494,6 +14607,7 @@ window.AID = {
   const viaMorph = el => ({set innerHTML(h){ if(el) morph(el, h); }});
   function drawBars(){
     if(root.hidden) return;
+    if(LS) return drawLand();
     const u = S.cfg.ui, rec = !!S.rec, top = viaMorph(root.querySelector('.tm-top')), bot = viaMorph(root.querySelector('.tm-bot'));
     const hd = head == null ? '---' : pad(Math.round(head) % 360).padStart(3, '0');
     const dK = S.kashta && me ? dist(me, S.kashta) : null, dE = S.entry && me ? dist(me, S.entry) : null;
@@ -14567,7 +14681,7 @@ window.AID = {
   }
   /* زر موقعي: الخريطة تتبعك وانت تمشي، لين تحرّك الخريطة بيدك أو تضغط الزر مرة ثانية */
   function setFollow(on){
-    follow = on; const b = root.querySelector('[data-a="me"]'); if(b) b.classList.toggle('on', on);
+    follow = on; root.querySelectorAll('[data-a="me"]').forEach(b => b.classList.toggle('on', on));
     /* وقت التتبع الخريطة تلف مع اتجاهك: قدّامك دايماً فوق (أسهل وقت السواقة) */
     root.classList.toggle('hu', on); if(!on){ mapRot = 0; root.style.setProperty('--mr', '0deg'); }
     if(map){ map.invalidateSize({pan:false}); if(on && me) map.setView([me.lat, me.lng], Math.max(map.getZoom(), 15), {animate:false}); }
@@ -14616,7 +14730,7 @@ window.AID = {
     if(Date.now() - gpsT < 3000) return;   // وانت ماشي: اتجاه الـGPS أدق من البوصلة
     head = h; headSrc = 'ori';
     const now = Date.now(); if(now - lastOri < 80) return; lastOri = now;
-    if(!root.hidden){ placeCar(false); turnMap(); if(CMP) drawCompass(); }
+    if(!root.hidden){ placeCar(false); turnMap(); drawTape(); if(CMP) drawCompass(); }
   }
   async function startOri(){
     if(oriOn) return true;
@@ -14920,14 +15034,19 @@ window.AID = {
   root.addEventListener('click', e => {
     const q = s => e.target.closest(s); let x;
     if(q('[data-x]') || q('.tm-shbg')) return closeSheet();
-    if((x = q('button[data-lyr]'))) return setLyr(x.dataset.lyr);
-    if(q('button[data-fuel]')) return toggleFuel();
+    if((x = q('button[data-lyr]'))){ landOff(); return setLyr(x.dataset.lyr); }
+    if(q('button[data-fuel]')){ landOff(); return toggleFuel(); }
     if((x = q('[data-sr]'))){ const r = root.querySelector('.tm-sres')._r; return r && srchGo(r[+x.dataset.sr]); }
     if(q('[data-sx]')){ const i = root.querySelector('.tm-srch input'); i.value = ''; root.querySelector('[data-sx]').hidden = true; root.querySelector('.tm-sres').hidden = true; if(srchPin){ srchPin.remove(); srchPin = null; } return; }
+    if(LS && q('#tmMap')) landOff();
     if(q('[data-a="fuelx"]')){ const f = S.fuelSel; if(map && f) map.setView([f.lat, f.lng], Math.max(map.getZoom(), 14)); return toast('اضغط على المحطة نفسها مرة ثانية تلغيها'); }
     if((x = q('[data-a]'))){
       const a = x.dataset.a;
       if(a === 'close') return close();
+      if(a === 'srch') return openSrch();
+      if(a === 'lyrs' || a === 'more'){ const c = a === 'lyrs' ? 'lo' : 'mo', on = !root.classList.contains(c); landOff(); root.classList.toggle(c, on); return; }
+      if(a === 'sos'){ const t = document.querySelector('.tabbtn[data-tab="tab-sos"]'); return t && t.click(); }
+      if(LS) landOff();
       if(a === 'me'){ if(follow){ setFollow(false); return toast('وقف تتبع موقعك'); } setFollow(true); startWatch(); if(me){ placeCar(true); toast('الخريطة تتبعك الحين'); } else toast('ننتظر إشارة الـGPS…'); return; }
       if(a === 'unguide'){ guide = null; drawGuide(); return; }
       if(a === 'rec'){ toggleRec(); if(!root.querySelector('.tm-sh').hidden && root.querySelector('.tm-sh.log')) openLog(); return; }
@@ -14953,7 +15072,7 @@ window.AID = {
       save(); drawPins(); drawBars(); kashTile(); toast('انحذفت الدخلة'); return openEntries(); }
     if((x = q('[data-kgo]'))){ const c = S.camps.find(o => o.id === x.dataset.kgo), k = x.dataset.k; if(!c || !c[k]) return;
       S.act = c.id; syncActive(); save(); drawPins(); drawBars(); kashTile(); guide = k; closeSheet(); drawGuide();
-      if(map) me ? map.fitBounds(L.latLngBounds([[me.lat, me.lng], [S[k].lat, S[k].lng]]), {padding:[90, 90]}) : map.setView([S[k].lat, S[k].lng], Math.max(map.getZoom(), 15));
+      if(map && !(me && follow)) me ? map.fitBounds(L.latLngBounds([[me.lat, me.lng], [S[k].lat, S[k].lng]]), {padding:[90, 90]}) : map.setView([S[k].lat, S[k].lng], Math.max(map.getZoom(), 15));
       return toast('نوديك لـ«' + c.name + '»'); }
     if((x = q('[data-kuse]'))){ const c = S.camps.find(o => o.id === x.dataset.kuse), k = x.dataset.k; if(!c || !c[k]) return;
       S.act = c.id; syncActive(); save(); drawPins(); drawBars(); kashTile();
@@ -14961,7 +15080,7 @@ window.AID = {
       openPoint(k); const g = root.querySelector('.tm-sh .tm-gob .gt'); if(g){ g.classList.remove('pulse'); void g.offsetWidth; g.classList.add('pulse'); }
       return toast('«' + c.name + '» · اضغط Go To عشان نوديك'); }
     if((x = q('[data-pick]'))){ if(follow) setFollow(false); pickFor = x.dataset.pick; closeSheet(); root.classList.add('picking'); toast('اضغط على الخريطة مكان ' + NAME[pickFor].replace('موقع ', 'ال')); return; }
-    if((x = q('[data-go]'))){ guide = x.dataset.go; closeSheet(); drawGuide(); if(me) map.fitBounds(L.latLngBounds([[me.lat, me.lng], [S[guide].lat, S[guide].lng]]), {padding:[90, 90]}); return; }
+    if((x = q('[data-go]'))){ guide = x.dataset.go; closeSheet(); drawGuide(); if(me && !follow) map.fitBounds(L.latLngBounds([[me.lat, me.lng], [S[guide].lat, S[guide].lng]]), {padding:[90, 90]}); return; }
     if((x = q('[data-gmap]'))){ const P = S[x.dataset.gmap]; if(P) window.open('https://www.google.com/maps/dir/?api=1&destination=' + P.lat.toFixed(6) + ',' + P.lng.toFixed(6), '_blank'); return; }
     if((x = q('[data-wa]'))){ window.open('https://wa.me/?text=' + encodeURIComponent(shareTxt(x.dataset.wa)), '_blank'); return; }
     if((x = q('[data-share]'))){ const t = shareTxt(x.dataset.share); if(navigator.share) navigator.share({text:t}).catch(() => {}); else navigator.clipboard && navigator.clipboard.writeText(t).then(() => toast('انتسخ')); return; }
@@ -14989,7 +15108,7 @@ window.AID = {
     if((x = q('[data-tdel]'))){ const i = +x.dataset.tdel, t = S.tracks[i]; if(!arm(x, 'تأكيد الحذف')) return; if(showTrack === t.id) showTr(null); S.tracks.splice(i, 1); save(); drawBars(); openLog(); toast('تم حذف المسار'); return; }
     if((x = q('[data-cfg]'))){ const k = x.dataset.cfg, v = x.dataset.v, was = S.cfg[k]; S.cfg[k] = (k === 'ui' || k === 'cmp') ? +v : v; save();
       if(k === 'mk' && v === 'photo' && (!PHOTO || was === 'photo')) return pickPhoto();
-      if(k === 'ui' || k === 'ft'){ root.className = cls(); drawBars(); }
+      if(k === 'ui' || k === 'ft'){ root.className = cls(); place(); drawBars(); }
       if(k === 'ic'){ drawBars(); drawPins(); }
       if(k === 'mk') refreshCar();
       openSet(); return; }
@@ -15006,12 +15125,10 @@ window.AID = {
     if(!root.firstChild) shell();
     root.hidden = false; document.documentElement.classList.add('tm-open');
     /* الشريط الأساسي يظل ظاهر: الخريطة توقف فوقه، وزر TRACK ME يصير هو المحدد */
-    const bar = document.querySelector('.tabbar'), tb = document.querySelector('.tm-tabbtn');
-    if(bar && getComputedStyle(bar).display !== 'none'){ root.style.bottom = bar.offsetHeight + 'px'; root.style.setProperty('--tmsb', '0px'); }
-    else { root.style.bottom = '0'; root.style.removeProperty('--tmsb'); }
+    const tb = document.querySelector('.tm-tabbtn'); LS = LSQ.matches; place();
     prevBtn = document.querySelector('.tabbtn.active');
     if(tb){ document.querySelectorAll('.tabbtn').forEach(b => b.classList.remove('active')); tb.classList.add('active'); if(typeof positionTabIndicator === 'function') positionTabIndicator(tb); }
-    root.className = cls(); drawBars();
+    root.className = cls(); place(); drawBars();
     mountMap(); setTimeout(() => map && map.invalidateSize(), 60);
     setTimeout(autoUpgrade, 4000);
     startWatch(); startOri();
@@ -15019,7 +15136,7 @@ window.AID = {
   }
   let prevBtn = null;
   function close(fromPop, byTab){
-    closeSheet(); root.hidden = true; document.documentElement.classList.remove('tm-open'); stopWatch();
+    closeSheet(); root.hidden = true; landOff(); document.documentElement.classList.remove('tm-open', 'tm-ls'); stopWatch();
     const tb = document.querySelector('.tm-tabbtn'); if(tb) tb.classList.remove('active');
     if(!byTab && prevBtn){ prevBtn.classList.add('active'); if(typeof positionTabIndicator === 'function') positionTabIndicator(prevBtn); }
     if(!fromPop && history.state && history.state.tm) history.back();
