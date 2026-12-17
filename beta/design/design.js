@@ -139,7 +139,7 @@ export default async function start(host, VER){
   const PRO = () => skin === 'pro'; let pm = 'main', po = false, adjKey = 'bri';
   host.dataset.skin = skin; host.dataset.m = 'text'; host.dataset.pm = 'main';
   host.innerHTML = `<input type="file" accept="image/*" id="dzFile" hidden><input type="file" id="dzOwn" multiple hidden>
-    <div class="dz-empty" id="dzEmpty"><span class="pv">تصميم</span><b>اكتب فوق صورتك</b><small>${FONTS.filter(f => f.g[0] !== 'e' && !f.own).length} خط عربي و${FONTS.filter(f => f.g[0] === 'e').length} إنجليزي، و${Object.keys(LOOKS).length - 1} فلتر وإزالة Noise.<br>صورتك ما تطلع من جوالك.</small><span class="dz-go">${ic('photo')}اختر صورة</span></div>
+    <div class="dz-empty" id="dzEmpty"><span class="pv">تصميم</span><b>اكتب فوق صورتك</b><small></small><span class="dz-go">${ic('photo')}اختر صورة</span></div>
     <div class="dz-top" hidden><button class="dz-ic" id="dzNew" aria-label="غيّر الصورة">${ic('photo')}</button><div class="dz-rt">${Object.entries(RAT).map(([k, v]) => `<button data-r="${k}">${v[0]}</button>`).join('')}</div><button class="dz-save" id="dzSave">حفظ</button><button class="dz-ic dz-skb" id="dzSkin" aria-label="شكل القسم">${ic('skin')}</button></div>
     <div class="dz-mode" hidden><button data-m="text">${ic('letter')}الكتابة</button><button data-m="photo">${ic('photo')}الصورة</button></div>
     <div class="dz-tx" hidden><textarea id="dzText" rows="1" placeholder="اكتب كلمتك"></textarea><button class="dz-add" id="dzAdd">كلمة${ic('plus')}</button></div>
