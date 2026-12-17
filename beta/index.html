@@ -4129,6 +4129,7 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
 .tm-kn button{display:flex;align-items:center;justify-content:center;gap:6px}
 .tm-kn .pi{width:18px;height:18px;flex:none}
 .tm-pren{margin:0 0 10px}
+.tm b.tap{cursor:text;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:4px}
 
 </style>
 <script>var _dz=null;function designOpen(){var h=document.getElementById('dz'),V='772afe36';if(_dz){_dz.then(function(a){a&&a.fit()});return}h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted)">لحظة…</p>';var c=new Promise(function(ok,no){var l=document.createElement('link');l.rel='stylesheet';l.href='./design/design.css?v='+V;l.onload=ok;l.onerror=no;document.head.appendChild(l)});_dz=Promise.all([import('./design/design.js?v='+V),c]).then(function(r){return r[0].default(h,V)}).catch(function(){_dz=null;h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted);line-height:1.9">القسم يحتاج نت أول مرة تفتحه.</p>'})}</script>
@@ -14789,7 +14790,7 @@ window.AID = {
     if(r.pts.length >= 2){
       const pts = simplify(r.pts, 4), d = new Date(r.start);
       S.tracks.unshift({id:r.id, name:'مسار ' + d.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'}) + ' ' + d.toLocaleTimeString('ar-KW-u-nu-latn', {hour:'numeric', minute:'2-digit'}), start:r.start, end, m:Math.round(pathLen(pts)), pts});
-      toast('انحفظ المسار بالسجل');
+      heroTr = r.id; renId = r.id; renE = false; logTab = 'tr'; setTimeout(() => { openLog('tr'); const i = root.querySelector('[data-renin]'); if(i){ i.focus(); i.select(); } toast('انحفظ المسار · اكتب اسمه'); }, 0);
     } else toast('المسار قصير وما انحفظ');
     save(); drawLive(); drawBars(); kashTile();
   }
@@ -14813,7 +14814,7 @@ window.AID = {
   let shOnClose = null, CMP = null;
   function sheet(title, html, cls){
     const sh = root.querySelector('.tm-sh'); sh.className = 'tm-sh ' + (cls || ''); sh.hidden = false;
-    sh.querySelector('.tm-shh b').innerHTML = title; const c = sh.querySelector('.tm-shc'); c.innerHTML = html; c.scrollTop = 0; return c;
+    const tb = sh.querySelector('.tm-shh b'); tb.innerHTML = title; delete tb.dataset.pren; delete tb.dataset.tren; tb.classList.remove('tap'); const c = sh.querySelector('.tm-shc'); c.innerHTML = html; c.scrollTop = 0; return c;
   }
   function closeSheet(){ const sh = root.querySelector('.tm-sh'); if(sh) sh.hidden = true; renP = null; CMP = null; const f = shOnClose; shOnClose = null; f && f(); }
 
@@ -14901,9 +14902,10 @@ window.AID = {
   let pickNow = null, renP = null;   // renP: تغيير اسم الكشتة من صفحتها
   function setPoint(k, lat, lng, acc){
     let c = campOf(); if(!c){ c = newCamp(); S.act = c.id; }
+    const fresh = !c[k];
     c[k] = {lat:P6(lat), lng:P6(lng), at:Date.now()}; syncActive(); save(); drawPins(); drawBars(); kashTile();
     if(map) map.setView([lat, lng], Math.max(map.getZoom(), 15));
-    toast('انحفظت ' + (k === 'entry' ? 'الدخلة' : 'الكشتة') + ' في «' + c.name + '»' + (acc > 80 ? ' · الدقة تقريباً ' + Math.round(acc) + ' م' : '')); openPoint(k);
+    toast('انحفظت ' + (k === 'entry' ? 'الدخلة' : 'الكشتة') + ' في «' + c.name + '»' + (acc > 80 ? ' · الدقة تقريباً ' + Math.round(acc) + ' م' : '')); if(fresh) renP = k; openPoint(k);
   }
   /* حفظ موقعي الحالي: نطلب الموقع من الجهاز مباشرة. قبل كنا ننتظر تحديث الـGPS، والآيفون ما يرسله إذا انت واقف، فما كان ينحفظ شي */
   let hereBusy = false;
@@ -14941,12 +14943,14 @@ window.AID = {
       h = `<div class="tm-pv"><div class="tm-ring ${b == null ? 'wait' : ''}"><span class="n">${head == null ? 'ش' : 'قدّامك'}</span><i class="ar" style="transform:rotate(${Math.round(rot)}deg)"></i><div><b>${dv}</b><small>${du}</small></div></div>
           <div class="tm-pvs">${Bt(`data-wa="${k}"`, 'wa', 'أرسل بالواتساب', 'wa')}${Bt(`data-gmap="${k}" dir="ltr"`, 'map', 'Google Maps', 'gm')}<small dir="ltr" class="ll">${P.lat.toFixed(5)}, ${P.lng.toFixed(5)}</small></div></div>
         <div class="tm-chp">${Bt(`data-share="${k}"`, 'share', 'مشاركة')}${Bt(`data-copy="${k}"`, 'copy', 'نسخ الإحداثيات')}</div>
-        <div class="tm-ed">${Bt(`data-pren="${k}"`, 'edit', 'اسم الكشتة')}${Bt(`data-pick="${k}"`, 'pick', 'غيّره من الخريطة')}${Bt('data-newcamp', 'plus', 'كشتة جديدة')}${Bt(`data-rm="${k}"`, 'hide', 'إخفاء', 'bad')}</div>
+        <div class="tm-ed">${Bt(`data-pick="${k}"`, 'pick', 'غيّره من الخريطة')}${Bt(`data-rm="${k}"`, 'hide', 'إخفاء', 'bad')}</div>
         <div class="tm-gob">${Bt(`data-go="${k}" dir="ltr"`, 'go', 'Go To', 'gt')}${Bt(`data-save="${k}"`, 'here', 'حفظ', 'sv')}${Bt(`data-pdel="${k}"`, 'del', 'حذف', 'pd')}${k === 'entry' ? `<button data-elist class="sq" aria-label="قائمة الدخلات">${PI.list}</button>` : `<button data-logk="pl" class="sq" aria-label="سجل الكشتات">${PI.list}</button>`}</div>`;
     }
     const cc = campOf();
     if(P && cc && renP === k) h = `<div class="tm-ren tm-pren"><input data-renin="${cc.id}" value="${esc(cc.name)}" maxlength="40" placeholder="اسم الكشتة"><button data-rens="${cc.id}" class="go">حفظ</button><button data-renx>إلغاء</button></div>` + h;
     sheet(nm + (cc ? ' · ' + esc(cc.name) : ''), h, 'pt');
+    const tb = root.querySelector('.tm-shh b'); if(P && cc && renP !== k){ tb.dataset.pren = k; tb.classList.add('tap'); }
+    const ri = root.querySelector('.tm-pren input'); if(ri){ ri.focus(); ri.select(); }
   }
 
   /* زر الكشتة: قائمة — حفظ كشتة جديدة بمكانك أو من الخريطة، وتحتها الكشتات المحفوظة (ما يفتح الكشتة القديمة على طول) */
@@ -14956,7 +14960,7 @@ window.AID = {
     const top = `<div class="tm-acts tm-newc tm-kn"><button data-knew="here" class="go">${PI.here}<span>حفظ مكاني الحالي</span></button><button data-knew="pick">${PI.pick}<span>أختار من الخريطة</span></button></div>`;
     const rows = L2.map(c => { const on = S.act === c.id, P = c.kashta, far = me ? dist(me, P) : null;
       const fv = far == null ? '--' : far < 1000 ? Math.round(far) : (far / 1000).toFixed(far < 10000 ? 1 : 0), fu = far == null ? 'ننتظر GPS' : (far < 1000 ? 'م' : 'كم') + ' عنك';
-      return `<div class="tm-tk tm-etk ${on ? 'on' : ''}"><div class="m"><div class="nm" data-kuse="${c.id}" data-k="kashta"><b>${esc(c.name)}</b><span class="tg ${on ? 'on' : ''}">${on ? 'على الخريطة' : 'رقم ' + c.n}</span></div>
+      return `<div class="tm-tk tm-etk ${on ? 'on' : ''}"><div class="m"><div class="nm" data-kuse="${c.id}" data-k="kashta"><b data-kren="${c.id}" class="tap">${esc(c.name)}</b><span class="tg ${on ? 'on' : ''}">${on ? 'على الخريطة' : 'رقم ' + c.n}</span></div>
           <div class="rt" data-kuse="${c.id}" data-k="kashta"><div class="p"><img src="${ICO}${S.cfg.ic}-kashta.webp" alt=""><span>الكشتة</span></div><small class="ll" dir="ltr">${P.lat.toFixed(4)}, ${P.lng.toFixed(4)}</small></div>
           <div class="ac"><button data-kgo="${c.id}" data-k="kashta" class="g" aria-label="Go To">${PI.go}<span dir="ltr">Go To</span></button></div></div>
         <div class="s" data-kuse="${c.id}" data-k="kashta"><b>${fv}</b><small>${fu}</small><small class="d">${dshort(P.at)}</small></div></div>`; }).join('');
@@ -14974,7 +14978,7 @@ window.AID = {
     const rows = L2.map(c => { const on = S.act === c.id, P = c.entry, far = me ? dist(me, P) : null;
       const fv = far == null ? '--' : far < 1000 ? Math.round(far) : (far / 1000).toFixed(far < 10000 ? 1 : 0), fu = far == null ? 'ننتظر GPS' : (far < 1000 ? 'م' : 'كم') + ' عنك';
       const nm = renE && renId === c.id ? `<div class="tm-ren"><input data-renin="${c.id}" value="${esc(c.name)}" maxlength="40"><button data-rens="${c.id}" class="go">حفظ</button><button data-renx>إلغاء</button></div>`
-        : `<div class="nm" data-kuse="${c.id}" data-k="entry"><b>${esc(c.name)}</b><span class="tg ${on ? 'on' : ''}">${on ? 'على الخريطة' : 'رقم ' + c.n}</span></div>`;
+        : `<div class="nm" data-kuse="${c.id}" data-k="entry"><b data-eren="${c.id}" class="tap">${esc(c.name)}</b><span class="tg ${on ? 'on' : ''}">${on ? 'على الخريطة' : 'رقم ' + c.n}</span></div>`;
       return `<div class="tm-tk tm-etk ${on ? 'on' : ''}"><div class="m">${nm}
           <div class="rt" data-kuse="${c.id}" data-k="entry"><div class="p"><img src="${ICO}${S.cfg.ic}-entry.webp" alt=""><span>الدخلة</span></div><small class="ll" dir="ltr">${P.lat.toFixed(4)}, ${P.lng.toFixed(4)}</small></div>
           <div class="ac"><button data-kgo="${c.id}" data-k="entry" class="g" aria-label="Go To">${PI.go}<span dir="ltr">Go To</span></button><button data-eren="${c.id}" aria-label="غيّر الاسم">${PI.edit}</button><button data-edel="${c.id}" class="bad" aria-label="احذف">${PI.del}</button></div></div>
@@ -14994,9 +14998,9 @@ window.AID = {
     const big = h.m < 1000 ? [Math.round(h.m), 'م'] : [(h.m / 1000).toFixed(h.m < 10000 ? 1 : 0), 'كم'];
     const nm = renId === String(h.id) ? `<div class="tm-ren"><input data-renin="${h.id}" value="${esc(h.name)}" maxlength="40"><button data-rens="${h.id}" class="go">حفظ</button><button data-renx>إلغاء</button></div>` : '';
     const hero = `<div class="tm-trh2 ${on ? 'on' : ''}"><div class="mp" data-show="${hi}">${trSvg(h.pts, 312, 150, 24, on ? '#4fd1ff' : '#ffb13b', 3, 1)}${on ? `<span class="lt">${PI.eye}على الخريطة</span>` : ''}
-        <div class="cap"><div class="ct"><b>${esc(h.name)}</b><small>${dd(h.start)} · ${tt(h.start)} ← ${tt(h.end)} · ${hm((h.end - h.start) / 1000)}</small></div><div class="k">${big[0]}<small> ${big[1]}</small></div></div></div>${nm}
+        <div class="cap"><div class="ct"><b data-tren="${h.id}" class="tap">${esc(h.name)}</b><small>${dd(h.start)} · ${tt(h.start)} ← ${tt(h.end)} · ${hm((h.end - h.start) / 1000)}</small></div><div class="k">${big[0]}<small> ${big[1]}</small></div></div></div>${nm}
       <div class="tm-tra2"><button data-show="${hi}" class="${on ? 'on' : ''}">${on ? PI.hide : PI.eye}<span>${on ? 'إخفاء' : 'اعرضه'}</span></button><button data-back="${hi}">${PI.back}<span>ارجع عليه</span></button><button data-gpx="${hi}">${PI.dl}<span>GPX</span></button><button data-tren="${h.id}">${PI.edit}<span>الاسم</span></button><button data-tdel="${hi}" class="bad">${PI.del}<span>احذف</span></button></div></div>`;
-    const rest = S.tracks.map((t, i) => i === hi ? '' : `<div class="tm-trr ${showTrack === t.id ? 'on' : ''}" data-hero="${t.id}"><div class="pv">${trSvg(t.pts, 40, 40, 5, showTrack === t.id ? '#4fd1ff' : '#ffb13b', 1.8)}</div><div class="m"><b>${esc(t.name)}</b><small>${dd(t.start)} · ${hm((t.end - t.start) / 1000)}</small></div><div class="km">${km(t.m)}</div></div>`).join('');
+    const rest = S.tracks.map((t, i) => i === hi ? '' : `<div class="tm-trr ${showTrack === t.id ? 'on' : ''}" data-hero="${t.id}"><div class="pv">${trSvg(t.pts, 40, 40, 5, showTrack === t.id ? '#4fd1ff' : '#ffb13b', 1.8)}</div><div class="m"><b data-tren="${t.id}" class="tap">${esc(t.name)}</b><small>${dd(t.start)} · ${hm((t.end - t.start) / 1000)}</small></div><div class="km">${km(t.m)}</div></div>`).join('');
     return rec + hero + (S.tracks.length > 1 ? `<div class="tm-trgh">باقي المسارات</div>${rest}` : '');
   }
   let heroTr = null;
@@ -15022,7 +15026,7 @@ window.AID = {
     return top + S.camps.map(c => { const on = S.act === c.id, P = c.kashta || c.entry, far = me && P ? dist(me, P) : null, gap = c.kashta && c.entry ? dist(c.entry, c.kashta) : null;
       const fv = far == null ? '--' : far < 1000 ? Math.round(far) : (far / 1000).toFixed(far < 10000 ? 1 : 0), fu = far == null ? 'ننتظر GPS' : (far < 1000 ? 'م' : 'كم') + ' عنك';
       const nm = renId === c.id ? `<div class="tm-ren"><input data-renin="${c.id}" value="${esc(c.name)}" maxlength="40"><button data-rens="${c.id}" class="go">حفظ</button><button data-renx>إلغاء</button></div>`
-        : `<div class="nm" data-copen="${c.id}"><b>${esc(c.name)}</b><span class="tg ${on ? 'on' : ''}">${on ? 'على الخريطة' : 'رقم ' + c.n}</span></div>`;
+        : `<div class="nm" data-copen="${c.id}"><b data-cren="${c.id}" class="tap">${esc(c.name)}</b><span class="tg ${on ? 'on' : ''}">${on ? 'على الخريطة' : 'رقم ' + c.n}</span></div>`;
       return `<div class="tm-tk ${on ? 'on' : ''}"><div class="m">${nm}
           <div class="rt" data-copen="${c.id}">${pt(c, 'entry')}<div class="ln ${gap == null ? 'no' : ''}">${gap == null ? '' : `<em>${km(gap)} بر</em>`}</div>${pt(c, 'kashta')}</div>
           <div class="ac"><button data-cgo="${c.id}" class="g" aria-label="Go To">${PI.go}<span dir="ltr">Go To</span></button><button data-cren="${c.id}" aria-label="الاسم">${PI.edit}</button><button data-cdel="${c.id}" class="bad" aria-label="احذف">${PI.del}</button></div></div>
@@ -15084,6 +15088,12 @@ window.AID = {
   root.addEventListener('click', e => {
     const q = s => e.target.closest(s); let x;
     if(q('[data-x]') || q('.tm-shbg')) return closeSheet();
+    /* الضغط على الاسم يفتح خانة الكتابة (قبل باقي الضغطات لأن الاسم داخل السطر) */
+    if((x = q('[data-eren]'))){ renE = true; renId = x.dataset.eren; openEntries(); const i = root.querySelector('[data-renin]'); if(i){ i.focus(); i.select(); } return; }
+    if((x = q('[data-cren]'))){ renE = false; renId = x.dataset.cren; openLog(); const i = root.querySelector('[data-renin]'); if(i){ i.focus(); i.select(); } return; }
+    if((x = q('[data-pren]'))){ renP = x.dataset.pren; openPoint(renP); return; }
+    if((x = q('[data-kren]'))){ const c = S.camps.find(o => o.id === x.dataset.kren); if(!c) return; S.act = c.id; syncActive(); save(); drawPins(); drawBars(); kashTile(); renP = 'kashta'; openPoint('kashta'); return; }
+    if((x = q('[data-tren]'))){ renE = false; renId = x.dataset.tren; openLog(); const i = root.querySelector('[data-renin]'); if(i){ i.focus(); i.select(); } return; }
     if((x = q('button[data-lyr]'))){ landOff(); return setLyr(x.dataset.lyr); }
     if(q('button[data-fuel]')){ landOff(); return toggleFuel(); }
     if((x = q('[data-sr]'))){ const r = root.querySelector('.tm-sres')._r; return r && srchGo(r[+x.dataset.sr]); }
@@ -15117,7 +15127,6 @@ window.AID = {
       toast('انحذفت ' + (k === 'entry' ? 'الدخلة' : 'الكشتة')); return openPoint(k); }
     /* من قائمة الدخلات: Go To مباشرة، أو الضغط على السطر يفتح صفحتها اللي فيها Go To */
     if(q('[data-elist]')){ renE = false; renId = null; return openEntries(); }
-    if((x = q('[data-eren]'))){ renE = true; renId = x.dataset.eren; openEntries(); const i = root.querySelector('[data-renin]'); if(i){ i.focus(); i.select(); } return; }
     if((x = q('[data-edel]'))){ const c = S.camps.find(o => o.id === x.dataset.edel); if(!c || !arm(x, 'تأكيد')) return;
       c.entry = null; if(!c.kashta){ S.camps = S.camps.filter(o => o !== c); if(S.act === c.id) S.act = null; }
       if(S.act === c.id || !S.act){ if(guide === 'entry'){ guide = null; drawGuide(); } syncActive(); }
@@ -15144,8 +15153,6 @@ window.AID = {
     /* beta 212: الضغط على الكشتة بالسجل يفتح نفس صفحة الكشتة */
     if((x = q('[data-cuse]')) || (x = q('[data-copen]'))){ const c = cBy(x.dataset.cuse || x.dataset.copen); if(!c) return; useCamp(c, false, !!(c.kashta || c.entry)); if(c.kashta || c.entry) openPoint(c.kashta ? 'kashta' : 'entry'); return; }
     if((x = q('[data-cgo]'))){ const c = cBy(x.dataset.cgo); if(c){ if(!c.kashta && !c.entry) return toast('هالكشتة ما فيها أماكن محفوظة'); useCamp(c, true); } return; }
-    if((x = q('[data-cren]'))){ renE = false; renId = x.dataset.cren; openLog(); const i = root.querySelector('[data-renin]'); if(i){ i.focus(); i.select(); } return; }
-    if((x = q('[data-pren]'))){ renP = x.dataset.pren; openPoint(renP); const i = root.querySelector('[data-renin]'); if(i){ i.focus(); i.select(); } return; }
     if(renP && (q('[data-renx]') || q('[data-rens]'))){ const k = renP; renP = null;
       if(q('[data-rens]')){ const c = campOf(), i = root.querySelector('[data-renin]'), v = i && i.value.trim(); if(c && v){ c.name = v; save(); kashTile(); drawPins(); toast('صار اسمها «' + v + '»'); } }
       return openPoint(k); }
@@ -15160,7 +15167,6 @@ window.AID = {
     if((x = q('[data-back]'))){ const t = S.tracks[+x.dataset.back]; showTr(t, true); closeSheet(); toast('المسار بالبرتقالي · امشِ عليه من نهايته (الأحمر) لبدايته (الأخضر)'); return; }
     if((x = q('[data-gpx]'))) return gpx(S.tracks[+x.dataset.gpx]);
     if((x = q('[data-hero]'))){ heroTr = x.dataset.hero; renId = null; openLog(); const b = root.querySelector('.tm-trh2'); b && b.scrollIntoView({block:'nearest', behavior:'smooth'}); return; }
-    if((x = q('[data-tren]'))){ renE = false; renId = x.dataset.tren; openLog(); const i = root.querySelector('[data-renin]'); if(i){ i.focus(); i.select(); } return; }
     if((x = q('[data-tdel]'))){ const i = +x.dataset.tdel, t = S.tracks[i]; if(!arm(x, 'تأكيد الحذف')) return; if(showTrack === t.id) showTr(null); S.tracks.splice(i, 1); save(); drawBars(); openLog(); toast('تم حذف المسار'); return; }
     if((x = q('[data-cfg]'))){ const k = x.dataset.cfg, v = x.dataset.v, was = S.cfg[k]; S.cfg[k] = (k === 'ui' || k === 'cmp') ? +v : v; save();
       if(k === 'mk' && v === 'photo' && (!PHOTO || was === 'photo')) return pickPhoto();
