@@ -200,15 +200,21 @@ export default async function start(host, VER){
   cv.addEventListener('pointerdown', e => { e.preventDefault(); if(document.activeElement === txt) txt.blur(); const p = loc(e);
     if(picking){ const d = base.getContext('2d').getImageData(clamp(p[0] * base.width | 0, 0, base.width - 1), clamp(p[1] * base.height | 0, 0, base.height - 1), 1, 1).data, f = picking; picking = null; f('#' + [0, 1, 2].map(i => d[i].toString(16).padStart(2, '0')).join('')); return; }
     try{ cv.setPointerCapture(e.pointerId); }catch(_){} pts.set(e.pointerId, p); touching = true;
-    if(pts.size === 1){ moved = 0; const i = PRO() && pm === 'photo' ? -1 : hit(p); g0 = {photo:i < 0, tap:i, was:i >= 0 && i === S.sel}; if(i >= 0 && i !== S.sel) select(i); } grab(); });
+    if(pts.size === 1){ moved = 0; const i = PRO() && pm === 'photo' ? -1 : hit(p); g0 = {photo:i < 0, tap:i, was:i >= 0 && i === S.sel}; if(i >= 0 && i !== S.sel) select(i); clearTimeout(pkT); if(i < 0 && S.img) pkT = setTimeout(() => { if(pts.size === 1 && moved < 4) peek(true); }, 380); } else { clearTimeout(pkT); peek(false); } grab(); });
+  /* ضغط مطوّل على الصورة: يبيّن الأصل قبل التعديلات، وتشيل صبعك ترجع */
+  let pkT = 0, pk = null, pking = false;
+  function peek(on){ if(!on){ if(pk) pk.hidden = true; pking = false; return; } if(!S.img) return;
+    if(!pk){ pk = document.createElement('div'); pk.className = 'dz-peek'; pk.innerHTML = '<canvas></canvas><span>الأصل</span>'; cv.parentNode.append(pk); }
+    const c = pk.firstChild, k = crop(); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(S.img, k.x, k.y, k.w, k.h, 0, 0, c.width, c.height);
+    Object.assign(pk.style, {left:cv.offsetLeft + 'px', top:cv.offsetTop + 'px', width:cv.offsetWidth + 'px', height:cv.offsetHeight + 'px'}); pk.hidden = false; pking = true; }
   cv.addEventListener('pointermove', e => { if(!pts.has(e.pointerId) || !g0) return; pts.set(e.pointerId, loc(e)); const a = [...pts.values()], o = L(), px = p => [p[0] * CW, p[1] * CH];
     const c0 = g0.a.length > 1 ? [(g0.a[0][0] + g0.a[1][0]) / 2, (g0.a[0][1] + g0.a[1][1]) / 2] : g0.a[0], c1 = a.length > 1 ? [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2] : a[0], dx = c1[0] - c0[0], dy = c1[1] - c0[1];
-    moved = Math.max(moved, Math.hypot(dx * CW, dy * CH)); if(moved < 4 && a.length < 2) return;
+    if(pking) return; moved = Math.max(moved, Math.hypot(dx * CW, dy * CH)); if(moved >= 4) clearTimeout(pkT); if(moved < 4 && a.length < 2) return;
     let k = 1, r = 0; if(a.length > 1 && g0.a.length > 1){ moved = 99; const [p, q] = g0.a.map(px), [u, v] = a.map(px); k = Math.hypot(u[0] - v[0], u[1] - v[1]) / Math.max(1, Math.hypot(p[0] - q[0], p[1] - q[1])); r = Math.atan2(v[1] - u[1], v[0] - u[0]) - Math.atan2(q[1] - p[1], q[0] - p[0]); }
     if(o && (!g0.photo || a.length > 1)){ o.size = clamp(g0.o.size * k, .02, o.im ? 4 : 1.2); let t = g0.o.rot + r; if(a.length > 1){ const s = Math.round(t / (Math.PI / 4)) * Math.PI / 4; if(Math.abs(t - s) < .06) t = s; o.rot = Math.atan2(Math.sin(t), Math.cos(t)); }
       let x = clamp(g0.o.x + dx, -.1, 1.1), y = clamp(g0.o.y + dy, -.1, 1.1); guide = [Math.abs(x - .5) < .014, Math.abs(y - .5) < .014]; o.x = guide[0] ? .5 : x; o.y = guide[1] ? .5 : y; dirty(); }
     else if(g0.photo){ S.z = clamp(g0.z * k, 1, 5); const c = crop(); S.cx = g0.cx - dx * c.w / S.img.width; S.cy = g0.cy - dy * c.h / S.img.height; crop(); dirty(true); } });
-  const up = e => { if(!pts.delete(e.pointerId)) return; if(pts.size){ grab(); return; } const reopen = PRO() && g0 && g0.was && moved < 4 && L() && !L().im; if(g0 && moved < 4 && g0.photo && S.sel >= 0 && !(PRO() && pm === 'photo')) select(-1); touching = false; guide = [0, 0]; g0 = null; dirty(); if(panel === 'place') render(); const now = Date.now(), tapI = moved < 4 && L() && !L().im ? S.sel : -2; wantTE = reopen || (tapI >= 0 && tapI === lastTap[0] && now - lastTap[1] < 450); lastTap = [tapI, now]; };
+  const up = e => { if(!pts.delete(e.pointerId)) return; clearTimeout(pkT); if(pking){ peek(false); if(!pts.size){ touching = false; g0 = null; lastTap = [-2, 0]; } else grab(); return; } if(pts.size){ grab(); return; } const reopen = PRO() && g0 && g0.was && moved < 4 && L() && !L().im; if(g0 && moved < 4 && g0.photo && S.sel >= 0 && !(PRO() && pm === 'photo')) select(-1); touching = false; guide = [0, 0]; g0 = null; dirty(); if(panel === 'place') render(); const now = Date.now(), tapI = moved < 4 && L() && !L().im ? S.sel : -2; wantTE = reopen || (tapI >= 0 && tapI === lastTap[0] && now - lastTap[1] < 450); lastTap = [tapI, now]; };
   let wantTE = false, lastTap = [-2, 0];
   const goTE = () => { if(wantTE && PRO() && L() && !L().im){ wantTE = false; lastTap = [-2, 0]; te(false); } }; cv.addEventListener('touchend', goTE); cv.addEventListener('click', goTE);
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);

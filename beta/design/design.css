@@ -283,3 +283,7 @@ body.dz-full #tab-design{padding:0;max-width:none}
 .dz-fav.on{background:rgba(244,184,96,.14)!important;color:var(--accent)!important;border-color:rgba(244,184,96,.5)!important}
 .dz-fav.on svg{fill:currentColor}
 #dz .dz-fav.on svg{fill:currentColor}
+.dz-peek{position:absolute;z-index:3;pointer-events:none}
+.dz-peek canvas{width:100%;height:100%;display:block}
+.dz-peek span{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:600 12px 'Readex Pro',sans-serif}
+#dzC,.dz-peek{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
