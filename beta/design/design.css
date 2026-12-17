@@ -264,3 +264,5 @@ body.dz-full #tab-design{padding:0;max-width:none}
 #dz .dz-ly button svg{width:20px;height:20px}
 .dz-ly.base{background:none;border:1px dashed rgba(255,255,255,.12)}
 .dz-ly.base b{flex:none}
+/* شريط الخطوط: لما الكيبورد مسكّر يرتفع فوق خط الآيفون */
+.dz-te:not(.kb) .fs{padding-bottom:calc(22px + env(safe-area-inset-bottom))}

@@ -384,7 +384,7 @@ export default async function start(host, VER){
     const look = () => { ta.style.fontFamily = `'dz-${o.font}','dzp-${o.font}','Readex Pro',sans-serif`; ta.style.setProperty('font-size', (ta.value.length > 60 ? 28 : ta.value.length > 30 ? 34 : 42) + 'px', 'important'); ta.style.setProperty('line-height', '1.45', 'important'); ta.style.textAlign = o.align; ta.style.color = o.c1; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, d.querySelector('.ar').clientHeight - 10) + 'px'; };
     ta.value = o.t === 'اكتب هني' ? '' : o.t; ta.focus(); look(); loadPreviews();
     const on = fs.querySelector('.on'); if(on) requestAnimationFrame(() => on.scrollIntoView({inline:'center', block:'nearest'}));
-    const vv = window.visualViewport, sz = () => { if(!vv) return; d.style.height = vv.height + 'px'; d.style.top = vv.offsetTop + 'px'; look(); }; if(vv){ vv.addEventListener('resize', sz); vv.addEventListener('scroll', sz); } sz();
+    const vv = window.visualViewport, sz = () => { if(!vv) return; d.style.height = vv.height + 'px'; d.style.top = vv.offsetTop + 'px'; d.classList.toggle('kb', vv.height < innerHeight * .8); look(); }; if(vv){ vv.addEventListener('resize', sz); vv.addEventListener('scroll', sz); } sz();
     ta.oninput = () => { o.t = ta.value; dirty(); look(); };
     fs.onpointerdown = e => e.preventDefault(); // الكيبورد يظل مفتوح
     fs.onclick = async e => { const b = e.target.closest('[data-f]'); if(!b) return; fs.querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); b.style.opacity = .5; await setFont(b.dataset.f); b.style.opacity = ''; look(); };
