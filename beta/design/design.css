@@ -287,3 +287,7 @@ body.dz-full #tab-design{padding:0;max-width:none}
 .dz-peek canvas{width:100%;height:100%;display:block}
 .dz-peek span{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:600 12px 'Readex Pro',sans-serif}
 #dzC,.dz-peek{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* بدون صورة: خلفيات سادة */
+.dz-empty .dz-or{font-style:normal;font-size:12.5px;color:var(--muted);margin-top:6px}
+.dz-empty .dz-bg{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:320px}
+.dz-empty .dz-bg i{width:27px;height:27px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);cursor:pointer}

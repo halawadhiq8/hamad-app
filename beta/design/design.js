@@ -28,6 +28,7 @@ export default async function start(host, VER){
     edit:'<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/>',
     ar:'<path d="M4 6l16 0"/><path d="M10 12l10 0"/><path d="M6 18l14 0"/>', ac:'<path d="M4 6l16 0"/><path d="M8 12l8 0"/><path d="M6 18l12 0"/>', al:'<path d="M4 6l16 0"/><path d="M4 12l10 0"/><path d="M4 18l14 0"/>'};
   const ic = k => '<svg viewBox="0 0 24 24">' + I[k] + '</svg>';
+  const BG = ['#111111', '#ffffff', '#efe6d6', '#c8a27a', '#1f3a5f', '#2f4a3a', '#7a1f2b', '#F4B860'];
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -150,7 +151,7 @@ export default async function start(host, VER){
   const PRO = () => skin === 'pro'; let pm = 'main', po = false, adjKey = 'bri';
   host.dataset.skin = skin; host.dataset.m = 'text'; host.dataset.pm = 'main';
   host.innerHTML = `<input type="file" accept="image/*" id="dzFile" hidden><input type="file" id="dzOwn" multiple hidden><input type="file" accept="image/*" id="dzAddImg" hidden>
-    <button class="dz-back" id="dzBack" hidden><svg viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6"/></svg>رجوع للتصميم السابق</button><div class="dz-empty" id="dzEmpty"><span class="pv">تصميم</span><b>اكتب فوق صورتك</b><small></small><span class="dz-go">${ic('photo')}اختر صورة</span></div>
+    <button class="dz-back" id="dzBack" hidden><svg viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6"/></svg>رجوع للتصميم السابق</button><div class="dz-empty" id="dzEmpty"><span class="pv">تصميم</span><b>اكتب فوق صورتك</b><small></small><span class="dz-go">${ic('photo')}اختر صورة</span><em class="dz-or">أو ابدأ بدون صورة على خلفية سادة</em><span class="dz-bg">${BG.map(c => `<i data-bg="${c}" style="background:${c}"></i>`).join('')}</span></div>
     <div class="dz-top" hidden><button class="dz-ic" id="dzNew" aria-label="غيّر الصورة">${ic('photo')}</button><div class="dz-rt">${Object.entries(RAT).map(([k, v]) => `<button data-r="${k}">${v[0]}</button>`).join('')}</div><button class="dz-save" id="dzSave">حفظ</button><button class="dz-ic dz-skb" id="dzSkin" aria-label="شكل القسم">${ic('skin')}</button></div>
     <div class="dz-mode" hidden><button data-m="text">${ic('letter')}الكتابة</button><button data-m="photo">${ic('photo')}الصورة</button></div>
     <div class="dz-tx" hidden><textarea id="dzText" rows="1" placeholder="اكتب كلمتك"></textarea><button class="dz-add" id="dzAdd">كلمة${ic('plus')}</button></div>
@@ -311,7 +312,7 @@ export default async function start(host, VER){
       if(!bad) try{ localStorage.setItem('dz_fonts_off', VER); }catch(e){} say(bad ? 'بعض الخطوط ما نزلت، جرب مرة ثانية' : 'كل الخطوط صارت بجوالك'); if(panel === 'font') keep(); } });
 
   /* ---------- الصورة ---------- */
-  const open = () => $('#dzFile').click(); $('#dzEmpty').onclick = open; $('#dzNew').onclick = open;
+  const open = () => $('#dzFile').click(); $('#dzEmpty').onclick = e => { const b = e.target.closest('[data-bg]'); if(b) blank(b.dataset.bg); else if(!e.target.closest('.dz-bg')) open(); }; $('#dzNew').onclick = open;
   $('#dzFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) take(f); };
   $('#dzOwn').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if(!fs.length) return; let ls = [], bad = 0; say('لحظة، أضيف الخطوط…', 60000);
     for(const f of fs) try{ const h = new TextDecoder().decode(await f.slice(0, 5).arrayBuffer()); if(h === 'KFNT1'){ ls.push(...await unpack(f)); continue; }
@@ -320,8 +321,11 @@ export default async function start(host, VER){
     try{ for(let i = 0; i < ls.length; i += 40){ const part = ls.slice(i, i + 40); await saveOwn(part); part.forEach(regOwn); } if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }catch(_){ say('ما انحفظت كل الخطوط. يمكن مساحة الجوال ما تكفي', 5000); lang = 'own'; render(); return; }
     lang = 'own'; fgroup.own = ls[0].l; panel = 'font'; render(); say((ls.length === 1 ? 'انضاف الخط' : 'انضاف ' + ls.length + ' خط') + (bad ? '، و' + bad + ' ملف مو خط' : ''), 4000); if(ls.length === 1) setFont(ls[0].id); };
   async function take(f){ const url = URL.createObjectURL(f), im = new Image(); im.src = url; try{ await im.decode(); }catch(_){ URL.revokeObjectURL(url); const m = $('#dzEmpty small'); m.textContent = 'ما قدرت أفتح هالصورة. جرب JPG أو PNG.'; say('ما قدرت أفتح هالصورة'); return; }
-    const k = Math.min(1, 4096 / Math.max(im.naturalWidth, im.naturalHeight), Math.sqrt(MAXPX / (im.naturalWidth * im.naturalHeight))), c = mk(im.naturalWidth * k, im.naturalHeight * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-    const first = !S.img; if(S.img) S.img.width = S.img.height = 0; S.img = c; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null; S.dn = {y:0, c:0, d:0}; S.z = 1; S.cx = S.cy = .5; name = (f.name || 'صورة').replace(/\.[^.]+$/, '');
+    const k = Math.min(1, 4096 / Math.max(im.naturalWidth, im.naturalHeight), Math.sqrt(MAXPX / (im.naturalWidth * im.naturalHeight))), c = mk(im.naturalWidth * k, im.naturalHeight * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); await use(c, f.name); }
+  // بدون صورة: خلفية سادة 9:16 تكتب عليها على طول
+  function blank(col){ const c = mk(1440, 2560), g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return use(c, 'تصميم'); }
+  async function use(c, nm){
+    const first = !S.img; if(S.img) S.img.width = S.img.height = 0; S.img = c; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null; S.dn = {y:0, c:0, d:0}; S.z = 1; S.cx = S.cy = .5; name = (nm || 'صورة').replace(/\.[^.]+$/, '');
     if(first){ $('#dzEmpty').hidden = true; ['.dz-top', '.dz-mode', '.dz-tx', '.dz-stage', '.dz-tabs', '.dz-panel', '.dz-pt', '.dz-pn'].forEach(s => $(s).hidden = false); S.layers = [newLayer('اكتب هني')]; await loadFont('lalezar').catch(() => {}); select(0); }
     ratio(S.ratio); render(); resetHist(); if(first) say('حرّكها بصبعك، وكبّرها ولفّها بصبعين', 4200); }
   function ratio(r){ S.ratio = r; host.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === r)); fit(); }
