@@ -272,3 +272,14 @@ body.dz-full #tab-design{padding:0;max-width:none}
 .dz-te .lg button.on{background:#f2f2f2;color:#111}
 .dz-te .lg+.fs{border-top:0}
 .dz-te .fs.en{direction:ltr}
+/* المفضلة */
+.dz-te .tb .mid{display:flex;gap:6px}
+.dz-te .tb .st{background:none}
+.dz-te .tb .st.on{color:var(--accent,#F4B860)}.dz-te .tb .st.on svg{fill:currentColor}
+.dz-te .lg button{display:inline-flex;align-items:center;gap:5px}
+.dz-te .lg svg{width:14px;height:14px}
+.dz-te .lg button.on svg{fill:currentColor}
+.dz-te .fs .nf{align-self:center;padding:0 10px;color:rgba(255,255,255,.45);font-size:13px;white-space:nowrap}
+.dz-fav.on{background:rgba(244,184,96,.14)!important;color:var(--accent)!important;border-color:rgba(244,184,96,.5)!important}
+.dz-fav.on svg{fill:currentColor}
+#dz .dz-fav.on svg{fill:currentColor}
