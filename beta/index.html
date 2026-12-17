@@ -15208,6 +15208,39 @@ window.AID = {
 })();
 
 </script>
+<script>/* يرجع المستخدم لآخر قسم ومكان كان فيه لما يطلع من التطبيق ويرجع (بدل ما يفتح على الرئيسية) */
+(function(){
+  var K = 'kk_last';
+  function sc(){ var e = document.scrollingElement || document.documentElement; return Math.max(e.scrollTop || 0, document.body.scrollTop || 0); }
+  function cur(){ var t = document.querySelector('.tab.active'); return t ? t.id : 'tab-home'; }
+  var ready = false;
+  function save(noY){ if(!ready) return; try{ var o = JSON.parse(localStorage.getItem(K) || '{}'); var id = cur(); o.tab = id; o.y = o.y || {}; if(noY !== true) o.y[id] = Math.round(sc()); localStorage.setItem(K, JSON.stringify(o)); }catch(e){} }
+  var tm; addEventListener('scroll', function(){ clearTimeout(tm); tm = setTimeout(save, 250); }, {passive:true, capture:true});
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) save(); });
+  addEventListener('pagehide', function(){ save(); });
+  document.addEventListener('click', function(ev){ if(ev.target.closest && ev.target.closest('.tabbtn,.home-shortcut-btn,[onclick*="goToTab"]')) setTimeout(function(){ save(true); }, 400); }, true);
+  function goY(y){ if(!y) return; [60, 400, 1000, 2000].forEach(function(d){ setTimeout(function(){ var e = document.scrollingElement || document.documentElement; e.scrollTop = y; document.body.scrollTop = y; }, d); }); }
+  function restore(){
+    var o; try{ o = JSON.parse(localStorage.getItem(K) || '{}'); }catch(e){ o = {}; }
+    var id = o.tab, y = (o.y || {})[id] || 0;
+    if(location.hash && /steps=/.test(location.hash)) id = null;
+    if(id && id !== 'tab-home'){
+      var b = document.querySelector('.tabbtn[data-tab="' + id + '"]');
+      if(b){
+        /* البوصلة تبي ضغطة من المستخدم بالآيفون: ما نطلب الإذن بدون ضغطة عشان ما يطلع تنبيه */
+        var ec = window.enableCompass, need = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+        if(need) try{ enableCompass = function(){}; }catch(e){}
+        try{ b.click(); }catch(e){}
+        setTimeout(function(){ try{ var bar = b.parentElement; if(bar) bar.scrollLeft += (b.getBoundingClientRect().left + b.offsetWidth / 2) - (bar.getBoundingClientRect().left + bar.clientWidth / 2); }catch(e){} }, 300);
+        if(need) setTimeout(function(){ try{ enableCompass = ec; }catch(e){} }, 0);
+        goY(y);
+      }
+    } else goY(y);
+    setTimeout(function(){ ready = true; }, 2200);
+  }
+  if(document.readyState === 'complete') setTimeout(restore, 50); else addEventListener('load', function(){ setTimeout(restore, 50); });
+})();
+</script>
 <div style="position:fixed;z-index:3000;top:calc(env(safe-area-inset-top) + 4px);left:50%;transform:translateX(-50%);padding:3px 10px;border-radius:10px;background:#E8A23A;color:#111;font:600 11px Readex Pro,sans-serif;pointer-events:none">نسخة تجريبية</div>
 </body>
 </html>
