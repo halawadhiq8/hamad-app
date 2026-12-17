@@ -20,6 +20,7 @@ export default async function start(host, VER){
     letter:'<path d="M6 4l12 0"/><path d="M12 4l0 16"/>',
     x:'<path d="M18 6l-12 12"/><path d="M6 6l12 12"/>', check:'<path d="M5 12l5 5l10 -10"/>', down:'<path d="M6 9l6 6l6 -6"/>',
     dl:'<path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/>', crop:'<path d="M8 5v10a1 1 0 0 0 1 1h10"/><path d="M5 8h10a1 1 0 0 1 1 1v10"/>',
+    trash:'<path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>',
     edit:'<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/>',
     ar:'<path d="M4 6l16 0"/><path d="M10 12l10 0"/><path d="M6 18l14 0"/>', ac:'<path d="M4 6l16 0"/><path d="M8 12l8 0"/><path d="M6 18l12 0"/>', al:'<path d="M4 6l16 0"/><path d="M4 12l10 0"/><path d="M4 18l14 0"/>'};
   const ic = k => '<svg viewBox="0 0 24 24">' + I[k] + '</svg>';
@@ -146,7 +147,7 @@ export default async function start(host, VER){
     <div class="dz-stage" hidden><canvas id="dzC"></canvas><button class="dz-undo" id="dzUndo" data-undo dir="ltr" disabled>${ic('undo')}Undo</button><button class="dz-undo dz-see" id="dzSee">${ic('eye')}معاينة</button><span class="dz-hint off" id="dzHint"></span></div>
     <div class="dz-tabs" hidden>${TABS.map(([k, n, m]) => `<button data-p="${k}" data-g="${m}">${ic('t_' + k)}<span>${n}</span><small></small></button>`).join('')}</div>
     <div class="dz-panel" hidden></div>
-    <div class="dz-pt" hidden><div class="m"><button data-pa="exit" aria-label="خروج">${ic('down')}</button><button data-pa="undo" data-undo disabled aria-label="تراجع">${ic('undo')}</button><button data-pa="see" aria-label="معاينة">${ic('eye')}</button><button data-pa="skin" aria-label="شكل القسم">${ic('skin')}</button><button data-pa="save" class="sv" aria-label="حفظ">${ic('dl')}</button></div>
+    <div class="dz-pt" hidden><div class="m"><button data-pa="exit" aria-label="خروج">${ic('down')}</button><button data-pa="undo" data-undo disabled aria-label="تراجع">${ic('undo')}</button><button data-pa="see" aria-label="معاينة">${ic('eye')}</button><button data-pa="skin" aria-label="شكل القسم">${ic('skin')}</button><button data-pa="del" class="del" aria-label="حذف">${ic('trash')}</button><button data-pa="save" class="sv" aria-label="حفظ">${ic('dl')}</button></div>
       <div class="p"><button data-pa="cancel" aria-label="إلغاء">${ic('x')}</button><button data-pa="undo" data-undo disabled aria-label="تراجع">${ic('undo')}</button><b>الصورة</b><button data-pa="ok" class="ok" aria-label="تم">${ic('check')}</button></div></div>
     <div class="dz-pn" hidden><div data-g="main"><button data-t="img">${ic('t_filter')}<span>الصورة</span></button><button data-t="txt">${ic('letter')}<span>نص</span></button><button data-t="new">${ic('photo')}<span>صورة ثانية</span></button></div>
       <div data-g="text"><button data-t="done">${ic('check')}<span>تم</span></button><button data-t="edit">${ic('edit')}<span>تعديل</span></button>${TABS.filter(t => t[2] === 'text').map(([k, n]) => `<button data-t="${k}">${ic('t_' + k)}<span>${n}</span></button>`).join('')}<button data-t="txt">${ic('plus')}<span>نص ثاني</span></button></div>
@@ -328,11 +329,19 @@ export default async function start(host, VER){
     if(t === 'img') photoIn(); else if(t === 'txt') te(true); else if(t === 'edit') te(false); else if(t === 'new') $('#dzFile').click(); else if(t === 'done') select(-1); else popen(t); };
   host.querySelector('.dz-pt').onclick = e => { const b = e.target.closest('[data-pa]'); if(!b || b.disabled) return; const a = b.dataset.pa;
     if(a === 'undo') undo(); else if(a === 'see') $('#dzSee').click(); else if(a === 'skin') $('#dzSkin').click(); else if(a === 'save'){ $('#dzSave').click(); }
+    else if(a === 'del'){ const one = S.sel >= 0;
+      if(!b.classList.contains('warn')){ b.classList.add('warn'); say(one ? 'اضغط مرة ثانية عشان تحذف الكلام المحدد' : 'اضغط مرة ثانية عشان تحذف التصميم كله وتبدأ من جديد', 2500); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('warn'), 2500); return; }
+      b.classList.remove('warn'); clearTimeout(b._t); hint.classList.add('off');
+      if(one){ S.layers.splice(S.sel, 1); select(-1); dirty(); } else wipe(); }
     else if(a === 'cancel') photoOut(false); else if(a === 'ok') photoOut(true);
     else if(a === 'exit'){ document.body.classList.remove('dz-full'); if(window.goToTab) goToTab('tab-home'); } };
   new ResizeObserver(() => { if(S.img) layout(); }).observe($('.dz-stage'));
   const tabEl = host.closest('.tab'); if(tabEl) new MutationObserver(() => fit()).observe(tabEl, {attributes:true, attributeFilter:['class']});
   /* كتابة النص: شاشة سودا كاملة، النص كبير بخطه، وشريط الخطوط فوق الكيبورد */
+  function wipe(){ if(S.img) S.img.width = S.img.height = 0; S.img = null; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null;
+    Object.assign(S, {ratio:'orig', z:1, cx:.5, cy:.5, preset:'none', k:1, adj:{bri:0, con:0, sat:0, warm:0, fade:0, vig:0, grain:0}, dn:{y:0, c:0, d:0}, layers:[], sel:-1});
+    hist.length = 0; last = ''; undoBtn(); pm = 'main'; host.dataset.pm = 'main'; pclose(); ratio('orig');
+    ['.dz-top', '.dz-mode', '.dz-tx', '.dz-stage', '.dz-tabs', '.dz-panel', '.dz-pt', '.dz-pn'].forEach(s => $(s).hidden = true); $('#dzEmpty').hidden = false; host.style.height = ''; fit(); }
   function te(isNew){ if(document.querySelector('.dz-te')) return; let o;
     if(isNew){ const p = L() || S.layers[S.layers.length - 1]; o = newLayer('', p); o.x = .5; o.y = p ? clamp(p.y + .18, .12, .88) : .5; o.rot = 0; o.kw = []; S.layers.push(o); select(S.layers.length - 1); } else o = L();
     if(!o) return; const was = {t:o.t, font:o.font, align:o.align}, AL = {right:'ar', center:'ac', left:'al'};
