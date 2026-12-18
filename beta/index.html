@@ -4131,6 +4131,13 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
 .tm-pren{margin:0 0 10px}
 .tm b.tap{cursor:text;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:4px}
 
+/* خانة Go To بالشريط اللي فوق */
+.tm.u12 .hc.gz b{color:#F4B860}
+.tm.u12 .hc.gz .gar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(244,184,96,.14);border:1px solid rgba(244,184,96,.45)}
+.tm.u12 .hc.gz .gar svg{width:16px;height:16px;fill:#F4B860;transform:rotate(var(--ga,0deg));transition:transform .5s}
+.tm.u12 .hc.gz small{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.tm.u12 .hc.gz.arm small{color:#ff6b6b}
+
 </style>
 <script>var _dz=null;function designOpen(){var h=document.getElementById('dz'),V='772afe36';if(_dz){_dz.then(function(a){a&&a.fit()});return}h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted)">لحظة…</p>';var c=new Promise(function(ok,no){var l=document.createElement('link');l.rel='stylesheet';l.href='./design/design.css?v='+V;l.onload=ok;l.onerror=no;document.head.appendChild(l)});_dz=Promise.all([import('./design/design.js?v='+V),c]).then(function(r){return r[0].default(h,V)}).catch(function(){_dz=null;h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted);line-height:1.9">القسم يحتاج نت أول مرة تفتحه.</p>'})}</script>
 <script>var _vd=null;function videoOpen(){var h=document.getElementById('vd'),V='0c13cea8';if(_vd){_vd.then(function(a){a&&a.fit()});return}h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted)">لحظة…</p>';var c=new Promise(function(ok,no){var l=document.createElement('link');l.rel='stylesheet';l.href='./video/video.css?v='+V;l.onload=ok;l.onerror=no;document.head.appendChild(l)});_vd=Promise.all([import('./video/video.js?v='+V),c]).then(function(r){return r[0].default(h,V)}).catch(function(e){console.error(e);_vd=null;h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted);line-height:1.9">القسم يحتاج نت أول مرة تفتحه.</p>'})}</script>
@@ -14650,7 +14657,7 @@ window.AID = {
       } else {
         const sp = me && me.spd != null && !isNaN(me.spd) ? Math.round(me.spd * 3.6) : '--';
         const rd = S.rec ? (pathLen(S.rec.pts) / 1000).toFixed(1) : '--';
-        top.innerHTML = `<button data-a="compass" class="hc"><i class="f">${ic('compass')}</i><span><b>${head == null ? '---' : hd + '°'}</b><small>${head == null ? 'البوصلة' : dirName(head)}</small></span></button><div class="hc"><span><b>${sp}</b><small>كم/س</small></span></div>${S.fuelSel ? `<button data-a="fuelx" class="hc fz"><i class="f"><svg viewBox="0 0 256 256"><path d="${GAS}"/></svg></i><span><b>${me ? (fuelDist() / 1000).toFixed(fuelDist() < 10000 ? 1 : 0) : '--'}</b><small>${fuelRoute && fuelRoute.key === routeKey(S.fuelSel) ? 'كم بالطريق · ' + Math.max(1, Math.round(fuelRoute.s / 60)) + ' د' : 'كم · ' + esc(S.fuelSel.n.slice(0, 12))}</small></span></button>` : `<div class="hc"><span><b>${rd}</b><small>كم المسار</small></span></div>`}`;
+        top.innerHTML = `<button data-a="compass" class="hc"><i class="f">${ic('compass')}</i><span><b>${head == null ? '---' : hd + '°'}</b><small>${head == null ? 'البوصلة' : dirName(head)}</small></span></button><div class="hc"><span><b>${sp}</b><small>كم/س</small></span></div>${guide && S[guide] ? guideCell() : S.fuelSel ? `<button data-a="fuelx" class="hc fz"><i class="f"><svg viewBox="0 0 256 256"><path d="${GAS}"/></svg></i><span><b>${me ? (fuelDist() / 1000).toFixed(fuelDist() < 10000 ? 1 : 0) : '--'}</b><small>${fuelRoute && fuelRoute.key === routeKey(S.fuelSel) ? 'كم بالطريق · ' + Math.max(1, Math.round(fuelRoute.s / 60)) + ' د' : 'كم · ' + esc(S.fuelSel.n.slice(0, 12))}</small></span></button>` : `<div class="hc"><span><b>${rd}</b><small>كم المسار</small></span></div>`}`;
         bot.innerHTML = `<div class="row">${B('maps', 'الخرائط')}${B('kashta', 'الكشتة', S.kashta ? (dK == null ? 'محفوظ' : (dK / 1000).toFixed(1)) : 'احفظ')}${R('fab')}${B('entry', 'الدخلة', S.entry ? (dE == null ? 'محفوظ' : (dE / 1000).toFixed(1)) : 'احفظ')}${B('log', 'السجل', String(nT + S.camps.length))}</div>`;
       }
     } else {
@@ -14660,11 +14667,22 @@ window.AID = {
     }
     drawGuide(); drawFuelLine();
   }
+  /* Go To: المسافة والاتجاه بخانة بالشريط اللي فوق بدل الشريط اللي كان يغطي الخريطة. السهم يأشر وين تلف */
+  function guideCell(){
+    const P = S[guide], d = me ? dist(me, P) : null, b = me ? brg(me, P) : 0;
+    const rel = head == null ? b - mapRot * -1 : b - head;
+    const v = d == null ? '--' : d < 1000 ? Math.round(d) : (d / 1000).toFixed(d < 10000 ? 1 : 0);
+    const u = d != null && d < 1000 ? 'م' : 'كم';
+    return `<button data-a="guidex" class="hc gz${stopArm ? ' arm' : ''}"><i class="f gar" style="--ga:${me ? Math.round(rel) : 0}deg"><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg></i><span><b>${v}</b><small>${stopArm ? 'اضغط توقف' : u + (guide === 'kashta' ? ' للكشتة' : ' للدخلة') + (me ? ' · ' + dirName(b) : '')}</small></span></button>`;
+  }
+  let stopArm = 0;
   function drawGuide(){
     const g = root.querySelector('.tm-guide'); if(!g) return; const gm = viaMorph(g);
     const P = guide && S[guide];
     if(!P){ g.hidden = true; if(guideLine){ guideLine.remove(); guideLine = null; } return; }
-    g.hidden = false;
+    const inTop = S.cfg.ui === 12;
+    g.hidden = inTop;
+    if(inTop){ if(me && map){ const ll = [[me.lat, me.lng], [P.lat, P.lng]]; guideLine ? guideLine.setLatLngs(ll) : guideLine = L.polyline(ll, {color:'#E8A23A', weight:3, dashArray:'6 8', opacity:.95}).addTo(map); } if(me && dist(me, P) < 25) toast('وصلت ' + NAME[guide].replace('موقع ', 'لل')); return; }
     if(!me){ gm.innerHTML = `<b>${guide === 'kashta' ? 'رايح للكشتة' : 'رايح للدخلة'}</b><span>ننتظر إشارة الـGPS…</span><button data-a="unguide">✕</button>`; return; }
     const d = dist(me, P), b = brg(me, P);
     gm.innerHTML = `<b>${guide === 'kashta' ? 'رايح للكشتة' : 'رايح للدخلة'} · ${km(d)}</b><span>${dirName(b)} · ${head == null ? 'اتجاه ' + Math.round(b) + '°' : turnTxt(b - head)}</span><button data-a="unguide" aria-label="وقّف">✕</button>`;
@@ -14682,7 +14700,12 @@ window.AID = {
     addLabels(); addEventListener('online', addLabels);
     if(S.cfg.fuel) loadFuel().then(drawFuel);
     L.control.scale({imperial:false, position:'bottomleft'}).addTo(map);
-    map.on('dragstart', () => { if(follow) setFollow(false); });
+    /* القرصة (إصبعين) للزوم ما توقف التتبع. السحب بإصبع وحدة بس هو اللي يوقفه */
+    const mc = map.getContainer();
+    mc.addEventListener('touchstart', e => { if(e.touches.length > 1) pinching = true; }, {passive:true});
+    mc.addEventListener('touchend', e => { if(!e.touches.length) setTimeout(() => { pinching = false; }, 120); }, {passive:true});
+    map.on('dragstart', () => { if(follow) setTimeout(() => { if(follow && !pinching && map.dragging._draggable && map.dragging._draggable._moved) setFollow(false); }, 110); });
+    map.options.touchZoom = follow ? 'center' : true;
     map.on('click', e => { if(pickFor){ const k = pickFor; pickFor = null; setPoint(k, e.latlng.lat, e.latlng.lng); root.classList.remove('picking'); } });
     drawPins(); drawLive(); if(me) placeCar(true);
   }
@@ -14718,18 +14741,19 @@ window.AID = {
     if(!car){ car = L.marker([me.lat, me.lng], {icon:L.divIcon({className:'tm-car', html:carHTML(S.cfg.mk), iconSize:[0, 0]}), zIndexOffset:1000, interactive:false}).addTo(map); }
     else car.setLatLng([me.lat, me.lng]);
     const el = car.getElement(); if(el){ const k = el.querySelector('.tmk'); if(k){ k.style.setProperty('--h', (head || 0) + 'deg'); k.classList.toggle('nh', head == null); } }
+    if(center === 'f' && (pinching || map._animatingZoom)) return;
     if(center === 'f') map.panTo([me.lat, me.lng], {animate:true, duration:.6});
     else if(center) map.setView([me.lat, me.lng], Math.max(map.getZoom(), 15));
   }
   /* زر موقعي: الخريطة تتبعك وانت تمشي، لين تحرّك الخريطة بيدك أو تضغط الزر مرة ثانية */
   function setFollow(on){
-    follow = on; root.querySelectorAll('[data-a="me"]').forEach(b => b.classList.toggle('on', on));
+    follow = on; if(map) map.options.touchZoom = on ? 'center' : true; root.querySelectorAll('[data-a="me"]').forEach(b => b.classList.toggle('on', on));
     /* وقت التتبع الخريطة تلف مع اتجاهك: قدّامك دايماً فوق (أسهل وقت السواقة) */
     root.classList.toggle('hu', on); if(!on){ mapRot = 0; root.style.setProperty('--mr', '0deg'); }
     if(map){ map.invalidateSize({pan:false}); if(on && me) map.setView([me.lat, me.lng], Math.max(map.getZoom(), 15), {animate:false}); }
     if(on) turnMap();
   }
-  let mapRot = 0;
+  let mapRot = 0, pinching = false;
   function turnMap(){
     if(!follow || head == null) return;
     let d = ((-head - mapRot) % 360 + 540) % 360 - 180; if(Math.abs(d) < 1.5) return;
@@ -15121,7 +15145,8 @@ window.AID = {
       if(a === 'sos'){ const t = document.querySelector('.tabbtn[data-tab="tab-sos"]'); return t && t.click(); }
       if(LS) landOff();
       if(a === 'me'){ if(follow){ setFollow(false); return toast('وقف تتبع موقعك'); } setFollow(true); startWatch(); if(me){ placeCar(true); toast('الخريطة تتبعك الحين'); } else toast('ننتظر إشارة الـGPS…'); return; }
-      if(a === 'unguide'){ guide = null; drawGuide(); return; }
+      if(a === 'unguide'){ guide = null; drawBars(); return; }
+      if(a === 'guidex'){ if(stopArm){ clearTimeout(stopArm); stopArm = 0; guide = null; drawBars(); return toast('وقف الـGo To'); } stopArm = setTimeout(() => { stopArm = 0; drawBars(); }, 3000); return drawBars(); }
       if(a === 'rec'){ toggleRec(); if(!root.querySelector('.tm-sh').hidden && root.querySelector('.tm-sh.log')) openLog(); return; }
       ({maps:openMaps, compass:openCompass, kashta:() => openNew('kashta'), entry:() => openNew('entry'), all:toggleAll, log:openLog, set:openSet})[a]();
       return;
@@ -15154,7 +15179,7 @@ window.AID = {
       openPoint(k); const g = root.querySelector('.tm-sh .tm-gob .gt'); if(g){ g.classList.remove('pulse'); void g.offsetWidth; g.classList.add('pulse'); }
       return toast('«' + c.name + '» · اضغط Go To عشان نوديك'); }
     if((x = q('[data-pick]'))){ if(follow) setFollow(false); pickFor = x.dataset.pick; closeSheet(); root.classList.add('picking'); toast('اضغط على الخريطة مكان ' + NAME[pickFor].replace('موقع ', 'ال')); return; }
-    if((x = q('[data-go]'))){ guide = x.dataset.go; closeSheet(); drawGuide(); if(me && !follow) map.fitBounds(L.latLngBounds([[me.lat, me.lng], [S[guide].lat, S[guide].lng]]), {padding:[90, 90]}); return; }
+    if((x = q('[data-go]'))){ guide = x.dataset.go; closeSheet(); drawBars(); if(me && !follow) map.fitBounds(L.latLngBounds([[me.lat, me.lng], [S[guide].lat, S[guide].lng]]), {padding:[90, 90]}); return; }
     if((x = q('[data-gmap]'))){ const P = S[x.dataset.gmap]; if(P) window.open('https://www.google.com/maps/dir/?api=1&destination=' + P.lat.toFixed(6) + ',' + P.lng.toFixed(6), '_blank'); return; }
     if((x = q('[data-wa]'))){ openWA(shareTxt(x.dataset.wa)); return; }
     if((x = q('[data-share]'))){ const t = shareTxt(x.dataset.share); if(navigator.share) navigator.share({text:t}).catch(() => {}); else navigator.clipboard && navigator.clipboard.writeText(t).then(() => toast('انتسخ')); return; }
