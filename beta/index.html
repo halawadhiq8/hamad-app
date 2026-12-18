@@ -14954,6 +14954,11 @@ window.AID = {
   }
 
   /* زر الكشتة: قائمة — حفظ كشتة جديدة بمكانك أو من الخريطة، وتحتها الكشتات المحفوظة (ما يفتح الكشتة القديمة على طول) */
+  /* زر الكشتة / الدخلة: خيارين بس — حفظ مكاني أو من الخريطة (اللستة بالسجل وزر القائمة) */
+  function openNew(k){
+    const nm = k === 'entry' ? 'الدخلة' : 'الكشتة';
+    sheet(nm, `<div class="tm-acts tm-newc tm-kn"><button data-knew="here" data-k="${k}" class="go">${PI.here}<span>حفظ مكاني الحالي</span></button><button data-knew="pick" data-k="${k}">${PI.pick}<span>أختار من الخريطة</span></button></div>`, 'log');
+  }
   function openKashtas(){
     const dshort = t => new Date(t).toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'short'});
     const L2 = S.camps.filter(c => c.kashta);
@@ -15110,14 +15115,14 @@ window.AID = {
       if(a === 'me'){ if(follow){ setFollow(false); return toast('وقف تتبع موقعك'); } setFollow(true); startWatch(); if(me){ placeCar(true); toast('الخريطة تتبعك الحين'); } else toast('ننتظر إشارة الـGPS…'); return; }
       if(a === 'unguide'){ guide = null; drawGuide(); return; }
       if(a === 'rec'){ toggleRec(); if(!root.querySelector('.tm-sh').hidden && root.querySelector('.tm-sh.log')) openLog(); return; }
-      ({maps:openMaps, compass:openCompass, kashta:openKashtas, entry:openEntries, all:toggleAll, log:openLog, set:openSet})[a]();
+      ({maps:openMaps, compass:openCompass, kashta:() => openNew('kashta'), entry:() => openNew('entry'), all:toggleAll, log:openLog, set:openSet})[a]();
       return;
     }
     if((x = q('[data-dl]'))) return download(PACKS.find(p => p.id === x.dataset.dl));
     if((x = q('[data-stop]'))){ if(DL[x.dataset.stop]) DL[x.dataset.stop].stop = true; return; }
     if((x = q('[data-del]'))){ if(!arm(x, 'اضغط مرة أخرى للتأكيد')) return; return removePack(PACKS.find(p => p.id === x.dataset.del)); }
-    if((x = q('[data-knew]'))){ freshFor('kashta'); if(x.dataset.knew === 'here') return saveHere('kashta');
-      if(follow) setFollow(false); pickFor = 'kashta'; closeSheet(); root.classList.add('picking'); return toast('اضغط على الخريطة مكان الكشتة الجديدة'); }
+    if((x = q('[data-knew]'))){ const k = x.dataset.k || 'kashta'; freshFor(k); if(x.dataset.knew === 'here') return saveHere(k);
+      if(follow) setFollow(false); pickFor = k; closeSheet(); root.classList.add('picking'); return toast('اضغط على الخريطة مكان ' + (k === 'entry' ? 'الدخلة' : 'الكشتة') + ' الجديدة'); }
     if((x = q('[data-here]'))) return saveHere(x.dataset.here);
     /* حفظ: يحفظ موقعك كدخلة (أو كشتة) جديدة وتبقى القديمة بالقائمة */
     if((x = q('[data-save]'))){ const k = x.dataset.save; if(S[k]){ S.act = null; syncActive(); } return saveHere(k); }
