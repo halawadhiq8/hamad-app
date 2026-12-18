@@ -12288,6 +12288,10 @@ window.AID = {
 /* ===== كشوتي: الرحلة الجاية + الماجلة + القطية + خطة الرحلة، وداخله إحداثياتي ومخزني =====
    10 تصاميم معتمدة (أرقام بس). كل البيانات بالجهاز: kash_kashta_v1 */
 (function(){
+  /* واتساب: نفتح التطبيق نفسه مباشرة (whatsapp://). لو ما انفتح خلال ثانية ونص (مو منزّل) نفتح wa.me */
+  function openWA(t){ const e = encodeURIComponent(t); let gone = false; const v = () => { if(document.hidden) gone = true; };
+    document.addEventListener('visibilitychange', v); location.href = 'whatsapp://send?text=' + e;
+    setTimeout(() => { document.removeEventListener('visibilitychange', v); if(!gone && !document.hidden) window.open('https://wa.me/?text=' + e, '_blank'); }, 1500); }
   const root = document.getElementById('ktRoot'); if(!root) return;
   const THEMES = [5, 6, 12];   // beta 175: بقت تصاميم 2 و4 و8 القديمة بس (صارت 1 و2 و3)   // رقم التصميم بالتطبيق = مكانه هني (beta 115: بدّلنا 1↔9 و2↔3)
   const TK = 'kash_kt_theme3', DK = 'kash_kashta_v1';
@@ -13579,7 +13583,7 @@ window.AID = {
   async function shareMajla(){
     if(!D.majla.length) return alert('اللستة فاضية، ضيف أغراض أول.');
     const k = shotKey(); let B = SHOT.key === k && SHOT.v; if(!B) B = await shotPrep();
-    if(!B || !B.length){ window.open('https://wa.me/?text=' + encodeURIComponent(paperText()), '_blank'); return; }
+    if(!B || !B.length){ openWA(paperText()); return; }
     const F = B.map((b, i) => new File([b], B.length > 1 ? `majla-${i + 1}.jpg` : 'majla.jpg', {type:'image/jpeg'}));
     if(navigator.canShare && navigator.canShare({files:F})){ try{ await navigator.share({files:F}); }catch(_){} return; }
     F.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, i * 400));
@@ -13952,6 +13956,10 @@ window.AID = {
    تسجيل المسار بالـGPS، موقع الكشتة وموقع الدخلة (مشاركة + وديني)، سجل المسارات، بوصلة، وإعدادات الشكل.
    البيانات: kash_tm_v1 (النقاط والمسارات والإعدادات) · kash_tm_photo (صورة السيارة) · kash_tm_maps (حالة الخرائط) */
 (function(){
+  /* واتساب: نفتح التطبيق نفسه مباشرة (whatsapp://). لو ما انفتح خلال ثانية ونص (مو منزّل) نفتح wa.me */
+  function openWA(t){ const e = encodeURIComponent(t); let gone = false; const v = () => { if(document.hidden) gone = true; };
+    document.addEventListener('visibilitychange', v); location.href = 'whatsapp://send?text=' + e;
+    setTimeout(() => { document.removeEventListener('visibilitychange', v); if(!gone && !document.hidden) window.open('https://wa.me/?text=' + e, '_blank'); }, 1500); }
   const DK = 'kash_tm_v1', PK = 'kash_tm_photo', MK = 'kash_tm_maps';
   const ICO = 'kashta/tm/';
   const TILE = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg';
@@ -15148,7 +15156,7 @@ window.AID = {
     if((x = q('[data-pick]'))){ if(follow) setFollow(false); pickFor = x.dataset.pick; closeSheet(); root.classList.add('picking'); toast('اضغط على الخريطة مكان ' + NAME[pickFor].replace('موقع ', 'ال')); return; }
     if((x = q('[data-go]'))){ guide = x.dataset.go; closeSheet(); drawGuide(); if(me && !follow) map.fitBounds(L.latLngBounds([[me.lat, me.lng], [S[guide].lat, S[guide].lng]]), {padding:[90, 90]}); return; }
     if((x = q('[data-gmap]'))){ const P = S[x.dataset.gmap]; if(P) window.open('https://www.google.com/maps/dir/?api=1&destination=' + P.lat.toFixed(6) + ',' + P.lng.toFixed(6), '_blank'); return; }
-    if((x = q('[data-wa]'))){ window.open('https://wa.me/?text=' + encodeURIComponent(shareTxt(x.dataset.wa)), '_blank'); return; }
+    if((x = q('[data-wa]'))){ openWA(shareTxt(x.dataset.wa)); return; }
     if((x = q('[data-share]'))){ const t = shareTxt(x.dataset.share); if(navigator.share) navigator.share({text:t}).catch(() => {}); else navigator.clipboard && navigator.clipboard.writeText(t).then(() => toast('انتسخ')); return; }
     if((x = q('[data-copy]'))){ const P = S[x.dataset.copy]; navigator.clipboard && navigator.clipboard.writeText(P.lat.toFixed(6) + ', ' + P.lng.toFixed(6)).then(() => toast('انتسخت الإحداثيات')); return; }
     if((x = q('[data-rm]'))){ const k = x.dataset.rm; if(!arm(x, 'اضغط مرة أخرى للتأكيد')) return; S.act = null; syncActive(); if(guide){ guide = null; drawGuide(); } save(); drawPins(); drawBars(); kashTile(); closeSheet(); toast('انشالت الكشتة والدخلة من الخريطة، وباقيين بالسجل'); return; }
