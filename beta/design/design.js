@@ -351,10 +351,12 @@ export default async function start(host, VER){
   $('#dzSave').onclick = async () => { const b = $('#dzSave'); if(b.disabled) return; b.disabled = true; b.textContent = '…'; await new Promise(r => setTimeout(r, 30));
     try{ const c = await compose(1080, 4096), dim = c.width + '×' + c.height;
       const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .95)); c.width = c.height = 0; dirty(); if(!blob) throw 0; const file = new File([blob], name + '-kashkoli.jpg', {type:'image/jpeg'}), url = URL.createObjectURL(blob);
-      const can = navigator.canShare && navigator.canShare({files:[file]}), o = document.createElement('div'); o.className = 'dz-out'; o.id = 'dzOut'; o.innerHTML = `<img alt="التصميم النهائي"><p>${dim} · ${(blob.size / 1048576).toFixed(1)} ميقا${can ? '<br>اضغط حفظ، وبعدها اختار «حفظ الصورة»' : ''}</p><div><button class="no">رجوع</button><button class="ok">${can ? 'حفظ أو مشاركة' : 'تنزيل'}</button></div>`;
+      const can = navigator.canShare && navigator.canShare({files:[file]}), o = document.createElement('div'); o.className = 'dz-out'; o.id = 'dzOut'; o.innerHTML = `<img alt="التصميم النهائي"><p>${dim} · ${(blob.size / 1048576).toFixed(1)} ميقا</p><span class="dz-saved" hidden><svg viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></svg>تم الحفظ</span><div><button class="no">رجوع</button><button class="ok">${can ? 'حفظ أو مشاركة' : 'تنزيل'}</button></div>`;
       o.querySelector('img').src = url; document.body.append(o);
       o.querySelector('.no').onclick = () => { o.remove(); URL.revokeObjectURL(url); };
-      o.querySelector('.ok').onclick = () => { if(can) navigator.share({files:[file]}).catch(() => {}); else { const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); } };
+      /* بعد الحفظ تطلع «تم الحفظ». لو سكّر قائمة المشاركة بدون ما يحفظ ما تطلع */
+      const done = () => { const d = o.querySelector('.dz-saved'); d.hidden = false; d.classList.add('on'); clearTimeout(d._t); d._t = setTimeout(() => { d.hidden = true; d.classList.remove('on'); }, 2400); };
+      o.querySelector('.ok').onclick = () => { if(can) navigator.share({files:[file]}).then(done).catch(() => {}); else { const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); done(); } };
     }catch(e){ say('ما قدرت أحفظ، جرب صورة أصغر'); } b.disabled = false; b.textContent = 'حفظ'; };
 
 

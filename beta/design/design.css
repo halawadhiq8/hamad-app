@@ -291,3 +291,8 @@ body.dz-full #tab-design{padding:0;max-width:none}
 .dz-empty .dz-or{font-style:normal;font-size:12.5px;color:var(--muted);margin-top:6px}
 .dz-empty .dz-bg{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:320px}
 .dz-empty .dz-bg i{width:27px;height:27px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);cursor:pointer}
+/* «تم الحفظ» فوق الصورة بعد الحفظ */
+.dz-out .dz-saved{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);display:flex;align-items:center;gap:8px;background:rgba(20,20,20,.92);border:1px solid rgba(240,192,108,.55);color:#F0C06C;font-size:16px;font-weight:600;padding:12px 20px;border-radius:999px;pointer-events:none}
+.dz-out .dz-saved svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dz-out .dz-saved.on{transform:translate(-50%,-50%)}
+.dz-out .dz-saved[hidden]{display:none}
