@@ -4004,8 +4004,9 @@ html.tm-open .tabbar{z-index:2600}
 /* قائمة الدخلات (نفس تذكرة السجل) */
 .tm-etk .rt .ll{margin-inline-start:6px;font-size:11px;opacity:.6;font-variant-numeric:tabular-nums}
 /* التتبع: الخريطة تلف وقدّامك فوق · الخريطة أكبر من الشاشة عشان الزوايا ما تفضى وهي تلف */
-#tmRoot.hu #tmMap{inset:auto;left:50%;top:50%;width:150vmax;height:150vmax;transform:translate(-50%,-50%) rotate(var(--mr,0deg));transition:transform .7s linear}
-#tmRoot.hu #tmMap .leaflet-control-container{display:none}
+#tmRoot.rot #tmMap,#tmRoot.hu #tmMap{inset:auto;left:50%;top:50%;width:150vmax;height:150vmax;transform:translate(-50%,-50%) rotate(var(--mr,0deg));transition:transform .7s linear}
+#tmRoot.hu #tmMap .leaflet-control-container,#tmRoot.rot #tmMap .leaflet-control-container{display:none}
+#tmRoot.tw #tmMap{transition:none!important}
 .tm-north{display:block;position:absolute;z-index:500;top:calc(env(safe-area-inset-top,0px) + 118px);right:14px;width:38px;height:38px;border-radius:50%;background:rgba(14,14,14,.78);border:1px solid rgba(255,255,255,.22);transform:rotate(var(--mr,0deg));transition:transform .7s linear;pointer-events:none}
 .tm-north i{position:absolute;left:50%;top:5px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:11px solid #ff4d4d;transform:translateX(-50%)}
 .tm-north b{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:11px;color:#fff;font-weight:700}
@@ -4137,6 +4138,12 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
 .tm.u12 .hc.gz .gar svg{width:16px;height:16px;fill:#F4B860;transform:rotate(var(--ga,0deg));transition:transform .5s}
 .tm.u12 .hc.gz small{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .tm.u12 .hc.gz.arm small{color:#ff6b6b}
+
+/* زر إنهاء Go To (مكان زر الرجوع) + البوصلة الصغيرة تنضغط ترجع الشمال فوق */
+.tm-side .tm-endgo{background:rgba(214,64,64,.94)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important}
+.tm-side .tm-endgo[hidden]{display:none!important}
+.tm-side .tm-endgo svg{stroke-width:2.4!important}
+.tm-north{pointer-events:auto!important;cursor:pointer}
 
 </style>
 <script>var _dz=null;function designOpen(){var h=document.getElementById('dz'),V='e2d13e57';if(_dz){_dz.then(function(a){a&&a.fit()});return}h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted)">لحظة…</p>';var c=new Promise(function(ok,no){var l=document.createElement('link');l.rel='stylesheet';l.href='./design/design.css?v='+V;l.onload=ok;l.onerror=no;document.head.appendChild(l)});_dz=Promise.all([import('./design/design.js?v='+V),c]).then(function(r){return r[0].default(h,V)}).catch(function(){_dz=null;h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted);line-height:1.9">القسم يحتاج نت أول مرة تفتحه.</p>'})}</script>
@@ -14546,11 +14553,11 @@ window.AID = {
   }
   function shell(){
     root.className = cls();
-    root.innerHTML = `<div id="tmMap"></div><div class="tm-north" aria-hidden="true">${NORTH}</div>
+    root.innerHTML = `<div id="tmMap"></div><div class="tm-north" data-a="north" role="button" aria-label="رجّع الشمال فوق">${NORTH}</div>
       <div class="tm-lyr">${LYRS.map(([k, t, d]) => `<button data-lyr="${k}" aria-label="${t}"${(S.cfg.lyr || 'sat') === k ? ' class="on"' : ''}><svg viewBox="0 0 256 256"><path d="${d}"/></svg><span>${t}</span></button>`).join('')}<i class="tm-lsep"></i><button data-fuel aria-label="محطات البنزين"${S.cfg.fuel ? ' class="on"' : ''}><svg viewBox="0 0 256 256"><path d="${GAS}"/></svg><span>بنزين</span></button></div>
       <form class="tm-srch" autocomplete="off" onsubmit="return false"><svg viewBox="0 0 256 256"><path d="${MAG}"/></svg><input type="search" enterkeyhint="search" placeholder="ابحث عن مكان، مدينة، وادي…" aria-label="بحث"><button type="button" data-sx hidden aria-label="مسح"><svg viewBox="0 0 256 256"><path d="${XI}"/></svg></button><div class="tm-sres" hidden></div></form>
       <div class="tm-top"></div>
-      <div class="tm-side"><button data-a="close" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button data-a="set" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button data-a="me" aria-label="موقعي"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></button><button data-a="all" aria-label="كل الأماكن"><svg viewBox="0 0 24 24"><path d="M10.828 9.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829z"/><path d="M8 7v.01"/><path d="M18.828 17.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829z"/><path d="M16 15v.01"/></svg></button></div>
+      <div class="tm-side"><button data-a="endgo" class="tm-endgo" aria-label="إنهاء Go To"${guide ? '' : ' hidden'}><svg viewBox="0 0 24 24"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button><button data-a="set" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button data-a="me" aria-label="موقعي"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></button><button data-a="all" aria-label="كل الأماكن"><svg viewBox="0 0 24 24"><path d="M10.828 9.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829z"/><path d="M8 7v.01"/><path d="M18.828 17.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829z"/><path d="M16 15v.01"/></svg></button></div>
       <button class="tm-tape" data-a="compass" aria-label="البوصلة">${TAPE}</button><i class="tm-tptr"></i><b class="tm-tdeg">---</b>
       <button class="tm-lb bk" data-a="close" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
       <div class="tm-lcol"><button class="tm-lb" data-a="srch" aria-label="بحث">${li('srch')}</button><button class="tm-lb" data-a="lyrs" aria-label="الطبقات">${li('lyrs')}</button><button class="tm-lb" data-a="all" aria-label="كل الأماكن"><svg viewBox="0 0 24 24"><path d="M10.828 9.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829z"/><path d="M8 7v.01"/><path d="M18.828 17.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829z"/><path d="M16 15v.01"/></svg></button><button class="tm-lb me" data-a="me" aria-label="موقعي"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
@@ -14635,8 +14642,9 @@ window.AID = {
     }
   }
   const viaMorph = el => ({set innerHTML(h){ if(el) morph(el, h); }});
+  function syncEnd(){ const b = root.querySelector('[data-a="endgo"]'); if(b) b.hidden = !guide; }
   function drawBars(){
-    if(root.hidden) return;
+    if(root.hidden) return; syncEnd();
     if(LS) return drawLand();
     const u = S.cfg.ui, rec = !!S.rec, top = viaMorph(root.querySelector('.tm-top')), bot = viaMorph(root.querySelector('.tm-bot'));
     const hd = head == null ? '---' : pad(Math.round(head) % 360).padStart(3, '0');
@@ -14678,7 +14686,7 @@ window.AID = {
   let stopArm = 0;
   function drawGuide(){
     const g = root.querySelector('.tm-guide'); if(!g) return; const gm = viaMorph(g);
-    const P = guide && S[guide];
+    const P = guide && S[guide]; syncEnd();
     if(!P){ g.hidden = true; if(guideLine){ guideLine.remove(); guideLine = null; } return; }
     const inTop = S.cfg.ui === 12;
     g.hidden = inTop;
@@ -14704,8 +14712,9 @@ window.AID = {
     const mc = map.getContainer();
     mc.addEventListener('touchstart', e => { if(e.touches.length > 1) pinching = true; }, {passive:true});
     mc.addEventListener('touchend', e => { if(!e.touches.length) setTimeout(() => { const was = pinching; pinching = false; if(was && guide) snapFollow(); }, 250); }, {passive:true});
-    map.on('dragstart', () => { if(follow) setTimeout(() => { if(follow && !pinching && map.dragging._draggable && map.dragging._draggable._moved) setFollow(false); }, 110); });
+    map.on('dragstart', () => { if(follow) setTimeout(() => { if(follow && !pinching && map.dragging._draggable && map.dragging._draggable._moved) setFollow(false, true); }, 110); });
     map.options.touchZoom = follow ? 'center' : true;
+    rotKit(mc);
     map.on('click', e => { if(pickFor){ const k = pickFor; pickFor = null; setPoint(k, e.latlng.lat, e.latlng.lng); root.classList.remove('picking'); } });
     drawPins(); drawLive(); if(me) placeCar(true);
   }
@@ -14764,14 +14773,51 @@ window.AID = {
     else if(center){ const z = Math.max(map.getZoom(), 15); map.setView(follow ? followLL(z) : [me.lat, me.lng], z); }
   }
   /* زر موقعي: الخريطة تتبعك وانت تمشي، لين تحرّك الخريطة بيدك أو تضغط الزر مرة ثانية */
-  function setFollow(on){
+  function setFollow(on, keep){
+    const c0 = map && !on ? map.getCenter() : null; if(!on) still();
     follow = on; if(map) map.options.touchZoom = on ? 'center' : true; root.querySelectorAll('[data-a="me"]').forEach(b => b.classList.toggle('on', on));
     /* وقت التتبع الخريطة تلف مع اتجاهك: قدّامك دايماً فوق (أسهل وقت السواقة) */
-    root.classList.toggle('hu', on); if(!on){ mapRot = 0; root.style.setProperty('--mr', '0deg'); }
-    if(map){ map.invalidateSize({pan:false}); if(on && me){ const z = Math.max(map.getZoom(), 15); map.setView(followLL(z), z, {animate:false}); } }
+    if(!on && keep && mapRot) root.classList.add('rot');
+    root.classList.toggle('hu', on); if(!on && !(keep && mapRot)){ mapRot = 0; root.style.setProperty('--mr', '0deg'); root.classList.remove('rot'); }
+    if(on) root.classList.remove('rot');
+    if(map){ map.invalidateSize({pan:false}); if(c0 && !root.classList.contains('rot')) map.setView(c0, map.getZoom(), {reset:true}); if(on && me){ const z = Math.max(map.getZoom(), 15); map.setView(followLL(z), z, {animate:false}); } }
     if(on) turnMap();
   }
   let mapRot = 0, pinching = false;
+  /* لف الخريطة بإصبعين (مثل Google Maps). الخريطة ملفوفة بالـCSS، فنصحح السحب والضغط بنفس الزاوية */
+  /* تبديل حجم الخريطة (للف) يصير فوري بدون انزلاق */
+  function still(){ root.classList.add('tw'); clearTimeout(still.t); still.t = setTimeout(() => { if(!still.hold) root.classList.remove('tw'); }, 80); }
+  function northUp(){
+    const c = map.getCenter(); still(); mapRot = 0; root.style.setProperty('--mr', '0deg'); root.classList.remove('rot');
+    map.invalidateSize({pan:false}); map.setView(c, map.getZoom(), {reset:true});
+  }
+  function rotKit(mc){
+    const rp = (x, y, deg) => { const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); return L.point(x * c - y * s, x * s + y * c); };
+    const dr = map.dragging && map.dragging._draggable;
+    if(dr){ const up = dr._updatePosition; dr._updatePosition = function(){ if(mapRot && this._newPos && this._startPos){ const o = this._newPos.subtract(this._startPos); this._newPos = this._startPos.add(rp(o.x, o.y, -mapRot)); } return up.apply(this, arguments); }; }
+    const m2c = map.mouseEventToContainerPoint.bind(map);
+    map.mouseEventToContainerPoint = e => {
+      if(!mapRot) return m2c(e);
+      const r = mc.getBoundingClientRect(), sz = map.getSize();
+      return rp(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2), -mapRot).add(sz.divideBy(2));
+    };
+    let tw = null;
+    const ang = e => Math.atan2(e.touches[1].clientY - e.touches[0].clientY, e.touches[1].clientX - e.touches[0].clientX) * 180 / Math.PI;
+    mc.addEventListener('touchstart', e => { tw = e.touches.length === 2 ? {a:ang(e), on:false} : null; }, {passive:true});
+    mc.addEventListener('touchmove', e => {
+      if(!tw || e.touches.length !== 2) return;
+      const d = ((ang(e) - tw.a) % 360 + 540) % 360 - 180;
+      if(!tw.on){
+        if(Math.abs(d) < 15) return;
+        tw.on = true; tw.a = ang(e); tw.r = mapRot; still.hold = true; root.classList.add('tw');
+        if(follow){ root.classList.add('rot'); setFollow(false, true); toast('وقف التتبع · تقدر تلف الخريطة'); }
+        else if(!root.classList.contains('rot')){ if(map.touchZoom) map.touchZoom._zooming = false; const c = map.getCenter(); root.classList.add('rot'); map.invalidateSize({pan:false}); map.setView(c, map.getZoom(), {reset:true}); }
+        return;
+      }
+      mapRot = tw.r + d; root.style.setProperty('--mr', mapRot.toFixed(1) + 'deg');
+    }, {passive:true});
+    mc.addEventListener('touchend', e => { if(e.touches.length < 2 && tw){ still.hold = false; if(tw.on) root.classList.remove('tw'); tw = null; } }, {passive:true});
+  }
   function turnMap(){
     if(!follow || head == null) return;
     let d = ((-head - mapRot) % 360 + 540) % 360 - 180; if(Math.abs(d) < 1.5) return;
@@ -15159,6 +15205,9 @@ window.AID = {
     if((x = q('[data-a]'))){
       const a = x.dataset.a;
       if(a === 'close') return close();
+      /* زر إنهاء Go To: يوقف الـGo To والتتبع، والخريطة ترجع مثل أول ما تفتح (الشمال فوق، على موقعك) */
+      if(a === 'endgo'){ if(stopArm){ clearTimeout(stopArm); stopArm = 0; } guide = null; goFit = false; drawGuide(); setFollow(false); drawBars(); if(map && me) map.setView([me.lat, me.lng], 15, {animate:false}); return toast('انتهى الـGo To'); }
+      if(a === 'north'){ if(follow || !mapRot) return; northUp(); return toast('الشمال فوق'); }
       if(a === 'srch') return openSrch();
       if(a === 'lyrs' || a === 'more'){ const c = a === 'lyrs' ? 'lo' : 'mo', on = !root.classList.contains(c); landOff(); root.classList.toggle(c, on); return; }
       if(a === 'sos'){ const t = document.querySelector('.tabbtn[data-tab="tab-sos"]'); return t && t.click(); }
