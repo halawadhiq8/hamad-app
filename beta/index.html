@@ -13,6 +13,11 @@ d.innerHTML='<div class="kg"><b>كشكولي</b><p>هذي نسخة خاصة لل
 document.body.appendChild(d);var f=d.querySelector('form'),i=d.querySelector('input'),m=d.querySelector('small');
 f.onsubmit=function(e){e.preventDefault();hx(i.value.trim()).then(function(h){if(h===H){localStorage.setItem(K,H);location.reload()}else{m.textContent='الرمز غلط';i.value=''}})}});
 })();</script><style>html.kgate body>*:not(#kgate){display:none!important}#kgate{position:fixed;inset:0;z-index:99999;background:#0b0b0b;display:grid;place-items:center;font-family:'Readex Pro',system-ui,sans-serif;color:#f2f2f2;direction:rtl}#kgate .kg{width:min(320px,86vw);text-align:center}#kgate b{display:block;font-size:26px;margin-bottom:6px}#kgate p{color:#9a9a9a;font-size:14px;margin:0 0 22px}#kgate a{display:block;height:50px;line-height:50px;border-radius:14px;background:#e3b46a;color:#111;font-weight:700;text-decoration:none;margin-bottom:34px}#kgate form{display:flex;gap:8px;opacity:.55}#kgate input{flex:1;min-width:0;height:40px;border-radius:11px;border:1px solid #333;background:#161616;color:#f2f2f2;text-align:center;font-size:16px}#kgate button{height:40px;padding:0 14px;border-radius:11px;border:1px solid #333;background:none;color:#ddd}#kgate small{display:block;color:#ff6b61;margin-top:8px;min-height:16px}</style><!--/kgate-->
+<!-- WELCOME SCREEN -->
+<link rel="preload" as="image" href="welcome/welcome.webp" fetchpriority="high">
+<style id="kwel-early">html,body{background:#0d0b09 url(welcome/welcome.webp) center/cover no-repeat fixed !important}</style>
+<!-- /WELCOME SCREEN -->
+
 <script>/*kash-nest*/if(window!==top&&/\/homeedit\//.test(location.pathname)){window.stop();(function(){try{if(sessionStorage.kash_nest&&Date.now()-sessionStorage.kash_nest<8000)return;sessionStorage.kash_nest=Date.now()}catch(e){}navigator.serviceWorker.getRegistration().then(function(r){return r&&r.unregister()}).then(function(){location.reload()})})()}</script>
 <script>/* بيانات الطقس تمر على السيرفر الوسيط (Cloudflare): كل المستخدمين ياخذون نفس النسخة المحفوظة، فما نوصل حد الخدمة المجانية.
    لو السيرفر الوسيط ما رد، نطلب من خدمة الطقس مباشرة مثل قبل. */
@@ -4153,8 +4158,51 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
 <script>(function(){ var p = function(e){ e.preventDefault(); }; ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, p, {passive:false}); }); })();</script>
 <style>/* خلفية الكنتور (‎.tab::before‎) تطلع ٢٠ بكسل برا الشاشة من الجنبين، فالأندرويد يخلي الصفحة تتحرك يمين ويسار وتطلع مقصوصة */
 .tab{overflow-x:clip}</style>
+<!-- WELCOME SCREEN -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1320x2868.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1206x2622.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1290x2796.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1179x2556.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1284x2778.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1170x2532.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1125x2436.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1080x2340.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1242x2688.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="welcome/ios-828x1792.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="welcome/ios-750x1334.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1242x2208.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1260x2736.jpg">
+<!-- /WELCOME SCREEN -->
 </head>
 <body>
+<!-- WELCOME SCREEN -->
+<style>
+#kwel{position:fixed;inset:0;z-index:2147483000;background:#0d0b09;overflow:hidden;cursor:pointer;transition:opacity .45s ease}
+#kwel.out{opacity:0;pointer-events:none}
+#kwel img.kw-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+#kwel .kw-bar{position:absolute;left:0;right:0;bottom:0;cursor:default;
+ padding:26px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:5px;
+ background:linear-gradient(180deg,rgba(12,9,7,0) 0%,rgba(12,9,7,.86) 34%,rgba(10,8,6,.95) 100%);
+ font-family:"Readex Pro",-apple-system,system-ui,sans-serif;direction:ltr}
+#kwel .kw-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px}
+#kwel .kw-row a{display:flex;align-items:center;gap:5px;color:#f3e7cc;text-decoration:none;font-size:11.5px;font-weight:500;letter-spacing:.1px;padding:4px 2px}
+#kwel .kw-row svg{width:14px;height:14px;fill:#e08a3a;flex:none}
+#kwel .kw-row i{width:3px;height:3px;border-radius:50%;background:rgba(239,227,200,.6)}
+#kwel .kw-ver{font-size:8.5px;letter-spacing:1.2px;color:rgba(239,227,200,.55)}
+</style>
+<div id="kwel" role="button" aria-label="ابدأ الرحلة">
+  <img class="kw-bg" src="welcome/welcome.webp" alt="كشكولي" decoding="async" fetchpriority="high">
+  <div class="kw-bar">
+    <div class="kw-row">
+      <a href="https://instagram.com/alawadhiq8" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24ZM128,176a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176Zm60-96a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-28,48a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z"/></svg><span>@alawadhiq8</span></a><i></i>
+      <a href="https://youtube.com/@hamadalawadhi" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M234.33,69.52a24,24,0,0,0-14.49-16.4C185.56,39.88,131,40,128,40s-57.56-.12-91.84,13.12a24,24,0,0,0-14.49,16.4C19.08,79.5,16,97.74,16,128s3.08,48.5,5.67,58.48a24,24,0,0,0,14.49,16.41C69,215.56,120.4,216,127.34,216h1.32c6.94,0,58.37-.44,91.18-13.11a24,24,0,0,0,14.49-16.41c2.59-10,5.67-28.22,5.67-58.48S236.92,79.5,234.33,69.52Zm-73.74,65-40,28A8,8,0,0,1,108,156V100a8,8,0,0,1,12.59-6.55l40,28a8,8,0,0,1,0,13.1Z"/></svg><span>@hamadalawadhi</span></a><i></i>
+      <a href="mailto:h.alawadhiq8@gmail.com"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-8,144H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"/></svg><span>h.alawadhiq8@gmail.com</span></a>
+    </div>
+    <div class="kw-ver">VERSION 2.0.0</div>
+  </div>
+</div>
+<!-- /WELCOME SCREEN -->
+
 <div class="ambient-glow" aria-hidden="true">
   <div class="glow-blob glow-1"></div>
   <div class="glow-blob glow-2"></div>
@@ -15410,40 +15458,16 @@ window.AID = {
 })();
 </script>
 <!-- WELCOME SCREEN -->
-<style>
-#kwel{position:fixed;inset:0;z-index:2147483000;background:#0d0b09;overflow:hidden;cursor:pointer;transition:opacity .45s ease}
-#kwel.out{opacity:0;pointer-events:none}
-#kwel img.kw-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
-#kwel .kw-bar{position:absolute;left:0;right:0;bottom:0;cursor:default;
- padding:26px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:5px;
- background:linear-gradient(180deg,rgba(12,9,7,0) 0%,rgba(12,9,7,.86) 34%,rgba(10,8,6,.95) 100%);
- font-family:"Readex Pro",-apple-system,system-ui,sans-serif;direction:ltr}
-#kwel .kw-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px}
-#kwel .kw-row a{display:flex;align-items:center;gap:5px;color:#f3e7cc;text-decoration:none;font-size:11.5px;font-weight:500;letter-spacing:.1px;padding:4px 2px}
-#kwel .kw-row svg{width:14px;height:14px;fill:#e08a3a;flex:none}
-#kwel .kw-row i{width:3px;height:3px;border-radius:50%;background:rgba(239,227,200,.6)}
-#kwel .kw-ver{font-size:8.5px;letter-spacing:1.2px;color:rgba(239,227,200,.55)}
-</style>
-<div id="kwel" role="button" aria-label="ابدأ الرحلة">
-  <img class="kw-bg" src="welcome/welcome.webp" alt="كشكولي" decoding="async" fetchpriority="high">
-  <div class="kw-bar">
-    <div class="kw-row">
-      <a href="https://instagram.com/alawadhiq8" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24ZM128,176a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176Zm60-96a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-28,48a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z"/></svg><span>@alawadhiq8</span></a><i></i>
-      <a href="https://youtube.com/@hamadalawadhi" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M234.33,69.52a24,24,0,0,0-14.49-16.4C185.56,39.88,131,40,128,40s-57.56-.12-91.84,13.12a24,24,0,0,0-14.49,16.4C19.08,79.5,16,97.74,16,128s3.08,48.5,5.67,58.48a24,24,0,0,0,14.49,16.41C69,215.56,120.4,216,127.34,216h1.32c6.94,0,58.37-.44,91.18-13.11a24,24,0,0,0,14.49-16.41c2.59-10,5.67-28.22,5.67-58.48S236.92,79.5,234.33,69.52Zm-73.74,65-40,28A8,8,0,0,1,108,156V100a8,8,0,0,1,12.59-6.55l40,28a8,8,0,0,1,0,13.1Z"/></svg><span>@hamadalawadhi</span></a><i></i>
-      <a href="mailto:h.alawadhiq8@gmail.com"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-8,144H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"/></svg><span>h.alawadhiq8@gmail.com</span></a>
-    </div>
-    <div class="kw-ver">VERSION 2.0.0</div>
-  </div>
-</div>
 <script>
 /* شاشة الترحيب: تطلع كل ما ينفتح التطبيق، وتختفي لما يضغط «ابدأ الرحلة» أو أي مكان بالصورة.
    الشريط اللي تحت مثبت بآخر الشاشة عشان يبين على كل الأجهزة، وروابطه ما تسكّر الشاشة. */
 (function(){
   var w=document.getElementById('kwel'); if(!w) return;
   w.querySelector('.kw-bar').addEventListener('click',function(e){ e.stopPropagation(); });
-  w.addEventListener('click',function(){ w.classList.add('out'); setTimeout(function(){ w.remove(); },500); });
+  w.addEventListener('click',function(){ w.classList.add('out'); setTimeout(function(){ w.remove(); var e=document.getElementById('kwel-early'); if(e) e.remove(); },500); });
 })();
 </script>
+<!-- /WELCOME SCREEN -->
 <div style="position:fixed;z-index:3000;top:calc(env(safe-area-inset-top) + 4px);left:50%;transform:translateX(-50%);padding:3px 10px;border-radius:10px;background:#E8A23A;color:#111;font:600 11px Readex Pro,sans-serif;pointer-events:none">نسخة تجريبية</div>
 </body>
 </html>
