@@ -1593,6 +1593,7 @@ body:has(#tab-radar.active){overflow:hidden;}
 .kbk-b button{flex:1; height:44px; border-radius:12px; border:1px solid var(--border); background:var(--card2); color:var(--text); font:600 13.5px var(--sbf,'Readex Pro'),sans-serif;}
 .kbk-b button[data-bks]{background:var(--accent); color:#111; border-color:var(--accent);}
 .kbk-n{display:block; margin-top:8px; font-size:12px; color:var(--muted);}
+.kbk-n.ok{color:#8fd19e; font-weight:600}
 .kbk-ask{margin-top:10px; padding:12px; border-radius:12px; border:1px solid var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent);}
 .kbk-ask p{color:var(--text); margin:0 0 10px;}
 .kbk-ask div{display:flex; gap:8px;} .kbk-ask button{flex:1; height:40px; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--text); font:600 13px var(--sbf,'Readex Pro'),sans-serif;}
@@ -11122,8 +11123,8 @@ render();
   }
   async function save(btn, note){
     const B = collect(), txt = JSON.stringify(B); try{ localStorage.setItem(SNAP, txt); }catch(e){} const f = new File([txt], 'kashkoli-backup-' + today() + '.json', {type:'application/json'});
-    note.textContent = 'النسخة جاهزة: ' + B.keys + ' عنصر · ' + fmtSize(txt.length) + '. احفظها بالملفات أو أرسلها لنفسك.';
-    if(navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); note.textContent = '✓ تم. احتفظ بالملف لين تسترجعه بالتطبيق الجديد.'; }catch(e){} return; }
+    note.textContent = 'اختار «حفظ في الملفات».';
+    if(navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); note.textContent = '✓ انحفظت النسخة بجوالك. وقت الاسترجاع بتلقاها أول وحدة بالملفات.'; }catch(e){} return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     note.textContent = '✓ نزل الملف ' + f.name;
   }
@@ -11132,7 +11133,7 @@ render();
     r.onload = () => {
       let B = null; try{ B = JSON.parse(r.result); }catch(e){}
       if(!B || B.app !== 'kashkoli' || !B.data || typeof B.data !== 'object'){ note.textContent = 'هذا الملف مو نسخة احتياطية من كشكولي.'; return; }
-      confirmB(B, box, 'من الملف');
+      apply(B, box, note);
     };
     r.readAsText(file);
   }
@@ -11150,15 +11151,18 @@ render();
         setTimeout(() => location.reload(), 1200);
       };
   }
-  // استرجاع: إذا فيه نسخة محفوظة داخل التطبيق نعرضها، وإلا نفتح اختيار الملف
-  function restore(box, inp){
-    const S = snap(); if(!S){ inp.value = ''; inp.click(); return; }
-    const ask = document.createElement('div'); ask.className = 'kbk-ask';
-    ask.innerHTML = '<p>عندك نسخة محفوظة بتاريخ <b>' + fdate(S.at) + '</b>.</p><div><button type="button" class="ok">رجّع النسخة المحفوظة</button><button type="button" class="no">من ملف</button></div>';
-    box.querySelector('.kbk-ask') && box.querySelector('.kbk-ask').remove(); box.appendChild(ask); ask.scrollIntoView({block:'center', behavior:'smooth'});
-    ask.querySelector('.ok').onclick = () => confirmB(S, box, 'من النسخة المحفوظة');
-    ask.querySelector('.no').onclick = () => { ask.remove(); inp.value = ''; inp.click(); };
+  // الاسترجاع بضغطة: يفتح الملفات على طول، وأول ما يختار النسخة ترجع البيانات بدون أي سؤال.
+  // قبلها نحفظ بياناته الحالية داخل التطبيق (kash_bk_prev) احتياط لو اختار ملف غلط
+  function apply(B, box, note){
+    let ok = 0, bad = 0;
+    try{ localStorage.setItem('kash_bk_prev', JSON.stringify(collect())); }catch(e){}
+    Object.entries(B.data).forEach(([k, v]) => { try{ localStorage.setItem(k, v); ok++; }catch(e){ bad++; } });
+    try{ localStorage.setItem(SNAP, JSON.stringify(B)); localStorage.setItem(HIDE, '1'); }catch(e){}
+    note.textContent = '✓ رجعت بياناتك (' + ok + ' عنصر' + (bad ? '، ما قدرنا نرجع ' + bad : '') + '). التطبيق بيفتح من جديد…';
+    note.classList.add('ok');
+    setTimeout(() => location.reload(), 1200);
   }
+  function restore(box, inp){ inp.value = ''; inp.click(); }
   // زر «استرجاع البيانات» ظاهر بالصفحة الرئيسية (يختفي بعد الاسترجاع أو إذا ضغط X)
   const RI = '<svg viewBox="0 0 24 24"><path d="M9 14l-4-4l4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg>';
   // الزر يختفي من الرئيسية الثلاثاء 8 ديسمبر 2026 الساعة 3 العصر (بتوقيت الكويت)، ويبقى الاسترجاع داخل الإعدادات
@@ -11184,7 +11188,7 @@ render();
     const P = document.querySelector('.hsw-sheet:not(.kt-sheet) .hsw-p'); if(!P || P.querySelector('.kbk')) return !!P;
     const w = document.createElement('div');
     w.innerHTML = '<div class="hsw-s"><span><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>بياناتك</span></div>' +
-      '<div class="kbk"><p>احفظ نسخة من كل بياناتك (الرحلات، الماجلة، الإحداثيات، مخزني، المحفظة، صحتي والإعدادات) بملف، وترجعها متى ما بغيت، حتى لو حذفت التطبيق وأضفته من جديد.</p>' +
+      '<div class="kbk"><p>احفظ نسخة من بياناتك بجوالك، وترجعها بضغطة لو حذفت التطبيق أو غيرت جوالك.</p>' +
       '<div class="kbk-b"><button type="button" data-bks>نسخة احتياطية</button><button type="button" data-bkl>استرجاع البيانات</button></div>' +
       '<input type="file" accept=".json,application/json" hidden><small class="kbk-n"></small></div>';
     P.appendChild(w);
