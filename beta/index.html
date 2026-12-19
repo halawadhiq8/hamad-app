@@ -14743,6 +14743,16 @@ window.AID = {
     const dy = root.clientHeight * .17, t = (S.cfg.ui === 12 || root.classList.contains('hu') ? mapRot : 0) * Math.PI / 180;
     return map.unproject(map.project(ll, z).subtract(L.point(Math.sin(t) * dy, Math.cos(t) * dy)), z);
   }
+  /* أول ما تضغط Go To: يحدد موقعك (التتبع) ويختار زوم يبين المكان المختار فوق السيارة */
+  let goFit = false;
+  function fitGo(){
+    if(!map || !me || !guide || !S[guide]) return;
+    const P = S[guide], W = root.clientWidth, H = root.clientHeight;
+    const room = Math.max(80, Math.min(W / 2 - 36, H * .5 + H * .17 - 170));
+    const mpp = Math.max(dist(me, P), 60) / room;
+    const z = Math.max(5, Math.min(16, Math.floor(Math.log2(156543.03 * Math.cos(me.lat * Math.PI / 180) / mpp) * 2) / 2));
+    map.setView(followLL(z), z, {animate:false});
+  }
   function snapFollow(){ if(map && me && follow) map.setView(followLL(map.getZoom()), map.getZoom(), {animate:true, duration:.5}); }
   function placeCar(center){
     if(!map || !me) return;
@@ -14791,7 +14801,7 @@ window.AID = {
       const d = l ? dist({lat:l[0], lng:l[1]}, me) : 1e9;
       if(d >= Math.max(6, c.accuracy * .6)){ pts.push([+me.lat.toFixed(6), +me.lng.toFixed(6), Math.round(p.timestamp / 1000)]); if(pts.length % 5 === 1 || Date.now() - (S.rec.saved || 0) > 15000){ S.rec.saved = Date.now(); save(); } drawLive(); }
     }
-    if(!root.hidden){ turnMap(); placeCar(first ? true : follow ? 'f' : false); first = false; drawBars(); if(CMP) drawCompass(); }
+    if(!root.hidden){ turnMap(); placeCar(first ? true : follow ? 'f' : false); first = false; if(goFit){ goFit = false; fitGo(); } drawBars(); if(CMP) drawCompass(); }
     if(pickNow){ const k = pickNow; pickNow = null; setPoint(k, me.lat, me.lng); }
   }
   let oriOn = false, lastOri = 0;
@@ -15188,7 +15198,7 @@ window.AID = {
       openPoint(k); const g = root.querySelector('.tm-sh .tm-gob .gt'); if(g){ g.classList.remove('pulse'); void g.offsetWidth; g.classList.add('pulse'); }
       return toast('«' + c.name + '» · اضغط Go To عشان نوديك'); }
     if((x = q('[data-pick]'))){ if(follow) setFollow(false); pickFor = x.dataset.pick; closeSheet(); root.classList.add('picking'); toast('اضغط على الخريطة مكان ' + NAME[pickFor].replace('موقع ', 'ال')); return; }
-    if((x = q('[data-go]'))){ guide = x.dataset.go; closeSheet(); drawBars(); snapFollow(); if(me && !follow) map.fitBounds(L.latLngBounds([[me.lat, me.lng], [S[guide].lat, S[guide].lng]]), {padding:[90, 90]}); return; }
+    if((x = q('[data-go]'))){ guide = x.dataset.go; closeSheet(); drawBars(); if(!follow) setFollow(true); startWatch(); me ? fitGo() : (goFit = true); return; }
     if((x = q('[data-gmap]'))){ const P = S[x.dataset.gmap]; if(P) window.open('https://www.google.com/maps/dir/?api=1&destination=' + P.lat.toFixed(6) + ',' + P.lng.toFixed(6), '_blank'); return; }
     if((x = q('[data-wa]'))){ openWA(shareTxt(x.dataset.wa)); return; }
     if((x = q('[data-share]'))){ const t = shareTxt(x.dataset.share); if(navigator.share) navigator.share({text:t}).catch(() => {}); else navigator.clipboard && navigator.clipboard.writeText(t).then(() => toast('انتسخ')); return; }
