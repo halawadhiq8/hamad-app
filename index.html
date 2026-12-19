@@ -14709,8 +14709,7 @@ window.AID = {
     const pts = []; S.camps.forEach(c => ['kashta', 'entry'].forEach(k => { if(c[k]) pts.push([c[k].lat, c[k].lng]); }));
     if(!showAll && !pts.length) return toast('ما فيه أماكن محفوظة. احفظ كشتة أو دخلة أول');
     showAll = !showAll; drawAll(); if(!showAll) return toast('انشالت باقي الأماكن من الخريطة');
-    if(follow) setFollow(false);
-    if(map) pts.length > 1 ? map.fitBounds(L.latLngBounds(pts), {padding:[70, 70], maxZoom:15}) : map.setView(pts[0], Math.max(map.getZoom(), 14));
+    /* الأماكن تطلع على نفس الخريطة اللي قدامك: بدون زوم أوت وبدون ما يوقف التتبع */
     toast('كل الأماكن على الخريطة · ' + S.camps.filter(c => c.kashta).length + ' كشتة · ' + S.camps.filter(c => c.entry).length + ' دخلة');
   }
   /* وقت الـGo To والتتبع: السيارة تنزل تحت بالشاشة عشان تشوف قدامك أكثر.
