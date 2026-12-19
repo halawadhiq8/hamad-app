@@ -14585,7 +14585,7 @@ window.AID = {
   function relayout(){
     LS = LSQ.matches; if(root.hidden) return; tapeH = null;
     root.className = cls(); place(); drawBars(); turnMap();
-    setTimeout(() => { if(!map || root.hidden) return; map.invalidateSize({pan:!follow}); if(follow && me) map.setView([me.lat, me.lng], map.getZoom(), {animate:false}); }, 80);
+    setTimeout(() => { if(!map || root.hidden) return; map.invalidateSize({pan:!follow}); if(follow && me) map.setView(followLL(map.getZoom()), map.getZoom(), {animate:false}); }, 80);
   }
   LSQ.addEventListener('change', relayout);
   if(screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => { if(!root.hidden) place(); }); else addEventListener('orientationchange', () => { if(!root.hidden) place(); });
@@ -14680,7 +14680,7 @@ window.AID = {
     /* القرصة (إصبعين) للزوم ما توقف التتبع. السحب بإصبع وحدة بس هو اللي يوقفه */
     const mc = map.getContainer();
     mc.addEventListener('touchstart', e => { if(e.touches.length > 1) pinching = true; }, {passive:true});
-    mc.addEventListener('touchend', e => { if(!e.touches.length) setTimeout(() => { pinching = false; }, 120); }, {passive:true});
+    mc.addEventListener('touchend', e => { if(!e.touches.length) setTimeout(() => { const was = pinching; pinching = false; if(was && guide) snapFollow(); }, 250); }, {passive:true});
     map.on('dragstart', () => { if(follow) setTimeout(() => { if(follow && !pinching && map.dragging._draggable && map.dragging._draggable._moved) setFollow(false); }, 110); });
     map.options.touchZoom = follow ? 'center' : true;
     map.on('click', e => { if(pickFor){ const k = pickFor; pickFor = null; setPoint(k, e.latlng.lat, e.latlng.lng); root.classList.remove('picking'); } });
@@ -14713,21 +14713,30 @@ window.AID = {
     if(map) pts.length > 1 ? map.fitBounds(L.latLngBounds(pts), {padding:[70, 70], maxZoom:15}) : map.setView(pts[0], Math.max(map.getZoom(), 14));
     toast('كل الأماكن على الخريطة · ' + S.camps.filter(c => c.kashta).length + ' كشتة · ' + S.camps.filter(c => c.entry).length + ' دخلة');
   }
+  /* وقت الـGo To والتتبع: السيارة تنزل تحت بالشاشة عشان تشوف قدامك أكثر.
+     الخريطة ملفوفة بالـCSS، فنحسب الإزاحة بزاوية اللف نفسها */
+  function followLL(z){
+    const ll = L.latLng(me.lat, me.lng);
+    if(!guide || !S[guide]) return ll;
+    const dy = root.clientHeight * .17, t = (S.cfg.ui === 12 || root.classList.contains('hu') ? mapRot : 0) * Math.PI / 180;
+    return map.unproject(map.project(ll, z).subtract(L.point(Math.sin(t) * dy, Math.cos(t) * dy)), z);
+  }
+  function snapFollow(){ if(map && me && follow) map.setView(followLL(map.getZoom()), map.getZoom(), {animate:true, duration:.5}); }
   function placeCar(center){
     if(!map || !me) return;
     if(!car){ car = L.marker([me.lat, me.lng], {icon:L.divIcon({className:'tm-car', html:carHTML(S.cfg.mk), iconSize:[0, 0]}), zIndexOffset:1000, interactive:false}).addTo(map); }
     else car.setLatLng([me.lat, me.lng]);
     const el = car.getElement(); if(el){ const k = el.querySelector('.tmk'); if(k){ k.style.setProperty('--h', (head || 0) + 'deg'); k.classList.toggle('nh', head == null); } }
     if(center === 'f' && (pinching || map._animatingZoom)) return;
-    if(center === 'f') map.panTo([me.lat, me.lng], {animate:true, duration:.6});
-    else if(center) map.setView([me.lat, me.lng], Math.max(map.getZoom(), 15));
+    if(center === 'f') map.panTo(followLL(map.getZoom()), {animate:true, duration:.6});
+    else if(center){ const z = Math.max(map.getZoom(), 15); map.setView(follow ? followLL(z) : [me.lat, me.lng], z); }
   }
   /* زر موقعي: الخريطة تتبعك وانت تمشي، لين تحرّك الخريطة بيدك أو تضغط الزر مرة ثانية */
   function setFollow(on){
     follow = on; if(map) map.options.touchZoom = on ? 'center' : true; root.querySelectorAll('[data-a="me"]').forEach(b => b.classList.toggle('on', on));
     /* وقت التتبع الخريطة تلف مع اتجاهك: قدّامك دايماً فوق (أسهل وقت السواقة) */
     root.classList.toggle('hu', on); if(!on){ mapRot = 0; root.style.setProperty('--mr', '0deg'); }
-    if(map){ map.invalidateSize({pan:false}); if(on && me) map.setView([me.lat, me.lng], Math.max(map.getZoom(), 15), {animate:false}); }
+    if(map){ map.invalidateSize({pan:false}); if(on && me){ const z = Math.max(map.getZoom(), 15); map.setView(followLL(z), z, {animate:false}); } }
     if(on) turnMap();
   }
   let mapRot = 0, pinching = false;
@@ -14735,6 +14744,7 @@ window.AID = {
     if(!follow || head == null) return;
     let d = ((-head - mapRot) % 360 + 540) % 360 - 180; if(Math.abs(d) < 1.5) return;
     mapRot += d; root.style.setProperty('--mr', mapRot.toFixed(1) + 'deg');
+    if(guide && me && map && !pinching && !map._animatingZoom) map.panTo(followLL(map.getZoom()), {animate:true, duration:.7, easeLinearity:1});
   }
   function refreshCar(){ if(car){ car.remove(); car = null; } placeCar(false); }
   function drawLive(){
@@ -14759,7 +14769,7 @@ window.AID = {
       const d = l ? dist({lat:l[0], lng:l[1]}, me) : 1e9;
       if(d >= Math.max(6, c.accuracy * .6)){ pts.push([+me.lat.toFixed(6), +me.lng.toFixed(6), Math.round(p.timestamp / 1000)]); if(pts.length % 5 === 1 || Date.now() - (S.rec.saved || 0) > 15000){ S.rec.saved = Date.now(); save(); } drawLive(); }
     }
-    if(!root.hidden){ placeCar(first ? true : follow ? 'f' : false); first = false; turnMap(); drawBars(); if(CMP) drawCompass(); }
+    if(!root.hidden){ turnMap(); placeCar(first ? true : follow ? 'f' : false); first = false; drawBars(); if(CMP) drawCompass(); }
     if(pickNow){ const k = pickNow; pickNow = null; setPoint(k, me.lat, me.lng); }
   }
   let oriOn = false, lastOri = 0;
@@ -15122,8 +15132,8 @@ window.AID = {
       if(a === 'sos'){ const t = document.querySelector('.tabbtn[data-tab="tab-sos"]'); return t && t.click(); }
       if(LS) landOff();
       if(a === 'me'){ if(follow){ setFollow(false); return toast('وقف تتبع موقعك'); } setFollow(true); startWatch(); if(me){ placeCar(true); toast('الخريطة تتبعك الحين'); } else toast('ننتظر إشارة الـGPS…'); return; }
-      if(a === 'unguide'){ guide = null; drawBars(); return; }
-      if(a === 'guidex'){ if(stopArm){ clearTimeout(stopArm); stopArm = 0; guide = null; drawBars(); return toast('وقف الـGo To'); } stopArm = setTimeout(() => { stopArm = 0; drawBars(); }, 3000); return drawBars(); }
+      if(a === 'unguide'){ guide = null; drawBars(); snapFollow(); return; }
+      if(a === 'guidex'){ if(stopArm){ clearTimeout(stopArm); stopArm = 0; guide = null; drawBars(); snapFollow(); return toast('وقف الـGo To'); } stopArm = setTimeout(() => { stopArm = 0; drawBars(); }, 3000); return drawBars(); }
       if(a === 'rec'){ toggleRec(); if(!root.querySelector('.tm-sh').hidden && root.querySelector('.tm-sh.log')) openLog(); return; }
       ({maps:openMaps, compass:openCompass, kashta:() => openNew('kashta'), entry:() => openNew('entry'), all:toggleAll, log:openLog, set:openSet})[a]();
       return;
@@ -15156,7 +15166,7 @@ window.AID = {
       openPoint(k); const g = root.querySelector('.tm-sh .tm-gob .gt'); if(g){ g.classList.remove('pulse'); void g.offsetWidth; g.classList.add('pulse'); }
       return toast('«' + c.name + '» · اضغط Go To عشان نوديك'); }
     if((x = q('[data-pick]'))){ if(follow) setFollow(false); pickFor = x.dataset.pick; closeSheet(); root.classList.add('picking'); toast('اضغط على الخريطة مكان ' + NAME[pickFor].replace('موقع ', 'ال')); return; }
-    if((x = q('[data-go]'))){ guide = x.dataset.go; closeSheet(); drawBars(); if(me && !follow) map.fitBounds(L.latLngBounds([[me.lat, me.lng], [S[guide].lat, S[guide].lng]]), {padding:[90, 90]}); return; }
+    if((x = q('[data-go]'))){ guide = x.dataset.go; closeSheet(); drawBars(); snapFollow(); if(me && !follow) map.fitBounds(L.latLngBounds([[me.lat, me.lng], [S[guide].lat, S[guide].lng]]), {padding:[90, 90]}); return; }
     if((x = q('[data-gmap]'))){ const P = S[x.dataset.gmap]; if(P) window.open('https://www.google.com/maps/dir/?api=1&destination=' + P.lat.toFixed(6) + ',' + P.lng.toFixed(6), '_blank'); return; }
     if((x = q('[data-wa]'))){ openWA(shareTxt(x.dataset.wa)); return; }
     if((x = q('[data-share]'))){ const t = shareTxt(x.dataset.share); if(navigator.share) navigator.share({text:t}).catch(() => {}); else navigator.clipboard && navigator.clipboard.writeText(t).then(() => toast('انتسخ')); return; }
