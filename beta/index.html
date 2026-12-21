@@ -1412,7 +1412,7 @@ body:has(#tab-radar.active){overflow:hidden;}
 .bgr-acts{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
 .bgr-acts .btn{margin-top:0;}
 .bgr-acts #bgrSave{grid-column:1/-1;}
-.bgr-acts #bgrShare[hidden] + #bgrNew{grid-column:1/-1;}
+.bgr-acts #bgrCopy[hidden] + #bgrNew{grid-column:1/-1;}
 @media (prefers-reduced-motion:reduce){.bgr-work.busy .bgr-scan{animation:none; opacity:.5;} .bgr-done{animation:none;}}
 .bgr-clean{display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.035); font-size:13.5px; cursor:pointer; flex-wrap:wrap;}
 .bgr-clean input{display:none;}
@@ -1470,7 +1470,7 @@ body:has(#tab-radar.active){overflow:hidden;}
 .bgr-off .btn{width:auto; margin:0; padding:8px 12px; font-size:12.5px;}
 .bgr-off.ok{color:var(--good);}
 .bgr-savehint{grid-column:1/-1; font-size:11.5px; color:var(--muted); text-align:center; margin:-2px 0 2px;}
-#bgrShare[hidden],#bgrOffBtn[hidden],#bgrSaveHint[hidden]{display:none!important}
+#bgrCopy[hidden],#bgrOffBtn[hidden],#bgrSaveHint[hidden]{display:none!important}
 /* توقعات 15 يوم */
 .wx-15{position:absolute; z-index:520; top:calc(74px + env(safe-area-inset-top)); right:16px; height:52px; min-width:52px; padding:0 10px; border-radius:16px; border:1px solid var(--border); background:var(--obs-glass); color:var(--text); font:inherit;
   -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;}
@@ -4376,9 +4376,9 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
         </div>
         <div class="bgr-meta" id="bgrMeta"></div>
         <div class="bgr-acts">
-          <button class="btn" id="bgrSave">حفظ الصورة PNG</button>
-          <p class="bgr-savehint" id="bgrSaveHint" hidden>بتطلع قائمة الآيفون، اختر منها «حفظ الصورة» وبتنحفظ بألبوم الصور.</p>
-          <button class="btn secondary" id="bgrShare">مشاركة</button>
+          <button class="btn" id="bgrSave">حفظ بدون خلفية</button>
+          <p class="bgr-savehint" id="bgrSaveHint" hidden></p>
+          <button class="btn secondary" id="bgrCopy" hidden>نسخ الصورة</button>
           <button class="btn secondary" id="bgrNew">صورة جديدة</button>
         </div>
       </div>
@@ -10149,6 +10149,7 @@ window.WX = (function(){
     $('bgrOrig').src = cv.toDataURL('image/jpeg', .92);
     $('bgrWork').hidden = false; drop.classList.add('small');
     $('bgrStage').style.aspectRatio = cv.width + ' / ' + cv.height;
+    bg = 'none'; mark(document.querySelector('#bgrBgs [data-bg="none"]'));   // كل صورة جديدة تبدأ شفافة
     raw = null; cut = null; info = analyze(); holes = !(info.graphic && badge(info)); $('bgrHoles').checked = holes; rows();
     run();
     setTimeout(() => $('bgrWork').scrollIntoView({block:'start', behavior:reduce ? 'auto' : 'smooth'}), 60);
@@ -10200,9 +10201,9 @@ window.WX = (function(){
 
   function finish(t0){
     const secs = ((performance.now() - t0) / 1000).toFixed(1);
-    status('خلصت ✓', 1);
+    status(info.alpha ? 'هالصورة أصلاً بدون خلفية ✓' : 'خلصت ✓', 1);
     draw(); reveal();
-    $('bgrMeta').textContent = orig.w + '×' + orig.h + ' بكسل' + (orig.scaled ? ' (صغّرتها من ' + orig.ow + '×' + orig.oh + ' عشان الجوال)' : '') + ' · ' + secs + ' ثانية';
+    $('bgrMeta').textContent = orig.w + '×' + orig.h + ' بكسل' + (orig.scaled ? ' (صغّرتها من ' + orig.ow + '×' + orig.oh + ' عشان الجوال)' : '') + ' · ' + (info.alpha ? 'أصلاً بدون خلفية ✓' : secs + ' ثانية');
     setTimeout(() => { $('bgrProg').hidden = true; }, 900);
     $('bgrDone').hidden = false;
   }
@@ -10247,13 +10248,63 @@ window.WX = (function(){
       for(let x = 0; x < w; x++, i++){ const u = x / w - .5; let q = 0;
         for(let c = 0; c < 3; c++){ const g = Math.max(0, Math.min(255, a[c] + b[c] * u + co[c][3] * u * u)); BG[i * 3 + c] = g; const e = C[i * 4 + c] - g; q += e * e; }
         D[i] = Math.sqrt(q); } }
+    const rf = settle(C, D, BG, t0, w, h);
+    const near2 = rf ? S.filter(i => D[i] <= t0).length / S.length : near;
     // شعار ولا صورة؟ الشعار ألوانه الصافية قليلة، والصورة ألوانها بالمئات
     const H = new Map(); let fgN = 0;
     for(let i = w + 1; i < N - w - 1; i += Math.max(1, Math.floor(N / 400000))){ if(D[i] < t0 * 2) continue;
       const j = i * 4, d1 = Math.abs(C[j] - C[j + 4]) + Math.abs(C[j + 1] - C[j + 5]) + Math.abs(C[j + 2] - C[j + 6]), k4 = j + w * 4, d2 = Math.abs(C[j] - C[k4]) + Math.abs(C[j + 1] - C[k4 + 1]) + Math.abs(C[j + 2] - C[k4 + 2]);
       if(d1 + d2 > 24) continue; fgN++; const k = (C[j] >> 4) << 8 | (C[j + 1] >> 4) << 4 | C[j + 2] >> 4; H.set(k, (H.get(k) || 0) + 1); }
     const top = [...H.values()].sort((p, q) => q - p); let acc = 0, pal = 0; for(const v of top){ if(acc >= fgN * .85) break; acc += v; pal++; }
-    return {C, D, BG, t0, near, pal, plain:near >= .5, graphic:near >= .72 && calm && pal <= 36};
+    return {C, D, BG, t0, near, pal, plain:near >= .5, graphic:pal <= 36 && ((near >= .72 && calm) || (near2 >= .97 && pal <= 24)), near2};
+  }
+
+  // أقوى تباين حوالين كل بكسل
+  function spread(D, t0, w, h, MR){
+    const N = w * h, M = new Float32Array(N), Mt = new Float32Array(N);
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const v = D[y * w + x]; if(v <= t0) continue; const e = Math.min(w - 1, x + MR); for(let X = Math.max(0, x - MR); X <= e; X++) if(Mt[y * w + X] < v) Mt[y * w + X] = v; }
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const v = Mt[y * w + x]; if(!v) continue; const e = Math.min(h - 1, y + MR); for(let Y = Math.max(0, y - MR); Y <= e; Y++) if(M[Y * w + x] < v) M[Y * w + x] = v; }
+    return M;
+  }
+
+  /* الخلفية اللي مو سادة تماماً: ضغط JPG يسيّح لون الحروف حواليها، والخلفية نفسها فيها بقع أفتح وأغمق.
+     نميّز البقع الناعمة والسياح عن الرسم الحقيقي (حوافه حادة)، ونحسب لون الخلفية محلياً تحت كل حرف */
+  function settle(C, D, BG, t0, w, h){
+    const N = w * h, HI = 64, MR = Math.max(10, Math.round(Math.max(w, h) / 130)), M = spread(D, t0, w, h, MR);
+    const dimAt = i => D[i] > t0 && D[i] < Math.max(HI, M[i] * .3) && D[i] < 90;
+    const g = label(dimAt, w, h, false), n = g.list.length; if(n < 2) return false;
+    const far = new Int32Array(n), hist = new Uint32Array(n * 24), bN = new Int32Array(n), bS = new Float64Array(n);
+    for(let i = 0; i < N; i++){ const k = g.L[i]; if(!k) continue;
+      if(M[i] < HI) far[k]++;
+      hist[k * 24 + Math.min(23, D[i] >> 2)]++;
+      const x = i % w, y = (i / w) | 0; if(x < 3 || y < 3 || x > w - 4 || y > h - 4 || M[i] >= HI) continue;
+      if(D[i - 1] <= t0 || D[i + 1] <= t0 || D[i - w] <= t0 || D[i + w] <= t0){ let mx = 0; for(let a = -2; a <= 2; a++) for(let b = -2; b <= 2; b++){ const v = D[i + a * w + b]; if(v > mx) mx = v; } bN[k]++; bS[k] += mx; } }
+    const drop = new Uint8Array(n); let any = false;
+    for(let k = 1; k < n; k++){ const o = g.list[k]; let q = 0, a = 0; while(q < 23 && (a += hist[k * 24 + q]) < o.n * .8) q++; const top = q * 4 + 4;
+      const halo = far[k] < Math.max(3, o.n * .12), soft = bN[k] < 4 || bS[k] / bN[k] < top * .72;
+      if(halo || (soft && top < HI) || top < t0 * 1.5){ drop[k] = 1; any = true; } }
+    if(!any) return false;
+    // بكسلات الخلفية الأكيدة: بعيدة 2 بكسل عن أي رسم
+    const bad = new Uint8Array(N), known = new Uint8Array(N);
+    for(let i = 0; i < N; i++){ const k = g.L[i]; if(D[i] <= t0 || (k && drop[k])) continue; const x = i % w, y = (i / w) | 0; for(let a = -2; a <= 2; a++) for(let b = -2; b <= 2; b++){ const X = x + b, Y = y + a; if(X >= 0 && Y >= 0 && X < w && Y < h) bad[Y * w + X] = 1; } }
+    for(let i = 0; i < N; i++) known[i] = bad[i] ? 0 : 1;
+    // تعبئة هرمية: لون الخلفية تحت الحروف من جيرانها
+    const lv = []; let W = w, H = h, P = new Float32Array(N * 4); for(let i = 0; i < N; i++) if(known[i]){ P[i * 4] = C[i * 4]; P[i * 4 + 1] = C[i * 4 + 1]; P[i * 4 + 2] = C[i * 4 + 2]; P[i * 4 + 3] = 1; }
+    lv.push({W, H, P});
+    while(W > 2 || H > 2){ const a = lv[lv.length - 1], W2 = Math.max(1, (a.W + 1) >> 1), H2 = Math.max(1, (a.H + 1) >> 1), O = new Float32Array(W2 * H2 * 4);
+      for(let y = 0; y < a.H; y++) for(let x = 0; x < a.W; x++){ const i = (y * a.W + x) * 4, j = ((y >> 1) * W2 + (x >> 1)) * 4, v = a.P[i + 3]; if(v){ O[j] += a.P[i] * v; O[j + 1] += a.P[i + 1] * v; O[j + 2] += a.P[i + 2] * v; O[j + 3] += v; } }
+      for(let j = 0; j < O.length; j += 4) if(O[j + 3]){ O[j] /= O[j + 3]; O[j + 1] /= O[j + 3]; O[j + 2] /= O[j + 3]; O[j + 3] = Math.min(1, O[j + 3]); }
+      lv.push({W:W2, H:H2, P:O}); W = W2; H = H2; }
+    for(let l = lv.length - 2; l >= 0; l--){ const a = lv[l], b = lv[l + 1];
+      for(let y = 0; y < a.H; y++) for(let x = 0; x < a.W; x++){ const i = (y * a.W + x) * 4; if(a.P[i + 3]) continue;
+        const fx = Math.max(0, Math.min(b.W - 1, x / 2 - .25)), fy = Math.max(0, Math.min(b.H - 1, y / 2 - .25)), x0 = fx | 0, y0 = fy | 0, x1 = Math.min(b.W - 1, x0 + 1), y1 = Math.min(b.H - 1, y0 + 1), u = fx - x0, v = fy - y0;
+        for(let c = 0; c < 3; c++) a.P[i + c] = (b.P[(y0 * b.W + x0) * 4 + c] * (1 - u) + b.P[(y0 * b.W + x1) * 4 + c] * u) * (1 - v) + (b.P[(y1 * b.W + x0) * 4 + c] * (1 - u) + b.P[(y1 * b.W + x1) * 4 + c] * u) * v;
+        a.P[i + 3] = 1e-6; } }
+    const F = lv[0].P;
+    for(let i = 0; i < N; i++){ const j = i * 4, k = g.L[i]; BG[i * 3] = F[j]; BG[i * 3 + 1] = F[j + 1]; BG[i * 3 + 2] = F[j + 2];
+      if(known[i]) D[i] = 0;
+      else { const d = Math.hypot(C[j] - F[j], C[j + 1] - F[j + 1], C[j + 2] - F[j + 2]); D[i] = k && drop[k] && M[i] >= HI && d < Math.min(HI, M[i] * .2) ? Math.min(d, t0 * .4) : d; } }
+    return true;
   }
 
   // مجموعات البكسلات المتصلة: on(i) → رقم المجموعة
@@ -10288,9 +10339,7 @@ window.WX = (function(){
     for(let y = 0; y < h; y++){ let r = -99; for(let x = 0; x < w; x++){ const i = y * w + x; if(D[i] <= t0) r = x; if(x - r <= R) tmp[i] = 1; } r = 1e9; for(let x = w - 1; x >= 0; x--){ const i = y * w + x; if(D[i] <= t0) r = x; if(r - x <= R) tmp[i] = 1; } }
     for(let x = 0; x < w; x++){ let r = -99; for(let y = 0; y < h; y++){ const i = y * w + x; if(tmp[i]) r = y; if(y - r <= R) nb[i] = 1; } r = 1e9; for(let y = h - 1; y >= 0; y--){ const i = y * w + x; if(tmp[i]) r = y; if(r - y <= R) nb[i] = 1; } }
     // أقوى تباين حوالين كل بكسل (10 بكسل): نعرف منه تشويش JPG اللي يطلع حول الحروف
-    const M = new Float32Array(N), Mt = new Float32Array(N), MR = 10;
-    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const v = D[y * w + x]; if(v <= t0) continue; const e = Math.min(w - 1, x + MR); for(let X = Math.max(0, x - MR); X <= e; X++) if(Mt[y * w + X] < v) Mt[y * w + X] = v; }
-    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const v = Mt[y * w + x]; if(!v) continue; const e = Math.min(h - 1, y + MR); for(let Y = Math.max(0, y - MR); Y <= e; Y++) if(M[Y * w + x] < v) M[Y * w + x] = v; }
+    const M = spread(D, t0, w, h, 10);
     for(let i = 0; i < N; i++){
       const j = i * 4, r = C[j], g = C[j + 1], b = C[j + 2]; let d = D[i];
       if(solid && solid[i]){ out[j] = r; out[j + 1] = g; out[j + 2] = b; out[j + 3] = 255; continue; }
@@ -10318,10 +10367,18 @@ window.WX = (function(){
       if(a >= 1){ out[j] = r; out[j + 1] = g; out[j + 2] = b; out[j + 3] = 255; }
       else { out[j] = sr; out[j + 1] = sg; out[j + 2] = sb; out[j + 3] = Math.round(a * 255); }
     }
+    // بقع صغيرة بلون قريب من الخلفية لاصقة بالحروف: لونها خليط مو رسم
+    const od = i => Math.hypot(out[i * 4] - BG[i * 3], out[i * 4 + 1] - BG[i * 3 + 1], out[i * 4 + 2] - BG[i * 3 + 2]);
+    const mud = i => out[i * 4 + 3] > 0 && !(solid && solid[i]) && od(i) < Math.min(130, M[i] * .5), md = label(mud, w, h, true);
+    for(let i = 0; i < N; i++){ const k = md.L[i]; if(!k || md.list[k].n > 60) continue; const x = i % w, y = (i / w) | 0; let wd = 0, wi = i;
+      for(let a = -4; a <= 4; a++) for(let b = -4; b <= 4; b++){ const X = x + b, Y = y + a; if(X < 0 || Y < 0 || X >= w || Y >= h) continue; const q = Y * w + X; if(D[q] > wd){ wd = D[q]; wi = q; } }
+      const j = i * 4, a = Math.max(0, (D[i] / wd - .22) / .75); if(D[i] > wd * .5) continue; out[j] = C[wi * 4]; out[j + 1] = C[wi * 4 + 1]; out[j + 2] = C[wi * 4 + 2]; out[j + 3] = Math.round(a * 255); }
     // نقط تشويش يتيمة
     const c = label(i => out[i * 4 + 3] > 0, w, h, true), pk = new Float32Array(c.list.length); for(let i = 0; i < N; i++) if(c.L[i] && D[i] > pk[c.L[i]]) pk[c.L[i]] = D[i];
+    const sg = new Float32Array(c.list.length); for(let i = 0; i < N - 2 * w - 2; i++){ const k = c.L[i]; if(!k) continue; for(const q of [i + 2, i + 2 * w]){ const e = Math.abs(C[i * 4] - C[q * 4]) + Math.abs(C[i * 4 + 1] - C[q * 4 + 1]) + Math.abs(C[i * 4 + 2] - C[q * 4 + 2]); if(e / 3 > sg[k]) sg[k] = e / 3; } }
+    let crisp = false; for(let k = 1; k < sg.length; k++) if(c.list[k].n > 40 && pk[k] > 60 && sg[k] * 1.73 > pk[k] * .7) crisp = true;      // الشعار نفسه حوافه حادة؟
     for(let i = 0; i < N; i++){ const k = c.L[i]; if(!k) continue; const o = c.list[k], thin = o.edge && ((Math.min(o.x1 - o.x0, o.y1 - o.y0) < 3 && Math.max(o.x1 - o.x0, o.y1 - o.y0) > 12) || (o.x1 - o.x0 > w * .9 && o.y1 - o.y0 > h * .9 && o.n < (w + h) * 5));   // برواز رفيع بطرف الصورة
-      if(o.n < 3 || thin || pk[k] < t0 * 2.2) out[i * 4 + 3] = 0; }
+      if(o.n < 3 || thin || pk[k] < t0 * 2.2 || (crisp && o.n > 150 && sg[k] * 1.73 < pk[k] * .42)) out[i * 4 + 3] = 0; }   // آخرها: ظل ناعم ما له حافة
     I.keyed = out; I.keyedHoles = holes; I.comps = c; I.peak = pk; return out;
   }
   // شعار على شكل ختم/بطاقة فيه كتابة بلون الخلفية؟ لا نفرّغها
@@ -10491,7 +10548,7 @@ window.WX = (function(){
     else if(bg !== 'none'){ x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); }
     x.drawImage(cut, 0, 0, c.width, c.height);
     $('bgrAfter').classList.toggle('chk', bg === 'none');
-    if(typeof prepare === 'function') prepare();
+    prepare(); saveText();
   }
   document.querySelectorAll('#bgrBgs [data-bg]').forEach(b => b.onclick = () => { bg = b.dataset.bg; mark(b); draw(); });
   $('bgrColor').oninput = e => { bg = e.target.value; mark($('bgrColor').parentElement); draw(); };
@@ -10521,15 +10578,29 @@ window.WX = (function(){
   const canShareFiles = () => { try{ return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(['x'])], 'x.png', {type:'image/png'})]})); }catch(e){ return false; } };
   const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
   const useShare = mobile && canShareFiles();
-  $('bgrSave').textContent = useShare ? 'حفظ بألبوم الصور' : 'حفظ الصورة PNG';
-  if(useShare) $('bgrSaveHint').hidden = false;
+  // نبيّن للمستخدم شنو بينحفظ: بدون خلفية ولا مع لون
+  function saveText(){
+    const no = bg === 'none', white = no && palest();
+    $('bgrSave').textContent = no ? 'حفظ بدون خلفية' : 'حفظ مع الخلفية';
+    $('bgrSaveHint').hidden = false;
+    $('bgrSaveHint').textContent = (useShare ? 'بتطلع قائمة الجوال، اختر منها «حفظ الصورة». ' : '') + (!no ? '' : 'الصورة تنحفظ PNG شفافة. ألبوم الصور يعرض الشفاف على أبيض، بس أول ما تحطها على تصميم أو صورة ما يبين وراها شي.' + (white ? ' وفيها أبيض، فما بيبين بالألبوم وهو موجود.' : ''));
+    $('bgrCopy').hidden = !(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem);
+  }
+  function palest(){ // فيها جزء أبيض ينلاحظ؟
+    const k = document.createElement('canvas'); k.width = k.height = 120; const x = k.getContext('2d'); x.drawImage(cut, 0, 0, 120, 120); const d = x.getImageData(0, 0, 120, 120).data; let n = 0, m = 0;
+    for(let i = 0; i < d.length; i += 4) if(d[i + 3] > 90){ n++; if(d[i] > 225 && d[i + 1] > 225 && d[i + 2] > 225) m++; } return n && m / n > .08;
+  }
   function download(f){ const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
   $('bgrSave').onclick = () => {
     if(!ready){ $('bgrOut').toBlob(b => { if(b) download(new File([b], srcName + '-kashkoli.png', {type:'image/png'})); }, 'image/png'); return; }
     if(useShare) navigator.share({files:[ready]}).catch(() => {});
     else download(ready);
   };
-  $('bgrShare').hidden = true;
+  $('bgrCopy').onclick = async () => {
+    const b = $('bgrCopy'), back = () => setTimeout(() => { b.textContent = 'نسخ الصورة'; }, 1800);
+    try{ await navigator.clipboard.write([new ClipboardItem({'image/png':ready || new Promise((res, rej) => $('bgrOut').toBlob(v => v ? res(v) : rej(0), 'image/png'))})]); b.textContent = 'انتسخت ✓ الصقها وين ما تبي'; }
+    catch(e){ b.textContent = 'ما قدرت أنسخها'; } back();
+  };
   $('bgrNew').onclick = () => $('bgrFile').click();
 })();
 
