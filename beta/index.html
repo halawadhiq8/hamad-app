@@ -1416,6 +1416,7 @@ body:has(#tab-radar.active){overflow:hidden;}
 @media (prefers-reduced-motion:reduce){.bgr-work.busy .bgr-scan{animation:none; opacity:.5;} .bgr-done{animation:none;}}
 .bgr-clean{display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.035); font-size:13.5px; cursor:pointer; flex-wrap:wrap;}
 .bgr-clean input{display:none;}
+.bgr-clean[hidden], .bgr-q[hidden]{display:none;}
 .bgr-clean span{width:38px; height:22px; border-radius:11px; background:rgba(255,255,255,.15); position:relative; flex:none; transition:background .2s;}
 .bgr-clean span::after{content:""; position:absolute; top:3px; right:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .3s cubic-bezier(.3,1.3,.5,1);}
 .bgr-clean input:checked + span{background:var(--accent);}
@@ -4339,14 +4340,20 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
       <small>أو اسحبها هني · JPG, PNG, HEIC</small>
     </label>
 
+    <div class="bgr-q bgr-kind" id="bgrKind" role="group" aria-label="نوع الصورة">
+      <span class="ind"></span>
+      <button data-k="auto" class="on">تلقائي<small>يعرف بروحه</small></button>
+      <button data-k="logo">شعار وكتابة<small>خلفية سادة</small></button>
+      <button data-k="photo">صورة<small>أشخاص ومنتجات</small></button>
+    </div>
     <div class="bgr-q" id="bgrQ">
       <span class="ind"></span>
       <button data-m="isnet_quint8">سريع<small>44 ميقا</small></button>
       <button data-m="isnet_fp16" class="on">دقة عالية<small>88 ميقا</small></button>
       <button data-m="isnet">أعلى دقة<small>176 ميقا</small></button>
     </div>
-    <label class="bgr-clean"><input type="checkbox" id="bgrClean" checked><span></span>تنظيف البقايا<small>يشيل الظلال الخفيفة اللي تبقى من الخلفية</small></label>
-    <label class="bgr-clean"><input type="checkbox" id="bgrSharp" checked><span></span>دقة الشعارات والكلام<small>لو الخلفية لون واحد: يشيل أطراف لونها اللي تبقى حول الحروف والشعار</small></label>
+    <label class="bgr-clean" id="bgrCleanRow"><input type="checkbox" id="bgrClean" checked><span></span>تنظيف البقايا<small>يشيل الظلال الخفيفة اللي تبقى من الخلفية</small></label>
+    <label class="bgr-clean" id="bgrHolesRow" hidden><input type="checkbox" id="bgrHoles" checked><span></span>تفريغ داخل الحروف<small>طفّه لو الشعار داخله كتابة بنفس لون الخلفية وتبيها تبقى</small></label>
     <div class="bgr-off" id="bgrOff"><span id="bgrOffTxt">نزّل الأداة عشان تشتغل بدون نت</span><button class="btn secondary" id="bgrOffBtn">تحميل للاستخدام بدون نت</button></div>
 
     <div class="bgr-work" id="bgrWork" hidden>
@@ -10142,6 +10149,7 @@ window.WX = (function(){
     $('bgrOrig').src = cv.toDataURL('image/jpeg', .92);
     $('bgrWork').hidden = false; drop.classList.add('small');
     $('bgrStage').style.aspectRatio = cv.width + ' / ' + cv.height;
+    raw = null; cut = null; info = analyze(); holes = !(info.graphic && badge(info)); $('bgrHoles').checked = holes; rows();
     run();
     setTimeout(() => $('bgrWork').scrollIntoView({block:'start', behavior:reduce ? 'auto' : 'smooth'}), 60);
   }
@@ -10165,6 +10173,7 @@ window.WX = (function(){
     status('جاري التجهيز…', .03);
     try{
       const t0 = performance.now();
+      if(info.alpha || useKey()){ status('جاري العزل…', .5); await new Promise(r => setTimeout(r, 40)); cut = make(null); finish(t0); return; }
       if(!lib){ status('تحميل أداة الإزالة…', .05); lib = await import(LIB); }
       const blob = await new Promise((res, rej) => orig.canvas.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
       const opts = dev => ({
@@ -10198,16 +10207,170 @@ window.WX = (function(){
     $('bgrDone').hidden = false;
   }
 
+  /* ---------- عزل الشعارات والكتابة بالحساب (بدون ذكاء): نعرف لون الخلفية ونحسب شفافية كل بكسل منه،
+     فما ينمسح أي حرف مهما كان صغير. يتحمل الخلفية المتدرجة وتشويش JPG ---------- */
+  let info = null;                                     // تحليل الصورة الحالية
+  function analyze(){
+    const w = orig.w, h = orig.h, N = w * h, C = orig.canvas.getContext('2d').getImageData(0, 0, w, h).data;
+    // الصورة أصلاً مفرّغة؟
+    let tr = 0; for(let i = 3; i < N * 4; i += 4) if(C[i] < 10) tr++;
+    if(tr / N > .03) return {C, alpha:true};
+    // عينات الإطار الخارجي
+    const S = [], bw = Math.max(2, Math.round(Math.min(w, h) * .012)), st = Math.max(1, Math.floor((w + h) / 1500));
+    for(let k = 0; k < bw; k++){ for(let x = 0; x < w; x += st) S.push(k * w + x, (h - 1 - k) * w + x); for(let y = 0; y < h; y += st) S.push(y * w + k, y * w + w - 1 - k); }
+    const med = a => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
+    let co = [0, 1, 2].map(c => [med(S.map(i => C[i * 4 + c])), 0, 0, 0, 0, 0]);      // لون + ميل + انحناء
+    const basis = i => { const x = (i % w) / w - .5, y = ((i / w) | 0) / h - .5; return [1, x, y, x * x, y * y, x * y]; };
+    const at = (i, b) => { b = b || basis(i); return co.map(c => c[0] + c[1] * b[1] + c[2] * b[2] + c[3] * b[3] + c[4] * b[4] + c[5] * b[5]); };
+    const res = i => { const p = at(i); return Math.hypot(C[i * 4] - p[0], C[i * 4 + 1] - p[1], C[i * 4 + 2] - p[2]); };
+    const fit = idx => { // مربعات صغرى
+      const n = 6, A = Array.from({length:n}, () => new Float64Array(n + 3));
+      for(const i of idx){ const b = basis(i); for(let r = 0; r < n; r++){ for(let c = 0; c < n; c++) A[r][c] += b[r] * b[c]; for(let c = 0; c < 3; c++) A[r][n + c] += b[r] * C[i * 4 + c]; } }
+      for(let r = 0; r < n; r++) A[r][r] += idx.length * 1e-5;
+      for(let r = 0; r < n; r++){ let m = r; for(let q = r + 1; q < n; q++) if(Math.abs(A[q][r]) > Math.abs(A[m][r])) m = q; [A[r], A[m]] = [A[m], A[r]];
+        const d = A[r][r] || 1e-9; for(let c = r; c < n + 3; c++) A[r][c] /= d;
+        for(let q = 0; q < n; q++) if(q !== r){ const f = A[q][r]; if(f) for(let c = r; c < n + 3; c++) A[q][c] -= f * A[r][c]; } }
+      co = [0, 1, 2].map(c => A.map(r => r[n + c]));
+    };
+    for(const tol of [60, 30, 18]){ const ok = S.filter(i => res(i) < tol); if(ok.length > S.length * .4) fit(ok); }
+    const gs = Math.max(1, Math.floor(N / 40000)), G = []; for(let i = 0; i < N; i += gs) G.push(i);
+    const near0 = S.filter(i => res(i) < 16).length / S.length;
+    if(near0 > .6){ const ok = S.concat(G).filter(i => res(i) < 14); fit(ok); }
+    const rs = S.map(res), near = rs.filter(v => v < 16).length / S.length;
+    const inl = rs.filter(v => v < 16).sort((p, q) => p - q);
+    const t0 = Math.max(6, Math.min(24, (inl.length ? inl[Math.floor(inl.length * .99)] : 20) + 3));
+    const calm = inl.length ? inl[Math.floor(inl.length * .9)] < 7 : false;         // خلفية هادية (مو نقشة)
+    // المسافة عن لون الخلفية لكل بكسل
+    const D = new Float32Array(N), BG = new Uint8ClampedArray(N * 3);
+    for(let y = 0, i = 0; y < h; y++){ const v = y / h - .5;
+      const a = co.map(c => c[0] + c[2] * v + c[4] * v * v), b = co.map(c => c[1] + c[5] * v);
+      for(let x = 0; x < w; x++, i++){ const u = x / w - .5; let q = 0;
+        for(let c = 0; c < 3; c++){ const g = Math.max(0, Math.min(255, a[c] + b[c] * u + co[c][3] * u * u)); BG[i * 3 + c] = g; const e = C[i * 4 + c] - g; q += e * e; }
+        D[i] = Math.sqrt(q); } }
+    // شعار ولا صورة؟ الشعار ألوانه الصافية قليلة، والصورة ألوانها بالمئات
+    const H = new Map(); let fgN = 0;
+    for(let i = w + 1; i < N - w - 1; i += Math.max(1, Math.floor(N / 400000))){ if(D[i] < t0 * 2) continue;
+      const j = i * 4, d1 = Math.abs(C[j] - C[j + 4]) + Math.abs(C[j + 1] - C[j + 5]) + Math.abs(C[j + 2] - C[j + 6]), k4 = j + w * 4, d2 = Math.abs(C[j] - C[k4]) + Math.abs(C[j + 1] - C[k4 + 1]) + Math.abs(C[j + 2] - C[k4 + 2]);
+      if(d1 + d2 > 24) continue; fgN++; const k = (C[j] >> 4) << 8 | (C[j + 1] >> 4) << 4 | C[j + 2] >> 4; H.set(k, (H.get(k) || 0) + 1); }
+    const top = [...H.values()].sort((p, q) => q - p); let acc = 0, pal = 0; for(const v of top){ if(acc >= fgN * .85) break; acc += v; pal++; }
+    return {C, D, BG, t0, near, pal, plain:near >= .5, graphic:near >= .72 && calm && pal <= 36};
+  }
+
+  // مجموعات البكسلات المتصلة: on(i) → رقم المجموعة
+  function label(on, w, h, diag){
+    const N = w * h, L = new Int32Array(N), Q = new Int32Array(N), out = [null]; let n = 0;
+    for(let s = 0; s < N; s++){ if(L[s] || !on(s)) continue; let a = 0, b = 0; Q[b++] = s; L[s] = ++n; const o = {n:0, x0:w, x1:0, y0:h, y1:0, edge:false};
+      while(a < b){ const i = Q[a++], x = i % w, y = (i / w) | 0; o.n++; if(x < o.x0) o.x0 = x; if(x > o.x1) o.x1 = x; if(y < o.y0) o.y0 = y; if(y > o.y1) o.y1 = y; if(!x || !y || x === w - 1 || y === h - 1) o.edge = true;
+        for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++){ if((!dx && !dy) || (!diag && dx && dy)) continue; const X = x + dx, Y = y + dy; if(X < 0 || Y < 0 || X >= w || Y >= h) continue; const k = Y * w + X; if(!L[k] && on(k)){ L[k] = n; Q[b++] = k; } } }
+      out.push(o); }
+    return {L, list:out};
+  }
+
+  function key(I, holes){                              // يرجع RGBA بلون الحرف الصافي وشفافية دقيقة
+    if(I.keyed && I.keyedHoles === holes) return I.keyed;
+    const w = orig.w, h = orig.h, N = w * h, {C, D, BG, t0} = I, out = new Uint8ClampedArray(N * 4), R = 4;
+    // فتحات بلون الخلفية محبوسة داخل الشعار
+    let solid = null;
+    if(!holes){ const g = label(i => D[i] <= t0, w, h, false); big = main(I), first = new Int32Array(g.list.length).fill(-1), memo = {}; solid = new Uint8Array(N);
+      for(let i = 0; i < N; i++) if(g.L[i] && first[g.L[i]] < 0) first[g.L[i]] = i;
+      // نبقي بس الفتحات اللي داخل الشكل الكبير نفسه، وحروف الكتابة برّاه تتفرغ عادي
+      const cf = new Int32Array(I.main.n).fill(-1); for(let i = 0; i < N; i++) if(big.L[i] && cf[big.L[i]] < 0) cf[big.L[i]] = i;
+      const up = (q, L) => { for(let n = 0; q >= 0 && n < 14; q -= w, n++) if(L[q]) return L[q]; return 0; };
+      // الفتحة تبقى لو اللي حولها الشكل الكبير، أو حرف قاعد داخل فتحة باقية (مثل داخل الصفر بملصق أبيض)
+      const keepHole = k => { if(k in memo) return memo[k]; memo[k] = false; if(!k || g.list[k].edge) return false; const c = up(first[k] - w, big.L); return memo[k] = !!c && (c === big.bi || keepHole(up(cf[c] - w, g.L))); };
+      for(let i = 0; i < N; i++) if(g.L[i] && keepHole(g.L[i])) solid[i] = 1;
+      const o = new Uint8Array(solid); for(let i = 0; i < N; i++) if(solid[i]){ const x = i % w, y = (i / w) | 0; for(let dy = -3; dy <= 3; dy++) for(let dx = -3; dx <= 3; dx++){ const X = x + dx, Y = y + dy; if(X >= 0 && Y >= 0 && X < w && Y < h) o[Y * w + X] = 1; } }
+      // البكسل الملاصق للخلفية الخارجية يبقى حافة عادية
+      for(let i = 0; i < N; i++) if(o[i] && !solid[i]){ const x = i % w, y = (i / w) | 0; let ext = false; for(let dy = -2; dy <= 2 && !ext; dy++) for(let dx = -2; dx <= 2; dx++){ const X = x + dx, Y = y + dy; if(X < 0 || Y < 0 || X >= w || Y >= h) continue; const k = Y * w + X; if(D[k] <= t0 && !solid[k]){ ext = true; break; } } if(ext) o[i] = 0; }
+      solid = o; }
+    // قريب من الخلفية؟ (غيره داخل الشكل = صلب كامل)
+    const nb = new Uint8Array(N), tmp = new Uint8Array(N);
+    for(let y = 0; y < h; y++){ let r = -99; for(let x = 0; x < w; x++){ const i = y * w + x; if(D[i] <= t0) r = x; if(x - r <= R) tmp[i] = 1; } r = 1e9; for(let x = w - 1; x >= 0; x--){ const i = y * w + x; if(D[i] <= t0) r = x; if(r - x <= R) tmp[i] = 1; } }
+    for(let x = 0; x < w; x++){ let r = -99; for(let y = 0; y < h; y++){ const i = y * w + x; if(tmp[i]) r = y; if(y - r <= R) nb[i] = 1; } r = 1e9; for(let y = h - 1; y >= 0; y--){ const i = y * w + x; if(tmp[i]) r = y; if(r - y <= R) nb[i] = 1; } }
+    // أقوى تباين حوالين كل بكسل (10 بكسل): نعرف منه تشويش JPG اللي يطلع حول الحروف
+    const M = new Float32Array(N), Mt = new Float32Array(N), MR = 10;
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const v = D[y * w + x]; if(v <= t0) continue; const e = Math.min(w - 1, x + MR); for(let X = Math.max(0, x - MR); X <= e; X++) if(Mt[y * w + X] < v) Mt[y * w + X] = v; }
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const v = Mt[y * w + x]; if(!v) continue; const e = Math.min(h - 1, y + MR); for(let Y = Math.max(0, y - MR); Y <= e; Y++) if(M[Y * w + x] < v) M[Y * w + x] = v; }
+    for(let i = 0; i < N; i++){
+      const j = i * 4, r = C[j], g = C[j + 1], b = C[j + 2]; let d = D[i];
+      if(solid && solid[i]){ out[j] = r; out[j + 1] = g; out[j + 2] = b; out[j + 3] = 255; continue; }
+      if(d <= t0 * .5) continue;
+      if(!nb[i]){ out[j] = r; out[j + 1] = g; out[j + 2] = b; out[j + 3] = 255; continue; }
+      if(d < Math.min(48, M[i] * .25)) continue;           // تشويش الضغط حول الحروف
+      const B0 = BG[i * 3], B1 = BG[i * 3 + 1], B2 = BG[i * 3 + 2], vr = r - B0, vg = g - B1, vb = b - B2, x = i % w, y = (i / w) | 0;
+      // لون الحرف الصافي: أبعد جار عن الخلفية وعلى نفس خط اللون (عشان لونين جنب بعض ما يختلطون)
+      let fd = d, fi = i, wd = 0, wi = -1;
+      for(let dy = -R; dy <= R; dy++){ const Y = y + dy; if(Y < 0 || Y >= h) continue;
+        for(let dx = -R; dx <= R; dx++){ const X = x + dx; if(X < 0 || X >= w) continue; const k = Y * w + X, dk = D[k]; if(dk <= d) continue; if(dk > wd){ wd = dk; wi = k; } if(dk <= fd) continue;
+          const q = k * 4, ur = C[q] - B0, ug = C[q + 1] - B1, ub = C[q + 2] - B2, t = (vr * ur + vg * ug + vb * ub) / (dk * dk); if(t <= 0) continue;
+          const er = vr - t * ur, eg = vg - t * ug, eb = vb - t * ub; if(er * er + eg * eg + eb * eb > Math.pow(8 + t0 * .5 + d * .12, 2)) continue; fd = dk; fi = k; } }
+      if(fi === i && wi >= 0 && d < wd * .45){ fi = wi; fd = wd; }   // حافة ملخبطة الضغط ألوانها: نرجعها لأقوى جار
+      if(fd < t0 * 1.6) continue;                       // تشويش مو حرف
+      // متوسط الألوان الصافية حوالين اللون المختار
+      let sr = 0, sg = 0, sb = 0, sn = 0; const fx = fi % w, fy = (fi / w) | 0, f = fi * 4;
+      for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++){ const X = fx + dx, Y = fy + dy; if(X < 0 || Y < 0 || X >= w || Y >= h) continue; const q = (Y * w + X) * 4; if(D[Y * w + X] >= fd * .93 && Math.abs(C[q] - C[f]) + Math.abs(C[q + 1] - C[f + 1]) + Math.abs(C[q + 2] - C[f + 2]) < 40){ sr += C[q]; sg += C[q + 1]; sb += C[q + 2]; sn++; } }
+      sr /= sn; sg /= sn; sb /= sn;
+      const Fr = sr - B0, Fg = sg - B1, Fb = sb - B2; let a = (vr * Fr + vg * Fg + vb * Fb) / (Fr * Fr + Fg * Fg + Fb * Fb);
+      const lo = Math.min(.3, Math.max(.05, t0 * .9 / fd)); a = (a - lo) / (.97 - lo);
+      // منطقة سادة لونها أخف من جارها (رمادي جنب أبيض) = لون بحد ذاته مو حافة
+      if(a < 1 && d > t0 * 3 && d > M[i] * .42 && x && y && x < w - 1 && y < h - 1){ let rg = 0; for(const k of [i - 1, i + 1, i - w, i + w, i - w - 1, i - w + 1, i + w - 1, i + w + 1]){ const q = k * 4, e = Math.abs(C[q] - r) + Math.abs(C[q + 1] - g) + Math.abs(C[q + 2] - b); if(e > rg) rg = e; } if(rg < 9 + t0 * .5){ a = 1; sr = r; sg = g; sb = b; } }
+      if(a <= 0) continue;
+      if(a >= 1){ out[j] = r; out[j + 1] = g; out[j + 2] = b; out[j + 3] = 255; }
+      else { out[j] = sr; out[j + 1] = sg; out[j + 2] = sb; out[j + 3] = Math.round(a * 255); }
+    }
+    // نقط تشويش يتيمة
+    const c = label(i => out[i * 4 + 3] > 0, w, h, true), pk = new Float32Array(c.list.length); for(let i = 0; i < N; i++) if(c.L[i] && D[i] > pk[c.L[i]]) pk[c.L[i]] = D[i];
+    for(let i = 0; i < N; i++){ const k = c.L[i]; if(!k) continue; const o = c.list[k], thin = o.edge && ((Math.min(o.x1 - o.x0, o.y1 - o.y0) < 3 && Math.max(o.x1 - o.x0, o.y1 - o.y0) > 12) || (o.x1 - o.x0 > w * .9 && o.y1 - o.y0 > h * .9 && o.n < (w + h) * 5));   // برواز رفيع بطرف الصورة
+      if(o.n < 3 || thin || pk[k] < t0 * 2.2) out[i * 4 + 3] = 0; }
+    I.keyed = out; I.keyedHoles = holes; I.comps = c; I.peak = pk; return out;
+  }
+  // شعار على شكل ختم/بطاقة فيه كتابة بلون الخلفية؟ لا نفرّغها
+  function main(I){
+    if(I.main) return I.main;
+    const w = orig.w, h = orig.h, {D, t0} = I, c = label(i => D[i] > t0 * 2, w, h, true); let big = null, bi = 0, X0 = w, X1 = 0, Y0 = h, Y1 = 0;
+    c.list.forEach((o, i) => { if(!o || o.n < 12) return; X0 = Math.min(X0, o.x0); X1 = Math.max(X1, o.x1); Y0 = Math.min(Y0, o.y0); Y1 = Math.max(Y1, o.y1); if(!big || o.n > big.n){ big = o; bi = i; } });
+    return I.main = {n:c.list.length, L:c.L, big, bi, X0, X1, Y0, Y1};
+  }
+  function badge(I){
+    const w = orig.w, h = orig.h, {D, t0} = I, {big, X0, X1, Y0, Y1} = main(I);
+    if(!big) return false; const bb = (big.x1 - big.x0 + 1) * (big.y1 - big.y0 + 1); if(bb < (X1 - X0 + 1) * (Y1 - Y0 + 1) * .3 || big.n < bb * .5) return false;
+    const g = label(i => D[i] <= t0, w, h, false); let hn = 0; g.list.forEach(o => { if(o && !o.edge && o.n > 20 && o.x0 >= big.x0 && o.x1 <= big.x1 && o.y0 >= big.y0 && o.y1 <= big.y1) hn++; });
+    return hn >= 2;
+  }
+  const canvasOf = px => { const c = document.createElement('canvas'); c.width = orig.w; c.height = orig.h; c.getContext('2d').putImageData(new ImageData(px, orig.w, orig.h), 0, 0); return c; };
+
+  /* صورة منتج على خلفية سادة: العقل يعزل المنتج، ونرجّع الكتابة والشعارات اللي طافها */
+  function addMissed(cv, I){
+    const w = orig.w, h = orig.h, N = w * h, K = key(I, true), x = cv.getContext('2d'), id = x.getImageData(0, 0, w, h), d = id.data, {L, list} = I.comps;
+    const hit = new Float64Array(list.length), gr = new Float32Array(list.length);
+    for(let i = 0; i < N; i++){ const k = L[i]; if(!k) continue; if(d[i * 4 + 3] > 128) hit[k]++; const e = i + 2 < N ? Math.abs(I.D[i] - I.D[i + 2]) : 0; if(e > gr[k]) gr[k] = e; }
+    for(let i = 0; i < N; i++){ const k = L[i]; if(!k || list[k].n < 6 || list[k].edge || I.peak[k] < Math.max(50, I.t0 * 5) || gr[k] < 35 || hit[k] > list[k].n * .5) continue;   // الظل ناعم فما يرجع
+      const j = i * 4; if(K[j + 3] > d[j + 3]){ d[j] = K[j]; d[j + 1] = K[j + 1]; d[j + 2] = K[j + 2]; d[j + 3] = K[j + 3]; } }
+    x.putImageData(id, 0, 0); return cv;
+  }
+
   /* ---------- تنظيف البقايا: نشيل الشفافية الخفيفة ونخلي الأطراف حادة وناعمة ---------- */
   let raw = null, clean = true;
   try{ clean = localStorage.getItem('bgr_clean') !== '0'; }catch(e){}
   $('bgrClean').checked = clean;
   $('bgrClean').onchange = e => { clean = e.target.checked; try{ localStorage.setItem('bgr_clean', clean ? '1' : '0'); }catch(_){} if(raw){ cut = make(raw); draw(); } };
-  let sharp = true;
-  try{ sharp = localStorage.getItem('bgr_sharp') !== '0'; }catch(e){}
-  $('bgrSharp').checked = sharp;
-  $('bgrSharp').onchange = e => { sharp = e.target.checked; try{ localStorage.setItem('bgr_sharp', sharp ? '1' : '0'); }catch(_){} if(raw){ cut = make(raw); draw(); } };
-  function make(src){ return (sharp && refine(src)) || (clean ? cleanUp(src) : src); }
+  let kind = 'auto', holes = true;
+  try{ kind = localStorage.getItem('bgr_kind') || 'auto'; }catch(e){}
+  const kBtns = [...document.querySelectorAll('#bgrKind button')];
+  function setK(k){ if(!kBtns.some(b => b.dataset.k === k)) k = 'auto'; kind = k; const i = kBtns.findIndex(b => b.dataset.k === k); kBtns.forEach((b, j) => { b.classList.toggle('on', i === j); b.setAttribute('aria-pressed', i === j); }); $('bgrKind').querySelector('.ind').style.transform = 'translateX(' + (-100 * i) + '%)'; try{ localStorage.setItem('bgr_kind', k); }catch(e){} rows(); }
+  const useKey = () => !!info && !info.alpha && (kind === 'logo' || (kind === 'auto' && info.graphic));
+  function rows(){ const k = info ? useKey() : kind === 'logo'; $('bgrHolesRow').hidden = !k; $('bgrCleanRow').hidden = k; $('bgrQ').hidden = k; }
+  kBtns.forEach(b => b.onclick = () => { if(!busy){ setK(b.dataset.k); if(orig) run(); } });
+  $('bgrHoles').onchange = e => { holes = e.target.checked; if(orig && useKey()){ cut = make(null); draw(); } };
+  setK(kind);
+  function make(src){
+    if(info.alpha) return orig.canvas;
+    if(useKey()) return canvasOf(new Uint8ClampedArray(key(info, holes)));
+    let c = refine(src) || (clean ? cleanUp(src) : canvasFrom(src));
+    if(info.plain) c = addMissed(c, info);
+    return c;
+  }
+  function canvasFrom(src){ const c = document.createElement('canvas'); c.width = orig.w; c.height = orig.h; c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; }
 
   /* ---------- دقة الشعارات والكلام: لو الخلفية لون واحد نحسب الشفافية من لونها
      (يشيل الأطراف الملونة حول الحروف وداخل فتحاتها) ونرجّع لون الحرف الصافي ---------- */
