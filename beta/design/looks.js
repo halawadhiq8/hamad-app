@@ -78,10 +78,13 @@ export function lut(key){ if(!LOOKS[key][2]) return null; if(cache[key]) return 
   for(let b = 0; b < N; b++) for(let gg = 0; gg < N; gg++) for(let r = 0; r < N; r++){ const o = fn(r / 32, gg / 32, b / 32); t[i++] = o[0] * 255; t[i++] = o[1] * 255; t[i++] = o[2] * 255; } return cache[key] = t; }
 const ADJ = ['bri', 'con', 'sat', 'warm', 'fade', 'vig', 'grain'];
 /* d = بكسلات RGBA. adj تعديلات المستخدم أول، بعدها الستايل بقوة k، بعدها تغميق الأطراف والحبيبات */
-export function process(d, w, h, key, k, adj){
-  const a = {}; ADJ.forEach(n => a[n] = adj ? adj[n] : 0); const e = extra(key), T = k > .001 ? lut(key) : null, vig = clamp(a.vig + e.vig * k, 0, 1.2), gr = clamp(a.grain + e.grain * k, 0, 1.2) * 46, flat = !['bri', 'con', 'sat', 'warm', 'fade'].some(n => Math.abs(a[n]) > .001); if(flat && !T && vig < .001 && gr < .05) return false;
+export const seed = (key, t) => { if(!cache[key]) cache[key] = t; };
+export function prep(key, k, adj, w, h){
+  const a = {}; ADJ.forEach(n => a[n] = adj ? adj[n] : 0); const e = extra(key), T = k > .001 ? lut(key) : null, vig = clamp(a.vig + e.vig * k, 0, 1.2), gr = clamp(a.grain + e.grain * k, 0, 1.2) * 46, flat = !['bri', 'con', 'sat', 'warm', 'fade'].some(n => Math.abs(a[n]) > .001); const none = flat && !T && vig < .001 && gr < .05; if(none) return {none};
   const [R, G, B] = [0, 1, 2].map(c => { const t = new Float32Array(256), gm = Math.pow(2, -a.bri * 1.3), m = c === 0 ? 1 + .2 * a.warm : c === 2 ? 1 - .24 * a.warm : 1 + .03 * a.warm, con = a.con < 0 ? 1 + a.con * .7 : 1 + a.con * 1.2, f = clamp(a.fade, 0, 1.4); for(let i = 0; i < 256; i++){ let v = clamp(((Math.pow(i / 255, gm) - .5) * con + .5) * m); v = v * (1 - .24 * f) + .12 * f; t[i] = flat ? i : clamp(v) * 255; } return t; });
-  const sat = Math.max(0, 1 + a.sat), q = 32 / 255, hw = w / 2, hh = h / 2, gs = 1100 / Math.max(w, h), dr = 3, dg = 99, db = 3267;
+  return {R, G, B, T, vig, gr, sat:Math.max(0, 1 + a.sat), gs:1100 / Math.max(w, h)}; }
+export function process(d, w, h, key, k, adj){
+  const p = prep(key, k, adj, w, h); if(p.none) return false; const {R, G, B, T, vig, gr, sat, gs} = p, q = 32 / 255, hw = w / 2, hh = h / 2, dr = 3, dg = 99, db = 3267;
   for(let y = 0, i = 0; y < h; y++){ const dy = (y - hh) / hh, dy2 = dy * dy, ny = (y * gs) | 0;
     for(let x = 0; x < w; x++, i += 4){ let r = R[d[i]], g = G[d[i + 1]], b = B[d[i + 2]];
       if(sat !== 1){ const l = .299 * r + .587 * g + .114 * b; r = l + (r - l) * sat; g = l + (g - l) * sat; b = l + (b - l) * sat; r = r < 0 ? 0 : r > 255 ? 255 : r; g = g < 0 ? 0 : g > 255 ? 255 : g; b = b < 0 ? 0 : b > 255 ? 255 : b; }

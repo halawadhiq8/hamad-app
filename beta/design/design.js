@@ -2,7 +2,7 @@
    الملف ينطلب بس لما ينفتح القسم. الخط ينزل لما تختاره. الفلاتر حسابية (ctx.filter ما يشتغل بالآيفون) */
 export default async function start(host, VER){
   let pj = null; // المشروع المفتوح
-  const [FONTS, {LOOKS, GROUPS, process:gradePx}, {default:home}, PJ] = await Promise.all([fetch('./design/fonts.json?v=' + VER).then(r => r.json()), import('./looks.js?v=' + VER), import('./home.js?v=' + VER), import('./proj.js?v=' + VER)]);
+  const [FONTS, {LOOKS, GROUPS, process:gradePx, prep, seed}, {default:home}, PJ, {gpu}] = await Promise.all([fetch('./design/fonts.json?v=' + VER).then(r => r.json()), import('./looks.js?v=' + VER), import('./home.js?v=' + VER), import('./proj.js?v=' + VER), import('./gpu.js?v=' + VER)]);
   const I = {
     photo:'<path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/>',
     undo:'<path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>',
@@ -43,7 +43,7 @@ export default async function start(host, VER){
     return ready[id] || (ready[id] = Promise.all(files(f).map(async ([u, r]) => { const ff = new FontFace('dz-' + id, 'url(' + u + ')', {unicodeRange:r, weight:f.w ? f.w.join(' ') : '400'}); await ff.load(); document.fonts.add(ff); })).catch(e => { delete ready[id]; throw e; }));
   }
   let previews = null;
-  const loadPreviews = () => previews || (previews = Promise.all(FONTS.filter(f => f.p).map(f => new FontFace('dzp-' + f.id, b64(f.p)).load().then(x => document.fonts.add(x)).catch(() => {}))));
+  const loadPreviews = () => previews || (previews = (async () => { const ls = FONTS.filter(f => f.p); for(let i = 0; i < ls.length; i += 10){ await Promise.all(ls.slice(i, i + 10).map(f => new FontFace('dzp-' + f.id, b64(f.p)).load().then(x => document.fonts.add(x)).catch(() => {}))); await new Promise(r => setTimeout(r, 0)); } })());
   // خطوط المستخدم: تنحفظ بالجوال (IndexedDB)
   const db = (mode, fn) => new Promise((ok, no) => { const r = indexedDB.open('kash_design', 1); r.onupgradeneeded = () => r.result.createObjectStore('fonts', {keyPath:'id'}); r.onerror = () => no(r.error);
     r.onsuccess = () => { const t = r.result.transaction('fonts', mode), q = fn(t.objectStore('fonts')); t.oncomplete = () => { ok(q.result); r.result.close(); }; t.onerror = t.onabort = () => { no(t.error); r.result.close(); }; }; });
@@ -103,7 +103,14 @@ export default async function start(host, VER){
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   function crop(){ const iw = S.img.width, ih = S.img.height, r = RAT[S.ratio][1] || iw / ih; let w = iw, h = iw / r; if(h > ih){ h = ih; w = ih * r; } w /= S.z; h /= S.z;
     S.cx = clamp(S.cx, w / 2 / iw, 1 - w / 2 / iw); S.cy = clamp(S.cy, h / 2 / ih, 1 - h / 2 / ih); return {x:S.cx * iw - w / 2, y:S.cy * ih - h / 2, w, h, r}; }
-  function drawPhoto(c, p){ const g = c.getContext('2d', {willReadFrequently:true}), k = crop(); g.clearRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(photo(), k.x, k.y, k.w, k.h, 0, 0, c.width, c.height); process(g, c.width, c.height, p); }
+  /* القص ينرسم مرة وينحفظ (cut)، وتحريك الأشرطة يعيد التلوين بس. وإنت تحرك الصورة نستخدم نسخة أخف (lite) */
+  const onGPU = gpu(prep), ids = new WeakMap(); let idn = 0, cut = null, cutKey = '', lite = null; const idOf = o => ids.get(o) || (ids.set(o, ++idn), idn);
+  let warmed = false; const warm = () => { if(warmed) return; warmed = true; const a = mk(8, 8), b = mk(8, 8); onGPU(a, '', b.getContext('2d'), 'none', 1, {bri:.1, con:0, sat:0, warm:0, fade:0, vig:0, grain:0}); }; // أول تشغيل لكرت الشاشة ياخذ وقت، فنسويه قبل ما تحتاجه
+  function liteOf(im){ if(Math.max(im.width, im.height) <= 2200) return im; if(lite && lite.of === im && lite.k === cleanKey) return lite.c; const q = 1800 / Math.max(im.width, im.height), c = lite ? lite.c : mk(1, 1); c.width = Math.round(im.width * q); c.height = Math.round(im.height * q); const g = c.getContext('2d'); g.imageSmoothingQuality = 'medium'; g.drawImage(im, 0, 0, c.width, c.height); lite = {of:im, k:cleanKey, c}; return c; }
+  function drawPhoto(c, p){ const live = c === base, im = photo(), k = crop(), fast = live && touching && pts.size > 0, key = [idOf(im), im === clean ? cleanKey : '', k.x, k.y, k.w, k.h, c.width, c.height, fast].join(), none = prep(p[0], p[1], p[2], c.width, c.height).none; let t = c;
+    if(live){ cut = cut || mk(1, 1); t = cut; } else if(!none) t = mk(c.width, c.height);
+    if(!live || key !== cutKey){ if(t.width !== c.width || t.height !== c.height){ t.width = c.width; t.height = c.height; } const s = fast ? liteOf(im) : im, q = s.width / im.width, g = t.getContext('2d'); g.clearRect(0, 0, t.width, t.height); g.imageSmoothingQuality = fast ? 'medium' : 'high'; g.drawImage(s, k.x * q, k.y * q, k.w * q, k.h * q, 0, 0, t.width, t.height); if(live) cutKey = key; }
+    if(t === c) return; const g = c.getContext('2d'); if(none || !onGPU(t, live ? 'L' + key : '', g, ...p)){ g.globalCompositeOperation = 'copy'; g.drawImage(t, 0, 0); g.globalCompositeOperation = 'source-over'; if(!none) process(g, c.width, c.height, p); } if(!live) t.width = t.height = 0; }
   const scratch = mk(1, 1), tint = mk(1, 1);
   const fontStr = (o, fs) => { const f = byId[o.font]; return (f && f.w ? clamp(o.w, f.w[0], f.w[1]) : 400) + ' ' + fs + 'px "dz-' + o.font + '","Readex Pro",sans-serif'; };
   /* المد (الكشيدة): «ـ» بين حرفين يتصلون، قبل آخر حرف بالكلمة. التلقائي يمد السطور القصيرة لين تصير بطول أطول سطر */
@@ -123,7 +130,13 @@ export default async function start(host, VER){
   const IMGS = {}; let imgN = 0;
   function drawLayer(g, o, W, H){ if(o.hid){ o.box = null; return; } if(!o.im) return drawText(g, o, W, H); const c = IMGS[o.im]; if(!c){ o.box = null; return; }
     const w = o.size * W, h = w * c.height / c.width; o.box = {w, h}; g.save(); g.translate(o.x * W, o.y * H); g.rotate(o.rot); g.globalAlpha = o.op; if(o.flip) g.scale(-1, 1); g.imageSmoothingQuality = 'high'; g.drawImage(c, -w / 2, -h / 2, w, h); g.restore(); }
-  function drawText(g, o, W, H){
+  /* الكلمة تنرسم مرة بظلها وحدّها، والسحب يحرك الصورة الجاهزة. التكبير بصبعين يمد نفس الرسمة لين تشيل صبعك */
+  const TX = new WeakMap(); let fontGen = 0; document.fonts.addEventListener('loadingdone', e => { if([...(e.fontfaces || [])].some(f => !f.family.includes('dzp-'))){ fontGen++; if(S.img) dirty(); } });
+  function liveLayer(o, W, H){ if(o.hid || o.im || !o.t.trim()) return drawLayer(cx, o, W, H); const look = JSON.stringify([o.font, o.w, o.align, o.lh, o.op, o.c1, o.c2, o.gv, o.sh, o.st, o.ka, o.kw, o.t, W, fontGen]), X = o.x * W, Y = o.y * H; let e = TX.get(o);
+    if(!e || e.look !== look || e.size !== o.size || e.rot !== o.rot){ const q = e && e.look === look && pts.size > 1 ? o.size / e.size : 0; if(q > .5 && q < 1.9){ cx.save(); cx.translate(X, Y); cx.rotate(o.rot - e.rot); cx.scale(q, q); cx.drawImage(e.c, -e.x, -e.y); cx.restore(); o.box = {w:e.box.w * q, h:e.box.h * q}; return; }
+      const n = {c:e ? e.c : mk(1, 1), look, size:o.size, rot:o.rot}; if(!drawText(cx, o, W, H, n)){ TX.delete(o); return; } n.box = o.box; TX.set(o, e = n); }
+    o.box = {...e.box}; cx.drawImage(e.c, Math.round(X) - e.x, Math.round(Y) - e.y); }
+  function drawText(g, o, W, H, off){
     if(!o.t.trim()){ o.box = {w:W * .2, h:W * .1}; return; }
     const fs = o.size * W, rtl = /[֐-ࣿ]/.test(o.t) ? 'rtl' : 'ltr', sg = scratch.getContext('2d');
     sg.font = fontStr(o, fs); sg.direction = rtl; sg.textAlign = 'center'; const lines = kashLines(o, sg);
@@ -136,12 +149,14 @@ export default async function start(host, VER){
     if(o.c2){ const q = o.gv ? sg.createLinearGradient(0, pad, 0, h - pad) : sg.createLinearGradient(w - pad, 0, pad, 0); q.addColorStop(.1, o.c1); q.addColorStop(.9, o.c2); sg.fillStyle = q; } else sg.fillStyle = o.c1;
     lines.forEach((t, i) => sg.fillText(t, ...at(i)));
     o.box = {w:w - pad * 2 + fs * .2, h:h - pad * 2 + fs * .2};
-    g.save(); g.globalAlpha = o.op; const a = o.sh.a * Math.PI / 180, dx = Math.cos(a) * o.sh.d * fs, dy = Math.sin(a) * o.sh.d * fs, X = o.x * W, Y = o.y * H, put = (c, ox, oy) => { g.setTransform(1, 0, 0, 1, X + ox, Y + oy); g.rotate(o.rot); g.drawImage(c, -w / 2, -h / 2); };
+    g.save(); g.globalAlpha = o.op; const a = o.sh.a * Math.PI / 180, dx = Math.cos(a) * o.sh.d * fs, dy = Math.sin(a) * o.sh.d * fs, cs = Math.abs(Math.cos(o.rot)), sn = Math.abs(Math.sin(o.rot)); let X = o.x * W, Y = o.y * H, ok = false;
+    if(off){ const m = o.sh.m === 'none' ? 2 : 4 + (Math.abs(o.sh.d) + (o.sh.b || 0) * (o.sh.m === 'neon' ? 3.8 : 1.6)) * fs, bw = Math.ceil(w * cs + h * sn + m * 2), bh = Math.ceil(w * sn + h * cs + m * 2); if(bw < 4096 && bh < 4096 && bw * bh < 6e6){ g.restore(); off.c.width = bw; off.c.height = bh; off.x = bw >> 1; off.y = bh >> 1; X = off.x; Y = off.y; g = off.c.getContext('2d'); g.save(); g.globalAlpha = o.op; ok = true; } }
+    const put = (c, ox, oy) => { g.setTransform(1, 0, 0, 1, X + ox, Y + oy); g.rotate(o.rot); g.drawImage(c, -w / 2, -h / 2); };
     if(o.sh.m === '3d'){ tint.width = w; tint.height = h; const tg = tint.getContext('2d'); tg.drawImage(scratch, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = o.sh.c; tg.fillRect(0, 0, w, h);
       const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / Math.max(1, fs / 90))); g.globalAlpha = o.op * (o.sh.op > .98 ? 1 : o.sh.op); for(let i = n; i > 0; i--) put(tint, dx * i / n, dy * i / n); g.globalAlpha = o.op; }
     else if(o.sh.m !== 'none'){ const n = parseInt(o.sh.c.slice(1), 16); g.shadowColor = 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + o.sh.op + ')'; g.shadowOffsetX = dx; g.shadowOffsetY = dy; g.shadowBlur = o.sh.b * fs;
       if(o.sh.m === 'neon'){ put(scratch, 0, 0); g.shadowBlur = o.sh.b * fs * 2.4; } }
-    put(scratch, 0, 0); g.restore();
+    put(scratch, 0, 0); g.restore(); return ok;
   }
 
   /* ---------- الواجهة ---------- */
@@ -188,7 +203,7 @@ export default async function start(host, VER){
   $('#dzUndo').onclick = undo;
   function dirty(b){ later(); if(b) dBase = true; if(!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
   function paint(){ if(!S.img) return; if(dBase){ dBase = false; drawPhoto(base, params(S.preset, S.k, S.adj)); }
-    const W = cv.width, H = cv.height, k = W / CW; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, W, H); cx.drawImage(base, 0, 0); S.layers.forEach(o => drawLayer(cx, o, W, H));
+    const W = cv.width, H = cv.height, k = W / CW; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, W, H); cx.drawImage(base, 0, 0); S.layers.forEach(o => liveLayer(o, W, H));
     const o = L(); if(o && o.box){ cx.save(); cx.translate(o.x * W, o.y * H); cx.rotate(o.rot); cx.lineWidth = 1.2 * k; cx.strokeStyle = 'rgba(255,255,255,.95)'; cx.shadowColor = 'rgba(0,0,0,.6)'; cx.shadowBlur = 3 * k; const bw = o.box.w / 2, bh = o.box.h / 2; cx.strokeRect(-bw, -bh, bw * 2, bh * 2); cx.fillStyle = '#fff';
       [[-bw, -bh], [bw, -bh], [-bw, bh], [bw, bh]].forEach(([x, y]) => { cx.beginPath(); cx.arc(x, y, 4.5 * k, 0, 7); cx.fill(); }); cx.restore(); }
     if(touching){ cx.save(); cx.strokeStyle = '#F4B860'; cx.lineWidth = 1.2 * k; cx.beginPath(); if(guide[0]){ cx.moveTo(W / 2, 0); cx.lineTo(W / 2, H); } if(guide[1]){ cx.moveTo(0, H / 2); cx.lineTo(W, H / 2); } cx.stroke(); cx.restore(); } }
@@ -216,7 +231,7 @@ export default async function start(host, VER){
     if(o && (!g0.photo || a.length > 1)){ o.size = clamp(g0.o.size * k, .02, o.im ? 4 : 1.2); let t = g0.o.rot + r; if(a.length > 1){ const s = Math.round(t / (Math.PI / 4)) * Math.PI / 4; if(Math.abs(t - s) < .06) t = s; o.rot = Math.atan2(Math.sin(t), Math.cos(t)); }
       let x = clamp(g0.o.x + dx, -.1, 1.1), y = clamp(g0.o.y + dy, -.1, 1.1); guide = [Math.abs(x - .5) < .014, Math.abs(y - .5) < .014]; o.x = guide[0] ? .5 : x; o.y = guide[1] ? .5 : y; dirty(); }
     else if(g0.photo){ S.z = clamp(g0.z * k, 1, 5); const c = crop(); S.cx = g0.cx - dx * c.w / S.img.width; S.cy = g0.cy - dy * c.h / S.img.height; crop(); dirty(true); } });
-  const up = e => { if(!pts.delete(e.pointerId)) return; clearTimeout(pkT); if(pking){ peek(false); if(!pts.size){ touching = false; g0 = null; lastTap = [-2, 0]; } else grab(); return; } if(pts.size){ grab(); return; } const reopen = PRO() && g0 && g0.was && moved < 4 && L() && !L().im; if(g0 && moved < 4 && g0.photo && S.sel >= 0 && !(PRO() && pm === 'photo')) select(-1); touching = false; guide = [0, 0]; g0 = null; dirty(); if(panel === 'place') render(); const now = Date.now(), tapI = moved < 4 && L() && !L().im ? S.sel : -2; wantTE = reopen || (tapI >= 0 && tapI === lastTap[0] && now - lastTap[1] < 450); lastTap = [tapI, now]; };
+  const up = e => { if(!pts.delete(e.pointerId)) return; clearTimeout(pkT); if(pking){ peek(false); if(!pts.size){ touching = false; g0 = null; dirty(true); lastTap = [-2, 0]; } else grab(); return; } if(pts.size){ grab(); return; } const reopen = PRO() && g0 && g0.was && moved < 4 && L() && !L().im; if(g0 && moved < 4 && g0.photo && S.sel >= 0 && !(PRO() && pm === 'photo')) select(-1); touching = false; const ph = g0 && g0.photo; guide = [0, 0]; g0 = null; dirty(ph); if(panel === 'place') render(); const now = Date.now(), tapI = moved < 4 && L() && !L().im ? S.sel : -2; wantTE = reopen || (tapI >= 0 && tapI === lastTap[0] && now - lastTap[1] < 450); lastTap = [tapI, now]; };
   let wantTE = false, lastTap = [-2, 0];
   const goTE = () => { if(wantTE && PRO() && L() && !L().im){ wantTE = false; lastTap = [-2, 0]; te(false); } }; cv.addEventListener('touchend', goTE); cv.addEventListener('click', goTE);
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -274,8 +289,20 @@ export default async function start(host, VER){
       return `<div class="dz-row dz-aj">${A.map(([k, n]) => `<button class="dz-chip${k === adjKey ? ' on' : ''}" data-aj="${k}">${n}${S.adj[k] ? '<i></i>' : ''}</button>`).join('')}</div>` + sl(a[0], a[1], a[2], 100, 1, () => Math.round(S.adj[a[0]] * 100), v => S.adj[a[0]] = v / 100, v => v); }
       return [['bri', 'السطوع', -100], ['con', 'التباين', -100], ['sat', 'التشبع', -100], ['warm', 'الحرارة', -100], ['fade', 'البهتان', 0], ['vig', 'تغميق الأطراف', 0], ['grain', 'حبيبات', 0]].map(([k, n, a]) => sl(k, n, a, 100, 1, () => Math.round(S.adj[k] * 100), v => S.adj[k] = v / 100, v => v)).join('') ; }};
   let tall = ''; const fitNames = () => { const r = [...P.querySelectorAll('.dz-f:not(.own)')].map(b => { const t = document.createRange(); t.selectNodeContents(b); return [b, t.getBoundingClientRect().width, b.clientWidth - 12]; }); r.forEach(([b, w, m]) => { if(w > m && m > 0) b.style.fontSize = Math.max(9, parseFloat(getComputedStyle(b).fontSize) * m / w) + 'px'; }); };
-  let thumb = null; const see = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ see.unobserve(e.target); loadOwn(e.target.dataset.f).catch(() => e.target.classList.add('bad')); } }), {root:P, rootMargin:'120px'});
-  function vals(){ const o = L() && !L().im ? L() : null, f = o && byId[o.font], v = {font:f ? f.n : '', color:o ? (o.c2 ? 'متدرج' : '<i style="background:' + o.c1 + '"></i>') : '', shadow:o ? SHM[o.sh.m][0] : '', stroke:o ? (o.st.w ? Math.round(o.st.w * 100) : 'بدون') : '',
+  /* صور الفلاتر الصغيرة وجداولها تنحسب بخلفية (gradew.js) أول ما تنزل الصورة، فتكون جاهزة قبل ما تفتح القائمة */
+  let thumb = null, TC = {}, bakeId = 0, GW = null, sent = false; const GWURL = './design/gradew.js?v=' + VER, LKURL = new URL('./looks.js?v=' + VER, import.meta.url).href;
+  const put1 = (k, px) => { TC[k] = new ImageData(px, 132, 156); if(panel === 'filter'){ const c = P.querySelector('[data-fl="' + k + '"] canvas'); if(c) c.getContext('2d').putImageData(TC[k], 0, 0); } };
+  async function slow(id, keys, buf){ for(const k of keys){ if(id !== bakeId) return; if(TC[k]) continue; const d = new Uint8ClampedArray(buf.slice(0)); gradePx(d, 132, 156, k, 1); put1(k, d); await new Promise(z => setTimeout(z, 24)); } }
+  function bake(){ if(thumb || !S.img) return; const iw = S.img.width, ih = S.img.height, r = 132 / 156; let w = iw, h = iw / r; if(h > ih){ h = ih; w = h * r; } thumb = mk(132, 156); const g = thumb.getContext('2d', {willReadFrequently:true}); g.imageSmoothingQuality = 'high'; g.drawImage(S.img, (iw - w) / 2, (ih - h) / 2, w, h, 0, 0, 132, 156);
+    TC = {}; const id = ++bakeId, keys = Object.keys(LOOKS), buf = g.getImageData(0, 0, 132, 156).data.buffer;
+    try{ if(!GW){ GW = new Worker(GWURL); GW.onmessage = e => { const m = e.data; if(m.err){ GW.fail && GW.fail(); return; } if(m.lut) seed(m.k, m.lut); if(m.id === bakeId) put1(m.k, m.px); }; GW.onerror = () => { const f = GW && GW.fail; GW = null; sent = false; f && f(); }; } GW.fail = () => slow(id, keys, buf); GW.postMessage({t:'th', id, keys, px:buf, w:132, h:156, looks:LKURL, luts:!sent}); sent = true; }catch(e){ slow(id, keys, buf); } }
+  /* ضغط الصور الكبيرة بخلفية ثانية */
+  let EW = null, encN = 0; const encQ = {};
+  async function encode(c, type){ const plain = () => new Promise(r => c.toBlob(r, type, .95)); if(c.width * c.height < 1.5e6 || typeof OffscreenCanvas === 'undefined' || EW === false) return plain();
+    try{ const bm = await createImageBitmap(c); if(!EW){ EW = new Worker(GWURL); EW.onmessage = e => { const q = encQ[e.data.id]; delete encQ[e.data.id]; if(q) e.data.err ? q[1](e.data.err) : q[0](e.data.b); }; EW.onerror = () => { Object.values(encQ).forEach(q => q[1]('w')); for(const k in encQ) delete encQ[k]; EW = false; }; }
+      return await new Promise((ok, no) => { const id = ++encN; encQ[id] = [ok, no]; EW.postMessage({t:'enc', id, bm, type}, [bm]); }); }catch(e){ return c.width ? plain() : null; } }
+  const see = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ see.unobserve(e.target); loadOwn(e.target.dataset.f).catch(() => e.target.classList.add('bad')); } }), {root:P, rootMargin:'120px'});
+  function vals(){ if(PRO()) return; const o = L() && !L().im ? L() : null, f = o && byId[o.font], v = {font:f ? f.n : '', color:o ? (o.c2 ? 'متدرج' : '<i style="background:' + o.c1 + '"></i>') : '', shadow:o ? SHM[o.sh.m][0] : '', stroke:o ? (o.st.w ? Math.round(o.st.w * 100) : 'بدون') : '',
       kash:o ? (o.ka ? 'تلقائي' : ((o.kw || []).reduce((a, b) => a + (b || 0), 0) || 'بدون')) : '', place:o ? Math.round(o.size * 100) + '%' : '', filter:(LOOKS[S.preset] || ['بدون'])[0], noise:dnOn() ? 'شغّال' : 'بدون', adj:Object.values(S.adj).filter(x => x).length || 'بدون'};
     host.querySelectorAll('.dz-tabs button').forEach(b => { const x = b.querySelector('small'); if(x) x.innerHTML = o || b.dataset.g === 'photo' ? v[b.dataset.p] : '—'; }); }
   /* لما ترجع لأي قائمة تنفتح على اللي اخترته: كل صف يتحرك لين يصير المختار بالنص، والقوائم الطويلة تنزل له */
@@ -288,8 +315,7 @@ export default async function start(host, VER){
   const selGroup = () => { if(panel === 'filter' && S.preset !== 'none' && lgroup !== 'all' && LOOKS[S.preset] && LOOKS[S.preset][1] !== lgroup) lgroup = LOOKS[S.preset][1]; };
   function render(){ P.dataset.v = panel; host.querySelectorAll('.dz-tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === panel)); const tb = TABS.find(t => t[0] === panel); if(tb){ P.dataset.t = tb[1]; lastTab[tb[2]] = panel; mode(tb[2], true); } vals(); const hh = {font:'tall', noise:'tall', filter:'mid'}[panel] || ''; if(hh !== tall){ tall = hh; P.classList.toggle('tall', hh === 'tall'); P.classList.toggle('mid', hh === 'mid'); layout(); } P.innerHTML = L() && L().im && TABS.some(t => t[0] === panel && t[2] === 'text') ? '' : VIEW[panel](); if(panel === 'font') loadPreviews().then(fitNames); see.disconnect(); if(panel === 'font' && (lang === 'own' || lang === 'fav')) P.querySelectorAll('.dz-f.own').forEach(b => see.observe(b));
     if(panel === 'noise'){ tiles(); const ba = P.querySelector('.dz-ba'); let st = null; ba.onpointerdown = e => { st = [e.clientX, e.clientY, ...(spot || [0, 0])]; ba.setPointerCapture(e.pointerId); }; ba.onpointermove = e => { if(!st) return; spot = [st[2] - (e.clientX - st[0]) * 1.5, st[3] - (e.clientY - st[1]) * 1.5]; tiles(); }; ba.onpointerup = ba.onpointercancel = () => st = null; }
-    if(panel === 'filter'){ if(!thumb){ const iw = S.img.width, ih = S.img.height, r = 132 / 156; let w = iw, h = iw / r; if(h > ih){ h = ih; w = h * r; } thumb = mk(132, 156); const g = thumb.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(S.img, (iw - w) / 2, (ih - h) / 2, w, h, 0, 0, 132, 156); }
-      P.querySelectorAll('.dz-fl').forEach(b => { const g = b.firstChild.getContext('2d', {willReadFrequently:true}); g.drawImage(thumb, 0, 0); process(g, 132, 156, params(b.dataset.fl, 1)); }); } }
+    if(panel === 'filter'){ bake(); P.querySelectorAll('.dz-fl').forEach(b => { const g = b.firstChild.getContext('2d'), t = TC[b.dataset.fl]; t ? g.putImageData(t, 0, 0) : g.drawImage(thumb, 0, 0); }); } }
   host.querySelector('.dz-tabs').onclick = e => { const b = e.target.closest('button'); if(b){ panel = b.dataset.p; picking = null; selGroup(); render(); P.scrollTop = 0; toSel(); b.scrollIntoView({inline:'nearest', block:'nearest'}); } };
   /* شكل القسم: ٤ تصاميم، الاختيار ينحفظ */
   function mode(m, quiet){ host.dataset.m = m; host.querySelectorAll('.dz-mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); if(!quiet){ panel = lastTab[m]; picking = null; selGroup(); render(); P.scrollTop = 0; toSel(); } }
@@ -354,7 +380,7 @@ export default async function start(host, VER){
   async function use(c, nm, flat){
     const first = !S.img; if(S.img) S.img.width = S.img.height = 0; S.img = c; setAl(); thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null; S.dn = {y:0, c:0, d:0}; S.z = 1; S.cx = S.cy = .5; name = (nm || 'صورة').replace(/\.[^.]+$/, '');
     if(first){ pj = {id:PJ.uid(), name:'', auto:true, created:Date.now(), base:'', ims:{}, mark:null}; parts(true); S.layers = [newLayer('اكتب هني')]; await loadFont('lalezar').catch(() => {}); select(0); }
-    pj.base = ''; pj.flat = !!flat; ratio(S.ratio); render(); resetHist(); touch(1); if(first) say('حرّكها بصبعك، وكبّرها ولفّها بصبعين', 4200); }
+    pj.base = ''; pj.flat = !!flat; ratio(S.ratio); render(); resetHist(); touch(1); setTimeout(() => { warm(); bake(); }, 350); if(first) say('حرّكها بصبعك، وكبّرها ولفّها بصبعين', 4200); }
   function ratio(r){ S.ratio = r; host.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === r)); fit(); }
   $('.dz-rt').onclick = e => { const b = e.target.closest('button'); if(b){ S.z = 1; S.cx = S.cy = .5; ratio(b.dataset.r); } };
 
@@ -369,7 +395,7 @@ export default async function start(host, VER){
   /* ---------- الحفظ: بدقة الصورة الأصلية ---------- */
   $('#dzSave').onclick = async () => { const b = $('#dzSave'); if(b.disabled) return; b.disabled = true; b.textContent = '…'; await new Promise(r => setTimeout(r, 30));
     try{ const c = await compose(1080, 4096), dim = c.width + '×' + c.height;
-      const blob = await new Promise(r => c.toBlob(r, al ? 'image/png' : 'image/jpeg', .95)); c.width = c.height = 0; dirty(); if(!blob) throw 0; const file = new File([blob], name + '-kashkoli.' + (al ? 'png' : 'jpg'), {type:blob.type}), url = URL.createObjectURL(blob);
+      const blob = await encode(c, al ? 'image/png' : 'image/jpeg'); c.width = c.height = 0; dirty(); if(!blob) throw 0; const file = new File([blob], name + '-kashkoli.' + (al ? 'png' : 'jpg'), {type:blob.type}), url = URL.createObjectURL(blob);
       const can = navigator.canShare && navigator.canShare({files:[file]}), o = document.createElement('div'); o.className = 'dz-out'; o.id = 'dzOut'; o.innerHTML = `<img${al ? ' class="al"' : ''} alt="التصميم النهائي"><p>${dim} · ${(blob.size / 1048576).toFixed(1)} ميقا</p><span class="dz-saved" hidden><svg viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></svg>تم الحفظ</span><div><button class="no">رجوع</button><button class="ok">${can ? 'حفظ أو مشاركة' : 'تنزيل'}</button></div>`;
       o.querySelector('img').src = url; document.body.append(o);
       o.querySelector('.no').onclick = () => { o.remove(); URL.revokeObjectURL(url); };
@@ -422,8 +448,8 @@ export default async function start(host, VER){
 
   /* ---------- المشاريع: كل تغيير ينحفظ بروحه ---------- */
   let svT = 0, svQ = Promise.resolve(), todo = false, asked = false;
-  function touch(now){ if(!pj) return; todo = true; clearTimeout(svT); svT = setTimeout(save, now ? 60 : 700); }
-  const toBuf = async (c, png) => { const b = await new Promise(r => c.toBlob(r, png ? 'image/png' : 'image/jpeg', .95)); if(!b) throw 0; return {id:PJ.uid(), type:b.type, buf:await b.arrayBuffer()}; };
+  function touch(now){ if(!pj) return; todo = true; clearTimeout(svT); const go = () => { if(held || pts.size){ svT = setTimeout(go, 500); return; } save(); }; svT = setTimeout(go, now ? 400 : 1200); }
+  const toBuf = async (c, png) => { const b = await encode(c, png ? 'image/png' : 'image/jpeg'); if(!b) throw 0; return {id:PJ.uid(), type:b.type, buf:await b.arrayBuffer()}; };
   const seeThru = c => { const t = mk(64, 64), g = t.getContext('2d'); g.drawImage(c, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data; for(let i = 3; i < d.length; i += 4) if(d[i] < 250) return true; return false; };
   function save(){ clearTimeout(svT); if(!todo || !pj || !S.img) return svQ; todo = false; const p = pj, st = JSON.stringify({...JSON.parse(snap()), sel:S.sel}), im = S.img;
     return svQ = svQ.then(async () => { const md = []; if(pj !== p) return;
@@ -444,7 +470,7 @@ export default async function start(host, VER){
     try{ const r = await PJ.get(id), o = JSON.parse(r.st), img = await canvasOf(r.base); for(const k in r.ims){ IMGS[k] = await canvasOf(r.ims[k]); imgN = Math.max(imgN, +k.slice(2) || 0); }
       await Promise.all([...new Set(o.layers.filter(l => l.font).map(l => l.font))].map(f => Promise.resolve(loadFont(f)).catch(() => {})));
       pj = {id:r.id, name:r.name, auto:r.auto, created:r.created, base:r.base, ims:r.ims, mark:r.mark}; S.img = img; setAl(); name = r.name; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null; Object.assign(S, o); S.sel = -1; parts(true);
-      pm = 'main'; host.dataset.pm = 'main'; pclose(); ratio(S.ratio); select(-1); resetHist(); dnSync(); dirty(true); }
+      pm = 'main'; host.dataset.pm = 'main'; pclose(); ratio(S.ratio); select(-1); resetHist(); dnSync(); dirty(true); setTimeout(() => { warm(); bake(); }, 350); }
     catch(e){ console.error('dz open', e); wipe(); HM.toast('ما قدرت أفتح هالمشروع', 2600); } busy = false; }
   const urls = {}; const HM = home($('#dzHome'), {BG, open:openP, pick:() => open(), blank, exit:() => window.goToTab && goToTab('tab-home'),
     list:async () => (await PJ.list()).map(r => { const k = r.id + r.updated; if(urls[r.id]?.k !== k){ if(urls[r.id]) URL.revokeObjectURL(urls[r.id].u); urls[r.id] = {k, u:URL.createObjectURL(new Blob([r.th], {type:'image/jpeg'}))}; } return {id:r.id, n:r.name, updated:r.updated, mark:r.mark, al:r.al, url:urls[r.id].u}; }),
@@ -478,8 +504,8 @@ export default async function start(host, VER){
       dirty(); setTimeout(() => { scrollTo(0, 0); fit(); }, 60); };
     d.querySelector('.x').onclick = () => close(false); d.querySelector('.ok').onclick = () => close(true); }
 
-  setTimeout(() => { fetch(DNURL).catch(() => {}); fetch(RAWURL).catch(() => {}); }, 4000); // ينحفظ عشان يشتغل بدون نت
-  addEventListener('resize', fit); loadPreviews(); fit();
+  setTimeout(() => { fetch(DNURL).catch(() => {}); fetch(RAWURL).catch(() => {}); fetch(GWURL).catch(() => {}); }, 4000); // ينحفظ عشان يشتغل بدون نت
+  addEventListener('resize', fit); setTimeout(loadPreviews, 1500); fit();
   HM.refresh().catch(e => { console.error(e); HM.toast('ما قدرت أقرا المشاريع المحفوظة', 4000); }); PJ.clean().catch(() => {});
   return {fit, take, S, dirty, home:HM, open:openP, leave, flush};
 }
