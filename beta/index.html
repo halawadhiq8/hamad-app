@@ -2531,6 +2531,7 @@ body{padding-bottom:var(--tbh, 84px) !important;}
 .mwsky .ar-note{color:#fff; background:rgba(14,14,14,.72);}
 .mwg.live ~ #mwCompassBtn{display:none;}
 .mwg-st{margin:2px 0 12px; font-size:12.5px; color:var(--muted); text-align:center;} .mwg-st.ok::before{content:''; display:inline-block; width:7px; height:7px; margin-inline-end:7px; border-radius:50%; background:#5ed08a; vertical-align:1px;}
+.mw-op label{color:#fff; font-size:13px; min-width:58px;}
 
 .qsw-chips{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:2px -4px 12px; padding:0 4px;}
 .qsw-chips::-webkit-scrollbar{display:none;}
@@ -10125,23 +10126,23 @@ window.WX = (function(){
   const $ = id => document.getElementById(id), video = $('arVideo');
   ov.classList.add('mwsky');
   video.insertAdjacentHTML('afterend', '<canvas id="mwGL"></canvas><div id="mwDirs" aria-hidden="true"></div>');
-  ov.querySelector('.ar-guidance').insertAdjacentHTML('beforeend', '<div class="mw-time"><button type="button" id="mwNow">الحين</button><input type="range" id="mwT" min="0" max="1440" step="5" value="0" dir="ltr" aria-label="الوقت"><output id="mwTo"></output></div>');
+  ov.querySelector('.ar-guidance').insertAdjacentHTML('beforeend', '<div class="mw-time mw-op"><label for="mwO">Opacity</label><input type="range" id="mwO" min="0" max="100" step="1" dir="ltr"><output id="mwOo"></output></div><div class="mw-time"><button type="button" id="mwNow">الحين</button><input type="range" id="mwT" min="0" max="1440" step="5" value="0" dir="ltr" aria-label="الوقت"><output id="mwTo"></output></div>');
   const DIR = [['شمال',0],['شمال شرق',45],['شرق',90],['جنوب شرق',135],['جنوب',180],['جنوب غرب',225],['غرب',270],['شمال غرب',315]].map(([n, a]) => { const e = document.createElement('span'); e.textContent = n; if(!a) e.className = 'n'; $('mwDirs').appendChild(e); return {e, v:[Math.sin(a*R), Math.cos(a*R), 0]}; });
 
   /* ---------- الرسم (WebGL): كل نقطة بالشاشة نحسب وين تطالع بالسما وناخذ لونها من الصورة ---------- */
   const cv = $('mwGL'); let gl = null, U = null, ready = 0, loading = false;
-  const FS = 'precision highp float;varying vec2 p;uniform float f;uniform mat3 G;uniform vec3 Up;uniform sampler2D B,S;uniform float day,fade;const float PI=3.14159265;' +
+  const FS = 'precision highp float;varying vec2 p;uniform float f;uniform mat3 G;uniform vec3 Up;uniform sampler2D B,S;uniform float day,fade,op;const float PI=3.14159265;' +
     'void main(){vec3 d=normalize(vec3(p/f,-1.));vec3 g=G*d;float sa=dot(Up,d);float l=atan(g.y,g.x),b=asin(clamp(g.z,-1.,1.));float u=.5-l/(2.*PI);' +
     'vec3 sky=texture2D(S,vec2(u,.5-b/PI)).rgb*.62;float bb=abs(b)*180./PI;vec3 c=sky;if(bb<29.9)c=mix(texture2D(B,vec2(u,.5-b*3./PI)).rgb,sky,smoothstep(24.,29.5,bb));' +
     'c*=c*.35+.95;c*=mix(vec3(.62,.44,.30),vec3(1.),smoothstep(.0,.26,sa));float m=smoothstep(-.012,.02,sa);c*=mix(.5,1.,m);' +
-    'float L=max(c.r,max(c.g,c.b));float a=max(mix(.3,mix(.45,.62,day),m),L);float h=exp(-abs(sa)*420.);c+=vec3(1.,.8,.55)*h*.45;a=max(a,h*.45);gl_FragColor=vec4(c,a)*fade;}';
+    'float L=max(c.r,max(c.g,c.b));float a=max(mix(.3,mix(.45,.62,day),m),L);c*=op;a*=op;float h=exp(-abs(sa)*420.);c+=vec3(1.,.8,.55)*h*.45;a=max(a,h*.45);gl_FragColor=vec4(c,a)*fade;}';
   function initGL(){
     if(gl || loading) return; loading = true;
     gl = cv.getContext('webgl', {alpha:true, premultipliedAlpha:true, antialias:false, powerPreference:'high-performance'}); if(!gl){ loading = false; ov.classList.add('nogl'); return; }
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }, P = gl.createProgram();
     gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 p;uniform vec2 h;void main(){p=a*h;gl_Position=vec4(a,0.,1.);}')); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); gl.useProgram(P);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    U = {}; ['f','G','Up','B','S','h','day','fade'].forEach(n => U[n] = gl.getUniformLocation(P, n)); gl.uniform1i(U.B, 0); gl.uniform1i(U.S, 1);
+    U = {}; ['f','G','Up','B','S','h','day','fade','op'].forEach(n => U[n] = gl.getUniformLocation(P, n)); gl.uniform1i(U.B, 0); gl.uniform1i(U.S, 1);
     const max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     const tex = (unit, url) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { try{ let src = im; if(im.width > max){ src = document.createElement('canvas'); src.width = max; src.height = Math.round(im.height * max / im.width); src.getContext('2d').drawImage(im, 0, 0, src.width, src.height); }
       gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(q => gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]));
@@ -10173,6 +10174,11 @@ window.WX = (function(){
   cv.addEventListener('pointermove', e => { if(!dr) return; const dx = (e.clientX - dr[0]) / foc / R, dy = (e.clientY - dr[1]) / foc / R; dr = [e.clientX, e.clientY]; if(raw) nudge -= dx; else if(manual){ manual.az = (manual.az - dx / Math.max(.3, Math.cos(manual.alt * R)) + 360) % 360; manual.alt = Math.max(-60, Math.min(89, manual.alt + dy)); } });
   cv.addEventListener('pointerup', () => dr = null); cv.addEventListener('pointercancel', () => dr = null);
 
+  /* ---------- شفافية المجرة فوق الكاميرا (تنحفظ) ---------- */
+  const oS = $('mwO'); let op = 1; try{ const v = localStorage.getItem('kash_mw_op'); if(v !== null && +v >= 0 && +v <= 100) op = +v / 100; }catch(e){}
+  const opTxt = () => { $('mwOo').textContent = Math.round(op * 100) + '%'; oS.style.setProperty('--p', op * 100 + '%'); }; oS.value = op * 100; opTxt();
+  oS.oninput = () => { op = oS.value / 100; opTxt(); }; oS.onchange = () => { try{ localStorage.setItem('kash_mw_op', oS.value); }catch(e){} };
+
   /* ---------- الوقت ---------- */
   const sl = $('mwT'); let mins = 0; const when = () => new Date(Date.now() + mins * 60000);
   function timeTxt(){ mins = +sl.value; $('mwTo').textContent = mins ? tm(when()) : tm(new Date()); $('mwNow').classList.toggle('on', !mins); sl.style.setProperty('--p', mins / 14.4 + '%'); calc = 0; }
@@ -10194,7 +10200,7 @@ window.WX = (function(){
     if(gl && ready){
       const q = Math.min(devicePixelRatio || 1, 2), cw = Math.round(w * q), ch = Math.round(h * q); if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; gl.viewport(0, 0, cw, ch); }
       const g = []; [X, Y, F.map(x => -x)].forEach(c => { for(let i = 0; i < 3; i++) g.push(c[0]*M[0][i] + c[1]*M[1][i] + c[2]*M[2][i]); });   // كاميرا → مجرة
-      gl.uniformMatrix3fv(U.G, false, g); gl.uniform3f(U.Up, X[2], Y[2], -F[2]); gl.uniform1f(U.f, foc); gl.uniform2f(U.h, w/2, h/2); gl.uniform1f(U.day, sun > -6 ? 1 : 0); gl.uniform1f(U.fade, Math.min(1, (now - ready) / 700)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniformMatrix3fv(U.G, false, g); gl.uniform3f(U.Up, X[2], Y[2], -F[2]); gl.uniform1f(U.f, foc); gl.uniform2f(U.h, w/2, h/2); gl.uniform1f(U.day, sun > -6 ? 1 : 0); gl.uniform1f(U.op, op); gl.uniform1f(U.fade, Math.min(1, (now - ready) / 700)); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     DIR.forEach(o => { const p = proj(o.v), on = p && p[0] > -60 && p[0] < w + 60 && p[1] > 60 && p[1] < h; o.e.style.opacity = on ? 1 : 0; if(on) o.e.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(-50%,8px)'; });
     const tE = $('arTarget'), p = tg && proj(tg.v), cam = altAz(F), da = dA(cam.az, tg.az), dv = tg.alt - cam.alt, aim = F[0]*tg.v[0]+F[1]*tg.v[1]+F[2]*tg.v[2] > Math.cos(5 * R), vis = p && p[0] > -40 && p[0] < w + 40 && p[1] > 0 && p[1] < h;
