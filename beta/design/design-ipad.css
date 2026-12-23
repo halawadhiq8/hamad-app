@@ -15,3 +15,5 @@
 #dz[data-skin="pro"] .dz-panel .dz-fonts{grid-template-columns:repeat(2,1fr)}.dz-sl{grid-template-columns:96px 1fr 46px}
 #dz[data-skin="pro"] .dz-panel .dz-row{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}
 #dz[data-skin="pro"] .dz-panel[data-v="filter"]>[data-keep]{flex:1;min-height:0;flex-wrap:wrap;overflow:hidden auto;align-content:flex-start;gap:8px;margin-top:0}#dz[data-skin="pro"] .dz-panel[data-v="filter"] .dz-fl{width:calc((100% - 16px)/3);min-width:0}#dz[data-skin="pro"] .dz-panel[data-v="filter"] .dz-fl canvas{width:100%;height:auto;aspect-ratio:132/156}}
+
+@media (min-width:744px) and (min-height:600px){.dz-crp{flex-wrap:wrap}.dz-crp .rt{width:92px;height:94px}.dz-crp .rt b{font-size:13px}.dz-crp .rt small{font-size:12px}#sheet .rs .rt b{font-size:13px}#sheet .rs .rt small{font-size:12px}#sheet .rs .rt{height:92px}}

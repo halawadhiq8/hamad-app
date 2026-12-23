@@ -301,3 +301,16 @@ body.dz-full #tab-design,body.dz-home #tab-design{padding:0;max-width:none}
 body.dz-home #dz{position:relative;background:#141414}
 #dz:not([data-skin="pro"]) .dz-rt{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#dz:not([data-skin="pro"]) .dz-rt button{flex:none}
 #dz .dz-stage canvas.al,.dz-view canvas.al,.dz-out img.al{background:repeating-conic-gradient(#5b5b5b 0 25%,#747474 0 50%) 50%/18px 18px}
+
+/* القياسات: شكل كل قياس مرسوم بنسبته */
+.rt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0;padding:7px 2px 6px;border-radius:13px;border:1.3px solid transparent;background:none;color:inherit}
+.rt i{display:block;flex:none;box-sizing:border-box;border:1.7px solid currentColor;border-radius:4px;margin:auto;position:relative;opacity:.85}
+.rt i.orig{border-style:dashed}.rt i.prof{border-radius:50%}
+.rt i.reel:after,.rt i.yt:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-40%,-50%);border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+.rt b{font-weight:600;font-size:11.5px;line-height:1.5;white-space:nowrap;margin-top:4px}.rt small{font-size:10.5px;line-height:1.3;opacity:.72}
+.dz-crp .rt{flex:none;width:78px;height:86px}.dz-crp .rt.on{background:#f2f2f2;color:#111!important}
+/* دليل على الشاشة بس، ما يطلع بالصورة: اللي يبين من غلاف الريلز بصفحة الحساب، ودائرة صورة الحساب */
+.dz-gd{position:absolute;overflow:hidden;pointer-events:none}.dz-gd[hidden]{display:none}
+.dz-gd:before{content:"";position:absolute;left:0;right:0;top:50%;aspect-ratio:3/4;transform:translateY(-50%);border-block:1.5px dashed #ffffffb0;box-shadow:0 0 0 400px #0000}
+.dz-gd[data-k="prof"]:before{aspect-ratio:1;border:1.5px dashed #ffffffb0;border-radius:50%}
+#dz[data-po="1"]:has(.dz-panel[data-v="crop"]) .dz-gd:before{box-shadow:0 0 0 400px #0000008c}
