@@ -4245,7 +4245,7 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
 <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1242x2208.jpg">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="welcome/ios-1260x2736.jpg">
 <!-- /WELCOME SCREEN -->
-<script>(function(d){try{var u=navigator.userAgent;if(/iPad/.test(u)||(!/Mobile/.test(u)&&(/Android/.test(u)||(/Linux/.test(u)&&navigator.maxTouchPoints>1))&&Math.min(screen.width,screen.height)>=600)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||/[?&]ipad/.test(location.search))d.classList.add('ipad')}catch(e){}})(document.documentElement)</script></head>
+<script>(function(d){try{var u=navigator.userAgent;if(/iPad/.test(u)||(!/Mobile/.test(u)&&(/Android/.test(u)||(/Linux/.test(u)&&navigator.maxTouchPoints>1))&&Math.min(screen.width,screen.height)>=600)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||/[?&]ipad/.test(location.search))d.classList.add('ipad');else if(/[?&]pc/.test(location.search)||(!/Mobile|Android/.test(u)&&matchMedia('(hover:hover) and (pointer:fine)').matches))d.classList.add('ipad','pc')}catch(e){}})(document.documentElement)</script></head>
 <body>
 <!-- WELCOME SCREEN -->
 <style>
@@ -16252,5 +16252,39 @@ const KMSG = (function(){
 #tab-coords #coordsFoldersView:not([style*="none"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 }
 </style><script>if(document.documentElement.classList.contains("ipad"))document.getElementById("ipad-css").media="all"</script>
+<style id="pc-css" media="not all">
+/* ================= الكمبيوتر واللابتوب (html.pc): قائمة جانبية على اليمين. فوق تنسيق التابلت، وما يشتغل على جوال ولا تابلت ================= */
+@media (min-width:1000px){
+html.pc{--side:216px;--tbh:0px!important}
+html.pc body{padding-right:var(--side)!important;padding-bottom:0!important}
+html.pc body:is(.dz-full,.vd-full){padding-right:0!important}
+/* القائمة */
+html.pc .tabbar{top:0;bottom:0;left:auto;right:0;width:var(--side);flex-direction:column;overflow:hidden auto;padding:84px 10px 14px;border-top:0!important;border-left:1px solid #2b2b2b;scrollbar-width:none;background:linear-gradient(270deg,#131313,#0c0c0c)!important}
+html.pc .tabbar::before{animation:none;top:18px;right:20px;left:auto;width:50px;height:50px;border-radius:12px;opacity:1;background:url(icon-192.png) center/cover!important}
+html.pc .tabbar::after{position:fixed;width:var(--side)!important;height:100%;opacity:.12}
+html.pc .tabbar-indicator{display:none}
+html.pc .tabbar .tabbtn{flex:0 0 auto!important;width:100%!important;min-width:0;flex-direction:row;justify-content:flex-start;gap:13px;padding:9px 14px;border-radius:11px;font-size:14.5px!important;transition:background .15s,color .15s;cursor:pointer}
+html.pc .tabbar .tabbtn .ic{width:24px!important;display:grid;place-items:center;flex:none;margin:0!important}
+html.pc .tabbar .tabbtn::before,html.pc .tabbar .tabbtn.active::after{display:none}
+html.pc .tabbar .tabbtn:hover{background:#ffffff0f;color:#fff}
+html.pc .tabbar .tabbtn.active{background:#ffffff1c}
+html.pc .tabbar .tabbtn[data-tab="tab-sos"].active{background:#ff453a26;animation:none}
+html.pc .tabbar .tabbtn:active{transform:none}
+html.pc .tabbtn:focus-visible,html.pc button:focus-visible,html.pc a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* اللي كان يملي الشاشة يوقف عند القائمة */
+html.pc :is(.obs,.wxr){right:var(--side)}
+html.pc #tmRoot{right:var(--side);bottom:0!important}
+html.pc .pre-pill{left:calc((100% - var(--side))/2)}
+/* المحتوى */
+html.pc .tab{padding-top:26px;padding-bottom:40px}
+html.pc button,html.pc [role=button],html.pc summary,html.pc label,html.pc select{cursor:pointer}
+html.pc *{scrollbar-color:#4a4a4a transparent}
+}
+@media (min-width:1000px) and (max-height:760px){
+html.pc .tabbar{padding-top:66px}html.pc .tabbar::before{top:12px;width:42px;height:42px}
+html.pc .tabbar .tabbtn{padding:6px 14px;font-size:13.5px!important}
+}
+@media (min-width:1600px){html.pc{--side:248px}html.pc .tab{max-width:1360px}html.pc .tabbar .tabbtn{font-size:16px!important;padding:11px 16px}}
+</style><script>if(document.documentElement.classList.contains("pc"))document.getElementById("pc-css").media="all"</script>
 </body>
 </html>
