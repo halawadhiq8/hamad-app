@@ -300,3 +300,4 @@ body.dz-full #tab-design,body.dz-home #tab-design{padding:0;max-width:none}
 #dzHome{position:absolute;inset:0;padding:0}#dzHome[hidden]{display:none}
 body.dz-home #dz{position:relative;background:#141414}
 #dz:not([data-skin="pro"]) .dz-rt{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#dz:not([data-skin="pro"]) .dz-rt button{flex:none}
+#dz .dz-stage canvas.al,.dz-view canvas.al,.dz-out img.al{background:repeating-conic-gradient(#5b5b5b 0 25%,#747474 0 50%) 50%/18px 18px}

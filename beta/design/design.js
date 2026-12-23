@@ -103,7 +103,7 @@ export default async function start(host, VER){
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   function crop(){ const iw = S.img.width, ih = S.img.height, r = RAT[S.ratio][1] || iw / ih; let w = iw, h = iw / r; if(h > ih){ h = ih; w = ih * r; } w /= S.z; h /= S.z;
     S.cx = clamp(S.cx, w / 2 / iw, 1 - w / 2 / iw); S.cy = clamp(S.cy, h / 2 / ih, 1 - h / 2 / ih); return {x:S.cx * iw - w / 2, y:S.cy * ih - h / 2, w, h, r}; }
-  function drawPhoto(c, p){ const g = c.getContext('2d', {willReadFrequently:true}), k = crop(); g.imageSmoothingQuality = 'high'; g.drawImage(photo(), k.x, k.y, k.w, k.h, 0, 0, c.width, c.height); process(g, c.width, c.height, p); }
+  function drawPhoto(c, p){ const g = c.getContext('2d', {willReadFrequently:true}), k = crop(); g.clearRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(photo(), k.x, k.y, k.w, k.h, 0, 0, c.width, c.height); process(g, c.width, c.height, p); }
   const scratch = mk(1, 1), tint = mk(1, 1);
   const fontStr = (o, fs) => { const f = byId[o.font]; return (f && f.w ? clamp(o.w, f.w[0], f.w[1]) : 400) + ' ' + fs + 'px "dz-' + o.font + '","Readex Pro",sans-serif'; };
   /* المد (الكشيدة): «ـ» بين حرفين يتصلون، قبل آخر حرف بالكلمة. التلقائي يمد السطور القصيرة لين تصير بطول أطول سطر */
@@ -188,7 +188,7 @@ export default async function start(host, VER){
   $('#dzUndo').onclick = undo;
   function dirty(b){ later(); if(b) dBase = true; if(!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
   function paint(){ if(!S.img) return; if(dBase){ dBase = false; drawPhoto(base, params(S.preset, S.k, S.adj)); }
-    const W = cv.width, H = cv.height, k = W / CW; cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(base, 0, 0); S.layers.forEach(o => drawLayer(cx, o, W, H));
+    const W = cv.width, H = cv.height, k = W / CW; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, W, H); cx.drawImage(base, 0, 0); S.layers.forEach(o => drawLayer(cx, o, W, H));
     const o = L(); if(o && o.box){ cx.save(); cx.translate(o.x * W, o.y * H); cx.rotate(o.rot); cx.lineWidth = 1.2 * k; cx.strokeStyle = 'rgba(255,255,255,.95)'; cx.shadowColor = 'rgba(0,0,0,.6)'; cx.shadowBlur = 3 * k; const bw = o.box.w / 2, bh = o.box.h / 2; cx.strokeRect(-bw, -bh, bw * 2, bh * 2); cx.fillStyle = '#fff';
       [[-bw, -bh], [bw, -bh], [-bw, bh], [bw, bh]].forEach(([x, y]) => { cx.beginPath(); cx.arc(x, y, 4.5 * k, 0, 7); cx.fill(); }); cx.restore(); }
     if(touching){ cx.save(); cx.strokeStyle = '#F4B860'; cx.lineWidth = 1.2 * k; cx.beginPath(); if(guide[0]){ cx.moveTo(W / 2, 0); cx.lineTo(W / 2, H); } if(guide[1]){ cx.moveTo(0, H / 2); cx.lineTo(W, H / 2); } cx.stroke(); cx.restore(); } }
@@ -332,9 +332,11 @@ export default async function start(host, VER){
   async function take(f){ const url = URL.createObjectURL(f), im = new Image(); im.src = url; try{ await im.decode(); }catch(_){ URL.revokeObjectURL(url); S.img ? say('ما قدرت أفتح هالصورة') : HM.toast('ما قدرت أفتح هالصورة. جرب JPG أو PNG', 3000); return; }
     const k = Math.min(1, 4096 / Math.max(im.naturalWidth, im.naturalHeight), Math.sqrt(MAXPX / (im.naturalWidth * im.naturalHeight))), c = mk(im.naturalWidth * k, im.naturalHeight * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); await use(c, f.name); }
   // بدون صورة: خلفية سادة 9:16 تكتب عليها على طول
-  function blank(col){ const c = mk(1440, 2560), g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return use(c, 'تصميم', true); }
+  function blank(col){ const c = mk(1440, 2560), g = c.getContext('2d'); if(col !== 'none'){ g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); } return use(c, 'تصميم', true); }
+  // من غير خلفية (أو صورة شفافة): مربعات بالمحرر، والحفظ PNG شفاف
+  let al = false; function setAl(){ al = seeThru(S.img); cv.classList.toggle('al', al); }
   async function use(c, nm, flat){
-    const first = !S.img; if(S.img) S.img.width = S.img.height = 0; S.img = c; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null; S.dn = {y:0, c:0, d:0}; S.z = 1; S.cx = S.cy = .5; name = (nm || 'صورة').replace(/\.[^.]+$/, '');
+    const first = !S.img; if(S.img) S.img.width = S.img.height = 0; S.img = c; setAl(); thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null; S.dn = {y:0, c:0, d:0}; S.z = 1; S.cx = S.cy = .5; name = (nm || 'صورة').replace(/\.[^.]+$/, '');
     if(first){ pj = {id:PJ.uid(), name:'', auto:true, created:Date.now(), base:'', ims:{}, mark:null}; parts(true); S.layers = [newLayer('اكتب هني')]; await loadFont('lalezar').catch(() => {}); select(0); }
     pj.base = ''; pj.flat = !!flat; ratio(S.ratio); render(); resetHist(); touch(1); if(first) say('حرّكها بصبعك، وكبّرها ولفّها بصبعين', 4200); }
   function ratio(r){ S.ratio = r; host.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === r)); fit(); }
@@ -344,15 +346,15 @@ export default async function start(host, VER){
   async function compose(minW, maxSide){ await document.fonts.ready; await dnJob; const k = crop(); let w = Math.max(k.w, minW), h = w / k.r; const q = Math.min(1, maxSide / Math.max(w, h), Math.sqrt(MAXPX / (w * h))); w *= q; h *= q;
     const c = mk(w, h); drawPhoto(c, params(S.preset, S.k, S.adj)); const g = c.getContext('2d'); S.layers.forEach(o => drawLayer(g, o, c.width, c.height)); return c; }
   $('#dzSee').onclick = async () => { const b = $('#dzSee'); if(b.disabled || !S.img) return; b.disabled = true; txt.blur(); await new Promise(r => setTimeout(r, 30));
-    try{ const c = await compose(1080, 2400); dirty(); const o = document.createElement('div'); o.className = 'dz-view'; o.innerHTML = `<div class="im"></div><button>${ic('back')}رجوع</button>`; o.firstChild.append(c); document.body.append(o);
+    try{ const c = await compose(1080, 2400); dirty(); const o = document.createElement('div'); o.className = 'dz-view'; o.innerHTML = `<div class="im"></div><button>${ic('back')}رجوع</button>`; c.classList.toggle('al', al); o.firstChild.append(c); document.body.append(o);
       const size = () => { const m = o.firstChild, q = Math.min(m.clientWidth / c.width, m.clientHeight / c.height); c.style.width = c.width * q + 'px'; c.style.height = c.height * q + 'px'; }; size(); addEventListener('resize', size);
       o.querySelector('button').onclick = () => { removeEventListener('resize', size); o.remove(); c.width = c.height = 0; }; }catch(e){ say('ما قدرت أعرض الصورة، جرب مرة ثانية'); } b.disabled = false; };
 
   /* ---------- الحفظ: بدقة الصورة الأصلية ---------- */
   $('#dzSave').onclick = async () => { const b = $('#dzSave'); if(b.disabled) return; b.disabled = true; b.textContent = '…'; await new Promise(r => setTimeout(r, 30));
     try{ const c = await compose(1080, 4096), dim = c.width + '×' + c.height;
-      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .95)); c.width = c.height = 0; dirty(); if(!blob) throw 0; const file = new File([blob], name + '-kashkoli.jpg', {type:'image/jpeg'}), url = URL.createObjectURL(blob);
-      const can = navigator.canShare && navigator.canShare({files:[file]}), o = document.createElement('div'); o.className = 'dz-out'; o.id = 'dzOut'; o.innerHTML = `<img alt="التصميم النهائي"><p>${dim} · ${(blob.size / 1048576).toFixed(1)} ميقا</p><span class="dz-saved" hidden><svg viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></svg>تم الحفظ</span><div><button class="no">رجوع</button><button class="ok">${can ? 'حفظ أو مشاركة' : 'تنزيل'}</button></div>`;
+      const blob = await new Promise(r => c.toBlob(r, al ? 'image/png' : 'image/jpeg', .95)); c.width = c.height = 0; dirty(); if(!blob) throw 0; const file = new File([blob], name + '-kashkoli.' + (al ? 'png' : 'jpg'), {type:blob.type}), url = URL.createObjectURL(blob);
+      const can = navigator.canShare && navigator.canShare({files:[file]}), o = document.createElement('div'); o.className = 'dz-out'; o.id = 'dzOut'; o.innerHTML = `<img${al ? ' class="al"' : ''} alt="التصميم النهائي"><p>${dim} · ${(blob.size / 1048576).toFixed(1)} ميقا</p><span class="dz-saved" hidden><svg viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></svg>تم الحفظ</span><div><button class="no">رجوع</button><button class="ok">${can ? 'حفظ أو مشاركة' : 'تنزيل'}</button></div>`;
       o.querySelector('img').src = url; document.body.append(o);
       o.querySelector('.no').onclick = () => { o.remove(); URL.revokeObjectURL(url); };
       /* بعد الحفظ تطلع «تم الحفظ». لو سكّر قائمة المشاركة بدون ما يحفظ ما تطلع */
@@ -389,7 +391,7 @@ export default async function start(host, VER){
   const tabEl = host.closest('.tab'); if(tabEl) new MutationObserver(() => fit()).observe(tabEl, {attributes:true, attributeFilter:['class']});
   /* كتابة النص: شاشة سودا كاملة، النص كبير بخطه، وشريط الخطوط فوق الكيبورد */
   /* صورة فوق الصورة */
-  const TH = {}; function thumbOf(id){ if(id === 'base'){ if(!S.img) return ''; const c = mk(56, 56), g = c.getContext('2d'), s = Math.min(S.img.width, S.img.height); g.drawImage(S.img, (S.img.width - s) / 2, (S.img.height - s) / 2, s, s, 0, 0, 56, 56); return c.toDataURL('image/jpeg', .7); }
+  const TH = {}; function thumbOf(id){ if(id === 'base'){ if(!S.img) return ''; const c = mk(56, 56), g = c.getContext('2d'), s = Math.min(S.img.width, S.img.height); g.drawImage(S.img, (S.img.width - s) / 2, (S.img.height - s) / 2, s, s, 0, 0, 56, 56); return c.toDataURL(al ? 'image/png' : 'image/jpeg', .7); }
     if(TH[id]) return TH[id]; const im = IMGS[id]; if(!im) return ''; const k = 56 / Math.max(im.width, im.height), c = mk(im.width * k, im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return TH[id] = c.toDataURL('image/png'); }
   $('#dzAddImg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f || !S.img) return; const url = URL.createObjectURL(f), im = new Image(); im.src = url;
     try{ await im.decode(); }catch(_){ URL.revokeObjectURL(url); say('ما قدرت أفتح هالصورة'); return; }
@@ -411,11 +413,11 @@ export default async function start(host, VER){
   function save(){ clearTimeout(svT); if(!todo || !pj || !S.img) return svQ; todo = false; const p = pj, st = JSON.stringify({...JSON.parse(snap()), sel:S.sel}), im = S.img;
     return svQ = svQ.then(async () => { const md = []; if(pj !== p) return;
       const t = S.layers.find(o => !o.im && o.t.trim() && o.t !== 'اكتب هني'); if(p.auto && t) p.name = t.t.trim().replace(/\s+/g, ' ').slice(0, 24); if(!p.name) p.name = 'تصميم ' + ((await PJ.list()).length + 1);
-      if(!p.base){ const m = await toBuf(im, p.flat); md.push(m); if(im === S.img) p.base = m.id; }
+      if(!p.base){ const m = await toBuf(im, p.flat || seeThru(im)); md.push(m); if(im === S.img) p.base = m.id; }
       for(const o of S.layers) if(o.im && !p.ims[o.im] && IMGS[o.im]){ const m = await toBuf(IMGS[o.im], seeThru(IMGS[o.im])); md.push(m); p.ims[o.im] = m.id; }
       if(pj !== p) return; await document.fonts.ready; const k = crop(), q = Math.min(1, 760 / Math.max(k.w, k.h)), c = mk(k.w * q, k.h * q), bx = S.layers.map(o => [o, o.box]); drawPhoto(c, params(S.preset, S.k, S.adj)); const g = c.getContext('2d'); S.layers.forEach(o => drawLayer(g, o, c.width, c.height)); bx.forEach(([o, b]) => o.box = b);
-      const th = await toBuf(c), used = new Set(JSON.parse(st).layers.map(o => o.im)); c.width = 0; if(pj !== p) return;
-      await PJ.save({id:p.id, name:p.name, auto:p.auto, created:p.created, updated:Date.now(), base:p.base || md[0].id, ims:Object.fromEntries(Object.entries(p.ims).filter(([k]) => used.has(k))), st, mark:p.mark, th:th.buf}, md);
+      const tr = al, th = await toBuf(c, tr), used = new Set(JSON.parse(st).layers.map(o => o.im)); c.width = 0; if(pj !== p) return;
+      await PJ.save({id:p.id, name:p.name, auto:p.auto, created:p.created, updated:Date.now(), base:p.base || md[0].id, ims:Object.fromEntries(Object.entries(p.ims).filter(([k]) => used.has(k))), st, mark:p.mark, th:th.buf, al:tr}, md);
       if(!asked){ asked = true; navigator.storage?.persist?.().catch(() => {}); }
     }).catch(e => { console.error('dz save', e); todo = true; say(e && e.name === 'QuotaExceededError' ? 'مساحة الجوال ممتلية، ما انحفظ آخر تعديل' : 'ما انحفظ آخر تعديل، بجرب مع التعديل الجاي', 4000); }); }
   const flush = () => { commit(); return save(); };
@@ -426,11 +428,11 @@ export default async function start(host, VER){
   async function openP(id){ if(busy || S.img) return; busy = true;
     try{ const r = await PJ.get(id), o = JSON.parse(r.st), img = await canvasOf(r.base); for(const k in r.ims){ IMGS[k] = await canvasOf(r.ims[k]); imgN = Math.max(imgN, +k.slice(2) || 0); }
       await Promise.all([...new Set(o.layers.filter(l => l.font).map(l => l.font))].map(f => Promise.resolve(loadFont(f)).catch(() => {})));
-      pj = {id:r.id, name:r.name, auto:r.auto, created:r.created, base:r.base, ims:r.ims, mark:r.mark}; S.img = img; name = r.name; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null; Object.assign(S, o); S.sel = -1; parts(true);
+      pj = {id:r.id, name:r.name, auto:r.auto, created:r.created, base:r.base, ims:r.ims, mark:r.mark}; S.img = img; setAl(); name = r.name; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null; Object.assign(S, o); S.sel = -1; parts(true);
       pm = 'main'; host.dataset.pm = 'main'; pclose(); ratio(S.ratio); select(-1); resetHist(); dnSync(); dirty(true); }
     catch(e){ console.error('dz open', e); wipe(); HM.toast('ما قدرت أفتح هالمشروع', 2600); } busy = false; }
   const urls = {}; const HM = home($('#dzHome'), {BG, open:openP, pick:() => open(), blank, exit:() => window.goToTab && goToTab('tab-home'),
-    list:async () => (await PJ.list()).map(r => { const k = r.id + r.updated; if(urls[r.id]?.k !== k){ if(urls[r.id]) URL.revokeObjectURL(urls[r.id].u); urls[r.id] = {k, u:URL.createObjectURL(new Blob([r.th], {type:'image/jpeg'}))}; } return {id:r.id, n:r.name, updated:r.updated, mark:r.mark, url:urls[r.id].u}; }),
+    list:async () => (await PJ.list()).map(r => { const k = r.id + r.updated; if(urls[r.id]?.k !== k){ if(urls[r.id]) URL.revokeObjectURL(urls[r.id].u); urls[r.id] = {k, u:URL.createObjectURL(new Blob([r.th], {type:'image/jpeg'}))}; } return {id:r.id, n:r.name, updated:r.updated, mark:r.mark, al:r.al, url:urls[r.id].u}; }),
     rename:(id, v) => PJ.patch(id, {name:v, auto:false}), mark:(id, m) => PJ.patch(id, {mark:m}), dup:PJ.dup, del:PJ.del}, VER);
   $('#dzOut').onclick = leave; addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if(document.hidden) flush(); });
   function te(isNew){ if(document.querySelector('.dz-te')) return; let o;
