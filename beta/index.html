@@ -2067,6 +2067,8 @@ body:has(#tab-home.h3d-on.active){padding-bottom:0 !important;}
 .hsw-cl button.auto{background:conic-gradient(#E3B46A,#7FD3C3,#8EC9FF,#F28B82,#E3B46A); position:relative;}
 .hsw-cl button.auto::after{content:'تلقائي'; position:absolute; inset:0; display:grid; place-items:center; font:700 7.5px 'Readex Pro',sans-serif; color:#111;}
 .hsw-t[hidden]{display:none !important;}
+body:has(#sunArOverlay.show) .hsw-btn, body:has(#arOverlay.show) .hsw-btn{display:none!important;}
+body:has(#sunArOverlay.show) .pre-pill, body:has(#arOverlay.show) .pre-pill{display:none!important;}
 
 .sosx{--a:#E5322D; --k:#D8D2C8; --bg:#121314; --card:rgba(29,29,29,0.94); --ln:#3b3b3b; --trk:#2b2b2b; --ok:#5BE3A0; --tx:#F2F0EC; --sos:#FF453A; --map:.18;}   /* الافتراضي: أحمر (طقم 2) */
 .sosx[data-pal="c"]{--a:#E5322D; --k:#D8D2C8; --bg:#121314; --card:rgba(29,29,29,0.94); --ln:#3b3b3b; --trk:#2b2b2b; --ok:#5BE3A0; --tx:#F2F0EC; --sos:#FF453A;}
@@ -10916,7 +10918,8 @@ window.WX = (function(){
   // شريط البوصلة: يمشي مع الأفق، والثلاث (شروق، غروب، قمر) دايم باينين. اللي برا الشريط يوقف على الطرف وعليه كم درجة باقي
   const ICO = {rise:new Path2D('M3 17h1M20 17h1M5.6 10.6l.7.7M18.4 10.6l-.7.7M8 17a4 4 0 0 1 8 0M3 21h18M12 9V3M9 6l3-3 3 3'), set:new Path2D('M3 17h1M20 17h1M5.6 10.6l.7.7M18.4 10.6l-.7.7M8 17a4 4 0 0 1 8 0M3 21h18M12 3v6M9 6l3 3 3-3')};
   const DIRS = ['شمال','ش شرق','شرق','ج شرق','جنوب','ج غرب','غرب','ش غرب'], AR = '"Readex Pro",system-ui,sans-serif', NUM = '-apple-system,"SF Pro Text",system-ui,sans-serif', SPAN = 140, TT = 38, TB = 74, TH = 112, dl = (a, b) => ((a - b) % 360 + 540) % 360 - 180;
-  function tape(cv, h, rise, set, moon, noon){
+  window.SUNICO = ICO;
+  function tape(cv, h, rise, set, moon, noon, sun){
     const W = cv.clientWidth, q = Math.min(3, devicePixelRatio || 1); if(!W) return; if(cv.width !== Math.round(W * q)){ cv.width = Math.round(W * q); cv.height = TH * q; }
     const g = cv.getContext('2d'), k = W / SPAN, X = a => W / 2 + dl(a, h) * k, pill = () => { g.beginPath(); g.roundRect ? g.roundRect(0, TT, W, TB - TT, 12) : g.rect(0, TT, W, TB - TT); };
     g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, W, TH); g.lineCap = g.lineJoin = 'round'; g.textBaseline = 'middle'; g.textAlign = 'center';
@@ -10928,14 +10931,16 @@ window.WX = (function(){
     if(rise != null && set != null){ const cw = (set - rise + 360) % 360, right = noon == null || (noon - rise + 360) % 360 <= cw, st = right ? rise : set, len = right ? cw : 360 - cw; g.fillStyle = '#F6C453'; for(const o of [-360, 0, 360]){ const x = W / 2 + (st - h + o) * k; g.fillRect(x, TT, len * k, 3); } }
     g.restore(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(W / 2 - 6, TT - 1); g.lineTo(W / 2 + 6, TT - 1); g.lineTo(W / 2, TT + 8); g.fill(); g.fillRect(W / 2 - 1, TB - 11, 2, 11);
     const E = 27, mk = (az, name, col, y) => { if(az == null) return null; const d = dl(az, h), x = W / 2 + d * k, out = x < 16 || x > W - 16; return {d, name, col, y, out, x:out ? (d < 0 ? E : W - E) : x}; };
-    const A = mk(rise, 'شروق', '#FFD25E', 15), B = mk(set, 'غروب', '#FF7A3D', 15), C = moon && moon.pic ? mk(moon.az, 'القمر', '#fff', 97) : null;
-    if(A && B && Math.abs(A.x - B.x) < 34){ const far = Math.abs(A.d) > Math.abs(B.d) ? A : B, o = far === A ? B : A; far.x = o.x + (o.x < W / 2 ? 34 : -34); far.push = true; }
-    for(const m of [A, B, C]){ if(!m) continue; const other = m === A ? B : m === B ? A : null, up = m.y < TT, hit = Math.abs(m.d) < 3;
+    const A = mk(rise, 'شروق', '#FFD25E', 15), B = mk(set, 'غروب', '#FF7A3D', 15), C = moon && moon.pic ? mk(moon.az, 'القمر', '#fff', 97) : null, D = sun ? mk(sun.az, 'الشمس', '#FFB02E', 97) : null;
+    for(const [a, b] of [[A, B], [D, C]]) if(a && b && Math.abs(a.x - b.x) < 34){ const far = Math.abs(a.d) > Math.abs(b.d) ? a : b, o = far === a ? b : a; far.x = o.x + (o.x < W / 2 ? 34 : -34); far.push = true; }
+    for(const m of [A, B, C, D]){ if(!m) continue; const other = m === A ? B : m === B ? A : m === C ? D : C, up = m.y < TT, hit = Math.abs(m.d) < 3;
       if(!m.out && !m.push){ g.strokeStyle = m.col; g.lineWidth = 2.5; g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x, up ? TT + 1 : TB - 1); g.stroke(); }
       if(m.out && !m.push){ const s = m.d < 0 ? -1 : 1, x = m.x + s * 19; g.strokeStyle = '#fff'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, m.y - 5); g.lineTo(x + s * 5, m.y); g.lineTo(x, m.y + 5); g.stroke(); }
-      g.beginPath(); g.arc(m.x, m.y, 14, 0, 7); g.fillStyle = m === C ? '#0d0d0d' : m.col; g.fill();
-      if(m === C){ g.globalAlpha = moon.up ? 1 : .55; g.drawImage(moon.pic, m.x - 13, m.y - 13, 26, 26); g.globalAlpha = 1; } else { g.save(); g.translate(m.x - 9.5, m.y - 10); g.scale(.79, .79); g.strokeStyle = '#16120a'; g.lineWidth = 2.1; g.stroke(m === A ? ICO.rise : ICO.set); g.restore(); }
-      if(hit || m === C){ g.strokeStyle = hit ? '#fff' : 'rgba(255,255,255,.55)'; g.lineWidth = hit ? 2.5 : 1.2; g.beginPath(); g.arc(m.x, m.y, 14, 0, 7); g.stroke(); }
+      g.beginPath(); g.arc(m.x, m.y, 14, 0, 7); g.fillStyle = m === C || m === D ? '#0d0d0d' : m.col; g.fill();
+      if(m === C){ g.globalAlpha = moon.up ? 1 : .55; g.drawImage(moon.pic, m.x - 13, m.y - 13, 26, 26); g.globalAlpha = 1; }
+      else if(m === D){ g.globalAlpha = sun.up ? 1 : .55; const q = g.createLinearGradient(m.x - 3, m.y - 8, m.x + 3, m.y + 8); q.addColorStop(0, '#FFC93F'); q.addColorStop(1, '#F0701E'); g.fillStyle = q; g.beginPath(); g.arc(m.x, m.y, 6, 0, 7); g.fill(); g.strokeStyle = '#FFB02E'; g.lineWidth = 2; g.beginPath(); for(let i = 0; i < 8; i++){ const c = Math.cos(i * Math.PI / 4), s = Math.sin(i * Math.PI / 4); g.moveTo(m.x + c * 8.6, m.y + s * 8.6); g.lineTo(m.x + c * 10.6, m.y + s * 10.6); } g.stroke(); g.globalAlpha = 1; }
+      else { g.save(); g.translate(m.x - 9.5, m.y - 10); g.scale(.79, .79); g.strokeStyle = '#16120a'; g.lineWidth = 2.1; g.stroke(m === A ? ICO.rise : ICO.set); g.restore(); }
+      if(hit || m === C || m === D){ g.strokeStyle = hit ? '#fff' : m === D ? '#FFB02E' : 'rgba(255,255,255,.55)'; g.lineWidth = hit ? 2.5 : 1.2; g.beginPath(); g.arc(m.x, m.y, 14, 0, 7); g.stroke(); }
       // الاسم جنب العلامة، على الجهة الفاضية
       const room = s => (s > 0 ? W - m.x > 66 : m.x > 66) && !(other && (other.x - m.x) * s > 0 && Math.abs(other.x - m.x) < 82), s = m.x > W / 2 && m.out ? (room(-1) ? -1 : 0) : room(1) ? 1 : room(-1) ? -1 : 0;
       if(s){ g.textAlign = s > 0 ? 'left' : 'right'; g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 4 * q; g.fillStyle = '#fff'; const x = m.x + s * 20; g.font = '500 12.5px ' + AR; g.fillText(m.name, x, m.out ? m.y - 7 : m.y); if(m.out){ g.font = '600 12.5px ' + NUM; g.fillText(Math.round(Math.abs(m.d)) + '°', x, m.y + 8); } g.shadowBlur = 0; g.shadowColor = 'transparent'; g.textAlign = 'center'; } }
@@ -10983,7 +10988,7 @@ window.WX = (function(){
     // القمر على حافة القرص بمكانه وشكله الحين (أخف إذا كان تحت الأفق)، ويدخل لداخل إذا صار فوق علامة الشروق أو الغروب
     { const el = document.getElementById('srMoon'), M = N && N.moon; el.style.display = M && M.pic ? '' : 'none'; if(M && M.pic){ if(el._p !== M.pic){ el._p = M.pic; const g = el.getContext('2d'); g.clearRect(0, 0, 84, 84); g.drawImage(M.pic, 0, 0, 84, 84); } const hit = [rAz, sAz].some(z => z != null && Math.abs(((z - M.az) % 360 + 540) % 360 - 180) < 30); el.style.opacity = M.up ? 1 : .5; el.style.transform = 'translate(-50%,-50%) rotate(' + M.az + 'deg) translateY(calc(var(--sr) * ' + (hit ? -.26 : -OUT[mode]) + ')) rotate(' + (-M.az - rot).toFixed(2) + 'deg)'; } }
     if(mode === 'dial') document.getElementById('srN').style.transform = 'translate(-50%,-50%) translateY(calc(var(--sr) * -.63)) rotate(' + (-rot).toFixed(2) + 'deg)';
-    if(mode === 'clean') tape(tp, -rot, rAz, sAz, N && N.moon, N && N.noon);
+    if(mode === 'clean') tape(tp, -rot, rAz, sAz, N && N.moon, N && N.noon, N && {az:N.az, up:N.up});
     // الأيقونة تبقى معدولة مهما لف القرص
     [['srRise', rAz], ['srSet', sAz]].forEach(([id, az]) => { if(az == null) return; const el = document.getElementById(id); el.querySelectorAll('svg').forEach(v => { v.style.transform = 'rotate(' + (-rot).toFixed(2) + 'deg)'; }); });
     // توهج لما الهدف يكون قدامك
@@ -11174,17 +11179,22 @@ const MOONPIC = (function(){
     const track = (P, lw, f) => { const c = P.map(p => pr(p.v)); g.lineCap = 'round'; g.lineWidth = lw; for(let i = 1; i < c.length; i++){ const a = c[i-1], b = c[i]; if(!a || !b || (!inn(a, 200) && !inn(b, 200))) continue; g.strokeStyle = f((P[i-1].alt + P[i].alt) / 2); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } g.lineCap = 'butt'; };
     const near = (a, b, r) => a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) < r;
     function mark(p, fn, r, cl, lines, size, hi){ const c = pr(p.v); if(!inn(c, 120)) return; g.beginPath(); g.arc(c[0], c[1], r, 0, 7); g.fillStyle = cl; g.fill(); if(!lines) return;
-      const nx = pr(spot(fn, p.t + 6e5).v), dn = nx && (nx[1] - c[1]) * (nx[0] - c[0]) > 0; g.font = '600 ' + size + 'px ' + SF; const W = Math.max(...lines.map(x => g.measureText(x).width)), hh = lines.length * size * 1.15, y = (dn ? -13 : 13) + (lines.length > 1 ? (dn ? -hh / 3 : hh / 2.4) : 0), gap = near(c, sp, 46) ? 44 : near(c, mp, 43) ? 41 : 17, L = c[0] + gap + W > w - 4 && c[0] > w * .55, yy = L ? -y : y, x = L ? -gap - W : gap;
+      const nx = pr(spot(fn, p.t + 6e5).v), dn = nx && (nx[1] - c[1]) * (nx[0] - c[0]) > 0; g.font = '600 ' + size + 'px ' + SF; const W = Math.max(...lines.map(x => g.measureText(x).width)), hh = lines.length * size * 1.15, y = (dn ? -13 : 13) + (lines.length > 1 ? (dn ? -hh / 3 : hh / 2.4) : 0), gap = near(c, sp, 46) ? 44 : near(c, mp, 43) ? 41 : p.badge ? 31 : 17, L = c[0] + gap + W > w - 4 && c[0] > w * .55, yy = L ? -y : y, x = L ? -gap - W : gap;
       const box = [c[0] + x, c[1] + yy - hh / 2, W, hh]; if(used.some(u => box[0] < u[0] + u[2] && u[0] < box[0] + box[2] && box[1] < u[1] + u[3] && u[1] < box[1] + box[3])) return; used.push(box);
       g.save(); g.translate(c[0], c[1]); g.rotate(tilt(p.v, c)); g.direction = 'ltr'; g.textAlign = 'left'; lines.forEach((s, i) => { const q = yy + (i - (lines.length - 1) / 2) * size * 1.15; g.fillStyle = hi; g.fillText(s, x + 1, q + 1); g.fillStyle = cl; g.fillText(s, x, q); }); g.restore(); }
+    // بداية الشروق والغروب: قطعة ملونة على الأفق، وعليها نفس علامة الشريط، والاسم والوقت جنبها
+    const EC = p => p.rise ? '#FFD25E' : '#FF7A3D', nearEv = c => d.ev.some(p => near(c, pr(p.v), 27));
+    const evs = () => { d.ev.forEach(p => { g.strokeStyle = EC(p); g.lineWidth = 7; g.lineCap = 'round'; poly([-5, -2.5, 0, 2.5, 5].map(a => vec(p.az + a, 0))); g.lineCap = 'butt'; p.badge = 1; mark(p, SMC.sun, 6.6, EC(p), [p.rise ? 'شروق الشمس' : 'غروب الشمس', pm(p.show)], 18, KS); }); };
+    const badges = () => d.ev.forEach(p => { const c = pr(p.v); if(!inn(c, 40) || !window.SUNICO) return; g.save(); g.translate(c[0], c[1]); g.rotate(tilt(p.v, c)); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 8 * q0; g.beginPath(); g.arc(0, 0, 20, 0, 7); g.fillStyle = EC(p); g.fill(); g.shadowBlur = 0; g.shadowColor = 'transparent'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.stroke(); g.scale(1.12, 1.12); g.translate(-12, -12.6); g.strokeStyle = '#16120a'; g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; g.stroke(p.rise ? SUNICO.rise : SUNICO.set); g.restore(); });
     const WS = 'rgba(255,255,255,.75)', KS = 'rgba(0,0,0,.75)';
     if(moonOn){ const m = buildMoon(now), MC = a => a > -.3 ? '#f1f1f1' : 'rgba(199,199,199,0.4)'; track(m.P, 4, MC);
-      track(d.P, 5.4, col); d.ev.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), [p.rise ? 'شروق الشمس' : 'غروب الشمس', pm(p.show)], 18, WS));
+      track(d.P, 5.4, col); evs();
       m.ev.forEach(p => mark(p, SMC.moon, 6, '#f1f1f1', [p.rise ? 'شروق القمر' : 'غروب القمر', pm(p.t)], 15, KS));
       if(mp) used.push([mp[0] - 32, mp[1] - 32, 64, 64]); if(sp) used.push([sp[0] - 34, sp[1] - 34, 68, 68]);
-      d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 46) ? null : [pm(p.t)], 18, WS));
+      d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 46) || nearEv(pr(p.v)) ? null : [pm(p.t)], 18, WS));
       m.H.forEach(p => mark(p, SMC.moon, p.alt > -.3 ? 5 : 3, MC(p.alt), p.alt < -.3 || near(mp, pr(p.v), 42) ? null : [pm(p.t)], 14, KS)); }
-    else { track(d.P, 5.4, col); d.ev.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), [p.rise ? 'شروق الشمس' : 'غروب الشمس', pm(p.show)], 18, WS)); d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 46) ? null : [pm(p.t)], 18, WS)); }
+    else { track(d.P, 5.4, col); evs(); d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 46) || nearEv(pr(p.v)) ? null : [pm(p.t)], 18, WS)); }
+    badges();
     // الشمس الحين: قرص برتقالي مثل PhotoPills
     if(inn(sp, 60)){ const q = g.createLinearGradient(sp[0] - 12, sp[1] - 37, sp[0] + 12, sp[1] + 37); q.addColorStop(0, '#FFC23A'); q.addColorStop(1, '#F0701E'); g.save(); g.shadowColor = 'rgba(255,120,20,.7)'; g.shadowBlur = 8 * q0; g.beginPath(); g.arc(sp[0], sp[1], 36, 0, 7); g.fillStyle = q; g.fill(); g.restore(); }
     // القمر الحين: بشكله الحقيقي الليلة، والجهة المضيئة صوب الشمس
@@ -11192,7 +11202,7 @@ const MOONPIC = (function(){
       mk = MOONPIC.get(ph.lit, Math.atan2(-dt3(S, up), dt3(S, rt)));
       if(mk && inn(mp, 60)){ const r = 33, q = pr(norm(m.map((x, i) => x + up[i] * .02))); g.save(); g.translate(mp[0], mp[1]); g.shadowColor = 'rgba(210,225,255,.55)'; g.shadowBlur = 12 * q0; g.beginPath(); g.arc(0, 0, r - 1, 0, 7); g.fillStyle = '#0f0f0f'; g.fill(); g.shadowBlur = 0; if(q) g.rotate(Math.atan2(q[0] - mp[0], mp[1] - q[1])); g.drawImage(mk, -r, -r, 2 * r, 2 * r); g.restore(); } }
     const D = new Date(now), s = pm(now), z = D.getDate() + '/' + (D.getMonth() + 1) + '/' + D.getFullYear(); if($('saT').textContent !== s) $('saT').textContent = s; if($('saD').textContent !== z) $('saD').textContent = z;
-    window.sunArNow = {az:sun.az, noon:d.P.reduce((m, p) => p.alt > m.alt ? p : m).az, moon:mo ? {az:mo.az, up:mo.alt > -.3, pic:mk} : null, rise:(d.ev.find(e => e.rise) || {}).az, set:(d.ev.find(e => !e.rise) || {}).az}; $('saNowB').classList.toggle('off', sel === null);
+    window.sunArNow = {az:sun.az, up:sun.alt > -.3, noon:d.P.reduce((m, p) => p.alt > m.alt ? p : m).az, moon:mo ? {az:mo.az, up:mo.alt > -.3, pic:mk} : null, rise:(d.ev.find(e => e.rise) || {}).az, set:(d.ev.find(e => !e.rise) || {}).az}; $('saNowB').classList.toggle('off', sel === null);
   };
   // البطاقة تحت بنفس حساب القمر الدقيق
   if(typeof getMoonRiseSet === 'function') getMoonRiseSet = window.getMoonRiseSet = (date, lat, lng) => { const b = new Date(date); b.setHours(0, 0, 0, 0); const e = SMC.events(SMC.moon, b.getTime(), b.getTime() + 864e5, lat, lng), f = r => { const x = e.find(y => y.rise === r); return x ? new Date(x.t) : null; }; return {rise:f(true), set:f(false)}; };
