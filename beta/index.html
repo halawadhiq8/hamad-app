@@ -1642,6 +1642,9 @@ body:has(#tab-radar.active){overflow:hidden;}
 /* خرائط الإحداثيات: تعبّي المربع كامل (الطول 100% ما يشتغل داخل min-height فكانت توقف على 150) */
 .coords-map-wrap .coords-map{position:absolute;inset:0;width:100%;height:100%}
 
+.sa-pk{position:absolute; z-index:6; right:12px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:8px;} .sa-pk button{width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(14,14,14,.62); color:#fff; font:600 16px "Readex Pro",system-ui,sans-serif;} .sa-pk button.on{background:#fff; color:#111;}
+#sunArVideo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1;}
+
 /* ================= صحتي: أسود + ليموني على نفس الصورة المرجعية ================= */
 #tab-health{background:#000;}
 .hp{--lime:#E4FF1A; --card:#1C1C1E; --card2:#2C2C2E; --mut:#8f8f8f; --or:#FF6B2C; --bl:#3D8BFF;
@@ -10920,6 +10923,75 @@ window.WX = (function(){
   new MutationObserver(() => { if(ov.classList.contains('show') && !raf){ sheet.hidden = true; raf = requestAnimationFrame(loop); } }).observe(ov, {attributes:true, attributeFilter:['class']});
 })();
 
+/* ================= خمس أشكال لمسار الشمس، كل واحد مأخوذ من شي حقيقي ================= */
+const SUN_DESIGNS = (function(){
+  const HZ = -.833, up = p => p.alt > HZ, hour = i => i % 12 === 0, num = i => ((i / 12 + 11) % 12) + 1;
+  // لون ضوء الشمس الحقيقي حسب ارتفاعها (سماكة الهوا اللي يمر فيها)
+  const light = a => { const e = Math.max(a, 0), X = 1 / (Math.sin(e * Math.PI / 180) + .50572 * Math.pow(e + 6.07995, -1.6364)), c = [.012, .034, .085].map(k => Math.exp(-k * X)), m = c[0]; return c.map(x => Math.round(255 * Math.pow(x / m, .8))); };
+  const rgb = (c, a = 1) => 'rgba(' + c + ',' + a + ')', mix = (a, b, f) => a.map((x, i) => Math.round(x + (b[i] - x) * f));
+  const path = (C, pts, deg = 0) => { const g = C.g; let pen = false; g.beginPath(); for(const p of pts){ const c = p && C.at(p, deg); if(!c){ pen = false; continue; } pen ? g.lineTo(c[0], c[1]) : g.moveTo(c[0], c[1]); pen = true; } };
+  // خط المسار من الشروق للغروب بالضبط، والليل بروحه
+  const split = d => { if(d.sp) return d.sp; const D = d.P.filter(up), N = d.P.map(p => up(p) ? null : p); const r = d.ev.find(e => e.rise), s = d.ev.find(e => !e.rise); if(r && s && r.t < s.t){ D.unshift(r); D.push(s); } return d.sp = {D, N}; };
+  // حد غامق رفيع حول الكتابة عشان تنقرا فوق وهج الشمس والرمل
+  const ink = (g, t, x, y) => { g.save(); g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(12,9,6,.5)'; g.strokeText(t, x, y); g.restore(); g.fillText(t, x, y); };
+  const shade = (g, b = 5, a = .6) => { g.shadowColor = 'rgba(0,0,0,' + a + ')'; g.shadowBlur = b * (g.getTransform().a || 1); };
+  function write(C, p, deg, s, font, color){ const c = C.at(p, deg); if(!C.inn(c, 30)) return; const g = C.g; g.save(); g.translate(c[0], c[1]); g.rotate(C.tilt(p.v, C.pr(p.v) || c)); g.textAlign = 'center'; g.direction = 'rtl'; g.font = font; g.fillStyle = color; ink(g, s, 0, 0); g.restore(); }
+  // اسم الحدث صغير ووقته كبير، بالجهة الفاضية برا القوس
+  function event(C, e, color, dist = 62, tc = '#fff'){ const c = C.at(e, 0), o = C.at(e, 2); if(!C.inn(c, 60) || !o) return; const g = C.g, L = Math.hypot(o[0]-c[0], o[1]-c[1]) || 1, x = Math.max(56, Math.min(C.w - 74, c[0] + (o[0]-c[0]) / L * dist)), y = c[1] + (o[1]-c[1]) / L * dist - 14;
+    g.save(); shade(g, 6, .8); g.translate(x, y); g.rotate(C.tilt(e.v, c)); g.textAlign = 'center'; g.direction = 'rtl'; g.font = '500 12.5px ' + C.FN; g.fillStyle = '#fff'; ink(g, e.rise ? 'الشروق' : 'الغروب', 0, -15); g.font = '300 27px ' + C.FN; g.fillStyle = tc; g.direction = 'ltr'; ink(g, C.tm(e.show).replace(/[^\d:]/g, ''), 0, 7); g.restore(); }
+
+  /* 1: تدريج محفور مثل بوصلة المسّاح */
+  function scale(C){ const {g, d} = C, S = split(d), IV = '#F6F1E4', BR = '#E3B463'; shade(g); g.lineCap = 'butt';
+    [[S.N, .45], [S.D, 1]].forEach(([l, a]) => { g.globalAlpha = a; g.strokeStyle = IV; g.lineWidth = 1.5; path(C, l); g.stroke(); });
+    [[2, .75, 1], [6, 1.25, 1.3], [12, 2.1, 2.4]].forEach(([st, len, lw]) => [true, false].forEach(day => { g.beginPath(); d.P.forEach((p, i) => { if(i > 287 || i % st || (st < 12 && i % (st === 2 ? 6 : 12) === 0) || up(p) !== day) return; const a = C.at(p, 0), b = C.at(p, len); if(C.inn(a, 40) && b){ g.moveTo(...a); g.lineTo(...b); } }); g.globalAlpha = day ? 1 : .45; g.lineWidth = lw; g.stroke(); }));
+    d.P.forEach((p, i) => { if(i > 287 || !hour(i)) return; if(d.ev.some(e => Math.abs(e.t - p.t) < 15e5)) return; g.globalAlpha = up(p) ? 1 : .55; write(C, p, 3.9, num(i), '300 21px ' + C.FN, IV); }); g.globalAlpha = 1;
+    d.ev.forEach(e => { const a = C.at(e, -1.5), b = C.at(e, 2.6), c = C.at(e, .55); if(!a || !b || !c || !C.inn(c, 60)) return; const nx = -(b[1]-a[1]), ny = b[0]-a[0], L = Math.hypot(nx, ny), q = 5; g.beginPath(); g.moveTo(...a); g.lineTo(c[0] + nx/L*q, c[1] + ny/L*q); g.lineTo(...b); g.lineTo(c[0] - nx/L*q, c[1] - ny/L*q); g.closePath(); g.fillStyle = BR; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(30,18,6,.8)'; g.stroke(); event(C, e, BR, 78); });
+    const s = C.at(C.sun, 0); if(C.inn(s, 40)){ g.strokeStyle = BR; g.lineWidth = 2; g.beginPath(); g.arc(s[0], s[1], 13, 0, 7); g.stroke(); g.beginPath(); g.arc(s[0], s[1], 3, 0, 7); g.fillStyle = BR; g.fill(); } }
+
+  /* 2: تعريض متعدد: نفس الشمس مصورة كل ربع ساعة */
+  function disc(C, x, y, r, a, k = 1){ const g = C.g, c = light(a), hot = Math.min(1, Math.max(0, (a + 1) / 9)), core = mix(c, [255,255,255], .35 + .65 * hot); let q = g.createRadialGradient(x, y, r * .7, x, y, r * 3.1); q.addColorStop(0, rgb(c, .5 * k)); q.addColorStop(.35, rgb(c, .16 * k)); q.addColorStop(1, rgb(c, 0)); g.fillStyle = q; g.beginPath(); g.arc(x, y, r * 3.1, 0, 7); g.fill();
+    q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgb(core, k)); q.addColorStop(.72, rgb(mix(core, c, .25), k)); q.addColorStop(.93, rgb(c, .95 * k)); q.addColorStop(1, rgb(c, 0)); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  function expo(C){ const {g, d} = C, u = C.px; d.P.forEach((p, i) => { if(i > 287 || i % 3) return; const c = C.at(p, 0); if(!C.inn(c, 50)) return; if(!up(p)){ if(hour(i)){ g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(c[0], c[1], 2, 0, 7); g.fill(); } return; } if(d.ev.some(e => Math.abs(e.t - p.t) < 6e5)) return; disc(C, c[0], c[1], u * (hour(i) ? 1.35 : .8), p.alt, hour(i) ? 1 : .8); });
+    d.ev.forEach(e => { const c = C.at(e, 0); if(C.inn(c, 60)){ disc(C, c[0], c[1], u * 1.7, -.8); shade(g); event(C, e, '#fff', 74); g.shadowBlur = 0; } });
+    shade(g); d.P.forEach((p, i) => { if(i < 288 && hour(i) && !d.ev.some(e => Math.abs(e.t - p.t) < 27e5)) write(C, p, up(p) ? 3.5 : 2, num(i), '500 15px ' + C.FN, up(p) ? '#fff' : 'rgba(255,255,255,.65)'); });
+    const s = C.at(C.sun, 0); if(C.inn(s, 40)){ g.strokeStyle = '#fff'; g.lineWidth = 1.6; const r = u * 2.3; for(let k = 0; k < 4; k++){ g.beginPath(); g.arc(s[0], s[1], r, k * Math.PI/2 + .35, (k+1) * Math.PI/2 - .35); g.stroke(); } if(!up(C.sun)){ g.fillStyle = '#fff'; g.beginPath(); g.arc(s[0], s[1], 4, 0, 7); g.fill(); } } }
+
+  /* 3: سولارغراف: تعريض شهور بكاميرا الثقب، كل يوم خط، واليوم أسطعهم */
+  function solar(C){ const {g, d} = C, S = split(d); if(!d.sol){ let z = 7; const rnd = () => (z = z * 16807 % 2147483647) / 2147483647; d.sol = []; for(let k = 1; k <= 21; k++){ const l = []; let cut = 0; for(let m = 0; m < 144; m++){ const t = d.base + k * 8.7 * 864e5 + m * 6e5, p = d.at(t); if(p.alt < 0){ l.push(null); continue; } if(cut <= 0 && rnd() < .045) cut = 1 + rnd() * 7; cut--; l.push(cut > 0 ? null : p.v); } d.sol.push({l, a:.3 + rnd() * .5, w:.7 + rnd() * 1.3, c:mix([255,226,196], [196,228,240], rnd())}); } }
+    g.lineCap = 'round'; const draw = l => { let pen = false; g.beginPath(); l.forEach(v => { const c = v && C.pr(v); if(!c){ pen = false; return; } pen ? g.lineTo(...c) : g.moveTo(...c); pen = true; }); };
+    d.sol.forEach(o => { draw(o.l); g.strokeStyle = 'rgba(20,14,10,.07)'; g.lineWidth = o.w + 1.6; g.stroke(); g.strokeStyle = rgb(o.c, o.a); g.lineWidth = o.w; g.stroke(); });
+    const near = p => d.ev.some(e => Math.abs(e.t - p.t) < 27e5), cut = l => l.map(p => { if(!p) return null; const m = Math.round((p.t - d.base) / 6e4) % 60, f = Math.min(m, 60 - m); return f < 10 && !near({t:Math.round((p.t - d.base) / 36e5) * 36e5 + d.base}) ? null : p; });
+    const D = cut(S.D); [[13, 'rgba(255,190,120,.20)'], [7, 'rgba(255,214,160,.38)'], [3.4, '#fffaf0']].forEach(([lw, c]) => { path(C, D); g.lineWidth = lw; g.strokeStyle = c; g.stroke(); });
+    path(C, cut(S.N)); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.45)'; g.stroke();
+    shade(g); d.P.forEach((p, i) => { if(i < 288 && hour(i) && !near(p)) write(C, p, 0, num(i), (up(p) ? '500 17px ' : '400 13px ') + C.FN, up(p) ? '#fff' : 'rgba(255,255,255,.7)'); });
+    d.ev.forEach(e => event(C, e, '#FFE3BF', 66)); const s = C.at(C.sun, 0); if(C.inn(s, 40)){ g.shadowColor = 'rgba(255,190,110,.9)'; g.shadowBlur = 40; g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(s[0], s[1], 10, 0, 7); g.fill(); g.fill(); } }
+
+  /* 4: حزام سدو من الشروق للغروب، وأطرافه كراكيش */
+  const wv = new Image(); let wvOn = false;
+  function sadu(C){ const {g, d} = C, S = split(d), W = 1.55; if(!wvOn){ wvOn = true; wv.src = './kashta/sadu-a-h.jpg'; }
+    shade(g); path(C, S.N); g.lineWidth = 2.2; g.strokeStyle = 'rgba(246,236,214,.75)'; g.setLineDash([5, 3]); g.stroke(); g.setLineDash([]);
+    d.ev.forEach((e, q) => { const c = C.at(e, 0); if(!C.inn(c, 90)) return; const i = Math.round((e.t - d.base) / 3e5), dir = e.rise ? -1 : 1, T = ['#8E1B1F','#F3E7CC','#1C1714','#B3262B','#F3E7CC','#1C1714','#8E1B1F','#F3E7CC','#B3262B']; T.forEach((cl, k) => { const o = (k - 4) / 4, a = C.at(e, o * W * .92), m = d.P[i + dir], n = d.P[i + dir * 2], b = m && C.at(m, o * W * 1.12), z = n && C.at(n, o * W * (1.3 + (k % 3) * .08)); if(!a || !b || !z) return; g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(b[0], b[1], z[0], z[1]); g.strokeStyle = cl; g.lineWidth = 2.6; g.lineCap = 'round'; g.stroke(); }); });
+    const E = S.D.map(p => [C.at(p, W), C.at(p, -W)]); g.beginPath(); let first = true; const run = []; E.forEach(([a, b]) => { if(a && b) run.push([a, b]); }); if(run.length > 1){ g.moveTo(...run[0][0]); run.forEach(r => g.lineTo(...r[0])); run.slice().reverse().forEach(r => g.lineTo(...r[1])); g.closePath(); g.fillStyle = '#5c1518'; shade(g, 9, .7); g.fill(); } g.shadowBlur = 0;
+    if(wv.complete && wv.naturalWidth){ const iw = wv.naturalWidth, ih = wv.naturalHeight, per = 2 * W / ih * iw; for(let i = 1; i < S.D.length; i++){ const A = E[i-1], B = E[i]; if(!A[0] || !A[1] || !B[0] || !B[1] || (!C.inn(A[0], 60) && !C.inn(B[0], 60))) continue; const deg = t => (t - S.D[0].t) / 36e5 * 13.8, u0 = deg(S.D[i-1].t) / per % 1 * iw, du = (deg(S.D[i].t) - deg(S.D[i-1].t)) / per * iw; if(du < .5) continue;
+      const vx = (A[1][0] - A[0][0] + B[1][0] - B[0][0]) / 2 / ih, vy = (A[1][1] - A[0][1] + B[1][1] - B[0][1]) / 2 / ih, hx = (B[0][0] - A[0][0]) / du, hy = (B[0][1] - A[0][1]) / du; g.save(); g.transform(hx, hy, vx, vy, A[0][0], A[0][1]); const ov = 1.2, n1 = Math.min(du + ov, iw - u0); g.drawImage(wv, u0, 0, n1, ih, 0, 0, n1, ih); if(n1 < du + ov) g.drawImage(wv, 0, 0, du + ov - n1, ih, n1, 0, du + ov - n1, ih); g.restore(); } }
+    shade(g); d.P.forEach((p, i) => { if(i > 287 || !hour(i) || d.ev.some(e => Math.abs(e.t - p.t) < 27e5)) return; const c = C.at(p, up(p) ? 3.6 : 0); if(!C.inn(c, 30)) return; if(up(p)){ const a = C.at(p, W), b = C.at(p, W + .7); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineWidth = 2.5; g.strokeStyle = '#F3E7CC'; g.stroke(); } else { g.fillStyle = '#F3E7CC'; g.beginPath(); g.arc(c[0], c[1], 3.5, 0, 7); g.fill(); } write(C, p, up(p) ? 3.7 : 2, num(i), (up(p) ? '600 18px ' : '400 13px ') + C.FN, '#FBF3DF'); });
+    d.ev.forEach(e => event(C, e, '#F3E7CC', 80)); const s = C.at(C.sun, 0); if(C.inn(s, 40)){ g.fillStyle = '#F2B233'; g.beginPath(); g.arc(s[0], s[1], 14, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#1C1714'; g.stroke(); g.lineWidth = 1.2; g.strokeStyle = '#F3E7CC'; g.beginPath(); g.arc(s[0], s[1], 17, 0, 7); g.stroke(); } }
+
+  /* 5: شريط الضوء للمصور: كل خانة 10 دقايق بلون الضوء الحقيقي بهالوقت */
+  function strip(C){ const {g, d} = C, W = .95; shade(g, 4, .55); g.lineJoin = 'round';
+    path(C, d.P.map(p => p.alt < -6 ? p : null)); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.4)'; g.stroke();
+    for(let i = 0; i < 288; i += 2){ const a = d.P[i], b = d.P[i+2], m = d.P[i+1]; if(m.alt < -6) continue; const w = f => ({v:a.v.map((x, k) => x + (b.v[k] - x) * f), n:a.n}), A = w(.07), B = w(.93), h = i % 12 === 0 ? W * 1.0 : W, q = [C.at(A, h), C.at(B, h), C.at(B, -h), C.at(A, -h)]; if(q.some(x => !x) || !C.inn(q[0], 50)) continue; const c = m.alt < HZ ? mix([232,120,86], [58,92,150], Math.min(1, (-m.alt - .8) / 2.6)) : light(m.alt); g.beginPath(); q.forEach((x, k) => k ? g.lineTo(...x) : g.moveTo(...x)); g.closePath(); g.fillStyle = rgb(c, .96); g.fill(); }
+    // الذهبية من 6 درجات للأفق، والزرقا من الأفق لين 6 تحته
+    const hhmm = t => C.tm(t).replace(/[^\d:]/g, ''), cross = (from, dir, alt) => { for(let i = Math.round((from - d.base) / 3e5); i > 0 && i < 288; i += dir){ const a = d.P[i], b = d.P[i + dir]; if((a.alt - alt) * (b.alt - alt) <= 0) return a.t + (b.t - a.t) * (alt - a.alt) / (b.alt - a.alt); } return null; };
+    d.ev.forEach(e => { const q = e.rise ? 1 : -1; [[6, q, 'الساعة الذهبية', '#FFC98A', 0], [-6, -q, 'الساعة الزرقا', '#A9C4F2', 1]].forEach(([alt, dir, name, cl, blue]) => { const t = cross(e.t, dir, alt); if(t === null) return; const lo = Math.min(t, e.t), hi = Math.max(t, e.t), l = d.P.filter(p => p.t >= lo && p.t <= hi); if(l.length < 2) return;
+      path(C, l, -1.9); g.lineWidth = 2; g.strokeStyle = cl; g.stroke(); const m = l[blue ? (e.rise ? 0 : l.length - 1) : Math.floor(l.length / 2)], c = C.at(m, -2.9), o = C.at(m, 0); if(!C.inn(c, 20) || !o) return; const f = Math.min(t, e.t) === t ? [t, e.show] : [e.show, t];
+      g.save(); g.translate(c[0], c[1] + (blue ? 8 : -6)); g.rotate(C.tilt(m.v, o)); g.direction = 'rtl'; g.textAlign = c[0] < o[0] ? 'right' : 'left'; g.font = '600 13px ' + C.FN; g.fillStyle = '#fff'; ink(g, name, 0, 0); g.font = '400 12px ' + C.FN; g.fillStyle = '#fff'; ink(g, hhmm(f[0]) + ' إلى ' + hhmm(f[1]), 0, 18); g.restore(); }); });
+    d.P.forEach((p, i) => { if(i < 288 && hour(i) && !d.ev.some(e => Math.abs(e.t - p.t) < 12e5)) write(C, p, 2.5, num(i), '500 16px ' + C.FN, p.alt < -6 ? 'rgba(255,255,255,.6)' : '#fff'); });
+    d.ev.forEach(e => { const a = C.at(e, -1.9), b = C.at(e, 2.4); if(a && b){ g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke(); } event(C, e, '#fff', 70); });
+    const a = C.at(C.sun, 1.5), b = C.at(C.sun, -1.5), s = C.at(C.sun, 0); if(C.inn(s, 40) && a && b){ g.lineCap = 'round'; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineWidth = 7; g.strokeStyle = '#111'; g.stroke(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); } }
+  return [scale, expo, solar, sadu, strip];
+})();
+
 /* ================= كاميرا الشروق والغروب: مسار الشمس بالساعات على شبكة الأفق (بدل المؤشرات والمسارات الستة) ================= */
 (function(){
   const ov = document.getElementById('sunArOverlay'); if(!ov || typeof getSunPosition !== 'function') return;
@@ -10941,17 +11013,16 @@ window.WX = (function(){
   function build(){
     const now = new Date(), key = now.toDateString() + (+window.__lastSunrise || 0) + LOC.lat.toFixed(2) + LOC.lng.toFixed(2); if(day && day.key === key) return day;
     const b = new Date(now); b.setHours(0, 0, 0, 0); const P = [], at = t => { const p = getSunPosition(new Date(t), LOC.lat, LOC.lng); return {t, az:p.azimuth, alt:p.altitude, v:vec(p.azimuth, p.altitude)}; };
-    for(let m = 0; m <= 1440; m += 4) P.push(at(b.getTime() + m * 6e4));
+    for(let m = 0; m <= 1440; m += 5) P.push(at(b.getTime() + m * 6e4));
     const ev = []; for(let i = 1; i < P.length; i++){ const a = P[i-1], c = P[i]; if((a.alt < -.833) !== (c.alt < -.833)) ev.push({...at(a.t + (c.t - a.t) * (-.833 - a.alt) / (c.alt - a.alt)), rise:c.alt > a.alt}); }
     // نفس الدقيقة المكتوبة بالقسم
     ev.forEach(e => { const k = e.rise ? window.__lastSunrise : window.__lastSunset; e.show = k && Math.abs(k - e.t) < 5 * 6e4 ? +k : e.t; });
     const H = []; for(let h = 0; h < 24; h++){ const d = new Date(b); d.setHours(h); if(!ev.some(e => Math.abs(e.t - d.getTime()) < 14 * 6e4)) H.push(at(d.getTime())); }
-    return day = {key, P, ev, H, at};
+    // العمود على المسار (لبرا القوس) عشان التدريج والشرايط تمشي معاه بالمنظور
+    const nn = P.map((p, i) => { const a = P[Math.max(0, i-1)].v, c = P[Math.min(P.length-1, i+1)].v; return norm(cross([c[0]-a[0], c[1]-a[1], c[2]-a[2]], p.v)); }), top = P.reduce((m, p, i) => p.alt > P[m].alt ? i : m, 0); if(nn[top][2] < 0) nn.forEach((v, i) => nn[i] = v.map(x => -x));
+    P.forEach((p, i) => { p.n = nn[i]; }); ev.forEach(e => { e.n = P[Math.round((e.t - b.getTime()) / 3e5)].n; });
+    return day = {key, P, ev, H, at, base:b.getTime()};
   }
-  // أصفر بالنهار، برتقالي وأحمر عند الأفق، بنفسجي بالشفق، أزرق بالليل
-  const ST = [[-14,[96,122,255]], [-7,[150,104,255]], [-1.5,[255,84,58]], [3,[255,128,52]], [9,[255,216,74]]];
-  const col = a => { if(a <= ST[0][0]) return 'rgb(' + ST[0][1] + ')'; for(let i = 1; i < ST.length; i++) if(a <= ST[i][0]){ const p = ST[i-1], q = ST[i], f = (a - p[0]) / (q[0] - p[0]); return 'rgb(' + p[1].map((x, k) => Math.round(x + (q[1][k] - x) * f)) + ')'; } return 'rgb(' + ST[4][1] + ')'; };
-
   /* ---------- الشبكة ---------- */
   const NM = {0:'شمال', 45:'ش شرق', 90:'شرق', 135:'ج شرق', 180:'جنوب', 225:'ج غرب', 270:'غرب', 315:'ش غرب'};
   const ALT = [], AZ = []; for(let a = -80; a <= 80; a += 10){ const l = []; for(let z = 0; z <= 360; z += 4) l.push(vec(z, a)); ALT.push([a, l]); }
@@ -11026,19 +11097,15 @@ window.WX = (function(){
     HOR.forEach(([z, v]) => { const p = pr(v); if(!inn(p, 50)) return; const nm = NM[z]; if(!nm && evp.some(e => Math.abs(e[0] - p[0]) < 150 && Math.abs(e[1] - p[1]) < 40)) return; const big = z % 90 === 0, r = big ? 25 : nm ? 21 : 13; g.save(); g.translate(p[0], p[1]); g.rotate(tilt(v, p)); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = z === 0 ? 'rgba(244,184,96,.95)' : 'rgba(236,236,236,.9)'; g.fill(); g.fillStyle = '#15120d';
       if(nm){ g.font = '700 ' + (big ? 13.5 : 10.5) + 'px ' + FN; g.fillText(nm, 0, -4); g.font = '500 9px ' + FN; g.fillText(z + '°', 0, big ? 10 : 8); } else { g.font = '600 9px ' + FN; g.fillText(Math.round(z) + '°', 0, .5); } g.restore(); });
     LAD.forEach(([a, v]) => { const p = pr(v); if(!inn(p, 20)) return; g.save(); g.translate(p[0], p[1]); g.rotate(tilt(v, p)); g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fillStyle = 'rgba(210,210,210,.75)'; g.fill(); g.fillStyle = '#15120d'; g.font = '600 9px ' + FN; g.direction = 'ltr'; g.fillText(a + '°', 0, .5); g.restore(); });
-    // المسار
-    const PP = d.P.map(p => pr(p.v)); g.lineCap = 'round';
-    const run = (lw, f) => { g.lineWidth = lw; for(let i = 1; i < PP.length; i++){ const a = PP[i-1], b = PP[i]; if(!a || !b || (!inn(a, 200) && !inn(b, 200))) continue; g.strokeStyle = f(i); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } };
-    run(7, () => 'rgba(0,0,0,.35)'); run(4, i => col((d.P[i-1].alt + d.P[i].alt) / 2)); g.lineCap = 'butt';
-    const sun = d.at(now), sp = pr(sun.v), mk = (p, r, s, big) => { const c = pr(p.v); if(!inn(c, 90)) return; const cl = col(p.alt); g.beginPath(); g.arc(c[0], c[1], r, 0, 7); g.fillStyle = cl; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,.5)'; g.stroke();
-      if(!big && sp && Math.hypot(sp[0] - c[0], sp[1] - c[1]) < 34) return; g.save(); g.translate(c[0], c[1]); g.rotate(tilt(p.v, c)); g.direction = 'rtl'; const nx = pr(d.at(p.t + 12e5).v), dn = nx && (nx[1] - c[1]) * (nx[0] - c[0]) > 0, lf = c[0] > w - (big ? 135 : 60);   // الكتابة بالجهة الفاضية من الخط
-      g.textAlign = lf ? 'right' : 'left'; text(s, lf ? -14 : 14, (dn ? -1 : 1) * (lf ? -1 : 1) * (big ? 19 : 9), cl, big ? '700 16px ' + FN : '600 13.5px ' + FN); g.restore(); };
-    d.H.forEach(p => mk(p, 5.5, hr(p.t))); d.ev.forEach(p => mk(p, 8, (p.rise ? 'الشروق ' : 'الغروب ') + tm(p.show), true));
-    // الشمس الحين
-    if(inn(sp, 60)){ const up = sun.alt > -.833, gr = g.createRadialGradient(sp[0], sp[1], 8, sp[0], sp[1], 46); gr.addColorStop(0, up ? 'rgba(255,214,110,.75)' : 'rgba(255,160,60,.35)'); gr.addColorStop(1, 'rgba(255,180,80,0)'); g.fillStyle = gr; g.beginPath(); g.arc(sp[0], sp[1], 46, 0, 7); g.fill();
-      g.beginPath(); g.arc(sp[0], sp[1], 17, 0, 7); g.fillStyle = up ? '#FFE27A' : '#F0982C'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,246,220,.9)'; g.stroke(); g.save(); g.translate(sp[0], sp[1]); g.rotate(tilt(sun.v, sp)); g.direction = 'rtl'; g.textAlign = 'left'; text('الشمس الحين', 25, 0, '#fff', '600 13.5px ' + FN); g.restore(); }
+    const at = (p, deg) => { const k = Math.tan(deg * R); return pr(norm([p.v[0] + p.n[0]*k, p.v[1] + p.n[1]*k, p.v[2] + p.n[2]*k])); };
+    const sun = d.at(now); sun.n = d.P[Math.min(288, Math.round((now - d.base) / 3e5))].n;
+    g.save(); SUN_DESIGNS[style - 1]({g, d, at, pr, inn, tilt, w, h, sun, FN, R, tm, px:foc * R}); g.restore(); g.shadowBlur = 0;
     const s = new Date(now).toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'}) + '، ' + tm(now); if($('saNow').textContent !== s) $('saNow').textContent = s;
   };
+  // مؤقت: أزرار 1 إلى 5 لين يختار التصميم
+  let style = 1; try{ style = Math.max(1, Math.min(5, +localStorage.getItem('kash_sun_design') || 1)); }catch(e){}
+  ov.insertAdjacentHTML('beforeend', '<div class="sa-pk">' + [1,2,3,4,5].map(i => '<button data-d="' + i + '">' + i + '</button>').join('') + '</div>'); const pk = ov.querySelector('.sa-pk'), mark = () => pk.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.d === style));
+  pk.onclick = e => { const b = e.target.closest('button'); if(!b) return; style = +b.dataset.d; mark(); try{ localStorage.setItem('kash_sun_design', style); }catch(_){} }; mark();
   window.SUNAR = () => ({camAz, off, F, T, foc, day, raw:!!raw, manual});
 })();
 
