@@ -314,3 +314,9 @@ body.dz-home #dz{position:relative;background:#141414}
 .dz-gd:before{content:"";position:absolute;left:0;right:0;top:50%;aspect-ratio:3/4;transform:translateY(-50%);border-block:1.5px dashed #ffffffb0;box-shadow:0 0 0 400px #0000}
 .dz-gd[data-k="prof"]:before{aspect-ratio:1;border:1.5px dashed #ffffffb0;border-radius:50%}
 #dz[data-po="1"]:has(.dz-panel[data-v="crop"]) .dz-gd:before{box-shadow:0 0 0 400px #0000008c}
+
+/* فلاتر الليل: زر تنظيف التشويش بنفس مقاس الفلاتر */
+.dz-ncl i{width:66px;height:78px;border-radius:12px;border:2px solid transparent;background:#1b1b1b;display:grid;place-items:center}
+.dz-ncl i svg{width:26px;height:26px}.dz-ncl.on i{border-color:var(--accent);color:var(--accent)}
+#dz[data-skin="pro"] .dz-ncl i{height:74px;border:0;border-radius:0}
+#dz[data-skin="pro"] .dz-fl span.lg{font-size:9px;letter-spacing:-.1px;padding:0 1px;text-overflow:clip}
