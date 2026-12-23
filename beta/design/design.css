@@ -188,9 +188,9 @@
 #dz[data-skin="2"] .dz-panel{height:172px}#dz[data-skin="2"] .dz-panel.tall{height:226px}#dz[data-skin="2"] .dz-panel.mid{height:200px}
 
 /* ===== الشكل «احترافي»: شاشة كاملة، الصورة كبيرة، أيقونات تحت (مثل تطبيقات التصميم) ===== */
-body.dz-full .topbar,body.dz-full .tabbar{display:none!important}
-body.dz-full{padding-bottom:0!important;overflow:hidden}
-body.dz-full #tab-design{padding:0;max-width:none}
+body.dz-full .topbar,body.dz-home .topbar,body.dz-full .tabbar{display:none!important}
+body.dz-full,body.dz-home{padding-bottom:0!important;overflow:hidden}
+body.dz-full #tab-design,body.dz-home #tab-design{padding:0;max-width:none}
 #dz[data-skin="pro"]{gap:0;background:#0b0b0b}
 #dz[data-skin="pro"] .dz-top,#dz[data-skin="pro"] .dz-mode,#dz[data-skin="pro"] .dz-tx,#dz[data-skin="pro"] .dz-tabs,#dz[data-skin="pro"] .dz-stage .dz-undo{display:none!important}
 #dz:not([data-skin="pro"]) .dz-pt,#dz:not([data-skin="pro"]) .dz-pn{display:none!important}
@@ -296,3 +296,7 @@ body.dz-full #tab-design{padding:0;max-width:none}
 .dz-out .dz-saved svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .dz-out .dz-saved.on{transform:translate(-50%,-50%)}
 .dz-out .dz-saved[hidden]{display:none}
+
+#dzHome{position:absolute;inset:0;padding:0}#dzHome[hidden]{display:none}
+body.dz-home #dz{position:relative;background:#141414}
+#dz:not([data-skin="pro"]) .dz-rt{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#dz:not([data-skin="pro"]) .dz-rt button{flex:none}
