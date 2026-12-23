@@ -2530,6 +2530,7 @@ body{padding-bottom:var(--tbh, 84px) !important;}
 .mw-time output{color:#fff; font-size:13px; min-width:58px; text-align:left; font-variant-numeric:tabular-nums;}
 .mwsky .ar-note{color:#fff; background:rgba(14,14,14,.72);}
 .mwg.live ~ #mwCompassBtn{display:none;}
+.mwg-st{margin:2px 0 12px; font-size:12.5px; color:var(--muted); text-align:center;} .mwg-st.ok::before{content:''; display:inline-block; width:7px; height:7px; margin-inline-end:7px; border-radius:50%; background:#5ed08a; vertical-align:1px;}
 
 .qsw-chips{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:2px -4px 12px; padding:0 4px;}
 .qsw-chips::-webkit-scrollbar{display:none;}
@@ -10092,6 +10093,34 @@ window.WX = (function(){
   const tm = d => d.toLocaleTimeString('ar-KW-u-nu-latn', {hour:'numeric', minute:'2-digit'});
   window.MWS = {declination, galToHor, gv, mul, altAz, target, coreRise, devVec, yaw, CORE};
 
+  /* ---------- بدون نت: الصور الثلاث تنحفظ بالجوال لحالها، ونتأكد منها كل مرة ينفتح القسم أو يرجع النت ---------- */
+  const IMGS = ['mw-dial', 'mw-band', 'mw-sky'].map(n => './mw/' + n + '.webp?v=' + V), STORE = 'kashkoli-assets-v1';
+  let saved = false, saving = null, live = false, fix = 0, gpsErr = false;
+  function keep(){ if(saved || !('caches' in window)) return Promise.resolve(saved); if(saving) return saving;
+    return saving = (async () => { try{ const c = await caches.open(STORE); let ok = 0;
+      for(const u of IMGS){ if(await c.match(u, {ignoreVary:true})){ ok++; continue; } try{ const q = await fetch(u); if(q.ok && q.status === 200){ await c.put(u, q); ok++; } }catch(e){} }
+      saved = ok === IMGS.length; if(saved) for(const k of await c.keys()){ const m = /\/mw\/[\w-]+\.webp\?v=(\w+)/.exec(k.url); if(m && m[1] !== V) await c.delete(k); }
+    }catch(e){} saving = null; status(); return saved; })(); }
+  // الصورة من ذاكرة الجوال مباشرة، ولو مو محفوظة من النت
+  async function local(u){ try{ const h = await (await caches.open(STORE)).match(u, {ignoreVary:true}); if(h) return URL.createObjectURL(await h.blob()); }catch(e){} return u; }
+
+  /* ---------- تحديث دايم: طول ما القسم أو الكاميرا مفتوحة نتابع الموقع (GPS يشتغل بدون نت) ونعيد الحساب ---------- */
+  const tab = document.getElementById('tab-mw'); let wid = null, tmr = 0, lineEl = null;
+  function status(){ if(!lineEl){ const s = document.querySelector('.mwg-say'); if(!s) return; lineEl = document.createElement('div'); lineEl.className = 'mwg-st'; s.insertAdjacentElement('afterend', lineEl); }
+    const a = Math.round((Date.now() - fix) / 60000);
+    lineEl.textContent = (fix ? (a < 2 ? 'موقعك محدّث الحين' : 'آخر تحديث لموقعك قبل ' + a + ' دقيقة') : gpsErr ? 'على آخر موقع محفوظ' : 'أحدد موقعك…') + (saved ? '، وجاهزة بدون نت' : navigator.onLine ? '، وأحفظ الصور لبدون نت…' : '، وصور المجرة تنحفظ أول ما يرجع النت'); lineEl.classList.toggle('ok', saved && fix > 0); }
+  const km = (a, b, c, d) => haversineKm(a, b, c, d);
+  function onPos(p){ const la = p.coords.latitude, lo = p.coords.longitude; fix = Date.now(); gpsErr = false;
+    if(km(LOC.lat, LOC.lng, la, lo) > .5){ LOC = {lat:la, lng:lo, label:'موقعك الحالي (دقة ' + Math.round(p.coords.accuracy) + 'م)'}; saveLoc(); const l = document.getElementById('locLabel'); if(l) l.textContent = LOC.label + ' · ' + la.toFixed(3) + ', ' + lo.toFixed(3); recalcAll(); calc = 0; }
+    status(); }
+  function sync(){ const on = !document.hidden && (tab.classList.contains('active') || arActive); if(on === live) return; live = on;
+    if(on){ keep(); fix = 0; if(navigator.geolocation) wid = navigator.geolocation.watchPosition(onPos, () => { gpsErr = true; status(); }, {enableHighAccuracy:false, maximumAge:30000, timeout:30000}); else gpsErr = true;
+      const go = () => { renderMW(new Date()); status(); }; go(); tmr = setInterval(go, 15000); }
+    else{ if(wid != null) navigator.geolocation.clearWatch(wid); wid = null; clearInterval(tmr); } }
+  let calc = 0;
+  if(tab){ new MutationObserver(sync).observe(tab, {attributes:true, attributeFilter:['class']}); document.addEventListener('visibilitychange', sync); setTimeout(sync, 0); }
+  addEventListener('online', () => { keep(); }); addEventListener('load', () => setTimeout(keep, 1200));
+
   const ov = document.getElementById('arOverlay'); if(!ov) return;
   const $ = id => document.getElementById(id), video = $('arVideo');
   ov.classList.add('mwsky');
@@ -10116,8 +10145,8 @@ window.WX = (function(){
     const max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     const tex = (unit, url) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { try{ let src = im; if(im.width > max){ src = document.createElement('canvas'); src.width = max; src.height = Math.round(im.height * max / im.width); src.getContext('2d').drawImage(im, 0, 0, src.width, src.height); }
       gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(q => gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]));
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); ok(); }catch(e){ no(e); } }; im.onerror = no; im.src = url; });
-    Promise.all([tex(0, './mw/mw-band.webp?v=' + V), tex(1, './mw/mw-sky.webp?v=' + V)]).then(() => { ready = performance.now(); loading = false; }).catch(() => { gl = null; loading = false; showARNote('ما نزلت صورة المجرة. تأكد من النت وافتحها مرة ثانية.'); });
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); if(im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); ok(); }catch(e){ no(e); } }; im.onerror = no; local(url).then(u => im.src = u); });
+    Promise.all([tex(0, IMGS[1]), tex(1, IMGS[2])]).then(() => { ready = performance.now(); loading = false; }).catch(() => { gl = null; loading = false; showARNote('صور المجرة ما انحفظت بجوالك للحين. افتحها مرة وحدة وفيه نت، وبعدها تشتغل بدونه.'); });
   }
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; ready = 0; loading = false; });
 
@@ -10150,7 +10179,7 @@ window.WX = (function(){
   sl.oninput = timeTxt; $('mwNow').onclick = () => { sl.value = 0; timeTxt(); };
 
   /* ---------- الإطار ---------- */
-  let calc = 0, M = null, tg = null, sun = 0, riseTxt = '', lastTxt = 0, lastMin = '';
+  let M = null, tg = null, sun = 0, riseTxt = '', lastTxt = 0, lastMin = '';
   arLoop = window.arLoop = function(){
     if(!arActive){ arRafId = null; return; } arRafId = requestAnimationFrame(arLoop);
     const now = performance.now(), d = when();
@@ -15756,8 +15785,8 @@ window.AID = {
 (function(){
   if(!('caches' in window) || !window.fetch) return;
   const VER = 'dd665efbcd', PV = VER + '|3', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];   // PV: نغيّره لما نضيف ملفات جديدة للتحميل
-  const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=5'],
-    ['d1-earth','d2-moon','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg','topo-lines.png','qatta-kwd.png'].map(f => './kashta/' + f), ["or-maps.webp", "or-compass.webp", "or-rec.webp", "or-kashta.webp", "or-entry.webp", "or-log.webp", "bw-maps.webp", "bw-compass.webp", "bw-rec.webp", "bw-kashta.webp", "bw-entry.webp", "bw-log.webp", "kw-hi.jpg", "kw-md.jpg", "sa-lo.jpg", "tx-topo-d.jpg", "tx-topo-w.jpg", "tx-sadu-h.jpg", "ae-md.jpg", "qa-hi.jpg", "bh-hi.jpg", "om-md.jpg", "iq-lo.jpg", "dz-lo.jpg", "wa-topo.webp"].map(f => './kashta/tm/' + f), ['./homeedit/design.html'].concat(['photo.jpg','topo-lines.png','topo1.jpg','topo2.jpg','topo3.jpg','topo4.jpg'].map(f => './homeedit/assets/' + f)), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css'], ['1-astrolabe','2-desert-sun-compass','3-silver-pocket-compass','4-marine-walnut','5-stone-sundial','6-aviation-heading','7-orienteering','8-smoked-glass'].map(f => './instruments/' + f + '.webp'), ['mw-dial', 'mw-band', 'mw-sky'].map(f => './mw/' + f + '.webp?v=730d7707'));
+  const SAME = ['mw-dial', 'mw-band', 'mw-sky'].map(f => './mw/' + f + '.webp?v=730d7707').concat(['kit', 'data'].map(f => './home3d/' + f + '.js'), ['./home3d/events.js?v=5'],
+    ['d1-earth','d2-moon','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg','topo-lines.png','qatta-kwd.png'].map(f => './kashta/' + f), ["or-maps.webp", "or-compass.webp", "or-rec.webp", "or-kashta.webp", "or-entry.webp", "or-log.webp", "bw-maps.webp", "bw-compass.webp", "bw-rec.webp", "bw-kashta.webp", "bw-entry.webp", "bw-log.webp", "kw-hi.jpg", "kw-md.jpg", "sa-lo.jpg", "tx-topo-d.jpg", "tx-topo-w.jpg", "tx-sadu-h.jpg", "ae-md.jpg", "qa-hi.jpg", "bh-hi.jpg", "om-md.jpg", "iq-lo.jpg", "dz-lo.jpg", "wa-topo.webp"].map(f => './kashta/tm/' + f), ['./homeedit/design.html'].concat(['photo.jpg','topo-lines.png','topo1.jpg','topo2.jpg','topo3.jpg','topo4.jpg'].map(f => './homeedit/assets/' + f)), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css'], ['1-astrolabe','2-desert-sun-compass','3-silver-pocket-compass','4-marine-walnut','5-stone-sundial','6-aviation-heading','7-orienteering','8-smoked-glass'].map(f => './instruments/' + f + '.webp'));
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
     'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap']);
   const STATIC = ['cdn.jsdelivr.net', 'staticimgly.com', 'cdnjs.cloudflare.com', 'fonts.gstatic.com'];
