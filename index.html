@@ -14669,8 +14669,13 @@ const KMSG = (function(){
       p.t(D.name, 180, 250, {w:600, z:18, a:'center', m:210}); num(p, D, 288, 324, 31, '#111', BL, {m:212}); const R = g.createRadialGradient(180, 426, 5, 180, 426, 60); R.addColorStop(0, '#373737'); R.addColorStop(1, '#121314'); g.fillStyle = R; g.beginPath(); g.arc(180, 426, 60, 0, 7); g.fill(); g.strokeStyle = '#fff3'; g.lineWidth = 1.2; g.stroke(); return p.c; },
     async 2(D){ const p = pen(360, '#1f150d'), g = p.g, R = g.createRadialGradient(180, 160, 20, 180, 170, 250); R.addColorStop(0, '#5c4632'); R.addColorStop(1, '#1f150d'); g.fillStyle = R; g.fillRect(0, 0, 360, 360);
       const S = g.createLinearGradient(30, 20, 320, 340); [[0, '#a7a7a7'], [.3, '#3c3c3c'], [.55, '#8c8c8c'], [.8, '#2e2e2e'], [1, '#8c8c8c']].forEach(a => S.addColorStop(...a)); g.save(); g.shadowColor = '#000b'; g.shadowBlur = 80; g.shadowOffsetY = 36; g.fillStyle = S; g.beginPath(); g.arc(180, 180, 162, 0, 7); g.fill(); g.restore(); g.fillStyle = '#070809'; g.beginPath(); g.arc(180, 180, 148, 0, 7); g.fill();
+      // طوبوغرافي ناعم داخل الدائرة، ويخف ورا الأرقام
+      g.save(); g.beginPath(); g.arc(180, 180, 148, 0, 7); g.clip(); g.globalAlpha = .36; g.globalCompositeOperation = 'lighten'; p.cover(await img(B + 'topo.webp' + V), 20, 20, 320, 320); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      const F = g.createRadialGradient(180, 190, 30, 180, 190, 150); F.addColorStop(0, '#070809b8'); F.addColorStop(.6, '#07080970'); F.addColorStop(1, '#07080900'); g.fillStyle = F; g.fillRect(32, 32, 296, 296); g.restore();
       for(let i = 1; i < 60; i++){ const a = i * Math.PI / 30, r = i % 5 ? 134 : 128; g.strokeStyle = i % 5 ? '#777' : '#fff'; g.lineWidth = i % 5 ? 1.2 : 2.4; g.beginPath(); g.moveTo(180 + 142 * Math.sin(a), 180 - 142 * Math.cos(a)); g.lineTo(180 + r * Math.sin(a), 180 - r * Math.cos(a)); g.stroke(); }
-      g.fillStyle = '#f26a1b'; g.beginPath(); g.moveTo(180, 36); g.lineTo(190, 53); g.lineTo(170, 53); g.fill(); p.pic(await img(B + 'gw.webp' + V), 130, 74, 100, 28); p.t(D.name, 180, 134, {w:600, z:19, c:'#f7a04b', a:'center', m:200}); num(p, D, 183, 227, 38, '#fff', BL, {m:236}); await mark(p, D, 180, 268, 38); return p.c; },
+      g.fillStyle = '#f26a1b'; g.beginPath(); g.moveTo(180, 36); g.lineTo(190, 53); g.lineTo(170, 53); g.fill(); p.pic(await img(B + 'gw.webp' + V), 130, 74, 100, 28); p.t(D.name, 180, 134, {w:600, z:19, c:'#f7a04b', a:'center', m:200}); num(p, D, 183, 227, 38, '#fff', BL, {m:236}); await mark(p, D, 208, 268, 52);
+      // أيقونة كشكولي المربعة مثل ما هي، جنب أيقونة الكشتة
+      g.drawImage(await img(B + 'icon-sq.webp' + V), 129, 244, 48, 48); return p.c; },
     async 3(D){ const p = pen(340, '#0a0a0a'), g = p.g; p.cover(await img(B + 'topo.webp' + V), -60, -40, 480, 420); const R = g.createRadialGradient(180, 150, 60, 180, 150, 260); R.addColorStop(0, '#0a0a0af2'); R.addColorStop(.6, '#0a0a0ad0'); R.addColorStop(1, '#0a0a0a70'); g.fillStyle = R; g.fillRect(0, 0, 360, 340);
       p.pic(await img(B + 'gw.webp' + V), 20, 22, 118, 32); p.t(D.name, 340, 50, {f:AX, w:700, z:24, c:'#fff', m:190}); num(p, D, 138, 198, 54, '#fff'); await brand(p, 80, 220, 54, 124); p.t(D.date, 340, 317, {z:13, c:'#c4c4c4'}); return p.c; },
     async 4(D, M){ const p = pen(400, '#111'), g = p.g, ok = await sat(p, D, M, 0, 0, 360, 300); g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.save(); g.shadowColor = '#000'; g.shadowBlur = 8; g.beginPath(); g.arc(180, 150, 62, 0, 7); [[180, 0, 180, 78], [180, 222, 180, 281], [0, 150, 108, 150], [252, 150, 360, 150]].forEach(a => { g.moveTo(a[0], a[1]); g.lineTo(a[2], a[3]); }); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(180, 150, 3.5, 0, 7); g.fill(); g.restore(); cred(p, ok, 8, 274);
@@ -14685,7 +14690,7 @@ const KMSG = (function(){
     p.t(D.name, 338, 184, {f:AX, w:700, z:34, m:316}); const ok = await sat(p, D, M, 22, 208, 316, 166); await mark(p, D, 180, 291, 58); cred(p, ok, 28, 368);
     const q = (await qrJs())(0, 'M'); q.addData(D.url); q.make(); const n = q.getModuleCount(), s = 108 / n; g.fillStyle = '#111'; for(let y = 0; y < n; y++) for(let x = 0; x < n; x++) if(q.isDark(y, x)) g.fillRect(22 + x * s, 392 + y * s, s + .12, s + .12);
     p.t(D.lat, 338, 418, {w:600, z:26, l:1}); p.t(D.lng, 338, 453, {w:600, z:26, l:1}); p.t(D.gn, 338, 480, {z:13, c:'#555', l:1}); p.t(D.ge, 338, 498, {z:13, c:'#555', l:1}); return p.c; }
-  return {files:['word.webp', 'icon.webp', 'gw.webp', 'gk.webp', 'topo.webp', 'qr.js', 'barlow-la.woff2', 'stencil-la.woff2', 'alexandria-ar.woff2', 'alexandria-la.woff2', 'changa-ar.woff2', 'changa-la.woff2'].map(f => './' + B + f + V),
+  return {files:['word.webp', 'icon.webp', 'icon-sq.webp', 'gw.webp', 'gk.webp', 'topo.webp', 'qr.js', 'barlow-la.woff2', 'stencil-la.woff2', 'alexandria-ar.woff2', 'alexandria-la.woff2', 'changa-ar.woff2', 'changa-la.woff2'].map(f => './' + B + f + V),
     async draw(kind, n, D, M){ await fonts(); return kind === 'garmin' ? G[n](D, M) : kind === 'wa' ? wa(D, M) : share(D, M); }};
 })();
 
@@ -15801,7 +15806,7 @@ const KMSG = (function(){
   function garminTxt(P){ const f = (v, n, p, w) => { const t = Math.round(Math.abs(v) * 60000), d = Math.floor(t / 60000), m = (t - d * 60000) / 1000; return (v < 0 ? n : p) + ' ' + String(d).padStart(w, '0') + '° ' + m.toFixed(3).padStart(6, '0') + "'"; }; return f(P.lat, 'S', 'N', 2) + ' ' + f(P.lng, 'W', 'E', 3); }
   function shareTxt(k){ const P = S[k], c = campOf(); return (c && c.name ? c.name + ' · ' + (k === 'entry' ? 'الدخلة' : 'الكشتة') : NAME[k]) + '\n' + P.lat.toFixed(6) + ', ' + P.lng.toFixed(6) + '\nhttps://maps.google.com/?q=' + P.lat.toFixed(6) + ',' + P.lng.toFixed(6); }
   /* ---------- صور الرسايل (msgcard.js): معاينة وبعدها قائمة المشاركة بالجوال ---------- */
-  const GMS = [3];   // تصاميم قارمن (make_main.py يخلي الأساسي على 3 بس)
+  const GMS = [2, 3];   // تصاميم قارمن: 2 و3 بس (قرار المستخدم 24 ديسمبر 2026)
   const mapBlob = async (u, z) => {
     if(z){ const b = await cachedU(u); if(b) return b; }
     if(!navigator.onLine) return null;
