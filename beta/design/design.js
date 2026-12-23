@@ -456,9 +456,9 @@ export default async function start(host, VER){
       const t = S.layers.find(o => !o.im && o.t.trim() && o.t !== 'اكتب هني'); if(p.auto && t) p.name = t.t.trim().replace(/\s+/g, ' ').slice(0, 24); if(!p.name) p.name = 'تصميم ' + ((await PJ.list()).length + 1);
       if(!p.base){ const m = await toBuf(im, p.flat || seeThru(im)); md.push(m); if(im === S.img) p.base = m.id; }
       for(const o of S.layers) if(o.im && !p.ims[o.im] && IMGS[o.im]){ const m = await toBuf(IMGS[o.im], seeThru(IMGS[o.im])); md.push(m); p.ims[o.im] = m.id; }
-      if(pj !== p) return; await document.fonts.ready; const k = crop(), q = Math.min(1, 760 / Math.max(k.w, k.h)), c = mk(k.w * q, k.h * q), bx = S.layers.map(o => [o, o.box]); drawPhoto(c, params(S.preset, S.k, S.adj)); const g = c.getContext('2d'); S.layers.forEach(o => drawLayer(g, o, c.width, c.height)); bx.forEach(([o, b]) => o.box = b);
+      if(pj !== p) return; await document.fonts.ready; const k = crop(), q = Math.min(1, 1080 / Math.max(k.w, k.h)), c = mk(k.w * q, k.h * q), bx = S.layers.map(o => [o, o.box]); drawPhoto(c, params(S.preset, S.k, S.adj)); const g = c.getContext('2d'); S.layers.forEach(o => drawLayer(g, o, c.width, c.height)); bx.forEach(([o, b]) => o.box = b);
       const tr = al, th = await toBuf(c, tr), used = new Set(JSON.parse(st).layers.map(o => o.im)); c.width = 0; if(pj !== p) return;
-      await PJ.save({id:p.id, name:p.name, auto:p.auto, created:p.created, updated:Date.now(), base:p.base || md[0].id, ims:Object.fromEntries(Object.entries(p.ims).filter(([k]) => used.has(k))), st, mark:p.mark, th:th.buf, al:tr}, md);
+      await PJ.save({id:p.id, name:p.name, auto:p.auto, created:p.created, updated:Date.now(), base:p.base || md[0].id, ims:Object.fromEntries(Object.entries(p.ims).filter(([k]) => used.has(k))), st, mark:p.mark, fr:p.fr, th:th.buf, al:tr}, md);
       if(!asked){ asked = true; navigator.storage?.persist?.().catch(() => {}); }
     }).catch(e => { console.error('dz save', e); todo = true; say(e && e.name === 'QuotaExceededError' ? 'مساحة الجوال ممتلية، ما انحفظ آخر تعديل' : 'ما انحفظ آخر تعديل، بجرب مع التعديل الجاي', 4000); }); }
   const flush = () => { commit(); return save(); };
@@ -469,12 +469,12 @@ export default async function start(host, VER){
   async function openP(id){ if(busy || S.img) return; busy = true;
     try{ const r = await PJ.get(id), o = JSON.parse(r.st), img = await canvasOf(r.base); for(const k in r.ims){ IMGS[k] = await canvasOf(r.ims[k]); imgN = Math.max(imgN, +k.slice(2) || 0); }
       await Promise.all([...new Set(o.layers.filter(l => l.font).map(l => l.font))].map(f => Promise.resolve(loadFont(f)).catch(() => {})));
-      pj = {id:r.id, name:r.name, auto:r.auto, created:r.created, base:r.base, ims:r.ims, mark:r.mark}; S.img = img; setAl(); name = r.name; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null; Object.assign(S, o); S.sel = -1; parts(true);
+      pj = {id:r.id, name:r.name, auto:r.auto, created:r.created, base:r.base, ims:r.ims, mark:r.mark, fr:r.fr}; S.img = img; setAl(); name = r.name; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null; Object.assign(S, o); S.sel = -1; parts(true);
       pm = 'main'; host.dataset.pm = 'main'; pclose(); ratio(S.ratio); select(-1); resetHist(); dnSync(); dirty(true); setTimeout(() => { warm(); bake(); }, 350); }
     catch(e){ console.error('dz open', e); wipe(); HM.toast('ما قدرت أفتح هالمشروع', 2600); } busy = false; }
   const urls = {}; const HM = home($('#dzHome'), {BG, open:openP, pick:() => open(), blank, exit:() => window.goToTab && goToTab('tab-home'),
-    list:async () => (await PJ.list()).map(r => { const k = r.id + r.updated; if(urls[r.id]?.k !== k){ if(urls[r.id]) URL.revokeObjectURL(urls[r.id].u); urls[r.id] = {k, u:URL.createObjectURL(new Blob([r.th], {type:'image/jpeg'}))}; } return {id:r.id, n:r.name, updated:r.updated, mark:r.mark, al:r.al, url:urls[r.id].u}; }),
-    rename:(id, v) => PJ.patch(id, {name:v, auto:false}), mark:(id, m) => PJ.patch(id, {mark:m}), dup:PJ.dup, del:PJ.del}, VER);
+    list:async () => (await PJ.list()).map(r => { const k = r.id + r.updated; if(urls[r.id]?.k !== k){ if(urls[r.id]) URL.revokeObjectURL(urls[r.id].u); urls[r.id] = {k, u:URL.createObjectURL(new Blob([r.th], {type:'image/jpeg'}))}; } return {id:r.id, n:r.name, updated:r.updated, mark:r.mark, fr:r.fr, al:r.al, url:urls[r.id].u}; }),
+    rename:(id, v) => PJ.patch(id, {name:v, auto:false}), mark:(id, m) => PJ.patch(id, {mark:m}), frame:(id, fr) => PJ.patch(id, {fr}), dup:PJ.dup, del:PJ.del}, VER);
   $('#dzOut').onclick = leave; addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if(document.hidden) flush(); });
   function te(isNew){ if(document.querySelector('.dz-te')) return; let o;
     if(isNew){ const p = lastTxt(); o = newLayer('', p); o.x = .5; o.y = p ? clamp(p.y + .18, .12, .88) : .5; o.rot = 0; o.kw = []; S.layers.push(o); select(S.layers.length - 1); } else o = L();

@@ -1,0 +1,17 @@
+/* ================= المحرر على الايباد: أزرار أكبر، وبالعرض الأدوات بجنب الصورة ================= */
+@media (min-width:744px) and (min-height:600px){
+.dz-pt{height:66px;padding:0 20px}.dz-pt button{width:56px;height:56px}#dz .dz-pt svg{width:31px;height:31px}.dz-pt b{font-size:18px}
+.dz-pn{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.dz-pn>div{max-width:820px;margin:auto}.dz-pn [data-g="text"],.dz-pn [data-g="image"]{justify-content:safe center}.dz-pn button{min-width:86px;height:82px;font-size:15px;gap:9px}#dz .dz-pn svg{width:33px;height:33px}
+#dz[data-skin="pro"] .dz-stage{padding:8px 24px 16px}
+#dz[data-skin="pro"] .dz-panel{padding:18px max(24px,calc(50% - 380px)) 10px;font-size:15px}
+.dz-sl{grid-template-columns:120px 1fr 54px;height:50px;font-size:16px}.dz-sl output{font-size:15px}.dz-chip{height:40px;padding:0 18px;font-size:15px}.dz-fonts{grid-template-columns:repeat(4,1fr);gap:10px}.dz-f{height:66px;font-size:25px}.dz-sw{width:46px;height:46px}
+#dz[data-skin="pro"] .dz-fl{width:96px;min-width:96px}#dz[data-skin="pro"] .dz-fl canvas{width:92px;height:108px}#dz[data-skin="pro"] .dz-fl span{height:27px;line-height:27px;font-size:13px}.dz-ly{height:66px}.dz-ly b{font-size:16px}
+.dz-te textarea{font-size:56px}.dz-te .tb{padding:18px 28px}.dz-te .fs{justify-content:safe center}.dz-te .fs button{height:54px;font-size:26px;padding:0 20px}
+.dz-out div{max-width:440px}.dz-out button{height:56px;font-size:17px}.dz-hint{font-size:14px}}
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape){
+#dz[data-skin="pro"]{display:grid!important;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto}
+#dz[data-skin="pro"] .dz-pt{grid-area:1/1/2/3}#dz[data-skin="pro"] .dz-stage{grid-area:2/1;min-height:0;min-width:0}#dz[data-skin="pro"] .dz-pn{grid-area:3/1/4/3}
+#dz[data-skin="pro"] .dz-panel,#dz[data-skin="pro"] .dz-panel[data-v]{grid-area:2/2;width:384px;height:auto!important;max-height:none!important;border-radius:22px;margin:4px 20px 12px 0;padding:18px 18px 12px}
+#dz[data-skin="pro"] .dz-panel .dz-fonts{grid-template-columns:repeat(2,1fr)}.dz-sl{grid-template-columns:96px 1fr 46px}
+#dz[data-skin="pro"] .dz-panel .dz-row{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}
+#dz[data-skin="pro"] .dz-panel[data-v="filter"]>[data-keep]{flex:1;min-height:0;flex-wrap:wrap;overflow:hidden auto;align-content:flex-start;gap:8px;margin-top:0}#dz[data-skin="pro"] .dz-panel[data-v="filter"] .dz-fl{width:calc((100% - 16px)/3);min-width:0}#dz[data-skin="pro"] .dz-panel[data-v="filter"] .dz-fl canvas{width:100%;height:auto;aspect-ratio:132/156}}
