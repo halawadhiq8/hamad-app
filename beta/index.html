@@ -1642,8 +1642,12 @@ body:has(#tab-radar.active){overflow:hidden;}
 /* خرائط الإحداثيات: تعبّي المربع كامل (الطول 100% ما يشتغل داخل min-height فكانت توقف على 150) */
 .coords-map-wrap .coords-map{position:absolute;inset:0;width:100%;height:100%}
 
-.sa-pk{position:absolute; z-index:6; right:12px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:8px;} .sa-pk button{width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(14,14,14,.62); color:#fff; font:600 16px "Readex Pro",system-ui,sans-serif;} .sa-pk button.on{background:#fff; color:#111;}
+.sa-moon{position:absolute; z-index:5; left:calc(50% - 106px); bottom:28px; width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(10,10,10,0.62); color:rgba(255,255,255,.5); display:grid; place-items:center; padding:0;} .sa-moon.on{color:#fff; border-color:rgba(255,255,255,.7);} .sa-moon svg{width:20px; height:20px;}
+.sa-cal{position:absolute; z-index:9; left:12px; right:12px; bottom:calc(16px + env(safe-area-inset-bottom)); padding:16px; border-radius:22px; background:rgba(12,12,12,0.94); color:#fff;} .sa-cal[hidden]{display:none;} .sa-cal p{margin:0 0 14px; font-size:15px; line-height:1.6;} .sa-cal div{display:flex; gap:8px;}
+.sa-cal button{flex:1; height:46px; border-radius:14px; border:0; background:rgba(255,255,255,.1); color:#fff; font:500 14px "Readex Pro",system-ui,sans-serif;} .sa-cal button.go{flex:1.4; background:#fff; color:#111;} .sa-cal button[hidden]{display:none;}
+#sunArOverlay.cal .ar-reticle{transform:scale(2); border-color:#fff;} #sunArOverlay.cal .sr-wrap,#sunArOverlay.cal .sa-moon{visibility:hidden;}
 #sunArVideo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1;}
+#sunArOverlay .sa-calb{width:auto; padding:0 14px; border-radius:21px; font:500 14px "Readex Pro",system-ui,sans-serif; color:#fff;}
 
 /* ================= صحتي: أسود + ليموني على نفس الصورة المرجعية ================= */
 #tab-health{background:#000;}
@@ -10209,7 +10213,7 @@ window.WX = (function(){
     const ps = pose(); if(!ps) return;
     if(!F){ F = ps[0]; T = ps[1]; } else { const k = raw ? .28 : 1; F = norm(F.map((x, i) => x + (ps[0][i] - x) * k)); T = norm(T.map((x, i) => x + (ps[1][i] - x) * k)); }
     const X = norm(cross(F, T)), Y = cross(X, F), w = ov.clientWidth, h = ov.clientHeight, vw = video.videoWidth, vh = video.videoHeight;
-    foc = (vw ? Math.max(vw, vh) * Math.max(w / vw, h / vh) : Math.max(w, h)) / 2 / Math.tan(33 * R);
+    foc = (vw ? Math.max(vw, vh) * Math.max(w / vw, h / vh) : Math.max(w, h)) / 2 / Math.tan(35.9 * R);
     const proj = v => { const z = v[0]*F[0]+v[1]*F[1]+v[2]*F[2]; return z > .05 ? [(v[0]*X[0]+v[1]*X[1]+v[2]*X[2]) / z * foc + w/2, h/2 - (v[0]*Y[0]+v[1]*Y[1]+v[2]*Y[2]) / z * foc] : null; };
     if(gl && ready){
       const q = Math.min(devicePixelRatio || 1, 2), cw = Math.round(w * q), ch = Math.round(h * q); if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; gl.viewport(0, 0, cw, ch); }
@@ -10923,76 +10927,35 @@ window.WX = (function(){
   new MutationObserver(() => { if(ov.classList.contains('show') && !raf){ sheet.hidden = true; raf = requestAnimationFrame(loop); } }).observe(ov, {attributes:true, attributeFilter:['class']});
 })();
 
-/* ================= خمس أشكال لمسار الشمس، كل واحد مأخوذ من شي حقيقي ================= */
-const SUN_DESIGNS = (function(){
-  const HZ = -.833, up = p => p.alt > HZ, hour = i => i % 12 === 0, num = i => ((i / 12 + 11) % 12) + 1;
-  // لون ضوء الشمس الحقيقي حسب ارتفاعها (سماكة الهوا اللي يمر فيها)
-  const light = a => { const e = Math.max(a, 0), X = 1 / (Math.sin(e * Math.PI / 180) + .50572 * Math.pow(e + 6.07995, -1.6364)), c = [.012, .034, .085].map(k => Math.exp(-k * X)), m = c[0]; return c.map(x => Math.round(255 * Math.pow(x / m, .8))); };
-  const rgb = (c, a = 1) => 'rgba(' + c + ',' + a + ')', mix = (a, b, f) => a.map((x, i) => Math.round(x + (b[i] - x) * f));
-  const path = (C, pts, deg = 0) => { const g = C.g; let pen = false; g.beginPath(); for(const p of pts){ const c = p && C.at(p, deg); if(!c){ pen = false; continue; } pen ? g.lineTo(c[0], c[1]) : g.moveTo(c[0], c[1]); pen = true; } };
-  // خط المسار من الشروق للغروب بالضبط، والليل بروحه
-  const split = d => { if(d.sp) return d.sp; const D = d.P.filter(up), N = d.P.map(p => up(p) ? null : p); const r = d.ev.find(e => e.rise), s = d.ev.find(e => !e.rise); if(r && s && r.t < s.t){ D.unshift(r); D.push(s); } return d.sp = {D, N}; };
-  // حد غامق رفيع حول الكتابة عشان تنقرا فوق وهج الشمس والرمل
-  const ink = (g, t, x, y) => { g.save(); g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(12,9,6,.5)'; g.strokeText(t, x, y); g.restore(); g.fillText(t, x, y); };
-  const shade = (g, b = 5, a = .6) => { g.shadowColor = 'rgba(0,0,0,' + a + ')'; g.shadowBlur = b * (g.getTransform().a || 1); };
-  function write(C, p, deg, s, font, color){ const c = C.at(p, deg); if(!C.inn(c, 30)) return; const g = C.g; g.save(); g.translate(c[0], c[1]); g.rotate(C.tilt(p.v, C.pr(p.v) || c)); g.textAlign = 'center'; g.direction = 'rtl'; g.font = font; g.fillStyle = color; ink(g, s, 0, 0); g.restore(); }
-  // اسم الحدث صغير ووقته كبير، بالجهة الفاضية برا القوس
-  function event(C, e, color, dist = 62, tc = '#fff'){ const c = C.at(e, 0), o = C.at(e, 2); if(!C.inn(c, 60) || !o) return; const g = C.g, L = Math.hypot(o[0]-c[0], o[1]-c[1]) || 1, x = Math.max(56, Math.min(C.w - 74, c[0] + (o[0]-c[0]) / L * dist)), y = c[1] + (o[1]-c[1]) / L * dist - 14;
-    g.save(); shade(g, 6, .8); g.translate(x, y); g.rotate(C.tilt(e.v, c)); g.textAlign = 'center'; g.direction = 'rtl'; g.font = '500 12.5px ' + C.FN; g.fillStyle = '#fff'; ink(g, e.rise ? 'الشروق' : 'الغروب', 0, -15); g.font = '300 27px ' + C.FN; g.fillStyle = tc; g.direction = 'ltr'; ink(g, C.tm(e.show).replace(/[^\d:]/g, ''), 0, 7); g.restore(); }
-
-  /* 1: تدريج محفور مثل بوصلة المسّاح */
-  function scale(C){ const {g, d} = C, S = split(d), IV = '#F6F1E4', BR = '#E3B463'; shade(g); g.lineCap = 'butt';
-    [[S.N, .45], [S.D, 1]].forEach(([l, a]) => { g.globalAlpha = a; g.strokeStyle = IV; g.lineWidth = 1.5; path(C, l); g.stroke(); });
-    [[2, .75, 1], [6, 1.25, 1.3], [12, 2.1, 2.4]].forEach(([st, len, lw]) => [true, false].forEach(day => { g.beginPath(); d.P.forEach((p, i) => { if(i > 287 || i % st || (st < 12 && i % (st === 2 ? 6 : 12) === 0) || up(p) !== day) return; const a = C.at(p, 0), b = C.at(p, len); if(C.inn(a, 40) && b){ g.moveTo(...a); g.lineTo(...b); } }); g.globalAlpha = day ? 1 : .45; g.lineWidth = lw; g.stroke(); }));
-    d.P.forEach((p, i) => { if(i > 287 || !hour(i)) return; if(d.ev.some(e => Math.abs(e.t - p.t) < 15e5)) return; g.globalAlpha = up(p) ? 1 : .55; write(C, p, 3.9, num(i), '300 21px ' + C.FN, IV); }); g.globalAlpha = 1;
-    d.ev.forEach(e => { const a = C.at(e, -1.5), b = C.at(e, 2.6), c = C.at(e, .55); if(!a || !b || !c || !C.inn(c, 60)) return; const nx = -(b[1]-a[1]), ny = b[0]-a[0], L = Math.hypot(nx, ny), q = 5; g.beginPath(); g.moveTo(...a); g.lineTo(c[0] + nx/L*q, c[1] + ny/L*q); g.lineTo(...b); g.lineTo(c[0] - nx/L*q, c[1] - ny/L*q); g.closePath(); g.fillStyle = BR; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(30,18,6,.8)'; g.stroke(); event(C, e, BR, 78); });
-    const s = C.at(C.sun, 0); if(C.inn(s, 40)){ g.strokeStyle = BR; g.lineWidth = 2; g.beginPath(); g.arc(s[0], s[1], 13, 0, 7); g.stroke(); g.beginPath(); g.arc(s[0], s[1], 3, 0, 7); g.fillStyle = BR; g.fill(); } }
-
-  /* 2: تعريض متعدد: نفس الشمس مصورة كل ربع ساعة */
-  function disc(C, x, y, r, a, k = 1){ const g = C.g, c = light(a), hot = Math.min(1, Math.max(0, (a + 1) / 9)), core = mix(c, [255,255,255], .35 + .65 * hot); let q = g.createRadialGradient(x, y, r * .7, x, y, r * 3.1); q.addColorStop(0, rgb(c, .5 * k)); q.addColorStop(.35, rgb(c, .16 * k)); q.addColorStop(1, rgb(c, 0)); g.fillStyle = q; g.beginPath(); g.arc(x, y, r * 3.1, 0, 7); g.fill();
-    q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgb(core, k)); q.addColorStop(.72, rgb(mix(core, c, .25), k)); q.addColorStop(.93, rgb(c, .95 * k)); q.addColorStop(1, rgb(c, 0)); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
-  function expo(C){ const {g, d} = C, u = C.px; d.P.forEach((p, i) => { if(i > 287 || i % 3) return; const c = C.at(p, 0); if(!C.inn(c, 50)) return; if(!up(p)){ if(hour(i)){ g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(c[0], c[1], 2, 0, 7); g.fill(); } return; } if(d.ev.some(e => Math.abs(e.t - p.t) < 6e5)) return; disc(C, c[0], c[1], u * (hour(i) ? 1.35 : .8), p.alt, hour(i) ? 1 : .8); });
-    d.ev.forEach(e => { const c = C.at(e, 0); if(C.inn(c, 60)){ disc(C, c[0], c[1], u * 1.7, -.8); shade(g); event(C, e, '#fff', 74); g.shadowBlur = 0; } });
-    shade(g); d.P.forEach((p, i) => { if(i < 288 && hour(i) && !d.ev.some(e => Math.abs(e.t - p.t) < 27e5)) write(C, p, up(p) ? 3.5 : 2, num(i), '500 15px ' + C.FN, up(p) ? '#fff' : 'rgba(255,255,255,.65)'); });
-    const s = C.at(C.sun, 0); if(C.inn(s, 40)){ g.strokeStyle = '#fff'; g.lineWidth = 1.6; const r = u * 2.3; for(let k = 0; k < 4; k++){ g.beginPath(); g.arc(s[0], s[1], r, k * Math.PI/2 + .35, (k+1) * Math.PI/2 - .35); g.stroke(); } if(!up(C.sun)){ g.fillStyle = '#fff'; g.beginPath(); g.arc(s[0], s[1], 4, 0, 7); g.fill(); } } }
-
-  /* 3: سولارغراف: تعريض شهور بكاميرا الثقب، كل يوم خط، واليوم أسطعهم */
-  function solar(C){ const {g, d} = C, S = split(d); if(!d.sol){ let z = 7; const rnd = () => (z = z * 16807 % 2147483647) / 2147483647; d.sol = []; for(let k = 1; k <= 21; k++){ const l = []; let cut = 0; for(let m = 0; m < 144; m++){ const t = d.base + k * 8.7 * 864e5 + m * 6e5, p = d.at(t); if(p.alt < 0){ l.push(null); continue; } if(cut <= 0 && rnd() < .045) cut = 1 + rnd() * 7; cut--; l.push(cut > 0 ? null : p.v); } d.sol.push({l, a:.3 + rnd() * .5, w:.7 + rnd() * 1.3, c:mix([255,226,196], [196,228,240], rnd())}); } }
-    g.lineCap = 'round'; const draw = l => { let pen = false; g.beginPath(); l.forEach(v => { const c = v && C.pr(v); if(!c){ pen = false; return; } pen ? g.lineTo(...c) : g.moveTo(...c); pen = true; }); };
-    d.sol.forEach(o => { draw(o.l); g.strokeStyle = 'rgba(20,14,10,.07)'; g.lineWidth = o.w + 1.6; g.stroke(); g.strokeStyle = rgb(o.c, o.a); g.lineWidth = o.w; g.stroke(); });
-    const near = p => d.ev.some(e => Math.abs(e.t - p.t) < 27e5), cut = l => l.map(p => { if(!p) return null; const m = Math.round((p.t - d.base) / 6e4) % 60, f = Math.min(m, 60 - m); return f < 10 && !near({t:Math.round((p.t - d.base) / 36e5) * 36e5 + d.base}) ? null : p; });
-    const D = cut(S.D); [[13, 'rgba(255,190,120,.20)'], [7, 'rgba(255,214,160,.38)'], [3.4, '#fffaf0']].forEach(([lw, c]) => { path(C, D); g.lineWidth = lw; g.strokeStyle = c; g.stroke(); });
-    path(C, cut(S.N)); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.45)'; g.stroke();
-    shade(g); d.P.forEach((p, i) => { if(i < 288 && hour(i) && !near(p)) write(C, p, 0, num(i), (up(p) ? '500 17px ' : '400 13px ') + C.FN, up(p) ? '#fff' : 'rgba(255,255,255,.7)'); });
-    d.ev.forEach(e => event(C, e, '#FFE3BF', 66)); const s = C.at(C.sun, 0); if(C.inn(s, 40)){ g.shadowColor = 'rgba(255,190,110,.9)'; g.shadowBlur = 40; g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(s[0], s[1], 10, 0, 7); g.fill(); g.fill(); } }
-
-  /* 4: حزام سدو من الشروق للغروب، وأطرافه كراكيش */
-  const wv = new Image(); let wvOn = false;
-  function sadu(C){ const {g, d} = C, S = split(d), W = 1.55; if(!wvOn){ wvOn = true; wv.src = './kashta/sadu-a-h.jpg'; }
-    shade(g); path(C, S.N); g.lineWidth = 2.2; g.strokeStyle = 'rgba(246,236,214,.75)'; g.setLineDash([5, 3]); g.stroke(); g.setLineDash([]);
-    d.ev.forEach((e, q) => { const c = C.at(e, 0); if(!C.inn(c, 90)) return; const i = Math.round((e.t - d.base) / 3e5), dir = e.rise ? -1 : 1, T = ['#8E1B1F','#F3E7CC','#1C1714','#B3262B','#F3E7CC','#1C1714','#8E1B1F','#F3E7CC','#B3262B']; T.forEach((cl, k) => { const o = (k - 4) / 4, a = C.at(e, o * W * .92), m = d.P[i + dir], n = d.P[i + dir * 2], b = m && C.at(m, o * W * 1.12), z = n && C.at(n, o * W * (1.3 + (k % 3) * .08)); if(!a || !b || !z) return; g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(b[0], b[1], z[0], z[1]); g.strokeStyle = cl; g.lineWidth = 2.6; g.lineCap = 'round'; g.stroke(); }); });
-    const E = S.D.map(p => [C.at(p, W), C.at(p, -W)]); g.beginPath(); let first = true; const run = []; E.forEach(([a, b]) => { if(a && b) run.push([a, b]); }); if(run.length > 1){ g.moveTo(...run[0][0]); run.forEach(r => g.lineTo(...r[0])); run.slice().reverse().forEach(r => g.lineTo(...r[1])); g.closePath(); g.fillStyle = '#5c1518'; shade(g, 9, .7); g.fill(); } g.shadowBlur = 0;
-    if(wv.complete && wv.naturalWidth){ const iw = wv.naturalWidth, ih = wv.naturalHeight, per = 2 * W / ih * iw; for(let i = 1; i < S.D.length; i++){ const A = E[i-1], B = E[i]; if(!A[0] || !A[1] || !B[0] || !B[1] || (!C.inn(A[0], 60) && !C.inn(B[0], 60))) continue; const deg = t => (t - S.D[0].t) / 36e5 * 13.8, u0 = deg(S.D[i-1].t) / per % 1 * iw, du = (deg(S.D[i].t) - deg(S.D[i-1].t)) / per * iw; if(du < .5) continue;
-      const vx = (A[1][0] - A[0][0] + B[1][0] - B[0][0]) / 2 / ih, vy = (A[1][1] - A[0][1] + B[1][1] - B[0][1]) / 2 / ih, hx = (B[0][0] - A[0][0]) / du, hy = (B[0][1] - A[0][1]) / du; g.save(); g.transform(hx, hy, vx, vy, A[0][0], A[0][1]); const ov = 1.2, n1 = Math.min(du + ov, iw - u0); g.drawImage(wv, u0, 0, n1, ih, 0, 0, n1, ih); if(n1 < du + ov) g.drawImage(wv, 0, 0, du + ov - n1, ih, n1, 0, du + ov - n1, ih); g.restore(); } }
-    shade(g); d.P.forEach((p, i) => { if(i > 287 || !hour(i) || d.ev.some(e => Math.abs(e.t - p.t) < 27e5)) return; const c = C.at(p, up(p) ? 3.6 : 0); if(!C.inn(c, 30)) return; if(up(p)){ const a = C.at(p, W), b = C.at(p, W + .7); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineWidth = 2.5; g.strokeStyle = '#F3E7CC'; g.stroke(); } else { g.fillStyle = '#F3E7CC'; g.beginPath(); g.arc(c[0], c[1], 3.5, 0, 7); g.fill(); } write(C, p, up(p) ? 3.7 : 2, num(i), (up(p) ? '600 18px ' : '400 13px ') + C.FN, '#FBF3DF'); });
-    d.ev.forEach(e => event(C, e, '#F3E7CC', 80)); const s = C.at(C.sun, 0); if(C.inn(s, 40)){ g.fillStyle = '#F2B233'; g.beginPath(); g.arc(s[0], s[1], 14, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#1C1714'; g.stroke(); g.lineWidth = 1.2; g.strokeStyle = '#F3E7CC'; g.beginPath(); g.arc(s[0], s[1], 17, 0, 7); g.stroke(); } }
-
-  /* 5: شريط الضوء للمصور: كل خانة 10 دقايق بلون الضوء الحقيقي بهالوقت */
-  function strip(C){ const {g, d} = C, W = .95; shade(g, 4, .55); g.lineJoin = 'round';
-    path(C, d.P.map(p => p.alt < -6 ? p : null)); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.4)'; g.stroke();
-    for(let i = 0; i < 288; i += 2){ const a = d.P[i], b = d.P[i+2], m = d.P[i+1]; if(m.alt < -6) continue; const w = f => ({v:a.v.map((x, k) => x + (b.v[k] - x) * f), n:a.n}), A = w(.07), B = w(.93), h = i % 12 === 0 ? W * 1.0 : W, q = [C.at(A, h), C.at(B, h), C.at(B, -h), C.at(A, -h)]; if(q.some(x => !x) || !C.inn(q[0], 50)) continue; const c = m.alt < HZ ? mix([232,120,86], [58,92,150], Math.min(1, (-m.alt - .8) / 2.6)) : light(m.alt); g.beginPath(); q.forEach((x, k) => k ? g.lineTo(...x) : g.moveTo(...x)); g.closePath(); g.fillStyle = rgb(c, .96); g.fill(); }
-    // الذهبية من 6 درجات للأفق، والزرقا من الأفق لين 6 تحته
-    const hhmm = t => C.tm(t).replace(/[^\d:]/g, ''), cross = (from, dir, alt) => { for(let i = Math.round((from - d.base) / 3e5); i > 0 && i < 288; i += dir){ const a = d.P[i], b = d.P[i + dir]; if((a.alt - alt) * (b.alt - alt) <= 0) return a.t + (b.t - a.t) * (alt - a.alt) / (b.alt - a.alt); } return null; };
-    d.ev.forEach(e => { const q = e.rise ? 1 : -1; [[6, q, 'الساعة الذهبية', '#FFC98A', 0], [-6, -q, 'الساعة الزرقا', '#A9C4F2', 1]].forEach(([alt, dir, name, cl, blue]) => { const t = cross(e.t, dir, alt); if(t === null) return; const lo = Math.min(t, e.t), hi = Math.max(t, e.t), l = d.P.filter(p => p.t >= lo && p.t <= hi); if(l.length < 2) return;
-      path(C, l, -1.9); g.lineWidth = 2; g.strokeStyle = cl; g.stroke(); const m = l[blue ? (e.rise ? 0 : l.length - 1) : Math.floor(l.length / 2)], c = C.at(m, -2.9), o = C.at(m, 0); if(!C.inn(c, 20) || !o) return; const f = Math.min(t, e.t) === t ? [t, e.show] : [e.show, t];
-      g.save(); g.translate(c[0], c[1] + (blue ? 8 : -6)); g.rotate(C.tilt(m.v, o)); g.direction = 'rtl'; g.textAlign = c[0] < o[0] ? 'right' : 'left'; g.font = '600 13px ' + C.FN; g.fillStyle = '#fff'; ink(g, name, 0, 0); g.font = '400 12px ' + C.FN; g.fillStyle = '#fff'; ink(g, hhmm(f[0]) + ' إلى ' + hhmm(f[1]), 0, 18); g.restore(); }); });
-    d.P.forEach((p, i) => { if(i < 288 && hour(i) && !d.ev.some(e => Math.abs(e.t - p.t) < 12e5)) write(C, p, 2.5, num(i), '500 16px ' + C.FN, p.alt < -6 ? 'rgba(255,255,255,.6)' : '#fff'); });
-    d.ev.forEach(e => { const a = C.at(e, -1.9), b = C.at(e, 2.4); if(a && b){ g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke(); } event(C, e, '#fff', 70); });
-    const a = C.at(C.sun, 1.5), b = C.at(C.sun, -1.5), s = C.at(C.sun, 0); if(C.inn(s, 40) && a && b){ g.lineCap = 'round'; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineWidth = 7; g.strokeStyle = '#111'; g.stroke(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); } }
-  return [scale, expo, solar, sadu, strip];
+/* ================= مكان الشمس والقمر بدقة (Meeus) مع انكسار الضوء واختلاف المنظر ================= */
+const SMC = (function(){
+  const R = Math.PI / 180, s = x => Math.sin(x * R), c = x => Math.cos(x * R), md = x => ((x % 360) + 360) % 360;
+  // [D, M, M', F, طول (1e-6 درجة), مسافة (1e-3 كم)]
+  const LR = [[0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],[0,0,2,0,213618,-569925],[0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],[2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],[2,0,1,0,53322,-170733],[2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],[0,1,1,0,-30383,104755],[2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],[0,0,1,-2,10980,79661],[4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],[4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],[2,1,0,0,-6766,30824],[1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],[2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403],[0,1,-2,0,-2689,-7003],[2,0,-1,2,-2602,0],[2,-1,-2,0,2390,10056],[1,0,1,0,-2348,6322],[2,-2,0,0,2236,-9884]];
+  const B = [[0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],[2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794]];
+  function frame(t){ const jd = t / 864e5 + 2440587.5, T = (jd + 70 / 86400 - 2451545) / 36525, om = 125.04452 - 1934.136261 * T, Ls = 280.4665 + 36000.7698 * T, Lm = 218.3165 + 481267.8813 * T;
+    const dp = (-17.2 * s(om) - 1.32 * s(2*Ls) - .23 * s(2*Lm) + .21 * s(2*om)) / 3600, de = (9.2 * c(om) + .57 * c(2*Ls) + .1 * c(2*Lm) - .09 * c(2*om)) / 3600, eps = 23.4392911 - .0130042 * T + de, d = jd - 2451545;
+    return {T, dp, eps, gst:md(280.46061837 + 360.98564736629 * d + dp * c(eps))}; }
+  const eq = (l, b, e) => ({ra:Math.atan2(s(l) * c(e) - Math.tan(b * R) * s(e), c(l)) / R, dec:Math.asin(s(b) * c(e) + c(b) * s(e) * s(l)) / R});
+  function sunEcl(f){ const T = f.T, L0 = 280.46646 + 36000.76983 * T + .0003032 * T * T, M = 357.52911 + 35999.05029 * T - .0001537 * T * T, e = .016708634 - .000042037 * T;
+    const C = (1.914602 - .004817 * T) * s(M) + (.019993 - .000101 * T) * s(2*M) + .000289 * s(3*M), r = 1.000001018 * (1 - e * e) / (1 + e * c(M + C)); return {l:L0 + C - .00569 / r + f.dp, b:0, km:r * 149597870.7}; }
+  function moonEcl(f){ const T = f.T, L = 218.3164477 + 481267.88123421 * T - .0015786 * T*T, D = 297.8501921 + 445267.1114034 * T - .0018819 * T*T, M = 357.5291092 + 35999.0502909 * T, N = 134.9633964 + 477198.8675055 * T + .0087414 * T*T, F = 93.272095 + 483202.0175233 * T - .0036539 * T*T, E = 1 - .002516 * T, A1 = 119.75 + 131.849 * T, A2 = 53.09 + 479264.29 * T, A3 = 313.45 + 481266.484 * T;
+    let l = 3958 * s(A1) + 1962 * s(L - F) + 318 * s(A2), r = 0, b = -2235 * s(L) + 382 * s(A3) + 175 * s(A1 - F) + 175 * s(A1 + F) + 127 * s(L - N) - 115 * s(L + N);
+    LR.forEach(k => { const a = k[0]*D + k[1]*M + k[2]*N + k[3]*F, q = Math.pow(E, Math.abs(k[1])); l += k[4] * q * s(a); r += k[5] * q * c(a); }); B.forEach(k => { b += k[4] * Math.pow(E, Math.abs(k[1])) * s(k[0]*D + k[1]*M + k[2]*N + k[3]*F); });
+    return {l:L + l / 1e6 + f.dp, b:b / 1e6, km:385000.56 + r / 1000}; }
+  // انكسار الضوء بالجو: يرفع الشمس حوالي نص درجة عند الأفق، ويختفي تحته
+  const refr = a => { if(a < -4) return 0; const h = Math.max(a, -1), k = 1.02 / Math.tan((h + 10.3 / (h + 5.11)) * R) / 60; return a < -1 ? k * (a + 4) / 3 : k; };
+  function hor(q, f, lat, lng, km){ const H = f.gst + lng - q.ra, u = Math.atan(.99664719 * Math.tan(lat * R)), ps = .99664719 * Math.sin(u), pc = Math.cos(u), p = 6378.14 / km;   // نشوفه من سطح الأرض مو من مركزها
+    const x = c(q.dec) * c(H) - p * pc, y = c(q.dec) * s(H), z = s(q.dec) - p * ps, n = Math.hypot(x, y, z), alt = Math.asin((z * s(lat) + x * c(lat)) / n) / R, az = md(Math.atan2(y, x * s(lat) - z * c(lat)) / R + 180);
+    return {az, geo:alt, alt:alt + refr(alt), sd:Math.asin((km > 1e6 ? 696000 : 1737.4) / (km * n)) / R}; }
+  const pos = who => (t, lat, lng) => { const f = frame(+t), e = who(f); return hor(eq(e.l, e.b, f.eps), f, lat, lng, e.km); };
+  const sun = pos(sunEcl), moon = pos(moonEcl), up = p => p.geo + p.sd + .5667;   // الطلوع: أول طرف يبين فوق الأفق
+  function events(fn, a, b, lat, lng){ const out = [], st = 6e5; let p = up(fn(a, lat, lng)); for(let t = a + st; t <= b; t += st){ const q = up(fn(t, lat, lng)); if((p < 0) !== (q < 0)){ let lo = t - st, hi = t; for(let i = 0; i < 16; i++){ const m = (lo + hi) / 2; (up(fn(m, lat, lng)) < 0) === (p < 0) ? lo = m : hi = m; } out.push({t:(lo + hi) / 2, rise:p < 0}); } p = q; } return out; }
+  function phase(t){ const f = frame(+t), S = sunEcl(f), M = moonEcl(f), el = Math.acos(c(M.b) * c(M.l - S.l)), i = Math.atan2(S.km * Math.sin(el), M.km - S.km * Math.cos(el)); return {lit:(1 + Math.cos(i)) / 2, waxing:md(M.l - S.l) < 180}; }
+  return {sun, moon, events, phase, refr};
 })();
 
-/* ================= كاميرا الشروق والغروب: مسار الشمس بالساعات على شبكة الأفق (بدل المؤشرات والمسارات الستة) ================= */
+/* ================= كاميرا الشروق والغروب: مسار الشمس والقمر بالساعات على شبكة الأفق، بنفس شكل PhotoPills ================= */
 (function(){
   const ov = document.getElementById('sunArOverlay'); if(!ov || typeof getSunPosition !== 'function') return;
   const R = Math.PI / 180, video = document.getElementById('sunArVideo'), $ = id => document.getElementById(id);
@@ -11006,23 +10969,32 @@ const SUN_DESIGNS = (function(){
   const vec = (az, alt) => [Math.sin(az*R)*Math.cos(alt*R), Math.cos(az*R)*Math.cos(alt*R), Math.sin(alt*R)];
   const yaw = (v, d) => { const c = Math.cos(d*R), s = Math.sin(d*R); return [v[0]*c + v[1]*s, v[1]*c - v[0]*s, v[2]]; };
   const tm = t => new Date(t).toLocaleTimeString('ar-KW-u-nu-latn', {hour:'numeric', minute:'2-digit'});
-  const hr = t => { const h = new Date(t).getHours(); return ((h % 12) || 12) + (h < 12 ? ' ص' : h === 12 ? ' ظ' : ' م'); };
+  const pm = t => new Date(t).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}).replace(/\s/g, '\u2009');
 
   /* ---------- يوم الشمس كامل: من نص الليل لنص الليل ---------- */
-  let day = null;
+  let day = null, mday = null;
+  const spot = (fn, t) => { const p = fn(t, LOC.lat, LOC.lng); return {t, az:p.az, alt:p.alt, geo:p.geo, v:vec(p.az, p.alt)}; };
+  const line = (fn, a, b, ev) => { const P = []; for(let t = a; t <= b; t += 3e5) P.push(spot(fn, t)); ev.forEach(e => P.push(e)); return P.sort((x, y) => x.t - y.t); };
+  const hours = (fn, a, b, ev) => { const H = [], d = new Date(a); d.setMinutes(0, 0, 0); for(let t = d.getTime(); t <= b; t += 36e5) if(t >= a && !ev.some(e => Math.abs(e.t - t) < 10 * 6e4)) H.push(spot(fn, t)); return H; };
   function build(){
-    const now = new Date(), key = now.toDateString() + (+window.__lastSunrise || 0) + LOC.lat.toFixed(2) + LOC.lng.toFixed(2); if(day && day.key === key) return day;
-    const b = new Date(now); b.setHours(0, 0, 0, 0); const P = [], at = t => { const p = getSunPosition(new Date(t), LOC.lat, LOC.lng); return {t, az:p.azimuth, alt:p.altitude, v:vec(p.azimuth, p.altitude)}; };
-    for(let m = 0; m <= 1440; m += 5) P.push(at(b.getTime() + m * 6e4));
-    const ev = []; for(let i = 1; i < P.length; i++){ const a = P[i-1], c = P[i]; if((a.alt < -.833) !== (c.alt < -.833)) ev.push({...at(a.t + (c.t - a.t) * (-.833 - a.alt) / (c.alt - a.alt)), rise:c.alt > a.alt}); }
+    const now = new Date(), where = LOC.lat.toFixed(3) + LOC.lng.toFixed(3), key = now.toDateString() + (+window.__lastSunrise || 0) + where; if(day && day.key === key) return day;
+    const b = new Date(now); b.setHours(0, 0, 0, 0); const a = b.getTime(), z = a + 864e5, ev = SMC.events(SMC.sun, a, z, LOC.lat, LOC.lng).map(e => ({...spot(SMC.sun, e.t), rise:e.rise}));
     // نفس الدقيقة المكتوبة بالقسم
     ev.forEach(e => { const k = e.rise ? window.__lastSunrise : window.__lastSunset; e.show = k && Math.abs(k - e.t) < 5 * 6e4 ? +k : e.t; });
-    const H = []; for(let h = 0; h < 24; h++){ const d = new Date(b); d.setHours(h); if(!ev.some(e => Math.abs(e.t - d.getTime()) < 14 * 6e4)) H.push(at(d.getTime())); }
-    // العمود على المسار (لبرا القوس) عشان التدريج والشرايط تمشي معاه بالمنظور
-    const nn = P.map((p, i) => { const a = P[Math.max(0, i-1)].v, c = P[Math.min(P.length-1, i+1)].v; return norm(cross([c[0]-a[0], c[1]-a[1], c[2]-a[2]], p.v)); }), top = P.reduce((m, p, i) => p.alt > P[m].alt ? i : m, 0); if(nn[top][2] < 0) nn.forEach((v, i) => nn[i] = v.map(x => -x));
-    P.forEach((p, i) => { p.n = nn[i]; }); ev.forEach(e => { e.n = P[Math.round((e.t - b.getTime()) / 3e5)].n; });
-    return day = {key, P, ev, H, at, base:b.getTime()};
+    return day = {key, ev, P:line(SMC.sun, a, z, ev), H:hours(SMC.sun, a, z - 1, ev), base:a};
   }
+  // القمر: من 9 ساعات ورا لين 15 ساعة جدام، عشان ما ينقطع مساره نص الليل
+  function buildMoon(now){
+    const a = Math.floor(now / 6e5) * 6e5 - 324e5, z = a + 864e5, key = a + LOC.lat.toFixed(3) + LOC.lng.toFixed(3); if(mday && mday.key === key) return mday;
+    const ev = SMC.events(SMC.moon, a, z, LOC.lat, LOC.lng).map(e => ({...spot(SMC.moon, e.t), rise:e.rise, late:new Date(e.t).toDateString() !== new Date(now).toDateString() && e.t > now}));
+    return mday = {key, ev, P:line(SMC.moon, a, z, ev), H:hours(SMC.moon, a, z, ev), ph:SMC.phase(now)};
+  }
+  // ألوان الخط مقاسة من فيديو PhotoPills: أصفر، أحمر عند الأفق، بنفسجي بالشفق، أزرق بالليل
+  const ST = [[-15,[52,74,190]], [-9,[122,96,208]], [-4,[226,72,34]], [3.5,[232,82,36]], [7,[230,204,74]]];
+  const col = a => { if(a <= ST[0][0]) return 'rgb(' + ST[0][1] + ')'; for(let i = 1; i < ST.length; i++) if(a <= ST[i][0]){ const p = ST[i-1], q = ST[i], f = (a - p[0]) / (q[0] - p[0]); return 'rgb(' + p[1].map((x, k) => Math.round(x + (q[1][k] - x) * f)) + ')'; } return 'rgb(' + ST[4][1] + ')'; };
+  let moonOn = true; try{ moonOn = localStorage.getItem('kash_sun_moon') !== '0'; }catch(e){}
+  const mImg = new Image(); mImg.src = './kashta/inl/moon.png';
+
   /* ---------- الشبكة ---------- */
   const NM = {0:'شمال', 45:'ش شرق', 90:'شرق', 135:'ج شرق', 180:'جنوب', 225:'ج غرب', 270:'غرب', 315:'ش غرب'};
   const ALT = [], AZ = []; for(let a = -80; a <= 80; a += 10){ const l = []; for(let z = 0; z <= 360; z += 4) l.push(vec(z, a)); ALT.push([a, l]); }
@@ -11032,10 +11004,10 @@ const SUN_DESIGNS = (function(){
   const ROSE = []; for(let z = 0; z < 360; z += 6) ROSE.push(vec(z, -72));
 
   /* ---------- الاتجاه: حساس الدوران يحرّك بنعومة، والبوصلة (أو الـGPS وانت ماشي) تصحح بالهداوة ---------- */
-  let raw = null, off = null, n = 0, sure = false, abs = false, nudge = 0, manual = null, F = null, T = null, opened = 0, camAz = null, last = 0;
+  let raw = null, off = null, n = 0, sure = false, abs = false, nudge = 0, pitch = 0, lock = false, manual = null, F = null, T = null, opened = 0, camAz = null, last = 0;
   function sense(e){
     if(!sunArActive || !window.MWS || e.beta == null) return; const A = e.type === 'deviceorientationabsolute' || e.absolute === true; if(e.type === 'deviceorientationabsolute') abs = true; else if(abs) return;
-    const D = MWS.devVec(e.alpha || 0, e.beta, e.gamma || 0); raw = D; const gps = window.arGps && arGps(), dec = MWS.declination(LOC.lat, LOC.lng, Date.now());
+    const D = MWS.devVec(e.alpha || 0, e.beta, e.gamma || 0); raw = D; if(lock) return; const gps = window.arGps && arGps(), dec = MWS.declination(LOC.lat, LOC.lng, Date.now());
     let o = null, good = true;
     if(gps != null){ if(Math.hypot(D.f[0], D.f[1]) > .3) o = gps - Math.atan2(D.f[0], D.f[1]) / R; }
     else if(e.webkitCompassHeading != null){ if(e.webkitCompassAccuracy < 0) return; good = Math.hypot(D.y[0], D.y[1]) > .25 && D.f[2] < .1; const r = good ? D.y : D.f; if(!good && Math.hypot(D.f[0], D.f[1]) < .3) return; o = e.webkitCompassHeading + dec - Math.atan2(r[0], r[1]) / R; }
@@ -11045,35 +11017,50 @@ const SUN_DESIGNS = (function(){
   }
   addEventListener('deviceorientationabsolute', sense, true); addEventListener('deviceorientation', sense, true);
   function pose(){
-    if(raw){ const a = (off || 0) + nudge, f = yaw(raw.f, a), r = yaw(raw.x, a); let u = yaw(raw.y, a); const so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * R; if(so) u = u.map((x, i) => x * Math.cos(so) + r[i] * Math.sin(so)); return [f, u]; }
+    if(raw){ const a = (off || 0) + nudge, h = norm([raw.f[1], -raw.f[0], 0]), cp = Math.cos(pitch*R), sp = Math.sin(pitch*R), lift = v => { if(!pitch) return v; const q = cross(h, v), d = (h[0]*v[0] + h[1]*v[1]) * (1 - cp); return v.map((x, i) => x*cp + q[i]*sp + h[i]*d); };
+      const f = yaw(lift(raw.f), a), r = yaw(lift(raw.x), a); let u = yaw(lift(raw.y), a); const so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * R; if(so) u = u.map((x, i) => x * Math.cos(so) + r[i] * Math.sin(so)); return [f, u]; }
     if(manual) return [vec(manual.az, manual.alt), vec(manual.az, manual.alt + 90)];
     return null;
   }
   const _h = window.arHeading; window.arHeading = () => sunArActive && camAz !== null ? camAz : _h ? _h() : 0;   // القرص الصغير يمشي على نفس الاتجاه
+  const HALF = 35.9;   // نص زاوية الضلع الطويل، مقاسة من فيديو PhotoPills على الآيفون (عدسة 23mm)
   let dr = null, foc = 700;
   cv.addEventListener('pointerdown', e => { dr = [e.clientX, e.clientY]; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
-  cv.addEventListener('pointermove', e => { if(!dr) return; const dx = (e.clientX - dr[0]) / foc / R, dy = (e.clientY - dr[1]) / foc / R; dr = [e.clientX, e.clientY]; if(raw) nudge -= dx; else if(manual){ manual.az -= dx / Math.max(.3, Math.cos(manual.alt*R)); manual.alt = Math.max(-85, Math.min(85, manual.alt + dy)); } });
+  cv.addEventListener('pointermove', e => { if(!dr) return; const dx = (e.clientX - dr[0]) / foc / R, dy = (e.clientY - dr[1]) / foc / R; dr = [e.clientX, e.clientY]; if(raw){ nudge -= dx; pitch = Math.max(-15, Math.min(15, pitch + dy)); } else if(manual){ manual.az -= dx / Math.max(.3, Math.cos(manual.alt*R)); manual.alt = Math.max(-85, Math.min(85, manual.alt + dy)); } });
   ['pointerup','pointercancel'].forEach(k => cv.addEventListener(k, () => dr = null));
   const note = (m, ms) => { showSunARNote(m); setTimeout(() => $('sunArNote').classList.remove('show'), ms); };
-  calibrateSunHorizon = window.calibrateSunHorizon = function(){ nudge = 0; off = null; sure = false; n = 0; note('رجّعنا الاتجاه على البوصلة. إذا للحين مو مضبوط، حرّك جوالك على شكل 8 أو اسحب المسار بصبعك.', 5000); };
+  /* ---------- الضبط على الشمس (أو القمر) الحقيقية: يصحح البوصلة والميلان مع بعض ---------- */
+  ov.insertAdjacentHTML('beforeend', '<div class="sa-cal" id="saCal" hidden><p id="saCalT"></p><div><button class="go" id="saCalGo">تم، ثبّتها</button><button id="saCalRe">رجّع للبوصلة</button><button id="saCalX">إلغاء</button></div></div>');
+  const cal = $('saCal'), body = () => { const t = Date.now(), S = spot(SMC.sun, t), M = spot(SMC.moon, t); return S.alt > -.3 ? {n:'الشمس', p:S} : M.alt > 0 ? {n:'القمر', p:M} : null; };
+  const reset = () => { nudge = 0; pitch = 0; lock = false; off = null; sure = false; n = 0; };
+  calibrateSunHorizon = window.calibrateSunHorizon = function(){ const b = body(), t = $('saCalT'), go = $('saCalGo'); go.hidden = !b || !raw; t.textContent = !raw ? 'الضبط يحتاج حساس الاتجاه بالجوال.' : b ? 'خل ' + b.n + ' اللي بالسما بنص الدائرة، واضغط «تم». شوف الشاشة، مو الشمس بعينك.' : 'الشمس والقمر تحت الأفق الحين. اضبطها لما واحد منهم يبين.'; cal.hidden = false; ov.classList.add('cal'); };
+  const cb = ov.querySelector('[onclick="calibrateSunHorizon()"]'); if(cb){ cb.textContent = 'ضبط'; cb.classList.add('sa-calb'); }
+  const shut = () => { cal.hidden = true; ov.classList.remove('cal'); };
+  $('saCalX').onclick = shut; $('saCalRe').onclick = () => { reset(); shut(); note('رجّعنا الاتجاه على البوصلة.', 3000); };
+  $('saCalGo').onclick = () => { const b = body(); if(!b || !raw || !F) return; const up = Math.asin(F[2]) / R, da = b.p.alt - up;
+    if(Math.abs(da) > 12){ $('saCalT').textContent = b.n + ' الحين على ارتفاع ' + Math.round(b.p.alt) + '°، وجوالك موجه على ' + Math.round(up) + '°. تأكد إنك موجه على ' + b.n + '.'; return; }
+    nudge += dA(Math.atan2(F[0], F[1]) / R, b.p.az); pitch += da; lock = true; F = null; shut(); note('انضبطت على ' + b.n + '. تظل مضبوطة لين تسكّر الكاميرا.', 3500); };
+  $('saCalGo').closest('.sa-cal').addEventListener('pointerdown', e => e.stopPropagation());
+  ov.insertAdjacentHTML('beforeend', '<button class="sa-moon" id="saMoon" aria-label="مسار القمر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button>');
+  const mb = $('saMoon'); mb.classList.toggle('on', moonOn); mb.onclick = () => { moonOn = !moonOn; mb.classList.toggle('on', moonOn); try{ localStorage.setItem('kash_sun_moon', moonOn ? '1' : '0'); }catch(e){} };
   startSunARCamera = window.startSunARCamera = function(){
     const fb = $('sunArFallbackBg'), no = m => { fb.classList.add('show'); note(m, 5000); };
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return no('الكاميرا مو مدعومة هني. مسار الشمس يبين بمكانه بدونها.');
     navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:960}}, audio:false}).then(s => { if(!sunArActive){ s.getTracks().forEach(t => t.stop()); return; } sunArStream = s; video.srcObject = s; fb.classList.remove('show'); }).catch(() => no('ما قدرنا نفتح الكاميرا. مسار الشمس يبين بمكانه بدونها.'));
   };
-  const _c = closeSunAR; closeSunAR = window.closeSunAR = function(){ _c(); opened = 0; nudge = 0; camAz = null; };
+  const _c = closeSunAR; closeSunAR = window.closeSunAR = function(){ _c(); opened = 0; reset(); camAz = null; shut(); };
 
   /* ---------- الرسم ---------- */
   sunArLoop = window.sunArLoop = function(){
     if(!sunArActive){ sunArRafId = null; return; } sunArRafId = requestAnimationFrame(sunArLoop);
     const t = performance.now(), d = build(), now = Date.now();
-    if(!opened){ opened = t; raw = null; off = null; sure = false; n = 0; F = null; manual = null; abs = false; }
+    if(!opened){ opened = t; raw = null; reset(); F = null; manual = null; abs = false; }
     if(!raw && !manual && t - opened > 900){ const e = d.ev.find(x => x.t > now) || d.ev[0]; manual = {az:e ? e.az : 180, alt:6}; note('جهازك ما يعطينا اتجاهه. اسحب بصبعك تتفرج على المسار.', 4500); }
     const ps = pose(); if(!ps) return; const dt = Math.min(.1, (t - last) / 1000 || .016), k = raw ? 1 - Math.exp(-dt / .05) : 1; last = t;
     if(!F){ F = ps[0]; T = ps[1]; } else { F = norm(F.map((x, i) => x + (ps[0][i] - x) * k)); T = norm(T.map((x, i) => x + (ps[1][i] - x) * k)); }
-    const X = norm(cross(F, T)), Y = cross(X, F), w = ov.clientWidth, h = ov.clientHeight, vw = video.videoWidth, vh = video.videoHeight, q = Math.min(devicePixelRatio || 1, 2);
+    const X = norm(cross(F, T)), Y = cross(X, F), w = ov.clientWidth, h = ov.clientHeight, vw = video.videoWidth, vh = video.videoHeight, q0 = Math.min(devicePixelRatio || 1, 2), q = q0;
     const fh = F[2] > .9 ? [-T[0], -T[1]] : F[2] < -.9 ? [T[0], T[1]] : F; camAz = (Math.atan2(fh[0], fh[1]) / R + 360) % 360;
-    foc = (vw ? Math.max(vw, vh) * Math.max(w / vw, h / vh) : Math.max(w, h)) / 2 / Math.tan(33 * R);
+    foc = (vw ? Math.max(vw, vh) * Math.max(w / vw, h / vh) : Math.max(w, h)) / 2 / Math.tan(HALF * R);
     if(cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)){ cv.width = Math.round(w * q); cv.height = Math.round(h * q); }
     g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, w, h);
     const pr = v => { const z = v[0]*F[0]+v[1]*F[1]+v[2]*F[2]; return z > .15 ? [(v[0]*X[0]+v[1]*X[1]+v[2]*X[2]) / z * foc + w/2, h/2 - (v[0]*Y[0]+v[1]*Y[1]+v[2]*Y[2]) / z * foc] : null; };
@@ -11084,9 +11071,9 @@ const SUN_DESIGNS = (function(){
     const text = (s, x, y, c, f) => { g.font = f; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); };
     const FN = '"Readex Pro",system-ui,sans-serif'; g.textBaseline = 'middle'; g.direction = 'rtl';
 
-    ALT.forEach(([a, l]) => { if(!a) return; g.strokeStyle = a % 30 ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.36)'; g.lineWidth = a % 30 ? 1 : 1.5; poly(l); });
-    AZ.forEach(([z, l]) => { g.strokeStyle = z % 90 ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.42)'; g.lineWidth = z % 90 ? 1 : 2; poly(l); });
-    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2.5; poly(ALT[8][1]);
+    ALT.forEach(([a, l]) => { if(!a) return; g.strokeStyle = 'rgba(255,255,255,' + (a % 30 ? .42 : .5) + ')'; g.lineWidth = a % 30 ? 1.7 : 2.6; poly(l); });
+    AZ.forEach(([z, l]) => { g.strokeStyle = 'rgba(255,255,255,' + (z % 90 ? .42 : .55) + ')'; g.lineWidth = z % 90 ? 1.7 : 3.6; poly(l); });
+    g.strokeStyle = 'rgba(255,255,255,.72)'; g.lineWidth = 4; poly(ALT[8][1]);
     // وردة الاتجاهات تحت رجولك
     if(F[2] < -.35){ const p = ROSE.map(pr); if(p.every(Boolean)){ g.beginPath(); p.forEach((c, i) => i ? g.lineTo(c[0], c[1]) : g.moveTo(c[0], c[1])); g.closePath(); g.fillStyle = 'rgba(214,150,70,.82)'; g.fill();
       for(let i = 0; i < 8; i++){ const a = pr(vec(i*45, i % 2 ? -81 : -77)), b = pr(vec(i*45 + 22.5, -86.5)), c = pr(vec(i*45 - 22.5, -86.5)), o = pr([0, 0, -1]); if(!a || !b || !c || !o) continue; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...o); g.lineTo(...c); g.closePath(); g.fillStyle = i ? '#23180c' : '#fff'; g.fill(); }
@@ -11097,16 +11084,31 @@ const SUN_DESIGNS = (function(){
     HOR.forEach(([z, v]) => { const p = pr(v); if(!inn(p, 50)) return; const nm = NM[z]; if(!nm && evp.some(e => Math.abs(e[0] - p[0]) < 150 && Math.abs(e[1] - p[1]) < 40)) return; const big = z % 90 === 0, r = big ? 25 : nm ? 21 : 13; g.save(); g.translate(p[0], p[1]); g.rotate(tilt(v, p)); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = z === 0 ? 'rgba(244,184,96,.95)' : 'rgba(236,236,236,.9)'; g.fill(); g.fillStyle = '#15120d';
       if(nm){ g.font = '700 ' + (big ? 13.5 : 10.5) + 'px ' + FN; g.fillText(nm, 0, -4); g.font = '500 9px ' + FN; g.fillText(z + '°', 0, big ? 10 : 8); } else { g.font = '600 9px ' + FN; g.fillText(Math.round(z) + '°', 0, .5); } g.restore(); });
     LAD.forEach(([a, v]) => { const p = pr(v); if(!inn(p, 20)) return; g.save(); g.translate(p[0], p[1]); g.rotate(tilt(v, p)); g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fillStyle = 'rgba(210,210,210,.75)'; g.fill(); g.fillStyle = '#15120d'; g.font = '600 9px ' + FN; g.direction = 'ltr'; g.fillText(a + '°', 0, .5); g.restore(); });
-    const at = (p, deg) => { const k = Math.tan(deg * R); return pr(norm([p.v[0] + p.n[0]*k, p.v[1] + p.n[1]*k, p.v[2] + p.n[2]*k])); };
-    const sun = d.at(now); sun.n = d.P[Math.min(288, Math.round((now - d.base) / 3e5))].n;
-    g.save(); SUN_DESIGNS[style - 1]({g, d, at, pr, inn, tilt, w, h, sun, FN, R, tm, px:foc * R}); g.restore(); g.shadowBlur = 0;
+    /* الخط: لون واحد بدون حدود، نقطة كل ساعة، والوقت يمينها وتحته ظل أبيض خفيف */
+    const SF = '-apple-system,"SF Pro Text",system-ui,sans-serif', used = [], sun = spot(SMC.sun, now), sp = pr(sun.v), mo = moonOn ? spot(SMC.moon, now) : null, mp = mo && pr(mo.v);
+    const track = (P, lw, f) => { const c = P.map(p => pr(p.v)); g.lineCap = 'round'; g.lineWidth = lw; for(let i = 1; i < c.length; i++){ const a = c[i-1], b = c[i]; if(!a || !b || (!inn(a, 200) && !inn(b, 200))) continue; g.strokeStyle = f((P[i-1].alt + P[i].alt) / 2); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } g.lineCap = 'butt'; };
+    const near = (a, b, r) => a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) < r;
+    function mark(p, fn, r, cl, lines, size, hi){ const c = pr(p.v); if(!inn(c, 120)) return; g.beginPath(); g.arc(c[0], c[1], r, 0, 7); g.fillStyle = cl; g.fill(); if(!lines) return;
+      const nx = pr(spot(fn, p.t + 6e5).v), dn = nx && (nx[1] - c[1]) * (nx[0] - c[0]) > 0; g.font = '600 ' + size + 'px ' + SF; const W = Math.max(...lines.map(x => g.measureText(x).width)), hh = lines.length * size * 1.15, y = (dn ? -13 : 13) + (lines.length > 1 ? (dn ? -hh / 3 : hh / 2.4) : 0), L = c[0] + 17 + W > w - 4 && c[0] > w * .55, yy = L ? -y : y, x = L ? -17 - W : 17;
+      const box = [c[0] + x, c[1] + yy - hh / 2, W, hh]; if(used.some(u => box[0] < u[0] + u[2] && u[0] < box[0] + box[2] && box[1] < u[1] + u[3] && u[1] < box[1] + box[3])) return; used.push(box);
+      g.save(); g.translate(c[0], c[1]); g.rotate(tilt(p.v, c)); g.direction = 'ltr'; g.textAlign = 'left'; lines.forEach((s, i) => { const q = yy + (i - (lines.length - 1) / 2) * size * 1.15; g.fillStyle = hi; g.fillText(s, x + 1, q + 1); g.fillStyle = cl; g.fillText(s, x, q); }); g.restore(); }
+    const WS = 'rgba(255,255,255,.75)', KS = 'rgba(0,0,0,.75)';
+    if(moonOn){ const m = buildMoon(now), MC = a => a > -.3 ? '#f1f1f1' : 'rgba(199,199,199,0.4)'; track(m.P, 4, MC);
+      track(d.P, 5.4, col); d.ev.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), [pm(p.show)], 18, WS));
+      m.ev.forEach(p => mark(p, SMC.moon, 6, '#f1f1f1', [(p.rise ? 'شروق القمر' : 'غروب القمر') + (p.late ? ' باجر' : ''), pm(p.t)], 15, KS));
+      d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 30) ? null : [pm(p.t)], 18, WS));
+      m.H.forEach(p => mark(p, SMC.moon, p.alt > -.3 ? 5 : 3, MC(p.alt), p.alt < -.3 || near(mp, pr(p.v), 34) ? null : [pm(p.t)], 14, KS)); }
+    else { track(d.P, 5.4, col); d.ev.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), [pm(p.show)], 18, WS)); d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 30) ? null : [pm(p.t)], 18, WS)); }
+    // الشمس الحين: قرص برتقالي مثل PhotoPills
+    if(inn(sp, 60)){ const q = g.createLinearGradient(sp[0] - 8, sp[1] - 24, sp[0] + 8, sp[1] + 24); q.addColorStop(0, '#FFC23A'); q.addColorStop(1, '#F0701E'); g.save(); g.shadowColor = 'rgba(255,120,20,.7)'; g.shadowBlur = 8 * q0; g.beginPath(); g.arc(sp[0], sp[1], 23, 0, 7); g.fillStyle = q; g.fill(); g.restore(); }
+    // القمر الحين: بشكله الحقيقي الليلة، والجهة المضيئة صوب الشمس
+    if(mp && inn(mp, 60)){ const r = 19, k = mday.ph.lit, sv = sun.v, a = pr(norm(mo.v.map((x, i) => x + sv[i] * .02))), an = a ? Math.atan2(a[1] - mp[1], a[0] - mp[0]) : 0;
+      g.save(); g.translate(mp[0], mp[1]); g.shadowColor = 'rgba(210,225,255,.6)'; g.shadowBlur = 12 * q0; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = '#2f2f2f'; g.fill(); g.shadowBlur = 0; g.rotate(an); g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); g.ellipse(0, 0, Math.abs(2 * k - 1) * r, r, 0, Math.PI / 2, -Math.PI / 2, k < .5); g.closePath(); g.fillStyle = '#ececec'; g.fill(); g.clip(); g.rotate(-an); if(mImg.complete && mImg.naturalWidth) g.drawImage(mImg, -r, -r, 2 * r, 2 * r); g.restore(); }
     const s = new Date(now).toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'}) + '، ' + tm(now); if($('saNow').textContent !== s) $('saNow').textContent = s;
   };
-  // مؤقت: أزرار 1 إلى 5 لين يختار التصميم
-  let style = 1; try{ style = Math.max(1, Math.min(5, +localStorage.getItem('kash_sun_design') || 1)); }catch(e){}
-  ov.insertAdjacentHTML('beforeend', '<div class="sa-pk">' + [1,2,3,4,5].map(i => '<button data-d="' + i + '">' + i + '</button>').join('') + '</div>'); const pk = ov.querySelector('.sa-pk'), mark = () => pk.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.d === style));
-  pk.onclick = e => { const b = e.target.closest('button'); if(!b) return; style = +b.dataset.d; mark(); try{ localStorage.setItem('kash_sun_design', style); }catch(_){} }; mark();
-  window.SUNAR = () => ({camAz, off, F, T, foc, day, raw:!!raw, manual});
+  // البطاقة تحت بنفس حساب القمر الدقيق
+  if(typeof getMoonRiseSet === 'function') getMoonRiseSet = window.getMoonRiseSet = (date, lat, lng) => { const b = new Date(date); b.setHours(0, 0, 0, 0); const e = SMC.events(SMC.moon, b.getTime(), b.getTime() + 864e5, lat, lng), f = r => { const x = e.find(y => y.rise === r); return x ? new Date(x.t) : null; }; return {rise:f(true), set:f(false)}; };
+  window.SUNAR = () => ({camAz, off, F, T, foc, day, mday, lock, nudge, pitch, raw:!!raw, manual});
 })();
 
 /* ================= صحتي (التصميم الجديد) =================
