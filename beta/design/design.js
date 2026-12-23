@@ -329,8 +329,18 @@ export default async function start(host, VER){
     if(!ls.length){ say('هالملف مو خط. اختار TTF أو OTF'); return; }
     try{ for(let i = 0; i < ls.length; i += 40){ const part = ls.slice(i, i + 40); await saveOwn(part); part.forEach(regOwn); } if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }catch(_){ say('ما انحفظت كل الخطوط. يمكن مساحة الجوال ما تكفي', 5000); lang = 'own'; render(); return; }
     lang = 'own'; fgroup.own = ls[0].l; panel = 'font'; render(); say((ls.length === 1 ? 'انضاف الخط' : 'انضاف ' + ls.length + ' خط') + (bad ? '، و' + bad + ' ملف مو خط' : ''), 4000); if(ls.length === 1) setFont(ls[0].id); };
-  async function take(f){ const url = URL.createObjectURL(f), im = new Image(); im.src = url; try{ await im.decode(); }catch(_){ URL.revokeObjectURL(url); S.img ? say('ما قدرت أفتح هالصورة') : HM.toast('ما قدرت أفتح هالصورة. جرب JPG أو PNG', 3000); return; }
-    const k = Math.min(1, 4096 / Math.max(im.naturalWidth, im.naturalHeight), Math.sqrt(MAXPX / (im.naturalWidth * im.naturalHeight))), c = mk(im.naturalWidth * k, im.naturalHeight * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); await use(c, f.name); }
+  // صور RAW من الكاميرا والدرون: raw.js يطلع الصورة، وباقي الصور تنفتح عادي
+  const RAWX = 'dng cr3 cr2 crw arw srf sr2 nef nrw raf rw2 orf pef srw 3fr fff iiq rwl gpr x3f'.split(' '), RAWURL = './design/raw.js?v=' + VER, isRaw = f => RAWX.includes(f.name.split('.').pop().toLowerCase()) || /dng|x-(canon|sony|nikon|fuji|panasonic|olympus|adobe)/.test(f.type);
+  ['#dzFile', '#dzAddImg'].forEach(q => $(q).accept = 'image/*,' + RAWX.map(x => '.' + x).join());
+  async function picOf(f){ if(!isRaw(f)){ const url = URL.createObjectURL(f), im = new Image(); im.src = url; try{ await im.decode(); return {im, w:im.naturalWidth, h:im.naturalHeight, done(){ URL.revokeObjectURL(url); }}; }catch(e){ URL.revokeObjectURL(url); throw e; } }
+    const note = (t, ms) => S.img ? say(t, ms) : HM.toast(t, ms); note('أفتح صورة RAW…', 60000); let w;
+    const run = () => new Promise((ok, no) => { w = new Worker(RAWURL); w.onmessage = e => e.data.err ? no(e.data.err) : ok(e.data); w.onerror = no; w.postMessage(f); });
+    try{ const d = await run().catch(e => { if(typeof e === 'string') throw e; w.terminate(); return new Promise(z => setTimeout(z, 700)).then(run); }); let c;
+      if(d.px){ c = mk(d.w, d.h); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.px), d.w, d.h), 0, 0); } else { const url = URL.createObjectURL(d.jpg), im = new Image(); im.src = url; try{ await im.decode(); const k = Math.min(1, 4096 / Math.max(im.naturalWidth, im.naturalHeight)); c = mk(im.naturalWidth * k, im.naturalHeight * k); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); } finally { URL.revokeObjectURL(url); } }
+      if(d.or === 3 || d.or === 6 || d.or === 8){ const t = d.or === 3 ? mk(c.width, c.height) : mk(c.height, c.width), g = t.getContext('2d'); g.translate(t.width / 2, t.height / 2); g.rotate(d.or === 3 ? Math.PI : d.or === 6 ? Math.PI / 2 : -Math.PI / 2); g.drawImage(c, -c.width / 2, -c.height / 2); c.width = c.height = 1; c = t; }
+      note('انفتحت', 900); return {im:c, w:c.width, h:c.height, done(){ c.width = c.height = 1; }}; } finally { w.terminate(); } }
+  async function take(f){ let p; try{ p = await picOf(f); }catch(_){ S.img ? say('ما قدرت أفتح هالصورة') : HM.toast('ما قدرت أفتح هالصورة. جرب JPG أو PNG', 3000); return; }
+    const k = Math.min(1, 4096 / Math.max(p.w, p.h), Math.sqrt(MAXPX / (p.w * p.h))), c = mk(p.w * k, p.h * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(p.im, 0, 0, c.width, c.height); p.done(); await use(c, f.name); }
   // بدون صورة: خلفية سادة 9:16 تكتب عليها على طول
   function blank(col){ const c = mk(1440, 2560), g = c.getContext('2d'); if(col !== 'none'){ g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); } return use(c, 'تصميم', true); }
   // من غير خلفية (أو صورة شفافة): مربعات بالمحرر، والحفظ PNG شفاف
@@ -393,9 +403,8 @@ export default async function start(host, VER){
   /* صورة فوق الصورة */
   const TH = {}; function thumbOf(id){ if(id === 'base'){ if(!S.img) return ''; const c = mk(56, 56), g = c.getContext('2d'), s = Math.min(S.img.width, S.img.height); g.drawImage(S.img, (S.img.width - s) / 2, (S.img.height - s) / 2, s, s, 0, 0, 56, 56); return c.toDataURL(al ? 'image/png' : 'image/jpeg', .7); }
     if(TH[id]) return TH[id]; const im = IMGS[id]; if(!im) return ''; const k = 56 / Math.max(im.width, im.height), c = mk(im.width * k, im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return TH[id] = c.toDataURL('image/png'); }
-  $('#dzAddImg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f || !S.img) return; const url = URL.createObjectURL(f), im = new Image(); im.src = url;
-    try{ await im.decode(); }catch(_){ URL.revokeObjectURL(url); say('ما قدرت أفتح هالصورة'); return; }
-    const k = Math.min(1, 2048 / Math.max(im.naturalWidth, im.naturalHeight)), c = mk(im.naturalWidth * k, im.naturalHeight * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  $('#dzAddImg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f || !S.img) return; let p; try{ p = await picOf(f); }catch(_){ say('ما قدرت أفتح هالصورة'); return; }
+    const k = Math.min(1, 2048 / Math.max(p.w, p.h)), c = mk(p.w * k, p.h * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(p.im, 0, 0, c.width, c.height); p.done();
     const id = 'im' + (++imgN); IMGS[id] = c; const r = crop().r, ar = c.height / c.width; let size = .6; if(size * ar * r > .6) size = .6 / (ar * r);
     if(pm === 'photo') photoOut(true); S.layers.push({im:id, x:.5, y:.5, size, rot:0, op:1, flip:false}); select(S.layers.length - 1); dirty(); if(po && panel === 'layers') render(); say('حرّكها بصبعك، وكبّرها ولفّها بصبعين'); };
   P.addEventListener('click', e => { if(e.target.closest('button')) return; const r = e.target.closest('[data-ly]'); if(r){ const i = +r.dataset.ly; if(S.layers[i] && S.layers[i].hid){ S.layers[i].hid = false; dirty(); } select(i); return; } if(e.target.closest('[data-lbase]')){ pclose(); photoIn(); } });
@@ -463,7 +472,7 @@ export default async function start(host, VER){
       dirty(); setTimeout(() => { scrollTo(0, 0); fit(); }, 60); };
     d.querySelector('.x').onclick = () => close(false); d.querySelector('.ok').onclick = () => close(true); }
 
-  setTimeout(() => fetch(DNURL).catch(() => {}), 4000); // ينحفظ عشان يشتغل بدون نت
+  setTimeout(() => { fetch(DNURL).catch(() => {}); fetch(RAWURL).catch(() => {}); }, 4000); // ينحفظ عشان يشتغل بدون نت
   addEventListener('resize', fit); loadPreviews(); fit();
   HM.refresh().catch(e => { console.error(e); HM.toast('ما قدرت أقرا المشاريع المحفوظة', 4000); }); PJ.clean().catch(() => {});
   return {fit, take, S, dirty, home:HM, open:openP, leave, flush};
