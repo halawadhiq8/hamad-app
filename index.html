@@ -14886,27 +14886,49 @@ const KMSG = (function(){
   /* طبقة القمر الصناعي: من الجهاز أول، بعدين النت، ولو ما فيه شي نكبّر مربع أبعد محفوظ */
   /* beta 248: ندوّر بكاشات الخرايط المنزّلة بس (قبل كان يدوّر بكل كاشات التطبيق لكل مربع) */
   const pkC = {};
-  async function cached(u){
+  const inPack = (p, z, x, y) => z >= p.z0 && z <= p.z1 && x >= lon2x(p.b[1], z) && x <= lon2x(p.b[3], z) && y >= lat2y(p.b[2], z) && y <= lat2y(p.b[0], z);
+  async function cached(z, x, y){
     try{
-      for(const p of PACKS){ if(!MS[p.id]) continue;
-        const c = pkC[p.id] || (pkC[p.id] = await caches.open(cacheName(p.id))); const r = await c.match(u); if(r) return await r.blob(); }
+      for(const p of PACKS){ if(!MS[p.id] || !inPack(p, z, x, y)) continue;   // بس الخريطة اللي فيها هالمربع
+        const c = pkC[p.id] || (pkC[p.id] = await caches.open(cacheName(p.id))); const r = await c.match(tileURL(z, x, y)); if(r){ const b = await r.blob(); if(await whole(b)) return b; } }
+      const h = await (await seen()).match(tileURL(z, x, y)); if(h) return await h.blob();
+      if(z <= 7){ const g = await (await caches.open(BASE)).match(tileURL(z, x, y)); if(g) return await g.blob(); }
     }catch(e){}
     return null;
   }
-  /* النت: نجرّب المربع بمهلة 6 ثواني. لو فشل نوقف نحاول بالنت دقيقة كاملة (توفّر بطارية وما تعلّق الخريطة) */
-  let netBad = 0;
-  const netOK = () => navigator.onLine && Date.now() - netBad > 60000;
-  addEventListener('online', () => { netBad = 0; if(map && sat) sat.redraw(); });
-  function netTry(u){
-    return new Promise(res => {
-      const im = new Image(); let end = false;
-      // بس التعليق (المهلة) يوقف النت دقيقة؛ الفشل السريع ما يضر فما نوقف عشانه
-      const fin = (ok, slow) => { if(end) return; end = true; clearTimeout(t); if(ok) netBad = 0; else if(slow) netBad = Date.now(); res(ok); };
-      const t = setTimeout(() => { im.src = ''; fin(false, true); }, 6000);
-      im.onload = () => fin(true); im.onerror = () => fin(false);
-      im.src = u;
-    });
+  /* النت (beta 353): المربعات تنزل بالدور، 8 مع بعض، والمهلة تبدأ لما يبدأ المربع نفسه مو وهو ينتظر دوره.
+     قبل: مربع واحد يتأخر 6 ثواني كان يوقف الخريطة كلها دقيقة، والمربعات اللي فاتت ما نرجع لها، فتبقى الخريطة ناقصة.
+     الحين نوقف بس إذا 4 ورا بعض علقوا (يعني ما فيه نت فعلاً)، وبعدها نرجع نحاول بروحنا للمربعات الناقصة */
+  let netBad = 0, wait = 8000, slowN = 0, nAct = 0, missT = 0; const NQ = [], MISS = new Set();
+  const netOK = () => navigator.onLine && Date.now() - netBad > wait;
+  function retryMiss(){ clearTimeout(missT); missT = 0; if(!MISS.size) return; if(root.hidden || !netOK()) return later(); const l = [...MISS]; MISS.clear(); l.forEach(f => f()); }
+  function later(f){ if(f) MISS.add(f); if(!missT && MISS.size) missT = setTimeout(retryMiss, Math.max(1500, netBad + wait - Date.now() + 100)); }
+  addEventListener('online', () => { netBad = 0; wait = 8000; slowN = 0; retryMiss(); });
+  function netPump(){
+    while(nAct < 8 && NQ.length){
+      const j = NQ.shift(); if(!j.alive()){ j.res(null); continue; } if(!netOK()){ j.res(null); continue; }
+      nAct++; const ac = new AbortController(); let slow = false; const t = setTimeout(() => { slow = true; ac.abort(); }, 15000);
+      // نتأكد إن الصورة وصلت كاملة: اللي ينقطع بنصها كانت تطلع أشرطة رمادية
+      fetch(j.u, {mode:'cors', cache:j.again ? 'reload' : 'default', signal:ac.signal}).then(async r => { if(!r.ok) return null; const b = await r.blob(); return await whole(b) ? b : null; }).catch(() => null).then(b => {
+        clearTimeout(t); nAct--;
+        if(b){ netBad = 0; wait = 8000; slowN = 0; keep(j.u, b); } else if(slow && ++slowN >= 4){ if(netBad) wait = Math.min(60000, wait * 2); netBad = Date.now(); slowN = 0; }
+        j.res(b); netPump(); });
+    }
   }
+  async function whole(b){ if(b.size < 4) return false; const e = new Uint8Array(await b.slice(-2).arrayBuffer()), h = new Uint8Array(await b.slice(0, 2).arrayBuffer()); return h[0] !== 255 || h[1] !== 216 || (e[0] === 255 && e[1] === 217); }
+  // آخر 2500 مربع شفتها تنحفظ (~40 ميقا)، فتطلع على طول المرة الجاية وبدون نت
+  /* الخريطة العامة (زوم 4 إلى 7، 3.7 ميقا): تنزل مرة وحدة بروحها وتبقى محفوظة. فالخريطة ما تطلع فاضية بأي مكان بالمنطقة، حتى بدون نت */
+  const BASE = 'kashkoli-tm-base', BASEV = '1'; let baseP = null;
+  function ensureBase(){
+    return baseP || (baseP = (async () => { const c = await caches.open(BASE), m = await c.match('ok-' + BASEV); if(m) return; if(!navigator.onLine) throw 0;
+      const r = await fetch(ICO + 'base.bin?v=' + BASEV); if(!r.ok) throw 0; const buf = await r.arrayBuffer(), hl = new DataView(buf).getUint32(0, true), hdr = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))); let off = 4 + hl;
+      for(const [z, x, y, n] of hdr){ await c.put(tileURL(z, x, y), new Response(new Blob([new Uint8Array(buf, off, n)], {type:'image/jpeg'}), {headers:{'Content-Type':'image/jpeg'}})); off += n; }
+      await c.put('ok-' + BASEV, new Response('1')); if(map && sat && !root.hidden) sat.redraw(); })().catch(() => { baseP = null; })); }
+  if('caches' in window) addEventListener('load', () => setTimeout(() => { if(!(navigator.connection && navigator.connection.saveData)) ensureBase(); }, 6000));
+  const SEEN = 'kashkoli-tm-seen'; let seenC = null, seenN = 0; const seen = async () => seenC || (seenC = await caches.open(SEEN));
+  async function keep(u, b){ try{ const c = await seen(); await c.put(u, new Response(b, {headers:{'Content-Type':'image/jpeg'}})); if(seenN++ % 60 === 0){ const k = await c.keys(); for(const q of k.slice(0, Math.max(0, k.length - 2500))) await c.delete(q); } }catch(e){} }
+  const netGet = (u, alive, again) => new Promise(res => { NQ.push({u, alive, again, res}); netPump(); });
+  const cachedU = u => { const m = u.match(/\/(\d+)\/(\d+)\/(\d+)\.jpg/); return m ? cached(+m[1], +m[3], +m[2]) : Promise.resolve(null); };
   function makeLayer(){
     /* البلاطات صور <img> مو canvas: الآيفون له حد لذاكرة الـcanvas بالصفحة كلها، ولما التطبيق يتعداه
        تطلع البلاطات فاضية وتومض والخريطة ما تشتغل. الصور ما عليها هالحد وتنمسح من الذاكرة أول ما تطلع من الشاشة */
@@ -14916,11 +14938,11 @@ const KMSG = (function(){
         const img = document.createElement('img'); img.alt = ''; img.decoding = 'async'; img.draggable = false;
         img.style.cssText = 'position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;max-height:none;';
         tile.appendChild(img);
-        let obj = null;
+        let obj = null; img.hidden = true;   // المربع الفاضي بدون إطار
         const free = () => { if(obj){ URL.revokeObjectURL(obj); obj = null; } };
         // f = كم مرة نكبّر مربع أبعد محفوظ، ox/oy = مكان هالمربع داخله
         const show = (src, f, ox, oy) => new Promise(res => {
-          img.onload = () => { free(); res(true); }; img.onerror = () => { free(); res(false); };
+          img.onload = () => { free(); img.hidden = false; res(true); }; img.onerror = () => { free(); res(false); };
           const w = 256 * (f || 1); img.style.width = img.style.height = w + 'px';
           img.style.left = (-(ox || 0) * 256) + 'px'; img.style.top = (-(oy || 0) * 256) + 'px';
           img.src = src;
@@ -14928,29 +14950,31 @@ const KMSG = (function(){
         const fromBlob = b => { free(); obj = URL.createObjectURL(b); return obj; };
         /* المحفوظ بالجهاز يطلع على طول، والنت بس يحسّن الصورة بعدين.
            قبل كنا ننتظر النت أول: بالبر الآيفون يقول «فيه نت» وهو ما فيه، فكل مربع يعلّق دقيقة لين ينتهي الطلب */
+        const alive = () => !tile._dead; let net = false, tries = 0, said = false; const ready = () => { if(!said){ said = true; done(null, tile); } };
+        // فوق زوم 16 ما فيه صور أدق، فناخذ مربع 16 ونكبّره (قبل كانت تطلع فاضية لو الخريطة مو منزّلة)
+        const nk = Math.max(0, co.z - 16), nf = 2 ** nk, nx = Math.floor(co.x / nf), ny = Math.floor(co.y / nf), nu = tileURL(co.z - nk, nx, ny);
+        const goNet = () => { if(!alive() || net) return; if(!netOK()) return later(goNet);
+          netGet(nu, alive, tries > 0).then(async b => { if(!alive()) return;
+            if(b){ net = true; const im = new Image(), o = URL.createObjectURL(b); im.alt = ''; im.decoding = 'async'; im.draggable = false; im.style.cssText = `position:absolute;left:${-(co.x - nx * nf) * 256}px;top:${-(co.y - ny * nf) * 256}px;width:${256 * nf}px;height:${256 * nf}px;max-width:none;max-height:none;`;
+              im.onload = im.onerror = () => { URL.revokeObjectURL(o); if(alive()){ free(); tile.replaceChildren(im); } ready(); }; im.src = o; }
+            else if(!netOK()) later(goNet); else if(++tries < 5) setTimeout(goNet, 1500 * tries); }); };
         (async () => {
-          const z = co.z, u = tileURL(z, co.x, co.y);
-          let b = z <= 14 ? await cached(u) : null;
-          if(b && await show(fromBlob(b), 1)) return true;
+          const z = co.z; let b = z <= 16 ? await cached(z, co.x, co.y) : null;
+          if(b && await show(fromBlob(b), 1)) return;
+          goNet();   // النت يبدأ على طول، والمحفوظ الأبعد يعبّي المكان لين يوصل
           let got = false;
-          for(let k = 1; k <= 8 && z - k >= 0 && !got; k++){
+          for(let k = 1; k <= 8 && z - k >= 0 && !got && !net && alive(); k++){
             const zz = z - k, f = 2 ** k, px = Math.floor(co.x / f), py = Math.floor(co.y / f);
-            if(zz > 14) continue;
-            b = await cached(tileURL(zz, px, py));
-            if(b && await show(fromBlob(b), f, co.x - px * f, co.y - py * f)) got = true;
+            if(zz > 16) continue;
+            b = await cached(zz, px, py);
+            if(b && !net && await show(fromBlob(b), f, co.x - px * f, co.y - py * f)) got = true;
           }
-          if(!got) img.removeAttribute('src');
-          return false;
-        })().catch(() => false).then(exact => {
-          done(null, tile);
-          if(exact || co.z > 16 || !netOK()) return;
-          const u = tileURL(co.z, co.x, co.y);
-          netTry(u).then(ok => { if(ok){ free(); img.style.cssText = 'position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;max-height:none;'; img.onload = img.onerror = null; img.src = u; } });
-        });
+          if(!got && !net) img.removeAttribute('src');
+        })().catch(() => {}).then(ready);
         return tile;
       }
     });
-    return new Sat({maxZoom:19, keepBuffer:1, attribution:'<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless 2020 · EOX</a> (Copernicus)'});
+    return new Sat({maxZoom:19, keepBuffer:2, updateWhenIdle:false, updateWhenZooming:false, attribution:'<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless 2020 · EOX</a> (Copernicus)'}).on('tileunload', e => { e.tile._dead = true; });
   }
 
   /* ---------- الواجهة ---------- */
@@ -14963,8 +14987,29 @@ const KMSG = (function(){
      الستلايت يظل تحته دايماً، فلو ما فيه نت تبين صور الستلايت المحفوظة. الأيقونات من Phosphor */
   const LYRS = [['sat', 'ستلايت', 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,16a87.5,87.5,0,0,1,48,14.28V74L153.83,99.74,122.36,104l-.31-.22L102.38,90.92A16,16,0,0,0,79.87,95.1L58.93,126.4a16,16,0,0,0-2.7,8.81L56,171.44l-3.27,2.15A88,88,0,0,1,128,40ZM62.29,186.47l2.52-1.65A16,16,0,0,0,72,171.53l.21-36.23L93.17,104a3.62,3.62,0,0,0,.32.22l19.67,12.87a15.94,15.94,0,0,0,11.35,2.77L156,115.59a16,16,0,0,0,10-5.41l22.17-25.76A16,16,0,0,0,192,74V67.67A87.87,87.87,0,0,1,211.77,155l-16.14-14.76a16,16,0,0,0-16.93-3l-30.46,12.65a16.08,16.08,0,0,0-9.68,12.45l-2.39,16.19a16,16,0,0,0,11.77,17.81L169.4,202l2.36,2.37A87.88,87.88,0,0,1,62.29,186.47ZM185,195l-4.3-4.31a16,16,0,0,0-7.26-4.18L152,180.85l2.39-16.19L184.84,152,205,170.48A88.43,88.43,0,0,1,185,195Z'], ['topo', 'طبوغرافي', 'M164,80a28,28,0,1,0-28-28A28,28,0,0,0,164,80Zm0-40a12,12,0,1,1-12,12A12,12,0,0,1,164,40Zm90.88,155.92-54.56-92.08A15.87,15.87,0,0,0,186.55,96h0a15.85,15.85,0,0,0-13.76,7.84L146.63,148l-44.84-76.1a16,16,0,0,0-27.58,0L1.11,195.94A8,8,0,0,0,8,208H248a8,8,0,0,0,6.88-12.08ZM88,80l23.57,40H64.43ZM22,192l33-56h66l18.74,31.8,0,0L154,192Zm150.57,0-16.66-28.28L186.55,112,234,192Z'], ['mix', 'دمج', 'M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z']];
   let topo = null;
+  /* الطبوغرافي (beta 354): كل مربع تشوفه ينحفظ بالجهاز، فيطلع على طول المرة الجاية وبدون نت. ما ننزله بالجملة: سيرفرهم صغير وهذا طلبهم.
+     له دور بروحه (6 مع بعض) عشان بطؤه ما يأخر الستلايت. الناقص بدون نت: نكبّر أبعد مربع محفوظ، وتحته الستلايت وخطوط الارتفاع */
+  const TSEEN = 'kashkoli-tm-topo', TQ = []; let tAct = 0, tN = 0;
+  const topoURL = (z, x, y) => `https://${'abc'[(x + y) % 3]}.tile.opentopomap.org/${z}/${x}/${y}.png`, topoKey = (z, x, y) => `https://a.tile.opentopomap.org/${z}/${x}/${y}.png`;
+  async function topoGot(z, x, y){ try{ const r = await (await caches.open(TSEEN)).match(topoKey(z, x, y)); return r ? await r.blob() : null; }catch(e){ return null; } }
+  async function topoKeep(z, x, y, b){ try{ const c = await caches.open(TSEEN); await c.put(topoKey(z, x, y), new Response(b, {headers:{'Content-Type':'image/png'}})); if(tN++ % 60 === 0){ const k = await c.keys(); for(const q of k.slice(0, Math.max(0, k.length - 2000))) await c.delete(q); } }catch(e){} }
+  function topoPump(){ while(tAct < 6 && TQ.length){ const j = TQ.shift(); if(!j.alive() || !navigator.onLine){ j.res(null); continue; } tAct++; const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
+    fetch(topoURL(...j.c), {mode:'cors', cache:j.again ? 'reload' : 'default', signal:ac.signal}).then(async r => { if(!r.ok) return null; const b = await r.blob(), e = new Uint8Array(await b.slice(-8).arrayBuffer()); return e[0] === 73 && e[1] === 69 && e[2] === 78 && e[3] === 68 ? b : null; }).catch(() => null)
+      .then(b => { clearTimeout(t); tAct--; if(b) topoKeep(...j.c, b); j.res(b); topoPump(); }); } }
+  function makeTopo(){
+    return new (L.GridLayer.extend({
+      createTile(co, done){
+        const sz = this.getTileSize(), tile = document.createElement('div'), alive = () => !tile._dead, c = [co.z, co.x, co.y]; let tries = 0, full = false; tile.style.overflow = 'hidden';
+        if(heTile(co)){ setTimeout(() => done(null, tile), 0); return tile; }
+        const put = (b, f, ox, oy, end) => new Promise(res => { const im = new Image(), o = URL.createObjectURL(b); im.alt = ''; im.decoding = 'async'; im.draggable = false; im.style.cssText = `position:absolute;left:${-ox * sz.x}px;top:${-oy * sz.y}px;width:${sz.x * f}px;height:${sz.y * f}px;max-width:none;max-height:none;`;
+          im.onload = im.onerror = e => { URL.revokeObjectURL(o); if(alive() && e.type === 'load' && (end || !full)){ if(end) full = true; tile.replaceChildren(im); } res(); }; im.src = o; });
+        const net = () => { if(!alive()) return; if(!navigator.onLine) return later(net); new Promise(res => { TQ.push({c, alive, again:tries > 0, res}); topoPump(); }).then(b => { if(!alive()) return; if(b) return put(b, 1, 0, 0, true).then(() => done(null, tile)); ++tries < 5 ? setTimeout(net, 2000 * tries) : later(() => { tries = 0; net(); }); }); };
+        (async () => { const b = await topoGot(...c); if(b){ await put(b, 1, 0, 0, true); return; } net();
+          for(let k = 1; k <= 5 && !full && alive(); k++){ const f = 2 ** k, px = Math.floor(co.x / f), py = Math.floor(co.y / f), g = await topoGot(co.z - k, px, py); if(g){ if(!full) await put(g, f, co.x - px * f, co.y - py * f, false); break; } } })().then(() => done(null, tile));
+        return tile; }
+    }))({maxZoom:19, maxNativeZoom:17, keepBuffer:1, className:'tm-topo', attribution:'خريطة: © <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA) · بيانات: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, SRTM'}).on('tileunload', e => { e.tile._dead = true; });
+  }
   /* المنطقة اللي خرايط OpenTopoMap فيها مكتوبة بالعبري: نخفي مربعاتها (طلب حمد: ولا كتابة عبرية) */
-  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
   const HEB = [29.45, 34.15, 33.4, 35.95];
   function heTile(c){ const n = 2 ** c.z, lo0 = c.x / n * 360 - 180, lo1 = (c.x + 1) / n * 360 - 180;
     const la = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, la0 = la(c.y + 1), la1 = la(c.y);
@@ -14999,13 +15044,18 @@ const KMSG = (function(){
     return null;
   }
   const CSTEP = z => z <= 7 ? 200 : z <= 8 ? 100 : z <= 9 ? 50 : z <= 10 ? 25 : z <= 11 ? 20 : z <= 13 ? 10 : 5;
+  /* رسم الكنتور ثقيل: مربع واحد بكل لفة عشان الشاشة ما تعلّق */
+  const CQ = []; let cRun = false;
+  function cPump(){ const f = CQ.shift(); if(!f){ cRun = false; return; } cRun = true; try{ f(); }catch(e){} setTimeout(cPump, 0); }
+  const calm = f => { CQ.push(f); if(!cRun){ cRun = true; setTimeout(cPump, 0); } };
   function makeContours(){
     const N = 96;   // شبكة العينات بكل مربع
     return new (L.GridLayer.extend({
       createTile(co, done){
-        const R = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = cv.height = 256 * R;
-        demFor(co.z, co.x, co.y).then(src => {
-          if(!src) return done(null, cv);
+        const R = Math.min(innerWidth * innerHeight > 6e5 ? 1.5 : 2, devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = cv.height = 256 * R; let tr = 0;
+        const go = () => demFor(co.z, co.x, co.y).then(src => {
+          if(!src){ done(null, cv); if(!cv._dead && ++tr < 6) later(go); return; }
+          calm(() => { if(cv._dead) return;
           const {E, f, ox, oy} = src, sp = 256 / f;   // جزء مربع الارتفاعات اللي يغطي هالمربع
           const G = new Float32Array((N + 1) * (N + 1));
           for(let j = 0; j <= N; j++) for(let i = 0; i <= N; i++){
@@ -15037,11 +15087,11 @@ const KMSG = (function(){
           // beta 245: أخف شوي (حمد: مبالغ فيها)
           if(mix){ stroke(segs.minor, 2, 'rgba(255,255,255,.2)'); stroke(segs.major, 3, 'rgba(255,255,255,.3)'); }
           stroke(segs.minor, .8, 'rgba(0,0,0,.55)'); stroke(segs.major, 1.5, 'rgba(0,0,0,.78)');
-          done(null, cv);
+          done(null, cv); });
         });
-        return cv;
+        go(); return cv;
       }
-    }))({pane:'tmCont', maxZoom:19, keepBuffer:1, updateWhenZooming:false});
+    }))({pane:'tmCont', maxZoom:19, keepBuffer:1, updateWhenZooming:false}).on('tileunload', e => { e.tile._dead = true; e.tile.width = e.tile.height = 0; });
   }
   let cont = null;
   function setContours(on){
@@ -15269,8 +15319,7 @@ const KMSG = (function(){
     if(!map) return;
     setContours(k !== 'sat');
     if(k === 'sat' || k === 'mix'){ if(topo) topo.remove(); return; }   // الدمج = ستلايت + كنتورنا (أوضح من OpenTopoMap)
-    if(!topo) topo = new (L.TileLayer.extend({getTileUrl(c){ return heTile(c) ? BLANK : L.TileLayer.prototype.getTileUrl.call(this, c); }}))('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {subdomains:'abc', maxZoom:19, maxNativeZoom:17, className:'tm-topo',
-      attribution:'خريطة: © <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA) · بيانات: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, SRTM'});
+    if(!topo) topo = makeTopo();
     if(!map.hasLayer(topo)) topo.addTo(map);
     topo.setOpacity(1);
     if(!quiet && !navigator.onLine) toast('بدون نت: الكنتور من المحفوظ، والطرق والظلال ترجع مع النت');
@@ -15754,7 +15803,7 @@ const KMSG = (function(){
   /* ---------- صور الرسايل (msgcard.js): معاينة وبعدها قائمة المشاركة بالجوال ---------- */
   const GMS = [3];   // تصاميم قارمن (make_main.py يخلي الأساسي على 3 بس)
   const mapBlob = async (u, z) => {
-    if(z){ const b = await cached(u); if(b) return b; }
+    if(z){ const b = await cachedU(u); if(b) return b; }
     if(!navigator.onLine) return null;
     for(const cache of ['default', 'reload']){ const ac = new AbortController(), t = setTimeout(() => ac.abort(), 3500); try{ const r = await fetch(u, {mode:'cors', cache, signal:ac.signal}); if(r.ok) return await r.blob(); return null; }catch(e){}finally{ clearTimeout(t); } }
     return null; };
@@ -15768,7 +15817,7 @@ const KMSG = (function(){
       const up = q => { const f = 2 ** q, px = Math.floor(tx / f), py = Math.floor(ty / f); return {f, ox:(tx - px * f) / f, oy:(ty - py * f) / f, u:url(z - q, px, py)}; }, far = up(2);
       const bk = far.u in low ? low[far.u] : (low[far.u] = mapBlob(far.u, own));
       let b = await mapBlob(url(z, tx, ty), own), a = {f:1, ox:0, oy:0};
-      if(!b && own) for(let q = 1; q <= 4 && !b; q++){ a = up(q); b = await cached(a.u); }
+      if(!b && own) for(let q = 1; q <= 4 && !b; q++){ a = up(q); b = await cachedU(a.u); }
       if(!b){ a = far; b = await bk; }
       if(!b) return false; const m = await createImageBitmap(b); g.drawImage(m, a.ox * m.width, a.oy * m.height, m.width / a.f, m.height / a.f, dx, dy, 256, 256); m.close && m.close(); return true; })().catch(() => false));
     if((await Promise.all(jobs)).every(Boolean)) return c; c.width = 0; return null; }
@@ -16068,7 +16117,7 @@ const KMSG = (function(){
     if(tb){ document.querySelectorAll('.tabbtn').forEach(b => b.classList.remove('active')); tb.classList.add('active'); if(typeof positionTabIndicator === 'function') positionTabIndicator(tb); }
     root.className = cls(); place(); drawBars();
     mountMap(); setTimeout(() => map && map.invalidateSize(), 60);
-    setTimeout(autoUpgrade, 4000);
+    ensureBase(); setTimeout(autoUpgrade, 4000);
     startWatch(); startOri();
     history.pushState({tm:1}, '');
   }
