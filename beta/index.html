@@ -4204,6 +4204,14 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
 .tm-side .tm-endgo svg{stroke-width:2.4!important}
 .tm-north{pointer-events:auto!important;cursor:pointer}
 
+/* ارسال المسار بين كشكولي */
+.tm-tra2{grid-template-columns:repeat(6,1fr);gap:5px}
+.tm-acts button .pi{width:19px;height:19px;flex:none}.tm-acts button:has(.pi){display:flex;align-items:center;justify-content:center;gap:8px}
+.tm-rxb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;flex:none;border-radius:14px;border:1px dashed rgba(227,180,106,.55);background:rgba(227,180,106,.08);color:#f0d7a8;font:inherit;font-size:14px;font-weight:500}.tm-rxb .pi{width:19px;height:19px}
+.tm-sw{display:flex;align-items:center;gap:10px;min-height:52px;flex:none;padding:0 12px;border-radius:14px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);color:#ececec;font:inherit;font-size:14px;text-align:start}.tm-sw img{width:30px;height:30px;object-fit:contain}.tm-sw span{flex:1}
+.tm-sw i{width:46px;height:28px;border-radius:14px;background:rgba(255,255,255,.18);position:relative;flex:none;transition:background .2s}.tm-sw i::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.tm-sw.on i{background:#34c759}.tm-sw.on i::after{transform:translateX(-18px)}
+.tm-rx{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#f2f2f2;font:16px/1.6 var(--tf);padding:10px 12px;resize:none;flex:none;-webkit-user-select:text;user-select:text}.tm-rxm.er{color:#ff8a80;opacity:1}
+
 </style>
 <script>var _dz=null;function designOpen(){var h=document.getElementById('dz'),V='e2d13e57';if(_dz){_dz.then(function(a){a&&a.fit()});return}h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted)">لحظة…</p>';var c=new Promise(function(ok,no){var l=document.createElement('link');l.rel='stylesheet';l.href='./design/design.css?v='+V;l.onload=ok;l.onerror=no;document.head.appendChild(l)});_dz=Promise.all([import('./design/design.js?v='+V),c]).then(function(r){return r[0].default(h,V)}).catch(function(){_dz=null;h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted);line-height:1.9">القسم يحتاج نت أول مرة تفتحه.</p>'})}</script>
 <script>var _vd=null;function videoOpen(){var h=document.getElementById('vd'),V='0c13cea8';if(_vd){_vd.then(function(a){a&&a.fit()});return}h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted)">لحظة…</p>';var c=new Promise(function(ok,no){var l=document.createElement('link');l.rel='stylesheet';l.href='./video/video.css?v='+V;l.onload=ok;l.onerror=no;document.head.appendChild(l)});_vd=Promise.all([import('./video/video.js?v='+V),c]).then(function(r){return r[0].default(h,V)}).catch(function(e){console.error(e);_vd=null;h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted);line-height:1.9">القسم يحتاج نت أول مرة تفتحه.</p>'})}</script>
@@ -11139,12 +11147,12 @@ const MOONPIC = (function(){
       g.save(); g.translate(c[0], c[1]); g.rotate(tilt(p.v, c)); g.direction = 'ltr'; g.textAlign = 'left'; lines.forEach((s, i) => { const q = yy + (i - (lines.length - 1) / 2) * size * 1.15; g.fillStyle = hi; g.fillText(s, x + 1, q + 1); g.fillStyle = cl; g.fillText(s, x, q); }); g.restore(); }
     const WS = 'rgba(255,255,255,.75)', KS = 'rgba(0,0,0,.75)';
     if(moonOn){ const m = buildMoon(now), MC = a => a > -.3 ? '#f1f1f1' : 'rgba(199,199,199,0.4)'; track(m.P, 4, MC);
-      track(d.P, 5.4, col); d.ev.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), [pm(p.show)], 18, WS));
+      track(d.P, 5.4, col); d.ev.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), [p.rise ? 'شروق الشمس' : 'غروب الشمس', pm(p.show)], 18, WS));
       m.ev.forEach(p => mark(p, SMC.moon, 6, '#f1f1f1', [p.rise ? 'شروق القمر' : 'غروب القمر', pm(p.t)], 15, KS));
       if(mp) used.push([mp[0] - 32, mp[1] - 32, 64, 64]); if(sp) used.push([sp[0] - 34, sp[1] - 34, 68, 68]);
       d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 46) ? null : [pm(p.t)], 18, WS));
       m.H.forEach(p => mark(p, SMC.moon, p.alt > -.3 ? 5 : 3, MC(p.alt), p.alt < -.3 || near(mp, pr(p.v), 42) ? null : [pm(p.t)], 14, KS)); }
-    else { track(d.P, 5.4, col); d.ev.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), [pm(p.show)], 18, WS)); d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 46) ? null : [pm(p.t)], 18, WS)); }
+    else { track(d.P, 5.4, col); d.ev.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), [p.rise ? 'شروق الشمس' : 'غروب الشمس', pm(p.show)], 18, WS)); d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 46) ? null : [pm(p.t)], 18, WS)); }
     // الشمس الحين: قرص برتقالي مثل PhotoPills
     if(inn(sp, 60)){ const q = g.createLinearGradient(sp[0] - 12, sp[1] - 37, sp[0] + 12, sp[1] + 37); q.addColorStop(0, '#FFC23A'); q.addColorStop(1, '#F0701E'); g.save(); g.shadowColor = 'rgba(255,120,20,.7)'; g.shadowBlur = 8 * q0; g.beginPath(); g.arc(sp[0], sp[1], 36, 0, 7); g.fillStyle = q; g.fill(); g.restore(); }
     // القمر الحين: بشكله الحقيقي الليلة، والجهة المضيئة صوب الشمس
@@ -15732,7 +15740,8 @@ window.AID = {
   /* سجل المسارات */
   function logHTML(){
     const rec = S.rec ? `<div class="tm-recnow"><i></i><div><b>يسجّل الحين · ${recTime()}</b><small>${km(pathLen(S.rec.pts))} · ${S.rec.pts.length} نقطة</small></div><button data-a="rec">وقّف</button></div>` : '';
-    if(!S.tracks.length) return rec + '<p class="tm-note">ما فيه مسارات محفوظة. اضغط «تسجيل» فوق وانت ماشي، ولما توقف ينحفظ المسار هني.</p>';
+    const rxB = `<button class="tm-rxb" data-rx>${PI.dl}<span>استقبال مسار من صديقك</span></button>`;
+    if(!S.tracks.length) return rec + rxB + '<p class="tm-note">ما فيه مسارات محفوظة. اضغط «تسجيل» فوق وانت ماشي، ولما توقف ينحفظ المسار هني.</p>';
     /* beta 217: تصميم 10 — آخر مسار كبير بخريطته فوق، والباقي قائمة تحت */
     const hi = Math.max(0, S.tracks.findIndex(t => String(t.id) === String(heroTr))), h = S.tracks[hi], on = showTrack === h.id;
     const dd = t => new Date(t).toLocaleDateString('ar-KW-u-nu-latn', {weekday:'short', day:'numeric', month:'short'});
@@ -15741,10 +15750,10 @@ window.AID = {
     const big = h.m < 1000 ? [Math.round(h.m), 'م'] : [(h.m / 1000).toFixed(h.m < 10000 ? 1 : 0), 'كم'];
     const nm = renId === String(h.id) ? `<div class="tm-ren"><input data-renin="${h.id}" value="${esc(h.name)}" maxlength="40"><button data-rens="${h.id}" class="go">حفظ</button><button data-renx>إلغاء</button></div>` : '';
     const hero = `<div class="tm-trh2 ${on ? 'on' : ''}"><div class="mp" data-show="${hi}">${trSvg(h.pts, 312, 150, 24, on ? '#4fd1ff' : '#ffb13b', 3, 1)}${on ? `<span class="lt">${PI.eye}على الخريطة</span>` : ''}
-        <div class="cap"><div class="ct"><b data-tren="${h.id}" class="tap">${esc(h.name)}</b><small>${dd(h.start)} · ${tt(h.start)} ← ${tt(h.end)} · ${hm((h.end - h.start) / 1000)}</small></div><div class="k">${big[0]}<small> ${big[1]}</small></div></div></div>${nm}
-      <div class="tm-tra2"><button data-show="${hi}" class="${on ? 'on' : ''}">${on ? PI.hide : PI.eye}<span>${on ? 'إخفاء' : 'اعرضه'}</span></button><button data-back="${hi}">${PI.back}<span>ارجع عليه</span></button><button data-gpx="${hi}">${PI.dl}<span>GPX</span></button><button data-tren="${h.id}">${PI.edit}<span>الاسم</span></button><button data-tdel="${hi}" class="bad">${PI.del}<span>احذف</span></button></div></div>`;
-    const rest = S.tracks.map((t, i) => i === hi ? '' : `<div class="tm-trr ${showTrack === t.id ? 'on' : ''}" data-hero="${t.id}"><div class="pv">${trSvg(t.pts, 40, 40, 5, showTrack === t.id ? '#4fd1ff' : '#ffb13b', 1.8)}</div><div class="m"><b data-tren="${t.id}" class="tap">${esc(t.name)}</b><small>${dd(t.start)} · ${hm((t.end - t.start) / 1000)}</small></div><div class="km">${km(t.m)}</div></div>`).join('');
-    return rec + hero + (S.tracks.length > 1 ? `<div class="tm-trgh">باقي المسارات</div>${rest}` : '');
+        <div class="cap"><div class="ct"><b data-tren="${h.id}" class="tap">${esc(h.name)}</b><small>${h.from ? 'من صديقك · ' : ''}${dd(h.start)} · ${tt(h.start)} ← ${tt(h.end)} · ${hm((h.end - h.start) / 1000)}</small></div><div class="k">${big[0]}<small> ${big[1]}</small></div></div></div>${nm}
+      <div class="tm-tra2"><button data-show="${hi}" class="${on ? 'on' : ''}">${on ? PI.hide : PI.eye}<span>${on ? 'إخفاء' : 'اعرضه'}</span></button><button data-back="${hi}">${PI.back}<span>ارجع عليه</span></button><button data-tsend="${hi}">${PI.share}<span>أرسله</span></button><button data-gpx="${hi}">${PI.dl}<span>GPX</span></button><button data-tren="${h.id}">${PI.edit}<span>الاسم</span></button><button data-tdel="${hi}" class="bad">${PI.del}<span>احذف</span></button></div></div>`;
+    const rest = S.tracks.map((t, i) => i === hi ? '' : `<div class="tm-trr ${showTrack === t.id ? 'on' : ''}" data-hero="${t.id}"><div class="pv">${trSvg(t.pts, 40, 40, 5, showTrack === t.id ? '#4fd1ff' : '#ffb13b', 1.8)}</div><div class="m"><b data-tren="${t.id}" class="tap">${esc(t.name)}</b><small>${t.from ? 'من صديقك · ' : ''}${dd(t.start)} · ${hm((t.end - t.start) / 1000)}</small></div><div class="km">${km(t.m)}</div></div>`).join('');
+    return rec + hero + (S.tracks.length > 1 ? `<div class="tm-trgh">باقي المسارات</div>${rest}` : '') + rxB;
   }
   let heroTr = null;
   /* شكل المسار كرسمة صغيرة (البداية أخضر والنهاية أحمر) */
@@ -15787,17 +15796,91 @@ window.AID = {
     showTrack = t.id;
     const ll = t.pts.map(p => [p[0], p[1]]);
     trackLine = L.layerGroup([L.polyline(ll, {color:'#000', weight:7, opacity:.35}), L.polyline(ll, {color:rev ? '#E8A23A' : '#4fd1ff', weight:4, opacity:.95}),
-      L.circleMarker(ll[0], {radius:6, color:'#fff', weight:2, fillColor:'#2fbf71', fillOpacity:1}), L.circleMarker(ll[ll.length - 1], {radius:6, color:'#fff', weight:2, fillColor:'#e5484d', fillOpacity:1})]).addTo(map);
-    map.fitBounds(L.latLngBounds(ll), {padding:[60, 60]});
+      L.circleMarker(ll[0], {radius:6, color:'#fff', weight:2, fillColor:'#2fbf71', fillOpacity:1}), L.circleMarker(ll[ll.length - 1], {radius:6, color:'#fff', weight:2, fillColor:'#e5484d', fillOpacity:1})].concat(t.from ? ['kashta', 'entry'].filter(k => t[k]).map(k => L.marker([t[k].lat, t[k].lng], {icon:pinIcon(k), zIndexOffset:400}).on('click', () => toast((k === 'kashta' ? 'كشتة' : 'دخلة') + ' صديقك · ' + t.name))) : [])).addTo(map);
+    map.fitBounds(L.latLngBounds(ll.concat(t.from ? ['kashta', 'entry'].filter(k => t[k]).map(k => [t[k].lat, t[k].lng]) : [])), {padding:[60, 60]});
   }
   function gpx(t){
     const pts = t.pts.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}">${p[2] ? `<time>${new Date(p[2] * 1000).toISOString()}</time>` : ''}</trkpt>`).join('');
     const x = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Kashkoli" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(t.name)}</name><trkseg>${pts}</trkseg></trk>` +
-      ['kashta', 'entry'].filter(k => S[k]).map(k => `<wpt lat="${S[k].lat}" lon="${S[k].lng}"><name>${NAME[k]}</name></wpt>`).join('') + '</gpx>';
+      ['kashta', 'entry'].filter(k => ownPt(t, k)).map(k => `<wpt lat="${ownPt(t, k).lat}" lon="${ownPt(t, k).lng}"><name>${NAME[k]}</name></wpt>`).join('') + '</gpx>';
     const f = new File([x], (t.name.replace(/[\\/:*?"<>|]/g, '-') || 'track') + '.gpx', {type:'application/gpx+xml'});
     if(navigator.canShare && navigator.canShare({files:[f]})) navigator.share({files:[f], title:t.name}).catch(() => {});
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
   }
+
+  /* ---------- ارسال المسار بين كشكولي ----------
+     المسار كله مضغوط داخل الرابط بعد علامة # فما يمر على أي سيرفر. صديقك يفتحه ويحفظه عنده.
+     الشكل: #tr=z<base64url> (مضغوط) أو #tr=u<base64url> (بدون ضغط للأجهزة القديمة). المحتوى JSON: [1, الاسم, البداية, النهاية, النقاط, الكشتة, الدخلة] */
+  const RX = /#tr=([zu][A-Za-z0-9_-]{8,})/, MAXC = 200000, MAXP = 20000;
+  let shareTxtR = null, rxT = null, shT = null, shOpt = null;
+  function polyEnc(P){ let o = '', a = 0, b = 0; const e = v => { v = v < 0 ? ~(v << 1) : v << 1; let t = ''; while(v >= 0x20){ t += String.fromCharCode((0x20 | (v & 0x1f)) + 63); v >>= 5; } return t + String.fromCharCode(v + 63); };
+    P.forEach(p => { const x = Math.round(p[0] * 1e5), y = Math.round(p[1] * 1e5); o += e(x - a) + e(y - b); a = x; b = y; }); return o; }
+  function polyDec(t){ const P = []; let i = 0, a = 0, b = 0; const d = () => { let v = 0, s = 0, c; do{ c = t.charCodeAt(i++) - 63; if(!(c >= 0 && c < 64) || s > 30) throw 0; v |= (c & 0x1f) << s; s += 5; }while(c >= 0x20); return v & 1 ? ~(v >> 1) : v >> 1; };
+    while(i < t.length){ a += d(); b += d(); if(Math.abs(a) > 9e6 || Math.abs(b) > 18e6 || P.length >= MAXP) throw 0; P.push([a / 1e5, b / 1e5]); } return P; }
+  /* تبسيط: نشيل النقاط اللي ما تغير شكل الخط أكثر من tol متر */
+  function thin(P, tol){ const n = P.length; if(n < 3) return P; const c = Math.cos(P[0][0] * Math.PI / 180) * 111320, X = P.map(p => p[1] * c), Y = P.map(p => p[0] * 111320), k = new Uint8Array(n), st = [[0, n - 1]]; k[0] = k[n - 1] = 1;
+    while(st.length){ const [a, b] = st.pop(), dx = X[b] - X[a], dy = Y[b] - Y[a], l2 = dx * dx + dy * dy; let m = 0, mi = 0;
+      for(let i = a + 1; i < b; i++){ const u = l2 ? Math.max(0, Math.min(1, ((X[i] - X[a]) * dx + (Y[i] - Y[a]) * dy) / l2)) : 0, d = Math.hypot(X[i] - X[a] - u * dx, Y[i] - Y[a] - u * dy); if(d > m){ m = d; mi = i; } }
+      if(m > tol){ k[mi] = 1; st.push([a, mi], [mi, b]); } }
+    return P.filter((_, i) => k[i]); }
+  const b64 = u => { let t = ''; for(let i = 0; i < u.length; i += 8192) t += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  async function pipe(u, T){ const rd = new Blob([u]).stream().pipeThrough(T).getReader(), out = []; let n = 0; for(;;){ const {done, value} = await rd.read(); if(done) break; n += value.length; if(n > 3e6){ rd.cancel(); throw 0; } out.push(value); }
+    const o = new Uint8Array(n); let k = 0; out.forEach(x => { o.set(x, k); k += x.length; }); return o; }
+  async function pack(t, k, e){
+    const P5 = P => P ? [+P.lat.toFixed(5), +P.lng.toFixed(5)] : 0; let code = '';
+    for(const tol of [4, 6, 9, 13, 20, 30, 45]){
+      const u = new TextEncoder().encode(JSON.stringify([1, String(t.name).slice(0, 40), Math.round(t.start / 1000), Math.round(t.end / 1000), polyEnc(thin(t.pts, tol)), P5(k), P5(e)]));
+      let z = null; try{ z = await pipe(u, new CompressionStream('deflate-raw')); }catch(_){}
+      code = z ? 'z' + b64(z) : 'u' + b64(u); if(code.length <= 5000) break; }
+    return location.origin + location.pathname.replace(/index\.html$/, '') + '#tr=' + code;
+  }
+  async function unpack(txt){
+    const m = RX.exec(txt || ''); if(!m || m[1].length > MAXC) return {err:'ما لقينا مسار بهالرسالة. انسخ الرسالة كاملة وجرّب'};
+    let u; try{ u = unb64(m[1].slice(1)); if(m[1][0] === 'z'){ if(typeof DecompressionStream === 'undefined') return {err:'نظام جوالك قديم. حدّثه عشان يفتح المسار'}; u = await pipe(u, new DecompressionStream('deflate-raw')); }
+      const a = JSON.parse(new TextDecoder().decode(u)); if(!Array.isArray(a) || a[0] !== 1) return {err:'هالمسار من نسخة أحدث. حدّث كشكولي وجرّب'};
+      const pts = polyDec(String(a[4])); if(pts.length < 2) throw 0;
+      const T = v => { v = +v * 1000; return v > 9e11 && v < 5e12 ? v : Date.now(); }, G = p => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 ? {lat:+p[0], lng:+p[1]} : null, s = T(a[2]);
+      return {t:{id:'', name:String(a[1] || 'مسار').slice(0, 40), start:s, end:Math.max(s, T(a[3])), m:Math.round(pathLen(pts)), pts, from:1, kashta:G(a[5]), entry:G(a[6])}};
+    }catch(_){ return {err:'الرابط ناقص أو مقصوص. خل صديقك يرسله مرة ثانية'}; }
+  }
+  const nearTr = (P, t) => P && t.pts.some(p => dist(P, {lat:p[0], lng:p[1]}) < 3000);
+  const ownPt = (t, k) => t.from ? t[k] : S[k];
+  const trCard = t => `<div class="tm-trh2"><div class="mp">${trSvg(t.pts, 312, 150, 24, '#ffb13b', 3, 1)}<div class="cap"><div class="ct"><b>${esc(t.name)}</b><small>${new Date(t.start).toLocaleDateString('ar-KW-u-nu-latn', {weekday:'short', day:'numeric', month:'long'})}</small></div><div class="k">${km(t.m)}</div></div></div></div>`;
+  /* شاشة الإرسال: تختار ترسل مكان الكشتة والدخلة أو المسار بس */
+  async function openSend(t){
+    if(shT !== t){ shT = t; shOpt = {kashta:!!nearTr(ownPt(t, 'kashta'), t), entry:!!nearTr(ownPt(t, 'entry'), t)}; }
+    shareTxtR = null;
+    const tg = k => ownPt(t, k) ? `<button data-sopt="${k}" class="tm-sw ${shOpt[k] ? 'on' : ''}" role="switch" aria-checked="${shOpt[k]}"><img src="${ICO}${S.cfg.ic}-${k}.webp" alt=""><span>أرسل ${NAME[k]}</span><i></i></button>` : '';
+    sheet('إرسال المسار', trCard(t) + tg('kashta') + tg('entry') + `<div class="tm-acts"><button data-sgo class="go">${PI.share}<span>أرسله لصديقك</span></button><button data-scopy>${PI.copy}<span>انسخ الرابط</span></button></div><p class="tm-note">اللي عنده الرابط يشوف المسار والأماكن اللي اخترتها. صديقك يضغط الرابط ويحفظه بكشكولي.</p>`, 'log');
+    const url = await pack(t, shOpt.kashta && ownPt(t, 'kashta'), shOpt.entry && ownPt(t, 'entry'));
+    if(shT === t) shareTxtR = 'مسار «' + t.name + '» · ' + km(t.m) + '\nافتحه بتطبيق كشكولي:\n' + url;
+  }
+  const isIOS = !/Android/.test(navigator.userAgent) && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)), inApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  let rxRaw = '';
+  function openRecv(t, raw){
+    rxT = t; rxRaw = raw; const saf = isIOS && !inApp(), ex = ['kashta', 'entry'].filter(k => t[k]).map(k => k === 'kashta' ? 'الكشتة' : 'الدخلة').join(' و');
+    sheet('صديقك أرسلك مسار', trCard(t) + (ex ? `<p class="tm-note">معاه مكان ${ex}.</p>` : '') + (saf
+      ? `<div class="tm-acts"><button data-rcopy class="go">${PI.copy}<span>انسخه لتطبيق كشكولي</span></button><button data-rsave>${PI.eye}<span>افتحه هني بالمتصفح</span></button></div><p class="tm-note">بعد النسخ افتح كشكولي من شاشة جوالك، وادخل TRACK ME ← السجل ← «استقبال مسار».</p>`
+      : `<div class="tm-acts"><button data-rsave class="go">${PI.dl}<span>احفظه وافتحه على الخريطة</span></button><button data-rno>لا، شكراً</button></div>`), 'log');
+  }
+  function openPaste(msg){
+    sheet('استقبال مسار', `<div class="tm-acts"><button data-rpaste class="go">${PI.copy}<span>الصق المسار</span></button></div><textarea class="tm-rx" rows="3" placeholder="أو الصق رسالة صديقك هني"></textarea><p class="tm-note tm-rxm">${msg ? esc(msg) : 'انسخ الرسالة اللي وصلتك من صديقك كاملة، وارجع هني والصقها.'}</p>`, 'log');
+    const x = root.querySelector('.tm-rx'); x.addEventListener('input', () => { if(x.value.length > 20) recv(x.value); });
+  }
+  async function recv(txt){ const o = await unpack(txt); if(o.err){ const m = root.querySelector('.tm-rxm'); if(m && !root.querySelector('.tm-sh').hidden){ m.textContent = o.err; m.classList.add('er'); } else openPaste(o.err); return; } openRecv(o.t, 'مسار «' + o.t.name + '»\n' + location.origin + location.pathname.replace(/index\.html$/, '') + RX.exec(txt)[0]); }
+  function saveRecv(){
+    const t = rxT; if(!t) return; const sig = t.start + '|' + t.pts.length + '|' + t.pts[0] + '|' + t.pts[t.pts.length - 1], same = S.tracks.find(o => o.sig === sig);
+    if(same){ heroTr = same.id; rxT = null; showTr(same); closeSheet(); return toast('هالمسار محفوظ عندك من قبل'); }
+    t.id = 'r' + Date.now().toString(36); t.sig = sig; S.tracks.unshift(t);
+    try{ localStorage.setItem(DK, JSON.stringify(S)); }catch(e){ S.tracks.shift(); t.id = ''; return toast('الذاكرة مليانة: احذف مسارات قديمة من السجل'); }
+    rxT = null; heroTr = t.id; logTab = 'tr'; drawBars(); if(follow) setFollow(false); showTr(t); closeSheet(); toast('انحفظ «' + t.name + '» بالسجل');
+  }
+  /* الرابط: نفتح TRACK ME ونعرض المسار. نشيله من العنوان عشان ما يطلع مرة ثانية */
+  async function fromLink(){ if(window.__kashLocked || !/^#tr=/.test(location.hash)) return; const h = location.hash; history.replaceState(history.state, '', location.pathname + location.search); if(root.hidden) open(); if(!root.hidden) recv(h); }
+  addEventListener('hashchange', fromLink);
+  if(document.readyState === 'complete') setTimeout(fromLink, 600); else addEventListener('load', () => setTimeout(fromLink, 600));
+  const doCopy = (t, ok) => { const f = () => { const x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;opacity:0;font-size:16px'; root.appendChild(x); x.select(); let y = false; try{ y = document.execCommand('copy'); }catch(e){} x.remove(); toast(y ? ok : 'ما قدرنا ننسخ'); }; if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast(ok), f); else f(); };
 
   /* الإعدادات */
   function setHTML(){
@@ -15912,6 +15995,15 @@ window.AID = {
       toast('كشتة جديدة: احفظ الدخلة والكشتة، وينحفظون مع بعض في «كشتة ' + (S.cn + 1) + '»'); return; }
     if((x = q('[data-show]'))){ const t = S.tracks[+x.dataset.show]; showTr(showTrack === t.id ? null : t); if(showTrack) closeSheet(); else openLog(); return; }
     if((x = q('[data-back]'))){ const t = S.tracks[+x.dataset.back]; showTr(t, true); closeSheet(); toast('المسار بالبرتقالي · امشِ عليه من نهايته (الأحمر) لبدايته (الأخضر)'); return; }
+    if((x = q('[data-tsend]'))) return openSend(S.tracks[+x.dataset.tsend]);
+    if((x = q('[data-sopt]'))){ shOpt[x.dataset.sopt] = !shOpt[x.dataset.sopt]; return openSend(shT); }
+    if(q('[data-sgo]')){ if(!shareTxtR) return toast('لحظة، نجهز الرابط'); if(navigator.share) navigator.share({text:shareTxtR}).catch(e => { if(e && e.name !== 'AbortError') doCopy(shareTxtR, 'انتسخ الرابط، الصقه لصديقك'); }); else doCopy(shareTxtR, 'انتسخ الرابط، الصقه لصديقك'); return; }
+    if(q('[data-scopy]')) return shareTxtR ? doCopy(shareTxtR, 'انتسخ الرابط') : toast('لحظة، نجهز الرابط');
+    if(q('[data-rx]')) return openPaste();
+    if(q('[data-rpaste]')){ if(navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(recv, () => { const i = root.querySelector('.tm-rx'); i && i.focus(); toast('اضغط مطوّل بالمربع واختار لصق'); }); else { const i = root.querySelector('.tm-rx'); i && i.focus(); } return; }
+    if(q('[data-rcopy]')) return doCopy(rxRaw, 'انتسخ. افتح كشكولي من شاشة جوالك');
+    if(q('[data-rsave]')) return saveRecv();
+    if(q('[data-rno]')){ rxT = null; return closeSheet(); }
     if((x = q('[data-gpx]'))) return gpx(S.tracks[+x.dataset.gpx]);
     if((x = q('[data-hero]'))){ heroTr = x.dataset.hero; renId = null; openLog(); const b = root.querySelector('.tm-trh2'); b && b.scrollIntoView({block:'nearest', behavior:'smooth'}); return; }
     if((x = q('[data-tdel]'))){ const i = +x.dataset.tdel, t = S.tracks[i]; if(!arm(x, 'تأكيد الحذف')) return; if(showTrack === t.id) showTr(null); S.tracks.splice(i, 1); save(); drawBars(); openLog(); toast('تم حذف المسار'); return; }
