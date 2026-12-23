@@ -11079,13 +11079,13 @@ const SMC = (function(){
     if(moonOn){ const m = buildMoon(now), MC = a => a > -.3 ? '#f1f1f1' : 'rgba(199,199,199,0.4)'; track(m.P, 4, MC);
       track(d.P, 5.4, col); d.ev.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), [pm(p.show)], 18, WS));
       m.ev.forEach(p => mark(p, SMC.moon, 6, '#f1f1f1', [p.rise ? 'شروق القمر' : 'غروب القمر', pm(p.t)], 15, KS));
-      d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 30) ? null : [pm(p.t)], 18, WS));
-      m.H.forEach(p => mark(p, SMC.moon, p.alt > -.3 ? 5 : 3, MC(p.alt), p.alt < -.3 || near(mp, pr(p.v), 34) ? null : [pm(p.t)], 14, KS)); }
-    else { track(d.P, 5.4, col); d.ev.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), [pm(p.show)], 18, WS)); d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 30) ? null : [pm(p.t)], 18, WS)); }
+      d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 46) ? null : [pm(p.t)], 18, WS));
+      m.H.forEach(p => mark(p, SMC.moon, p.alt > -.3 ? 5 : 3, MC(p.alt), p.alt < -.3 || near(mp, pr(p.v), 42) ? null : [pm(p.t)], 14, KS)); }
+    else { track(d.P, 5.4, col); d.ev.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), [pm(p.show)], 18, WS)); d.H.forEach(p => mark(p, SMC.sun, 6.6, col(p.alt), near(sp, pr(p.v), 46) ? null : [pm(p.t)], 18, WS)); }
     // الشمس الحين: قرص برتقالي مثل PhotoPills
-    if(inn(sp, 60)){ const q = g.createLinearGradient(sp[0] - 8, sp[1] - 24, sp[0] + 8, sp[1] + 24); q.addColorStop(0, '#FFC23A'); q.addColorStop(1, '#F0701E'); g.save(); g.shadowColor = 'rgba(255,120,20,.7)'; g.shadowBlur = 8 * q0; g.beginPath(); g.arc(sp[0], sp[1], 23, 0, 7); g.fillStyle = q; g.fill(); g.restore(); }
+    if(inn(sp, 60)){ const q = g.createLinearGradient(sp[0] - 12, sp[1] - 37, sp[0] + 12, sp[1] + 37); q.addColorStop(0, '#FFC23A'); q.addColorStop(1, '#F0701E'); g.save(); g.shadowColor = 'rgba(255,120,20,.7)'; g.shadowBlur = 8 * q0; g.beginPath(); g.arc(sp[0], sp[1], 36, 0, 7); g.fillStyle = q; g.fill(); g.restore(); }
     // القمر الحين: بشكله الحقيقي الليلة، والجهة المضيئة صوب الشمس
-    if(mp && inn(mp, 60)){ const r = 19, k = SMC.phase(now).lit, sv = sun.v, a = pr(norm(mo.v.map((x, i) => x + sv[i] * .02))), an = a ? Math.atan2(a[1] - mp[1], a[0] - mp[0]) : 0;
+    if(mp && inn(mp, 60)){ const r = 32, k = SMC.phase(now).lit, sv = sun.v, a = pr(norm(mo.v.map((x, i) => x + sv[i] * .02))), an = a ? Math.atan2(a[1] - mp[1], a[0] - mp[0]) : 0;
       g.save(); g.translate(mp[0], mp[1]); g.shadowColor = 'rgba(210,225,255,.6)'; g.shadowBlur = 12 * q0; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = '#2f2f2f'; g.fill(); g.shadowBlur = 0; g.rotate(an); g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); g.ellipse(0, 0, Math.abs(2 * k - 1) * r, r, 0, Math.PI / 2, -Math.PI / 2, k < .5); g.closePath(); g.fillStyle = '#ececec'; g.fill(); g.clip(); g.rotate(-an); if(mImg.complete && mImg.naturalWidth) g.drawImage(mImg, -r, -r, 2 * r, 2 * r); g.restore(); }
     const D = new Date(now), s = pm(now), z = D.getDate() + '/' + (D.getMonth() + 1) + '/' + D.getFullYear(); if($('saT').textContent !== s) $('saT').textContent = s; if($('saD').textContent !== z) $('saD').textContent = z;
     window.sunArNow = {az:sun.az, rise:(d.ev.find(e => e.rise) || {}).az, set:(d.ev.find(e => !e.rise) || {}).az}; $('saNowB').classList.toggle('off', sel === null);
