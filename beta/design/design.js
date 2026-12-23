@@ -332,14 +332,20 @@ export default async function start(host, VER){
   // صور RAW من الكاميرا والدرون: raw.js يطلع الصورة، وباقي الصور تنفتح عادي
   const RAWX = 'dng cr3 cr2 crw arw srf sr2 nef nrw raf rw2 orf pef srw 3fr fff iiq rwl gpr x3f'.split(' '), RAWURL = './design/raw.js?v=' + VER, isRaw = f => RAWX.includes(f.name.split('.').pop().toLowerCase()) || /dng|x-(canon|sony|nikon|fuji|panasonic|olympus|adobe)/.test(f.type);
   ['#dzFile', '#dzAddImg'].forEach(q => $(q).accept = 'image/*,' + RAWX.map(x => '.' + x).join());
-  async function picOf(f){ if(!isRaw(f)){ const url = URL.createObjectURL(f), im = new Image(); im.src = url; try{ await im.decode(); return {im, w:im.naturalWidth, h:im.naturalHeight, done(){ URL.revokeObjectURL(url); }}; }catch(e){ URL.revokeObjectURL(url); throw e; } }
+  // نعرف RAW من محتوى الملف بعد، لأن الايباد والآيفون مرات يعطون الملف بدون امتداد
+  async function rawHead(f){ try{ const b = new Uint8Array(await f.slice(0, 16).arrayBuffer()), t = String.fromCharCode(...b); return /^(II\*\0|MM\0\*|IIRO|IIRS|IIU\0|MMOR|FUJIFILM|FOVb)/.test(t) || t.slice(4, 11) === 'ftypcrx'; }catch(e){ return false; } }
+  async function native(f){ const url = URL.createObjectURL(f), im = new Image(); im.src = url; try{ try{ await im.decode(); }catch(e){ await new Promise((ok, no) => { if(im.complete && im.naturalWidth) return ok(); im.onload = ok; im.onerror = no; setTimeout(no, 8000); im.src = url; }); } return {im, w:im.naturalWidth, h:im.naturalHeight, done(){ URL.revokeObjectURL(url); }}; }catch(e){ URL.revokeObjectURL(url); throw 'type'; } }
+  async function picOf(f){ if(!f.size) throw 'empty'; if(!isRaw(f) && !await rawHead(f)) return native(f);
+    try{ return await rawPic(f); }catch(e){ let n = null; try{ n = await native(f); }catch(_){} if(n && n.w >= 900) return n; throw typeof e === 'string' ? e : 'raw'; } }
+  const why = (f, e) => { const x = (f.name.match(/\.([^.]{2,5})$/) || [])[1] || f.type || '؟'; return e === 'empty' ? 'الصورة ما وصلت كاملة. افتحها أول بالصور أو الملفات لين تنزل من iCloud، وجرب مرة ثانية' : 'ما قدرت أفتح هالصورة (' + x.toUpperCase() + ' · ' + (f.size / 1e6).toFixed(1) + 'MB · ' + String(e).slice(0, 40) + ')'; };
+  async function rawPic(f){
     const note = (t, ms) => S.img ? say(t, ms) : HM.toast(t, ms); note('أفتح صورة RAW…', 60000); let w;
     const run = () => new Promise((ok, no) => { w = new Worker(RAWURL); w.onmessage = e => e.data.err ? no(e.data.err) : ok(e.data); w.onerror = no; w.postMessage(f); });
     try{ const d = await run().catch(e => { if(typeof e === 'string') throw e; w.terminate(); return new Promise(z => setTimeout(z, 700)).then(run); }); let c;
       if(d.px){ c = mk(d.w, d.h); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.px), d.w, d.h), 0, 0); } else { const url = URL.createObjectURL(d.jpg), im = new Image(); im.src = url; try{ await im.decode(); const k = Math.min(1, 4096 / Math.max(im.naturalWidth, im.naturalHeight)); c = mk(im.naturalWidth * k, im.naturalHeight * k); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); } finally { URL.revokeObjectURL(url); } }
       if(d.or === 3 || d.or === 6 || d.or === 8){ const t = d.or === 3 ? mk(c.width, c.height) : mk(c.height, c.width), g = t.getContext('2d'); g.translate(t.width / 2, t.height / 2); g.rotate(d.or === 3 ? Math.PI : d.or === 6 ? Math.PI / 2 : -Math.PI / 2); g.drawImage(c, -c.width / 2, -c.height / 2); c.width = c.height = 1; c = t; }
-      note('انفتحت', 900); return {im:c, w:c.width, h:c.height, done(){ c.width = c.height = 1; }}; } finally { w.terminate(); } }
-  async function take(f){ let p; try{ p = await picOf(f); }catch(_){ S.img ? say('ما قدرت أفتح هالصورة') : HM.toast('ما قدرت أفتح هالصورة. جرب JPG أو PNG', 3000); return; }
+      note(Math.max(c.width, c.height) < 1500 ? 'هالملف داخله نسخة صغيرة بس: ' + c.width + '×' + c.height : 'انفتحت', Math.max(c.width, c.height) < 1500 ? 4500 : 900); return {im:c, w:c.width, h:c.height, done(){ c.width = c.height = 1; }}; } finally { w.terminate(); } }
+  async function take(f){ let p; try{ p = await picOf(f); }catch(e){ S.img ? say(why(f, e), 7000) : HM.toast(why(f, e), 7000); return; }
     const k = Math.min(1, 4096 / Math.max(p.w, p.h), Math.sqrt(MAXPX / (p.w * p.h))), c = mk(p.w * k, p.h * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(p.im, 0, 0, c.width, c.height); p.done(); await use(c, f.name); }
   // بدون صورة: خلفية سادة 9:16 تكتب عليها على طول
   function blank(col){ const c = mk(1440, 2560), g = c.getContext('2d'); if(col !== 'none'){ g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); } return use(c, 'تصميم', true); }
@@ -403,7 +409,7 @@ export default async function start(host, VER){
   /* صورة فوق الصورة */
   const TH = {}; function thumbOf(id){ if(id === 'base'){ if(!S.img) return ''; const c = mk(56, 56), g = c.getContext('2d'), s = Math.min(S.img.width, S.img.height); g.drawImage(S.img, (S.img.width - s) / 2, (S.img.height - s) / 2, s, s, 0, 0, 56, 56); return c.toDataURL(al ? 'image/png' : 'image/jpeg', .7); }
     if(TH[id]) return TH[id]; const im = IMGS[id]; if(!im) return ''; const k = 56 / Math.max(im.width, im.height), c = mk(im.width * k, im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return TH[id] = c.toDataURL('image/png'); }
-  $('#dzAddImg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f || !S.img) return; let p; try{ p = await picOf(f); }catch(_){ say('ما قدرت أفتح هالصورة'); return; }
+  $('#dzAddImg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f || !S.img) return; let p; try{ p = await picOf(f); }catch(e){ say(why(f, e), 7000); return; }
     const k = Math.min(1, 2048 / Math.max(p.w, p.h)), c = mk(p.w * k, p.h * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(p.im, 0, 0, c.width, c.height); p.done();
     const id = 'im' + (++imgN); IMGS[id] = c; const r = crop().r, ar = c.height / c.width; let size = .6; if(size * ar * r > .6) size = .6 / (ar * r);
     if(pm === 'photo') photoOut(true); S.layers.push({im:id, x:.5, y:.5, size, rot:0, op:1, flip:false}); select(S.layers.length - 1); dirty(); if(po && panel === 'layers') render(); say('حرّكها بصبعك، وكبّرها ولفّها بصبعين'); };

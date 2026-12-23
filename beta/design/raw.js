@@ -12,6 +12,7 @@ function jpegs(u){ // كل نسخ JPEG العادية داخل الملف مع �
     i += 2; }
   return out;
 }
+function jend(u, s){ let p = s + 2; while(p < u.length - 3 && u[p] === 0xff){ const k = u[p + 1]; if(k === 0xd9) return p + 2; if(k === 0xff){ p++; continue; } p += 2 + (u[p + 2] << 8 | u[p + 3]); if(k !== 0xda) continue; for(;;){ p = u.indexOf(0xff, p); if(p < 0 || p > u.length - 2) return u.length; const m = u[p + 1]; if(m === 0 || (m >= 0xd0 && m <= 0xd7)){ p += 2; continue; } if(m === 0xff){ p++; continue; } break; } } return Math.min(u.length, Math.max(p, s + 4)); }
 function tiff(u, b){ // كل الفهارس (IFD) ومعاها الفرعية
   const d = new DataView(u.buffer, u.byteOffset + b), le = d.getUint16(0) === 0x4949; if(!le && d.getUint16(0) !== 0x4d4d) return [];
   const q = [d.getUint32(4, le)], R = [], seen = new Set();
@@ -43,21 +44,27 @@ function ljpeg(u, s, end){
 }
 function inv3(m){ const [a, b, c, d, e, f, g, h, i] = m, A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, D = 1 / (a * A + b * B + c * C); return [A * D, (c * h - b * i) * D, (b * f - c * e) * D, B * D, (a * i - c * g) * D, (c * d - a * f) * D, C * D, (b * g - a * h) * D, (a * e - b * d) * D]; }
 function dng(u){ // ← {w, h, px:Uint16 (RGB خطي بعد توازن الأبيض)}
-  const I = tiff(u, 0), M = I[0], T = I.filter(t => t[262]?.[0] === 32803 && (t[259]?.[0] === 7 || t[259]?.[0] === 1)).sort((a, b) => b[256][0] - a[256][0])[0]; if(!T) return null;
-  const le = u[0] === 0x49, W = T[256][0], H = T[257][0], cf = T[33422], g = k => T[k] || M[k]; if(!cf || cf.length !== 4 || (T[277] && T[277][0] !== 1)) return null;
-  const tw = T[322]?.[0] || W, th = T[323]?.[0] || T[278]?.[0] || H, off = T[324] || T[273], cnt = T[325] || T[279], ac = Math.ceil(W / tw), raw = new Uint16Array(W * H), bits = T[258][0]; if(T[259][0] === 1 && bits !== 16) return null;
-  off.forEach((o, n) => { const X = n % ac * tw, Y = (n / ac | 0) * th; let t; if(T[259][0] === 7){ const r = ljpeg(u, o, o + cnt[n]); t = r.o; if(r.w * r.h < tw * Math.min(th, H - Y)) throw 'tile'; } else { t = new Uint16Array(cnt[n] >> 1); for(let i = 0, p = o; i < t.length; i++, p += 2) t[i] = le ? u[p] | u[p + 1] << 8 : u[p] << 8 | u[p + 1]; }
-    for(let y = 0; y < th && Y + y < H; y++) raw.set(t.subarray(y * tw, y * tw + Math.min(tw, W - X)), (Y + y) * W + X); });
+  const I = tiff(u, 0), M = I[0], T = I.filter(t => (t[262]?.[0] === 32803 || (t[262]?.[0] === 34892 && t[277]?.[0] === 3)) && (t[259]?.[0] === 7 || t[259]?.[0] === 1)).sort((a, b) => b[256][0] - a[256][0])[0]; if(!T) return null;
+  const le = u[0] === 0x49, W = T[256][0], H = T[257][0], cf = T[33422], g = k => T[k] || M[k]; const N3 = T[262][0] === 34892 ? 3 : 1; if(N3 === 1 && (!cf || cf.length !== 4 || (T[277] && T[277][0] !== 1))) return null;
+  const tw = T[322]?.[0] || W, th = T[323]?.[0] || T[278]?.[0] || H, off = T[324] || T[273], cnt = T[325] || T[279], ac = Math.ceil(W / tw), raw = new Uint16Array(W * H * N3), bits = T[258][0]; if(T[259][0] === 1 && bits !== 16) return null;
+  off.forEach((o, n) => { const X = n % ac * tw, Y = (n / ac | 0) * th; let t; if(T[259][0] === 7){ const r = ljpeg(u, o, o + cnt[n]); t = r.o; if(r.w * r.h < tw * N3 * Math.min(th, H - Y)) throw 'tile'; } else { t = new Uint16Array(cnt[n] >> 1); for(let i = 0, p = o; i < t.length; i++, p += 2) t[i] = le ? u[p] | u[p + 1] << 8 : u[p] << 8 | u[p + 1]; }
+    for(let y = 0; y < th && Y + y < H; y++) raw.set(t.subarray(y * tw * N3, (y * tw + Math.min(tw, W - X)) * N3), ((Y + y) * W + X) * N3); });
   const lin = T[50712]; if(lin) for(let i = 0; i < raw.length; i++) raw[i] = lin[Math.min(raw[i], lin.length - 1)];
   const ba = T[50714] || [0], bl = i => ba[ba.length === 4 ? i : 0], wh = T[50717]?.[0] || 65535, nz = M[50728] || [1, 1, 1], act = T[50829] || [0, 0, H, W], ox = act[1] & 1, oy = act[0] & 1;
+  const hs = act[2] - act[0], ws = act[3] - act[1], half = ws >= 6000, w = half ? ws >> 1 : ws, h = half ? hs >> 1 : hs, px = new Uint16Array(w * h * 3), x0 = act[1], y0 = act[0];
+  if(N3 === 3){ // ملون جاهز (ProRAW)
+    const st = half ? 2 : 1, wt = c => (T[50717] || [65535])[Math.min(c, (T[50717]?.length || 1) - 1)], bk = c => ba[Math.min(c, ba.length - 1)], k = [0, 1, 2].map(c => 65535 / (wt(c) - bk(c)) / nz[c]);
+    for(let y = 0, o = 0; y < h; y++) for(let x = 0; x < w; x++) for(let c = 0; c < 3; c++, o++){ const i = ((y0 + y * st) * W + x0 + x * st) * 3 + c, v = ((st === 1 ? raw[i] : (raw[i] + raw[i + 3] + raw[i + W * 3] + raw[i + W * 3 + 3]) / 4) - bk(c)) * k[c]; px[o] = v < 0 ? 0 : v > 65535 ? 65535 : v; }
+  } else {
   const col = [0, 1, 2, 3].map(i => cf[((i >> 1) ^ oy) << 1 | ((i & 1) ^ ox)]), K = [0, 1, 2, 3].map(i => 65535 / (wh - bl(i)) / nz[col[i]]), B = [0, 1, 2, 3].map(bl);
   for(let y = 0, i = 0; y < H; y++) for(let x = 0; x < W; x++, i++){ const q = (y & 1) << 1 | (x & 1), v = (raw[i] - B[q]) * K[q]; raw[i] = v < 0 ? 0 : v > 65535 ? 65535 : v; }
   // الدقة العالية: كل ٤ خلايا بكسل. الدقة العادية: تلوين كامل (Malvar)
-  const hs = act[2] - act[0], ws = act[3] - act[1], half = ws >= 6000, w = half ? ws >> 1 : ws, h = half ? hs >> 1 : hs, px = new Uint16Array(w * h * 3), x0 = act[1], y0 = act[0], at = (y, x) => cf[(y & 1) << 1 | (x & 1)];
+  const at = (y, x) => cf[(y & 1) << 1 | (x & 1)];
   if(half){ for(let y = 0, o = 0; y < h; y++) for(let x = 0; x < w; x++, o += 3){ const i = (y0 + y * 2) * W + x0 + x * 2; let G = 0; for(let q = 0; q < 4; q++){ const v = raw[i + (q >> 1) * W + (q & 1)], c = at(y0 + (q >> 1), x0 + (q & 1)); if(c === 1) G += v; else px[o + c] = v; } px[o + 1] = G >> 1; } }
   else { const cl = v => v < 0 ? 0 : v > 65535 ? 65535 : v; for(let y = 0, o = 0; y < h; y++) for(let x = 0; x < w; x++, o += 3){ const Y = Math.min(H - 3, Math.max(2, y0 + y)), X = Math.min(W - 3, Math.max(2, x0 + x)), Q = Y * W + X, c = at(Y, X), v = raw[Q], n = raw[Q - W], s = raw[Q + W], e = raw[Q + 1], l = raw[Q - 1], v2 = raw[Q - 2 * W] + raw[Q + 2 * W], h2 = raw[Q - 2] + raw[Q + 2], dg = raw[Q - W - 1] + raw[Q - W + 1] + raw[Q + W - 1] + raw[Q + W + 1];
       if(c !== 1){ px[o + c] = v; px[o + 1] = cl((4 * v + 2 * (n + s + e + l) - v2 - h2) / 8); px[o + 2 - c] = cl((6 * v + 2 * dg - 1.5 * (v2 + h2)) / 8); }
       else { px[o + 1] = v; const hc = at(Y, X + 1); px[o + hc] = cl((5 * v + 4 * (e + l) - h2 - dg + .5 * v2) / 8); px[o + 2 - hc] = cl((5 * v + 4 * (n + s) - v2 - dg + .5 * h2) / 8); } } }
+  }
   // تصحيح العدسة: تعتيم الأطراف والانحناء
   let P = px, ob = T[51022]; if(ob){ const d = new DataView(ob.buffer, ob.byteOffset, ob.length); let r = 4; for(let n = d.getUint32(0); n--;){ const id = d.getUint32(r), L = d.getUint32(r + 12), b = r + 16; r = b + L;
       if(id === 9){ const I4 = k => d.getUint32(b + k * 4), pl = I4(4), np = I4(5), mv = I4(8), mh = I4(9), sv = d.getFloat64(b + 40), sh = d.getFloat64(b + 48), ov = d.getFloat64(b + 56), oh = d.getFloat64(b + 64), mp = d.getUint32(b + 72), G = (a, c, e) => d.getFloat32(b + 76 + ((a * mh + c) * mp + e) * 4), m = new Float32Array(mv * mh * mp); for(let i = 0; i < m.length; i++) m[i] = G(0, 0, i);
@@ -82,7 +89,7 @@ async function tone(R, blob){ const n = 512, my = [0, 1, 2].map(() => new Float6
       let lo = 0, hi = n - 1; while(lo < n - 1 && !m[lo]) lo++; while(hi > 0 && !m[hi]) hi--; for(let i = 0; i < lo; i++) L[i] = L[lo] * i / lo; for(let i = hi + 1; i < n; i++) L[i] = L[hi] + (255 - L[hi]) * (i - hi) / (n - 1 - hi);
       for(let z = 0; z < 3; z++){ const s = L.slice(); for(let i = 0; i < n; i++){ const e = Math.min(8, i, n - 1 - i); let t = 0; for(let j = i - e; j <= i + e; j++) t += s[j]; L[i] = t / (2 * e + 1); } } }
     const T = new Uint8ClampedArray(65536); for(let i = 0; i < 65536; i++){ const f = G16(i) * (n - 1), k = Math.min(n - 2, f | 0); T[i] = L[k] + (L[k + 1] - L[k]) * (f - k); } return T; }); }
-onmessage = async e => { try{ const u = new Uint8Array(await e.data.arrayBuffer()), or = orientOf(u), J = jpegs(u).sort((a, b) => b.w * b.h - a.w * a.h), j = J[0], cut = o => new Blob([u.subarray(o.at, Math.min(u.length, o.at + 6e7))], {type:'image/jpeg'});
+onmessage = async e => { try{ const u = new Uint8Array(await e.data.arrayBuffer()), or = orientOf(u), J = jpegs(u).sort((a, b) => b.w * b.h - a.w * a.h), j = J[0], cut = o => new Blob([u.slice(o.at, jend(u, o.at))], {type:'image/jpeg'});
     if(!j || Math.max(j.w, j.h) < 2400){ let R = null; try{ R = dng(u); }catch(_){ R = null; }
       if(R){ const T = await tone(R, j ? cut(j) : new Blob()), a = new Uint8ClampedArray(R.w * R.h * 4); for(let i = 0, o = 0; o < a.length; i += 3, o += 4){ a[o] = T[0][R.px[i]]; a[o + 1] = T[1][R.px[i + 1]]; a[o + 2] = T[2][R.px[i + 2]]; a[o + 3] = 255; } postMessage({px:a.buffer, w:R.w, h:R.h, or}, [a.buffer]); return; } }
-    if(!j || Math.max(j.w, j.h) < 900) throw 'none'; postMessage({jpg:cut(j), w:j.w, h:j.h, or:j.or ? 1 : or}); }catch(x){ postMessage({err:String(x)}); } };
+    if(!j) throw u.length < 1000 ? 'empty' : 'none'; postMessage({jpg:cut(j), w:j.w, h:j.h, or:j.or ? 1 : or}); }catch(x){ postMessage({err:String(x)}); } };
