@@ -8761,7 +8761,7 @@ function initViewTransitions(){
 init();
 if('serviceWorker' in navigator){
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./sw.js').then(function(r){ setTimeout(function(){ r.update().catch(function(){}); }, 4000); }).catch(function(err){ console.warn('SW register failed', err); });
+    navigator.serviceWorker.register('./sw.js').then(function(r){ setTimeout(function(){ r.update().catch(function(){}); }, 1500); }).catch(function(err){ console.warn('SW register failed', err); });
   });
 }
 </script>
@@ -16048,6 +16048,24 @@ window.AID = {
     setTimeout(function(){ ready = true; }, 2200);
   }
   if(document.readyState === 'complete') setTimeout(restore, 50); else addEventListener('load', function(){ setTimeout(restore, 50); });
+})();
+</script>
+<script>/* نسخة يديدة نزلت: نعرضها بروحها بدل ما ينتظر الفتحة الثانية.
+   ما نحدّث الصفحة إلا إذا ما لمس شي من فتحها، أو رجع لها بعد دقيقتين وما كان يكتب أو يسجل مسار أو يصمم */
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  var sw = navigator.serviceWorker, had = !!sw.controller, pend = false, touched = false, dirty = false, since = Date.now(), hid = 0, chk = 0;
+  function busy(){ if(dirty || document.body.classList.contains('dz-full')) return true; var a = document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    try{ if((JSON.parse(localStorage.getItem('kash_tm_v1') || '{}') || {}).rec) return true; }catch(e){ return true; }
+    return [].some.call(document.querySelectorAll('video'), function(v){ return v.srcObject; }); }
+  function go(){ if(pend && !document.hidden && !touched && Date.now() - since < 20000 && !busy()){ pend = false; location.reload(); } }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function(e){ addEventListener(e, function(){ touched = true; }, {capture:true, passive:true}); });
+  ['input', 'change'].forEach(function(e){ addEventListener(e, function(){ dirty = true; }, true); });
+  addEventListener('click', function(e){ if(e.target && e.target.type === 'file') dirty = true; }, true);
+  sw.addEventListener('controllerchange', function(){ if(!had){ had = true; return; } pend = true; go(); });
+  document.addEventListener('visibilitychange', function(){ if(document.hidden){ hid = Date.now(); return; }
+    if(Date.now() - hid > 12e4){ touched = false; since = Date.now(); go(); }
+    if(Date.now() - chk > 6e5){ chk = Date.now(); sw.getRegistration().then(function(r){ return r && r.update(); }).catch(function(){}); } });
 })();
 </script>
 <!-- WELCOME SCREEN -->
