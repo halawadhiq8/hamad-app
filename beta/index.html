@@ -10932,7 +10932,7 @@ window.WX = (function(){
     g.restore(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(W / 2 - 6, TT - 1); g.lineTo(W / 2 + 6, TT - 1); g.lineTo(W / 2, TT + 8); g.fill(); g.fillRect(W / 2 - 1, TB - 11, 2, 11);
     const E = 27, mk = (az, name, col, y) => { if(az == null) return null; const d = dl(az, h), x = W / 2 + d * k, out = x < 16 || x > W - 16; return {d, name, col, y, out, x:out ? (d < 0 ? E : W - E) : x}; };
     const A = mk(rise, 'شروق', '#FFD25E', 15), B = mk(set, 'غروب', '#FF7A3D', 15), C = moon && moon.pic ? mk(moon.az, 'القمر', '#fff', 97) : null, D = sun ? mk(sun.az, 'الشمس', '#FFB02E', 97) : null;
-    for(const [a, b] of [[A, B], [D, C]]) if(a && b && Math.abs(a.x - b.x) < 34){ const far = Math.abs(a.d) > Math.abs(b.d) ? a : b, o = far === a ? b : a; far.x = o.x + (o.x < W / 2 ? 34 : -34); far.push = true; }
+    for(const [a, b] of [[A, B], [D, C]]) if(a && b && Math.abs(a.x - b.x) < 34){ const far = Math.abs(a.d) > Math.abs(b.d) ? a : b, o = far === a ? b : a; const v = far.d < o.d ? -34 : 34; far.x = o.x + (o.x + v < 27 || o.x + v > W - 27 ? -v : v); far.push = true; }
     for(const m of [A, B, C, D]){ if(!m) continue; const other = m === A ? B : m === B ? A : m === C ? D : C, up = m.y < TT, hit = Math.abs(m.d) < 3;
       if(!m.out && !m.push){ g.strokeStyle = m.col; g.lineWidth = 2.5; g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x, up ? TT + 1 : TB - 1); g.stroke(); }
       if(m.out && !m.push){ const s = m.d < 0 ? -1 : 1, x = m.x + s * 19; g.strokeStyle = '#fff'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, m.y - 5); g.lineTo(x + s * 5, m.y); g.lineTo(x, m.y + 5); g.stroke(); }
