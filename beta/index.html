@@ -2506,6 +2506,31 @@ body{padding-bottom:var(--tbh, 84px) !important;}
 @keyframes ax-sea{from{transform:translateX(0)}to{transform:translateX(-20px)}}
 @media (prefers-reduced-motion:reduce){.ad-scn *{animation:none!important; opacity:1}}
 
+/* بوصلة المجرة + موجّه الكاميرا */
+.compass.mwg{width:min(320px,82vw); height:auto; aspect-ratio:1; border:0; border-radius:50%; background:#060606; box-shadow:0 0 0 1px rgba(255,255,255,.12), 0 18px 50px -18px rgba(0,0,0,.9); position:relative; overflow:hidden;}
+.mwg-sky,.mwg-ring,.mwg-ptr{position:absolute; inset:0; width:100%; height:100%; transition:transform .8s cubic-bezier(.3,.9,.3,1); will-change:transform;}
+.mwg.live .mwg-sky,.mwg.live .mwg-ring,.mwg.live .mwg-ptr{transition:transform .12s linear;}
+.mwg-sky img{width:100%; height:100%; display:block; border-radius:50%; -webkit-mask:radial-gradient(circle,#000 60%,rgba(0,0,0,.25) 74%,transparent 84%); mask:radial-gradient(circle,#000 60%,rgba(0,0,0,.25) 74%,transparent 84%); -webkit-mask-size:142% 142%; mask-size:142% 142%; -webkit-mask-position:center; mask-position:center; filter:brightness(1.4) contrast(1.04); transition:filter .5s;}
+.mwg.below .mwg-sky img{filter:brightness(1.12) saturate(.85);}
+.mwg-ring{pointer-events:none;} .mwg-ring line{stroke:rgba(255,255,255,.34); stroke-width:1;} .mwg-ring line.m{stroke:rgba(255,255,255,.8); stroke-width:1.6;}
+.mwg-ring text{fill:rgba(255,255,255,.55); font-size:8.5px; text-anchor:middle; font-family:inherit;}
+.mwg-c{position:absolute; left:50%; top:50%; font-size:15px; font-weight:600; color:#fff; text-shadow:0 0 6px #000,0 1px 3px #000; line-height:1;} .mwg-c.n{color:var(--accent);} .mwg.live .mwg-c{transition:transform .12s linear;}
+.mwg-ptr{pointer-events:none;} .mwg-ptr path{fill:#FFD08A; filter:drop-shadow(0 0 5px rgba(255,190,100,.9));}
+.mwg-top{position:absolute; top:0; left:50%; width:3px; height:18px; margin-left:-1.5px; border-radius:0 0 3px 3px; background:#fff;}
+.compass.mwg.hit{box-shadow:0 0 0 2px #5ed08a, 0 0 34px -4px rgba(94,208,138,.55);} .mwg.hit .mwg-top{background:#5ed08a;}
+.mwg-say{margin:14px 0 2px; font-size:15px; color:var(--text); text-align:center; font-variant-numeric:tabular-nums;}
+#mwGL{position:absolute; inset:0; width:100%; height:100%; z-index:2; touch-action:none;}
+#mwDirs span{position:absolute; left:0; top:0; z-index:3; color:#fff; font-size:13px; opacity:0; transition:opacity .2s; text-shadow:0 1px 6px #000,0 0 2px #000; pointer-events:none; white-space:nowrap;} #mwDirs .n{color:var(--accent); font-weight:600;}
+.mwsky .ar-target{pointer-events:none;} .mwsky:not(.nogl) .ar-target-dot{width:58px; height:58px; background:none; border:1.5px solid rgba(255,255,255,.7); box-shadow:none; animation:none;} .mwsky:not(.nogl) .ar-target.onaim .ar-target-dot{background:none; border-color:#5ed08a; box-shadow:0 0 18px rgba(94,208,138,.5);}
+.mwsky .ar-reticle{pointer-events:none;} .mwsky .ar-guidance{pointer-events:none;} .mwsky .mw-time{pointer-events:auto;}
+.mwsky .ar-fallback-bg{background:linear-gradient(#070707 0%,#0e0e0e 60%,#0d0d0f 100%);} .mwsky #arGuideV{font-size:12.5px;}
+.mw-time{display:flex; align-items:center; gap:12px; width:100%; max-width:420px; padding:8px 14px; border-radius:22px; background:rgba(14,14,14,.66); direction:rtl;}
+.mw-time button{font:inherit; font-size:13px; color:#fff; background:rgba(255,255,255,.12); border:0; border-radius:14px; height:34px; padding:0 13px;} .mw-time button.on{background:#fff; color:#111;}
+.mw-time input{flex:1; min-width:0; height:34px; margin:0; background:none; -webkit-appearance:none; appearance:none;} .mw-time input::-webkit-slider-runnable-track{height:4px; border-radius:4px; background:linear-gradient(90deg,#FFD08A var(--p,0%),rgba(255,255,255,.22) var(--p,0%));} .mw-time input::-webkit-slider-thumb{-webkit-appearance:none; width:22px; height:22px; margin-top:-9px; border-radius:50%; background:#fff;}
+.mw-time output{color:#fff; font-size:13px; min-width:58px; text-align:left; font-variant-numeric:tabular-nums;}
+.mwsky .ar-note{color:#fff; background:rgba(14,14,14,.72);}
+.mwg.live ~ #mwCompassBtn{display:none;}
+
 .qsw-chips{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:2px -4px 12px; padding:0 4px;}
 .qsw-chips::-webkit-scrollbar{display:none;}
 .qsw-chips button{flex:none; min-width:40px; height:34px; padding:0 12px; border-radius:12px; border:1px solid var(--border); background:transparent; color:var(--muted); font:inherit; font-size:13.5px;}
@@ -5076,6 +5101,7 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
   <details class="card pr-src"><summary><h2><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8.2v.1"/><path d="M11 11h1.4v5.5H13"/></svg></span> المصادر والدقة العلمية<svg class="pr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6 -6"/></svg></h2></summary><div class="pr-src-b">
     <div class="note">الشروق/الغروب والشفق (المدني/الملاحي/الفلكي) والساعة الذهبية: معادلات الشمس الفلكية القياسية (خوارزميات Jean Meeus، "Astronomical Algorithms")، نفس الأساس الذي تعتمده حاسبة NOAA الشمسية ومكتبة SunCalc.js مفتوحة المصدر.</div>
     <div class="note" style="margin-top:8px;">اتجاه وارتفاع درب التبانة: إحداثيات مركز المجرة Sgr A* الفلكية القياسية (J2000: RA 17h45m40.04s، Dec -29°00′28.1″)، محوّلة لإحداثيات أفقية (ارتفاع/أزيموث) عبر معادلات علم الفلك الكروي القياسية (الزمن النجمي المحلي).</div>
+    <div class="note" style="margin-top:8px;">صورة درب التبانة: ESO/S. Brunier (CC BY 4.0)، معدّلة الألوان والإسقاط. الانحراف المغناطيسي: نموذج WMM2025 من NOAA.</div>
     <div class="note" style="margin-top:8px;">اتجاه القبلة: معادلة الجيب الكروي لأقصر مسار (Great-circle bearing)، بإحداثيات الكعبة المشرّفة 21.4225°N, 39.8262°E.</div>
     <div class="note" style="margin-top:8px;">أوقات الصلاة: خوارزمية PrayTimes.org المعتمدة عالميًا، بمعايير أم القرى الافتراضية (فجر 18.5°، عشاء = مغرب + 90 دقيقة).</div>
     <div class="note" style="margin-top:8px;">دقة كل الحسابات تقريبية (فرق دقيقة إلى دقيقتين مقارنة بمصادر رسمية معتمدة). لمواقيت رسمية دقيقة 100% راجع الجهة الدينية بمنطقتك.</div>
@@ -10025,50 +10051,166 @@ window.WX = (function(){
   show();
 })();
 
-/* ================= بوصلة المجرة: إبرة ووجه جديد ================= */
+/* ================= درب التبانة: حساب مكانها الفعلي + موجّه الكاميرا بشكلها الحقيقي =================
+   الصورة: بانوراما ESO/S. Brunier (CC BY 4.0) مصححة على إحداثيات المجرة (build/mw-src). المغناطيسية: WMM2025 من NOAA. */
 (function(){
-  if(typeof buildCompassDial !== 'function') return;
-  const NEEDLE = '<svg class="mwc-needle" viewBox="0 0 40 240" aria-hidden="true">' +
-    '<defs><linearGradient id="mwcF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9B8"/><stop offset=".55" stop-color="#F4B860"/><stop offset="1" stop-color="#C9802F"/></linearGradient>' +
-    '<linearGradient id="mwcB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#515151"/><stop offset="1" stop-color="#2f2f2f"/></linearGradient>' +
-    '<radialGradient id="mwcG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE3A6" stop-opacity=".9"/><stop offset=".4" stop-color="#F4B860" stop-opacity=".35"/><stop offset="1" stop-color="#F4B860" stop-opacity="0"/></radialGradient></defs>' +
-    '<circle class="mwc-glow" cx="20" cy="22" r="20" fill="url(#mwcG)"/>' +
-    '<path class="mwc-spark" d="M20 10c.6 5 2 7.4 7 8-5 .6-6.4 3-7 8-.6-5-2-7.4-7-8 5-.6 6.4-3 7-8z" fill="#FFF6E0"/>' +
-    '<path class="mwc-front" d="M20 40 L25.5 120 L20 126 L14.5 120 Z" fill="url(#mwcF)"/>' +
-    '<path d="M20 40 L20 126 L25.5 120 Z" fill="#000" opacity=".14"/>' +
-    '<path class="mwc-back" d="M14.5 120 L20 126 L25.5 120 L20 196 Z" fill="url(#mwcB)"/>' +
-    '<circle cx="20" cy="120" r="8.5" fill="#0f0f0f" stroke="#F4B860" stroke-width="1.6"/><circle cx="20" cy="120" r="2.6" fill="#F4B860"/>' +
-    '</svg>';
-  function dress(el){
-    el.classList.add('mwc');
-    // تدريج دقيق كل 5 درجات + حلقة داخلية
-    let ring = '<svg class="mwc-ring" viewBox="0 0 230 230" aria-hidden="true"><circle cx="115" cy="115" r="104" fill="none" stroke="rgba(255,255,255,.07)"/><circle cx="115" cy="115" r="76" fill="none" stroke="rgba(255,255,255,.05)" stroke-dasharray="1 5"/>';
-    for(let a = 0; a < 360; a += 5){ if(a % 15 === 0) continue; ring += '<line x1="115" y1="12" x2="115" y2="17" stroke="rgba(255,255,255,.18)" transform="rotate(' + a + ' 115 115)"/>'; }
-    [30, 60, 120, 150, 210, 240, 300, 330].forEach(a => ring += '<text x="115" y="34" transform="rotate(' + a + ' 115 115)">' + a + '</text>');
-    ring += '</svg>';
-    el.insertAdjacentHTML('afterbegin', ring);
-    const arrow = el.querySelector('.arrow'); if(arrow) arrow.innerHTML = NEEDLE;
-    const NAMES = {'ش':['شمال','N',0], 'ق':['شرق','E',90], 'ج':['جنوب','S',180], 'غ':['غرب','W',270]};
-    el.querySelectorAll('.dirlabel').forEach(l => {
-      const d = NAMES[l.textContent.trim()]; if(!d) return;
-      const a = d[2] * Math.PI / 180, R = 74, half = el.offsetWidth / 2 || 125;
-      l.innerHTML = '<b>' + d[0] + '</b><i>' + d[1] + '</i>';
-      l.style.left = (half + R * Math.sin(a)) + 'px'; l.style.top = (half - R * Math.cos(a)) + 'px';
-      if(d[1] === 'N') l.classList.add('n');
-    });
+  const R = Math.PI / 180, V = '730d7707', WMM = [-29351.8,0,12,0,-1410.8,4545.4,9.7,-21.5,-2556.6,0,-11.6,0,2951.1,-3133.6,-5.2,-27.7,1649.3,-815.1,-8,-12.1,1361,0,-1.3,0,-2404.1,-56.6,-4.2,4,1243.8,237.5,0.4,-0.3,453.6,-549.5,-15.6,-4.1,895,0,-1.6,0,799.5,278.6,-2.4,-1.1,55.7,-133.9,-6,4.1,-281.1,212,5.6,1.6,12.1,-375.6,-7,-4.4,-233.2,0,0.6,0,368.9,45.4,1.4,-0.5,187.2,220.2,0,2.2,-138.7,-122.9,0.6,0.4,-142,43,2.2,1.7,20.9,106.1,0.9,1.9,64.4,0,-0.2,0,63.8,-18.4,-0.4,0.3,76.9,16.8,0.9,-1.6,-115.7,48.8,1.2,-0.4,-40.9,-59.8,-0.9,0.9,14.9,10.9,0.3,0.7,-60.7,72.7,0.9,0.9,79.5,0,-0,0,-77,-48.9,-0.1,0.6,-8.8,-14.4,-0.1,0.5,59.3,-1,0.5,-0.8,15.8,23.4,-0.1,0,2.5,-7.4,-0.8,-1,-11.1,-25.1,-0.8,0.6,14.2,-2.3,0.8,-0.2,23.2,0,-0.1,0,10.8,7.1,0.2,-0.2,-17.5,-12.6,0,0.5,2,11.4,0.5,-0.4,-21.7,-9.7,-0.1,0.4,16.9,12.7,0.3,-0.5,15,0.7,0.2,-0.6,-16.8,-5.2,-0,0.3,0.9,3.9,0.2,0.2,4.6,0,-0,0,7.8,-24.8,-0.1,-0.3,3,12.2,0.1,0.3,-0.2,8.3,0.3,-0.3,-2.5,-3.3,-0.3,0.3,-13.1,-5.2,0,0.2,2.4,7.2,0.3,-0.1,8.6,-0.6,-0.1,-0.2,-8.7,0.8,0.1,0.4,-12.9,10,-0.1,0.1,-1.3,0,0.1,0,-6.4,3.3,0,0,0.2,0,0.1,-0,2,2.4,0.1,-0.2,-1,5.3,-0,0.1,-0.6,-9.1,-0.3,-0.1,-0.9,0.4,0,0.1,1.5,-4.2,-0.1,0,0.9,-3.8,-0.1,-0.1,-2.7,0.9,-0,0.2,-3.9,-9.1,-0,-0,2.9,0,0,0,-1.5,0,-0,-0,-2.5,2.9,0,0.1,2.4,-0.6,0,-0,-0.6,0.2,0,0.1,-0.1,0.5,-0.1,-0,-0.6,-0.3,0,-0,-0.1,-1.2,-0,0.1,1.1,-1.7,-0.1,-0,-1,-2.9,-0.1,0,-0.2,-1.8,-0.1,0,2.6,-2.3,-0.1,0,-2,0,0,0,-0.2,-1.3,0,-0,0.3,0.7,-0,0,1.2,1,-0,-0.1,-1.3,-1.4,-0,0.1,0.6,-0,-0,-0,0.6,0.6,0.1,-0,0.5,-0.1,-0,-0,-0.1,0.8,0,0,-0.4,0.1,0,-0,-0.2,-1,-0.1,-0,-1.3,0.1,-0,0,-0.7,0.2,-0.1,-0.1];
+  // الفرق بين الشمال المغناطيسي والحقيقي بأي مكان (درجات، شرق +)
+  function declination(lat, lng, date){
+    const t = Math.max(0, Math.min(5, (date - Date.UTC(2025, 0, 1)) / 31557600000)), a = 6378.137, f = 1 / 298.257223563, e2 = f * (2 - f), ph = lat * R, lo = lng * R;
+    const Rc = a / Math.sqrt(1 - e2 * Math.sin(ph) ** 2), p = Rc * Math.cos(ph), z = Rc * (1 - e2) * Math.sin(ph), r = Math.hypot(p, z), pc = Math.asin(z / r), ct = Math.sin(pc), st = Math.max(1e-6, Math.cos(pc));
+    const P = [[1]], D = [[0]]; let k = 0, X = 0, Y = 0, Z = 0;
+    for(let n = 1; n <= 12; n++){ P[n] = []; D[n] = []; for(let m = 0; m <= n; m++){
+      if(n === m){ const c = n === 1 ? 1 : Math.sqrt((2 * n - 1) / (2 * n)); P[n][m] = c * st * P[n-1][m-1]; D[n][m] = c * (st * D[n-1][m-1] + ct * P[n-1][m-1]); }
+      else{ const q = Math.sqrt(n * n - m * m), w = n > 1 && m <= n - 2 ? Math.sqrt((n - 1) ** 2 - m * m) : 0; P[n][m] = ((2 * n - 1) * ct * P[n-1][m] - (w ? w * P[n-2][m] : 0)) / q; D[n][m] = ((2 * n - 1) * (ct * D[n-1][m] - st * P[n-1][m]) - (w ? w * D[n-2][m] : 0)) / q; }
+      const g = WMM[k] + t * WMM[k+2], h = WMM[k+1] + t * WMM[k+3]; k += 4; const c = Math.cos(m * lo), s = Math.sin(m * lo), u = Math.pow(6371.2 / r, n + 2);
+      X += u * (g * c + h * s) * D[n][m]; Y += u * m * (g * s - h * c) * P[n][m] / st; Z -= u * (n + 1) * (g * c + h * s) * P[n][m]; } }
+    const dl = pc - ph; return Math.atan2(Y, X * Math.cos(dl) - Z * Math.sin(dl)) / R;
   }
-  const _bcd = buildCompassDial;
-  window.buildCompassDial = buildCompassDial = function(el){
-    const fresh = el && !el.querySelector('.tick'); _bcd(el);
-    if(fresh && el.id === 'mwCompass') dress(el);
+  // مصفوفة: إحداثيات المجرة → الأفق (شرق، شمال، فوق) حسب الموقع والوقت
+  const GE = [[-0.0548755604, -0.8734370902, -0.4838350155], [0.4941094279, -0.4448296300, 0.7469822445], [-0.8676661490, -0.1980763734, 0.4559837762]];
+  function galToHor(date, lat, lng){
+    const th = siderealTime(toDays(date), R * -lng), c = Math.cos(th), s = Math.sin(th), sp = Math.sin(lat * R), cp = Math.cos(lat * R);
+    const Q = [[-s, c, 0], [-c * sp, -s * sp, cp], [c * cp, s * cp, sp]];   // استوائي → أفق
+    return Q.map(q => GE.map(g => q[0] * g[0] + q[1] * g[1] + q[2] * g[2]));
+  }
+  const gv = (l, b) => [Math.cos(b * R) * Math.cos(l * R), Math.cos(b * R) * Math.sin(l * R), Math.sin(b * R)];
+  const mul = (M, v) => M.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+  const altAz = v => ({alt:Math.asin(Math.max(-1, Math.min(1, v[2]))) / R, az:(Math.atan2(v[0], v[1]) / R + 360) % 360});
+  const dA = (a, b) => ((b - a + 540) % 360) - 180, norm = v => { const n = Math.hypot(...v) || 1; return v.map(x => x / n); }, cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const CORE = gv(-0.056, -0.046);
+  // المركز إذا فوق الأفق، وإلا أوضح جزء ظاهر من الشريط
+  function target(M){
+    const c = altAz(mul(M, CORE)); if(c.alt > 3) return {...c, core:true, v:mul(M, CORE)};
+    let best = null; for(let l = -175; l <= 180; l += 5){ const v = mul(M, gv(l, 0)), h = altAz(v), w = (Math.exp(-Math.abs(l) / 55) + .22) * Math.min(1, Math.max(0, h.alt - 8) / 30); if(!best || w > best.w) best = {...h, v, w, core:false}; } return best;
+  }
+  function coreRise(from, lat, lng){ let p = altAz(mul(galToHor(from, lat, lng), CORE)).alt; for(let m = 5; m <= 1445; m += 5){ const d = new Date(+from + m * 60000), a = altAz(mul(galToHor(d, lat, lng), CORE)).alt; if(p < 0 && a >= 0) return d; p = a; } return null; }
+  // حساسات الجوال → اتجاه الكاميرا وفوقها (شرق، شمال، فوق)
+  function devVec(a, b, g){ const ca = Math.cos(a*R), sa = Math.sin(a*R), cb = Math.cos(b*R), sb = Math.sin(b*R), cg = Math.cos(g*R), sg = Math.sin(g*R);
+    return {x:[ca*cg - sa*sb*sg, sa*cg + ca*sb*sg, -cb*sg], y:[-sa*cb, ca*cb, sb], f:[-(ca*sg + sa*sb*cg), -(sa*sg - ca*sb*cg), -(cb*cg)]}; }
+  const yaw = (v, d) => { const c = Math.cos(d*R), s = Math.sin(d*R); return [v[0]*c + v[1]*s, v[1]*c - v[0]*s, v[2]]; };   // نلف مع عقارب الساعة
+  const tm = d => d.toLocaleTimeString('ar-KW-u-nu-latn', {hour:'numeric', minute:'2-digit'});
+  window.MWS = {declination, galToHor, gv, mul, altAz, target, coreRise, devVec, yaw, CORE};
+
+  const ov = document.getElementById('arOverlay'); if(!ov) return;
+  const $ = id => document.getElementById(id), video = $('arVideo');
+  ov.classList.add('mwsky');
+  video.insertAdjacentHTML('afterend', '<canvas id="mwGL"></canvas><div id="mwDirs" aria-hidden="true"></div>');
+  ov.querySelector('.ar-guidance').insertAdjacentHTML('beforeend', '<div class="mw-time"><button type="button" id="mwNow">الحين</button><input type="range" id="mwT" min="0" max="1440" step="5" value="0" dir="ltr" aria-label="الوقت"><output id="mwTo"></output></div>');
+  const DIR = [['شمال',0],['شمال شرق',45],['شرق',90],['جنوب شرق',135],['جنوب',180],['جنوب غرب',225],['غرب',270],['شمال غرب',315]].map(([n, a]) => { const e = document.createElement('span'); e.textContent = n; if(!a) e.className = 'n'; $('mwDirs').appendChild(e); return {e, v:[Math.sin(a*R), Math.cos(a*R), 0]}; });
+
+  /* ---------- الرسم (WebGL): كل نقطة بالشاشة نحسب وين تطالع بالسما وناخذ لونها من الصورة ---------- */
+  const cv = $('mwGL'); let gl = null, U = null, ready = 0, loading = false;
+  const FS = 'precision highp float;varying vec2 p;uniform float f;uniform mat3 G;uniform vec3 Up;uniform sampler2D B,S;uniform float day,fade;const float PI=3.14159265;' +
+    'void main(){vec3 d=normalize(vec3(p/f,-1.));vec3 g=G*d;float sa=dot(Up,d);float l=atan(g.y,g.x),b=asin(clamp(g.z,-1.,1.));float u=.5-l/(2.*PI);' +
+    'vec3 sky=texture2D(S,vec2(u,.5-b/PI)).rgb*.62;float bb=abs(b)*180./PI;vec3 c=sky;if(bb<29.9)c=mix(texture2D(B,vec2(u,.5-b*3./PI)).rgb,sky,smoothstep(24.,29.5,bb));' +
+    'c*=c*.35+.95;c*=mix(vec3(.62,.44,.30),vec3(1.),smoothstep(.0,.26,sa));float m=smoothstep(-.012,.02,sa);c*=mix(.5,1.,m);' +
+    'float L=max(c.r,max(c.g,c.b));float a=max(mix(.3,mix(.45,.62,day),m),L);float h=exp(-abs(sa)*420.);c+=vec3(1.,.8,.55)*h*.45;a=max(a,h*.45);gl_FragColor=vec4(c,a)*fade;}';
+  function initGL(){
+    if(gl || loading) return; loading = true;
+    gl = cv.getContext('webgl', {alpha:true, premultipliedAlpha:true, antialias:false, powerPreference:'high-performance'}); if(!gl){ loading = false; ov.classList.add('nogl'); return; }
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }, P = gl.createProgram();
+    gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 p;uniform vec2 h;void main(){p=a*h;gl_Position=vec4(a,0.,1.);}')); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); gl.useProgram(P);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    U = {}; ['f','G','Up','B','S','h','day','fade'].forEach(n => U[n] = gl.getUniformLocation(P, n)); gl.uniform1i(U.B, 0); gl.uniform1i(U.S, 1);
+    const max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    const tex = (unit, url) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { try{ let src = im; if(im.width > max){ src = document.createElement('canvas'); src.width = max; src.height = Math.round(im.height * max / im.width); src.getContext('2d').drawImage(im, 0, 0, src.width, src.height); }
+      gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(q => gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]));
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); ok(); }catch(e){ no(e); } }; im.onerror = no; im.src = url; });
+    Promise.all([tex(0, './mw/mw-band.webp?v=' + V), tex(1, './mw/mw-sky.webp?v=' + V)]).then(() => { ready = performance.now(); loading = false; }).catch(() => { gl = null; loading = false; showARNote('ما نزلت صورة المجرة. تأكد من النت وافتحها مرة ثانية.'); });
+  }
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; ready = 0; loading = false; });
+
+  /* ---------- الاتجاه ---------- */
+  let raw = null, off = null, sure = false, nudge = 0, manual = null, F = null, T = null, absSeen = false, opened = 0;
+  function onOri(e){
+    if(!arActive || e.beta == null) return; const abs = e.type === 'deviceorientationabsolute' || e.absolute === true; if(e.type === 'deviceorientationabsolute') absSeen = true; else if(absSeen) return;
+    const D = devVec(e.alpha || 0, e.beta, e.gamma || 0); raw = D; const dec = declination(LOC.lat, LOC.lng, Date.now());
+    if(e.webkitCompassHeading != null && !(e.webkitCompassAccuracy < 0)){
+      const H = e.webkitCompassHeading + dec, good = Math.hypot(D.y[0], D.y[1]) > .25 && D.f[2] < .1, ref = good ? D.y : D.f; if(!good && Math.hypot(D.f[0], D.f[1]) < .3) return;
+      let o = H - Math.atan2(ref[0], ref[1]) / R; if(off === null || (good && !sure)){ off = o; sure = good; return; }
+      let d = dA(off, o); if(Math.abs(d) > 110) d = dA(off, o + 180); off += d * (good ? .04 : .015);
+    } else off = abs ? dec : (off || 0);
+  }
+  addEventListener('deviceorientationabsolute', onOri, true); addEventListener('deviceorientation', onOri, true);
+  function pose(){
+    if(raw){ let f = yaw(raw.f, (off || 0) + nudge), u = yaw(raw.y, (off || 0) + nudge), r = yaw(raw.x, (off || 0) + nudge); const so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * R; if(so) u = u.map((x, i) => x * Math.cos(so) + r[i] * Math.sin(so)); return [f, u]; }
+    if(manual){ const a = manual.az * R, e = manual.alt * R; return [[Math.sin(a)*Math.cos(e), Math.cos(a)*Math.cos(e), Math.sin(e)], [-Math.sin(a)*Math.sin(e), -Math.cos(a)*Math.sin(e), Math.cos(e)]]; }
+    return null;
+  }
+  // سحب: مع الحساسات يعدّل الاتجاه (لو البوصلة متشوشة)، وبدونها تتفرج على السما كلها
+  let dr = null, foc = 700;
+  cv.addEventListener('pointerdown', e => { dr = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if(!dr) return; const dx = (e.clientX - dr[0]) / foc / R, dy = (e.clientY - dr[1]) / foc / R; dr = [e.clientX, e.clientY]; if(raw) nudge -= dx; else if(manual){ manual.az = (manual.az - dx / Math.max(.3, Math.cos(manual.alt * R)) + 360) % 360; manual.alt = Math.max(-60, Math.min(89, manual.alt + dy)); } });
+  cv.addEventListener('pointerup', () => dr = null); cv.addEventListener('pointercancel', () => dr = null);
+
+  /* ---------- الوقت ---------- */
+  const sl = $('mwT'); let mins = 0; const when = () => new Date(Date.now() + mins * 60000);
+  function timeTxt(){ mins = +sl.value; $('mwTo').textContent = mins ? tm(when()) : tm(new Date()); $('mwNow').classList.toggle('on', !mins); sl.style.setProperty('--p', mins / 14.4 + '%'); calc = 0; }
+  sl.oninput = timeTxt; $('mwNow').onclick = () => { sl.value = 0; timeTxt(); };
+
+  /* ---------- الإطار ---------- */
+  let calc = 0, M = null, tg = null, sun = 0, riseTxt = '', lastTxt = 0, lastMin = '';
+  arLoop = window.arLoop = function(){
+    if(!arActive){ arRafId = null; return; } arRafId = requestAnimationFrame(arLoop);
+    const now = performance.now(), d = when();
+    if(!opened){ opened = now; raw = null; off = null; sure = false; F = null; manual = null; absSeen = false; sl.value = 0; timeTxt(); initGL(); }
+    if(!calc || now - calc > 4000){ calc = now; M = galToHor(d, LOC.lat, LOC.lng); tg = target(M); sun = getSunPosition(d, LOC.lat, LOC.lng).altitude; const r = tg && !tg.core ? coreRise(d, LOC.lat, LOC.lng) : null; riseTxt = r ? 'مركز المجرة تحت الأفق، يطلع ' + tm(r) : 'مركز المجرة ما يطلع بهالمكان'; if(!mins) $('mwTo').textContent = tm(d); }
+    if(!raw && !manual && now - opened > 900 && tg){ manual = {az:tg.az, alt:Math.max(8, Math.min(60, tg.alt))}; showARNote('جهازك ما يعطينا اتجاهه. اسحب بصبعك تتفرج على السما.'); setTimeout(() => $('arNote').classList.remove('show'), 4500); }
+    const ps = pose(); if(!ps) return;
+    if(!F){ F = ps[0]; T = ps[1]; } else { const k = raw ? .28 : 1; F = norm(F.map((x, i) => x + (ps[0][i] - x) * k)); T = norm(T.map((x, i) => x + (ps[1][i] - x) * k)); }
+    const X = norm(cross(F, T)), Y = cross(X, F), w = ov.clientWidth, h = ov.clientHeight, vw = video.videoWidth, vh = video.videoHeight;
+    foc = (vw ? Math.max(vw, vh) * Math.max(w / vw, h / vh) : Math.max(w, h)) / 2 / Math.tan(33 * R);
+    const proj = v => { const z = v[0]*F[0]+v[1]*F[1]+v[2]*F[2]; return z > .05 ? [(v[0]*X[0]+v[1]*X[1]+v[2]*X[2]) / z * foc + w/2, h/2 - (v[0]*Y[0]+v[1]*Y[1]+v[2]*Y[2]) / z * foc] : null; };
+    if(gl && ready){
+      const q = Math.min(devicePixelRatio || 1, 2), cw = Math.round(w * q), ch = Math.round(h * q); if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; gl.viewport(0, 0, cw, ch); }
+      const g = []; [X, Y, F.map(x => -x)].forEach(c => { for(let i = 0; i < 3; i++) g.push(c[0]*M[0][i] + c[1]*M[1][i] + c[2]*M[2][i]); });   // كاميرا → مجرة
+      gl.uniformMatrix3fv(U.G, false, g); gl.uniform3f(U.Up, X[2], Y[2], -F[2]); gl.uniform1f(U.f, foc); gl.uniform2f(U.h, w/2, h/2); gl.uniform1f(U.day, sun > -6 ? 1 : 0); gl.uniform1f(U.fade, Math.min(1, (now - ready) / 700)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    DIR.forEach(o => { const p = proj(o.v), on = p && p[0] > -60 && p[0] < w + 60 && p[1] > 60 && p[1] < h; o.e.style.opacity = on ? 1 : 0; if(on) o.e.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(-50%,8px)'; });
+    const tE = $('arTarget'), p = tg && proj(tg.v), cam = altAz(F), da = dA(cam.az, tg.az), dv = tg.alt - cam.alt, aim = F[0]*tg.v[0]+F[1]*tg.v[1]+F[2]*tg.v[2] > Math.cos(5 * R), vis = p && p[0] > -40 && p[0] < w + 40 && p[1] > 0 && p[1] < h;
+    tE.classList.toggle('visible', !!vis); tE.classList.toggle('onaim', aim); if(vis) tE.style.transform = 'translate(calc(-50% + ' + (p[0] - w/2).toFixed(1) + 'px), calc(-50% + ' + (p[1] - h/2).toFixed(1) + 'px))';
+    if(now - lastTxt > 120){ lastTxt = now; tE.querySelector('.ar-target-label').textContent = tg.core ? 'مركز المجرة' : 'أوضح جزء ظاهر';
+      const H = $('arGuideH'), G = $('arGuideV'), far = Math.abs(da) > 12 && cam.alt < 80; H.classList.toggle('ok', aim);
+      H.textContent = aim ? (tg.core ? 'قدامك مركز المجرة' : 'قدامك أوضح جزء من المجرة') : far ? (da > 0 ? 'لف يمين ' : 'لف يسار ') + Math.abs(da).toFixed(0) + '°' : Math.abs(dv) > 5 ? (dv > 0 ? 'ارفع الجوال ' : 'نزّل الجوال ') + Math.abs(dv).toFixed(0) + '°' : (da > 0 ? 'لف يمين ' : 'لف يسار ') + Math.abs(da).toFixed(0) + '°';
+      const n = [tg.core ? '' : riseTxt, sun > -12 ? 'السما مو مظلمة ' + (mins ? 'هالوقت' : 'الحين') + '، هذا مكانها' : ''].filter(Boolean).join('. '); G.textContent = n; G.style.display = n ? '' : 'none'; }
   };
-  // تحت الأفق؟ نطفي الإبرة شوي
-  function syncBelow(){
-    const c = document.getElementById('mwCompass'), a = document.getElementById('mw-alt'); if(!c || !a) return;
-    const v = parseFloat(a.textContent.replace(/[^\d.\-]/g, '')); c.classList.toggle('below', !isNaN(v) && v < 0);
-  }
-  const mc = document.getElementById('mwCompass'); if(mc && mc.querySelector('.tick') && !mc.classList.contains('mwc')) dress(mc);
-  setInterval(syncBelow, 2000); syncBelow();
+  const _close = closeARFinder; closeARFinder = window.closeARFinder = function(){ _close(); opened = 0; nudge = 0; };
+  calibrateHorizon = window.calibrateHorizon = function(){ nudge = 0; off = null; sure = false; showARNote('رجّعنا الاتجاه على البوصلة. إذا للحين مو مضبوط، حرّك جوالك على شكل 8 أو اسحب المجرة بصبعك لمكانها.'); setTimeout(() => $('arNote').classList.remove('show'), 5000); };
+  startARCamera = window.startARCamera = function(){
+    const fb = $('arFallbackBg'), no = m => { fb.classList.add('show'); showARNote(m); setTimeout(() => $('arNote').classList.remove('show'), 5000); };
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return no('الكاميرا مو مدعومة هني. المجرة تبين بمكانها بدونها.');
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:960}}, audio:false}).then(s => { if(!arActive){ s.getTracks().forEach(t => t.stop()); return; } arStream = s; video.srcObject = s; fb.classList.remove('show'); }).catch(() => no('ما قدرنا نفتح الكاميرا. المجرة تبين بمكانها بدونها.'));
+  };
+  window.MWS.debug = () => ({raw:!!raw, off, manual, tg, F, T, ready, foc, sun});
+})();
+
+/* ================= بوصلة المجرة: صورة درب التبانة نفسها هي المؤشر، والحلقة تلف مع الشمال ================= */
+(function(){
+  const el = document.getElementById('mwCompass'); if(!el || typeof setArrow !== 'function') return;
+  el.classList.add('mwg'); let t = '';
+  for(let a = 0; a < 360; a += 5) t += '<line x1="160" y1="' + (a % 90 ? 7 : 5) + '" x2="160" y2="' + (a % 30 ? 12 : 16) + '" class="' + (a % 30 ? '' : 'm') + '" transform="rotate(' + a + ' 160 160)"/>';
+  [30, 60, 120, 150, 210, 240, 300, 330].forEach(a => t += '<text x="160" y="28" transform="rotate(' + a + ' 160 160)">' + a + '</text>');
+  const NM = [['شمال', 0], ['شرق', 90], ['جنوب', 180], ['غرب', 270]];   // الأسامي تلف مع الحلقة بس تظل معدولة
+  el.innerHTML = '<div class="mwg-sky"><img src="./mw/mw-dial.webp?v=730d7707" alt="" draggable="false"></div><svg class="mwg-ring" viewBox="0 0 320 320" aria-hidden="true">' + t + '</svg>' +
+    '<div class="mwg-ptr"><svg viewBox="0 0 320 320" aria-hidden="true"><path d="M160 18 L167 31 Q160 27.5 153 31 Z"/></svg></div>' + NM.map(d => '<b class="mwg-c' + (d[1] ? '' : ' n') + '">' + d[0] + '</b>').join('') + '<i class="mwg-top"></i>';
+  const cs = [...el.querySelectorAll('.mwg-c')];
+  const say = document.createElement('div'); say.className = 'mwg-say'; el.insertAdjacentElement('afterend', say);
+  const sky = el.querySelector('.mwg-sky'), ring = el.querySelector('.mwg-ring'), ptr = el.querySelector('.mwg-ptr'), st = {s:0, r:0};
+  const go = (k, v) => st[k] += shortestAngleDelta(((st[k] % 360) + 360) % 360, ((v % 360) + 360) % 360);
+  let dec = 0, decAt = '';
+  const _set = setArrow;
+  window.setArrow = setArrow = function(e, bearing){
+    if(e !== el) return _set(e, bearing);
+    const k = LOC.lat.toFixed(1) + LOC.lng.toFixed(1); if(k !== decAt && window.MWS){ decAt = k; dec = MWS.declination(LOC.lat, LOC.lng, Date.now()); }
+    const live = compassEnabled, h = live ? deviceHeading + dec : 0, d = shortestAngleDelta(((h % 360) + 360) % 360, bearing), low = document.getElementById('mw-alt'), alt = window.__mwAlt;
+    go('s', bearing - h); go('r', -h); sky.style.transform = ptr.style.transform = 'rotate(' + st.s.toFixed(2) + 'deg)'; ring.style.transform = 'rotate(' + st.r.toFixed(2) + 'deg)';
+    const rad = (el.clientWidth || 300) * .398; cs.forEach((c, i) => { const a = (NM[i][1] + st.r) * Math.PI / 180; c.style.transform = 'translate(-50%,-50%) translate(' + (rad * Math.sin(a)).toFixed(1) + 'px,' + (-rad * Math.cos(a)).toFixed(1) + 'px)'; });
+    el.classList.toggle('live', live); el.classList.toggle('hit', live && Math.abs(d) < 5); el.classList.toggle('below', alt < 0);
+    say.textContent = !live ? 'فعّل البوصلة عشان المجرة تلف وياك' : Math.abs(d) < 5 ? (alt < 0 ? 'قدامك، بس تحت الأفق الحين' : 'المجرة قدامك') : 'لف ' + (d > 0 ? 'يمين ' : 'يسار ') + Math.abs(d).toFixed(0) + '°';
+  };
+  const _r = renderMW; window.renderMW = renderMW = function(now){ window.__mwAlt = galacticCoreAltAz(now, LOC.lat, LOC.lng).altitude; _r(now); };
+  try{ renderMW(new Date()); }catch(e){}
 })();
 
 /* ================= بوصلة القبلة: سجادة الصلاة ================= */
@@ -15613,9 +15755,9 @@ window.AID = {
 /* ================= تجهيز التطبيق بدون نت: أول ما يفتح ينزّل كل الملفات اللي يحتاجها (مرة وحدة) ================= */
 (function(){
   if(!('caches' in window) || !window.fetch) return;
-  const VER = 'dd665efbcd', PV = VER + '|2', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];   // PV: نغيّره لما نضيف ملفات جديدة للتحميل
+  const VER = 'dd665efbcd', PV = VER + '|3', EXT = ["https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js","https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js","https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/moon_1024.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/sunmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/mercurymap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/venusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/earthmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/marsmap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/jupitermap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringcolor.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/saturnringpattern.gif","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/uranusmap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/neptunemap.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/plutomap1k.jpg","https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@master/images/moonmap1k.jpg","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2","https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2","https://tiles.openfreemap.org/styles/dark","https://tiles.openfreemap.org/styles/liberty","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1792-2047.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64256-64511.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64512-64767.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/64768-65023.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf"];   // PV: نغيّره لما نضيف ملفات جديدة للتحميل
   const SAME = ['kit', 'data'].map(f => './home3d/' + f + '.js').concat(['./home3d/events.js?v=5'],
-    ['d1-earth','d2-moon','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg','topo-lines.png','qatta-kwd.png'].map(f => './kashta/' + f), ["or-maps.webp", "or-compass.webp", "or-rec.webp", "or-kashta.webp", "or-entry.webp", "or-log.webp", "bw-maps.webp", "bw-compass.webp", "bw-rec.webp", "bw-kashta.webp", "bw-entry.webp", "bw-log.webp", "kw-hi.jpg", "kw-md.jpg", "sa-lo.jpg", "tx-topo-d.jpg", "tx-topo-w.jpg", "tx-sadu-h.jpg", "ae-md.jpg", "qa-hi.jpg", "bh-hi.jpg", "om-md.jpg", "iq-lo.jpg", "dz-lo.jpg", "wa-topo.webp"].map(f => './kashta/tm/' + f), ['./homeedit/design.html'].concat(['photo.jpg','topo-lines.png','topo1.jpg','topo2.jpg','topo3.jpg','topo4.jpg'].map(f => './homeedit/assets/' + f)), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css'], ['1-astrolabe','2-desert-sun-compass','3-silver-pocket-compass','4-marine-walnut','5-stone-sundial','6-aviation-heading','7-orienteering','8-smoked-glass'].map(f => './instruments/' + f + '.webp'));
+    ['d1-earth','d2-moon','d6-calendar','d8-solar'].map(f => './home3d/' + f + '.js?v=' + VER), ["androct.jpg", "bat.jpg", "bee.jpg", "camel.jpg", "camelspider.jpg", "cat.jpg", "centipede.jpg", "cerastes.jpg", "dhab.jpg", "dog.jpg", "echis_car.jpg", "echis_col.jpg", "fox.jpg", "hornet.jpg", "jackal.jpg", "jelly.jpg", "leiurus.jpg", "lionfish.jpg", "naja.jpg", "samsum.jpg", "seasnake.jpg", "stingray.jpg", "stonefish.jpg", "walter.jpg", "waral.jpg", "widow.jpg", "wolf.jpg"].map(f => './aid/' + f), ['sand.jpg','sadu-a.jpg','sadu-a-h.jpg','sadu-b.jpg','sadu-c.jpg','sadu-c-h.jpg','paper.jpg','topo-dark.jpg','topo-lines.png','qatta-kwd.png'].map(f => './kashta/' + f), ["or-maps.webp", "or-compass.webp", "or-rec.webp", "or-kashta.webp", "or-entry.webp", "or-log.webp", "bw-maps.webp", "bw-compass.webp", "bw-rec.webp", "bw-kashta.webp", "bw-entry.webp", "bw-log.webp", "kw-hi.jpg", "kw-md.jpg", "sa-lo.jpg", "tx-topo-d.jpg", "tx-topo-w.jpg", "tx-sadu-h.jpg", "ae-md.jpg", "qa-hi.jpg", "bh-hi.jpg", "om-md.jpg", "iq-lo.jpg", "dz-lo.jpg", "wa-topo.webp"].map(f => './kashta/tm/' + f), ['./homeedit/design.html'].concat(['photo.jpg','topo-lines.png','topo1.jpg','topo2.jpg','topo3.jpg','topo4.jpg'].map(f => './homeedit/assets/' + f)), ['./qibla/index.html', './qibla/qibla-more.js', './qibla/qibla-more.css'], ['1-astrolabe','2-desert-sun-compass','3-silver-pocket-compass','4-marine-walnut','5-stone-sundial','6-aviation-heading','7-orienteering','8-smoked-glass'].map(f => './instruments/' + f + '.webp'), ['mw-dial', 'mw-band', 'mw-sky'].map(f => './mw/' + f + '.webp?v=730d7707'));
   const FONT_CSS = [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l => l.href).concat([
     'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Lalezar&family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@300;500;800&family=Marhey:wght@400;600&family=Cairo:wght@300;400;600;700&family=Almarai:wght@300;400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Changa:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap']);
   const STATIC = ['cdn.jsdelivr.net', 'staticimgly.com', 'cdnjs.cloudflare.com', 'fonts.gstatic.com'];
