@@ -1424,20 +1424,22 @@ body:has(#tab-radar.active){overflow:hidden;}
 .bgr-clean small{width:100%; font-size:11.5px; color:var(--muted); margin-right:48px;}
 
 /* ================= رادار كاميرا الشروق والغروب ================= */
-.sr-wrap{--sr:210px; position:absolute; left:50%; bottom:calc(118px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:6; display:flex; flex-direction:column; align-items:center;}
+.sr-wrap{--sr:116px; position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:6; display:flex; flex-direction:column; align-items:center;}
 .sr-wrap[hidden],.sr-show[hidden],.sr-sheet[hidden]{display:none!important;}
-.sr-lub{width:0; height:0; border:10px solid transparent; border-bottom:0; border-top:15px solid #F4B860; margin-bottom:-5px; position:relative; z-index:2; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}
+.sr-lub{width:0; height:0; border:7px solid transparent; border-bottom:0; border-top:10px solid #F4B860; margin-bottom:-5px; position:relative; z-index:2; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}
 .sr-dial{position:relative; width:var(--sr); height:var(--sr); will-change:transform;}
 .sr-dial img{width:100%; height:100%; display:block; pointer-events:none;}
-.sr-mk{position:absolute; left:50%; top:50%; width:34px; height:34px; border-radius:50%; background:rgba(10,10,10,0.72); display:grid; place-items:center;
+.sr-mk{position:absolute; left:50%; top:50%; width:24px; height:24px; border-radius:50%; background:rgba(10,10,10,0.72); display:grid; place-items:center;
   box-shadow:0 0 0 1.5px currentColor, 0 4px 10px rgba(0,0,0,.5); transition:box-shadow .25s;}
 .sr-mk.rise{color:#FFD36B;} .sr-mk.set{color:#FF7A3D;}
-.sr-mk svg{width:24px; height:24px;}
+.sr-mk svg{width:17px; height:17px;}
+.sa-cv{position:absolute; inset:0; width:100%; height:100%; z-index:2; touch-action:none;}
+#sunArOverlay .ar-title{text-align:center; line-height:1.35;} #sunArOverlay .ar-title small{display:block; font-size:12px; font-weight:400; color:rgba(255,255,255,.75);} #sunArOverlay .ar-reticle,#sunArOverlay .sr-wrap{pointer-events:none;} #sunArOverlay .sr-pick{pointer-events:auto;}
 .sr-mk.hit{box-shadow:0 0 0 2px currentColor, 0 0 18px 4px currentColor;}
 .sr-pick,.sr-show{position:absolute; width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(10,10,10,0.62);
   -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); color:#fff; display:grid; place-items:center; padding:0;}
 .sr-pick{left:calc(100% + 6px); bottom:8px;}
-.sr-show{z-index:6; left:16px; bottom:calc(130px + env(safe-area-inset-bottom));}
+.sr-show{z-index:6; left:16px; bottom:calc(24px + env(safe-area-inset-bottom));}
 .sr-pick svg,.sr-show svg{width:20px; height:20px;}
 .sr-sheet{position:absolute; left:10px; right:10px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:8; padding:14px; border-radius:24px;
   background:rgba(12,12,12,0.94); border:1px solid rgba(255,255,255,.1); animation:srIn .35s cubic-bezier(.3,1.25,.5,1);}
@@ -4778,7 +4780,7 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
     <h2><span class="ic"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a4 4 0 0 1 4 4h-8a4 4 0 0 1 4-4z"/><path d="M12 3.6v2M6.2 7.8l1.4 1.4M17.8 7.8l-1.4 1.4"/><path d="M2.5 16h19"/><path d="M6 19h2M11 19h2M16 19h2"/></svg></span> الأفق — اتجاه الشروق والغروب</h2>
     <div class="row"><span class="label">الشروق — Sunrise</span><span class="val" id="sunar-riseInfo">--</span></div>
     <div class="row"><span class="label">الغروب — Sunset</span><span class="val" id="sunar-setInfo">--</span></div>
-    <div class="note">افتح الكاميرا التفاعلية ووجّه جوالك نحو الأفق — بيطلعلك مؤشرين: مؤشر ذهبي لاتجاه شروق الشمس اليوم، ومؤشر برتقالي لاتجاه غروبها، محسوبين على موقعك الحالي وتاريخ اليوم بالضبط. مفيدة لو تبي تحدد أفضل زاوية تصوير قبل ما تطلع الشمس أو تغيب.</div>
+    <div class="note">افتح الكاميرا وحرّك جوالك، وبيطلع لك مسار الشمس اليوم فوق المكان اللي قدامك، وعليه الساعات ومكان الشروق والغروب ومكان الشمس الحين.</div>
     <button class="btn gold" style="margin-top:12px;" onclick="openSunAR()"><svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg> فتح الكاميرا التفاعلية (AR)</button>
   </div>
 </div>
@@ -10829,19 +10831,16 @@ window.WX = (function(){
    وإذا وقفت نرجع للبوصلة العادية. arHeading() يستخدمها رسم الأهداف والمسار والرادار */
 (function(){
   const ov = document.getElementById('sunArOverlay'); if(!ov) return;
-  let gH = null, gT = 0, wid = null, tmr = 0;
+  let gH = null, gT = 0, wid = null;
   const fresh = () => gH != null && Date.now() - gT < 4000;
   window.arHeading = () => fresh() ? gH : (typeof deviceHeading === 'number' ? deviceHeading : 0);
-  ov.insertAdjacentHTML('beforeend', '<div class="ar-hsrc" id="arHsrc"></div>');
-  const pill = document.getElementById('arHsrc');
-  const show = () => { const g = fresh(); pill.className = 'ar-hsrc ' + (g ? 'gps' : 'mag'); pill.textContent = g ? 'الاتجاه من GPS · وجّه الجوال لقدّام السيارة' : 'الاتجاه من البوصلة'; };
+  window.arGps = () => fresh() ? gH : null;
   function start(){
     if(wid == null && navigator.geolocation) wid = navigator.geolocation.watchPosition(p => {
       const c = p.coords; if(c.speed != null && c.speed >= 2 && c.heading != null && !isNaN(c.heading) && c.heading >= 0){ gH = c.heading; gT = Date.now(); }
     }, () => {}, {enableHighAccuracy:true, maximumAge:1000, timeout:20000});
-    if(!tmr) tmr = setInterval(show, 700); show();
   }
-  function stop(){ if(wid != null){ navigator.geolocation.clearWatch(wid); wid = null; } clearInterval(tmr); tmr = 0; gH = null; }
+  function stop(){ if(wid != null){ navigator.geolocation.clearWatch(wid); wid = null; } gH = null; }
   new MutationObserver(() => ov.classList.contains('show') ? start() : stop()).observe(ov, {attributes:true, attributeFilter:['class']});
 })();
 /* ================= كاميرا الشروق والغروب: رادار بأداة تختارها + أشكال للشروق والغروب ================= */
@@ -10867,10 +10866,10 @@ window.WX = (function(){
   /* ---------- الرادار ---------- */
   ov.insertAdjacentHTML('beforeend',
     '<div class="sr-wrap" id="srWrap"><span class="sr-lub"></span><div class="sr-dial" id="srDial"><img id="srImg" alt=""><div class="sr-mk rise" id="srRise">' + ICON.rise + '</div><div class="sr-mk set" id="srSet">' + ICON.set + '</div></div>' +
-    '<button class="sr-pick" id="srPick" aria-label="غيّر شكل الرادار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/><path d="M12 12l3-5" stroke-width="2.2"/></svg></button></div>' +
-    '<div class="sr-sheet" id="srSheet" hidden><div class="sr-sh-h"><b>الرادار والمسار</b><button id="srClose" aria-label="إغلاق">✕</button></div><div class="sr-sec">شكل الرادار</div><div class="sr-grid sr-insts">' +
+    '<button class="sr-pick" id="srPick" aria-label="غيّر شكل البوصلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/><path d="M12 12l3-5" stroke-width="2.2"/></svg></button></div>' +
+    '<div class="sr-sheet" id="srSheet" hidden><div class="sr-sh-h"><b>شكل البوصلة</b><button id="srClose" aria-label="إغلاق">✕</button></div><div class="sr-grid sr-insts">' +
     INST.map(([f, n], i) => '<button data-i="' + i + '"><img data-src="instruments/' + f + '.webp" alt=""><span>' + n + '</span></button>').join('') +
-    '<button data-i="off" class="off"><i></i><span>بدون رادار</span></button></div></div>');
+    '<button data-i="off" class="off"><i></i><span>بدون بوصلة</span></button></div></div>');
   const wrap = document.getElementById('srWrap'), dial = document.getElementById('srDial'), sheet = document.getElementById('srSheet');
   function apply(){
     wrap.hidden = hidden; const sh = document.getElementById('srShow'); if(sh) sh.hidden = !hidden;
@@ -10887,7 +10886,7 @@ window.WX = (function(){
     apply(); sheet.hidden = true;
   };
   // زر يرجّع الرادار لو كان مخفي
-  ov.insertAdjacentHTML('beforeend', '<button class="sr-show" id="srShow" aria-label="أظهر الرادار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 12l3-5" stroke-width="2.2"/></svg></button>');
+  ov.insertAdjacentHTML('beforeend', '<button class="sr-show" id="srShow" aria-label="أظهر البوصلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 12l3-5" stroke-width="2.2"/></svg></button>');
   document.getElementById('srShow').onclick = openSheet;
   apply();
 
@@ -10921,107 +10920,126 @@ window.WX = (function(){
   new MutationObserver(() => { if(ov.classList.contains('show') && !raf){ sheet.hidden = true; raf = requestAnimationFrame(loop); } }).observe(ov, {attributes:true, attributeFilter:['class']});
 })();
 
-/* ================= كاميرا الشروق والغروب: مسار الشمس اليومي (6 أشكال تختار بينها) ================= */
+/* ================= كاميرا الشروق والغروب: مسار الشمس بالساعات على شبكة الأفق (بدل المؤشرات والمسارات الستة) ================= */
 (function(){
   const ov = document.getElementById('sunArOverlay'); if(!ov || typeof getSunPosition !== 'function') return;
-  ov.insertAdjacentHTML('afterbegin', '<svg class="sp-ov" id="spOv" aria-hidden="true"></svg>');
-  const svg = document.getElementById('spOv');
-  const STY = [['hours','خط الساعات'], ['ribbon','الشريط المتدرج'], ['beads','خرز الوقت'], ['photo','مسار المصوّر'], ['ghost','الشموس الشبحية'], ['simple','القوس البسيط']];
-  let style = 'hours';
-  try{ const v = localStorage.getItem('sun_path_style'); if(v) style = v; }catch(e){}
+  const R = Math.PI / 180, video = document.getElementById('sunArVideo'), $ = id => document.getElementById(id);
+  ['sunArTargetRise','sunArTargetSet','sunArArrowRise','sunArArrowSet'].forEach(id => { const e = $(id); if(e) e.remove(); });
+  const gd = ov.querySelector('.ar-guidance'); if(gd) gd.remove();
+  video.insertAdjacentHTML('afterend', '<canvas id="saCv" class="sa-cv"></canvas>');
+  ov.querySelector('.ar-title').insertAdjacentHTML('beforeend', '<small id="saNow"></small>');
+  const cv = $('saCv'), g = cv.getContext('2d');
 
-  /* ---------- المسار لليوم ---------- */
+  const dA = (a, b) => (((b - a) % 360) + 540) % 360 - 180, norm = v => { const n = Math.hypot(...v) || 1; return v.map(x => x / n); }, cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const vec = (az, alt) => [Math.sin(az*R)*Math.cos(alt*R), Math.cos(az*R)*Math.cos(alt*R), Math.sin(alt*R)];
+  const yaw = (v, d) => { const c = Math.cos(d*R), s = Math.sin(d*R); return [v[0]*c + v[1]*s, v[1]*c - v[0]*s, v[2]]; };
+  const tm = t => new Date(t).toLocaleTimeString('ar-KW-u-nu-latn', {hour:'numeric', minute:'2-digit'});
+  const hr = t => { const h = new Date(t).getHours(); return ((h % 12) || 12) + (h < 12 ? ' ص' : h === 12 ? ' ظ' : ' م'); };
+
+  /* ---------- يوم الشمس كامل: من نص الليل لنص الليل ---------- */
   let day = null;
   function build(){
-    const now = new Date(), key = now.toDateString(); if(day && day.key === key && day.lat === LOC.lat) return day;
-    const base = new Date(now); base.setHours(0, 0, 0, 0); const P = [];
-    for(let m = 3 * 60; m <= 21 * 60; m += 2){ const t = base.getTime() + m * 6e4, p = getSunPosition(new Date(t), LOC.lat, LOC.lng); P.push({t, az:p.azimuth, alt:p.altitude}); }
-    const cross = (a, b) => { const f = (-.833 - a.alt) / (b.alt - a.alt); return {t:a.t + (b.t - a.t) * f, az:a.az + (b.az - a.az) * f, alt:-.833}; };
-    let R, S; for(let i = 1; i < P.length; i++){ if(!R && P[i - 1].alt < -.833 && P[i].alt >= -.833) R = cross(P[i - 1], P[i]); if(P[i - 1].alt >= -.833 && P[i].alt < -.833) S = cross(P[i - 1], P[i]); }
-    if(!R || !S) return null;
-    const D = P.filter(p => p.t > R.t && p.t < S.t); D.unshift(R); D.push(S);
-    const noon = D.reduce((m, p) => p.alt > m.alt ? p : m, D[0]);
-    day = {key, lat:LOC.lat, P, D, R, S, noon, base:base.getTime()}; return day;
+    const now = new Date(), key = now.toDateString() + (+window.__lastSunrise || 0) + LOC.lat.toFixed(2) + LOC.lng.toFixed(2); if(day && day.key === key) return day;
+    const b = new Date(now); b.setHours(0, 0, 0, 0); const P = [], at = t => { const p = getSunPosition(new Date(t), LOC.lat, LOC.lng); return {t, az:p.azimuth, alt:p.altitude, v:vec(p.azimuth, p.altitude)}; };
+    for(let m = 0; m <= 1440; m += 4) P.push(at(b.getTime() + m * 6e4));
+    const ev = []; for(let i = 1; i < P.length; i++){ const a = P[i-1], c = P[i]; if((a.alt < -.833) !== (c.alt < -.833)) ev.push({...at(a.t + (c.t - a.t) * (-.833 - a.alt) / (c.alt - a.alt)), rise:c.alt > a.alt}); }
+    // نفس الدقيقة المكتوبة بالقسم
+    ev.forEach(e => { const k = e.rise ? window.__lastSunrise : window.__lastSunset; e.show = k && Math.abs(k - e.t) < 5 * 6e4 ? +k : e.t; });
+    const H = []; for(let h = 0; h < 24; h++){ const d = new Date(b); d.setHours(h); if(!ev.some(e => Math.abs(e.t - d.getTime()) < 14 * 6e4)) H.push(at(d.getTime())); }
+    return day = {key, P, ev, H, at};
   }
-  const at = t => { const p = getSunPosition(new Date(t), LOC.lat, LOC.lng); return {t, az:p.azimuth, alt:p.altitude}; };
-  const fmt = t => new Date(t).toLocaleTimeString('ar-KW-u-nu-latn', {hour:'numeric', minute:'2-digit'});
-  const hr = t => { const h = new Date(t).getHours(); return ((h % 12) || 12) + (h < 12 ? 'ص' : h === 12 ? 'ظ' : 'م'); };
-  function marks(step){ const d = build(), out = []; for(let m = 0; m < 24 * 60; m += step){ const t = d.base + m * 6e4; if(t > d.R.t + 4 * 6e4 && t < d.S.t - 4 * 6e4) out.push(at(t)); } return out; }
+  // أصفر بالنهار، برتقالي وأحمر عند الأفق، بنفسجي بالشفق، أزرق بالليل
+  const ST = [[-14,[96,122,255]], [-7,[150,104,255]], [-1.5,[255,84,58]], [3,[255,128,52]], [9,[255,216,74]]];
+  const col = a => { if(a <= ST[0][0]) return 'rgb(' + ST[0][1] + ')'; for(let i = 1; i < ST.length; i++) if(a <= ST[i][0]){ const p = ST[i-1], q = ST[i], f = (a - p[0]) / (q[0] - p[0]); return 'rgb(' + p[1].map((x, k) => Math.round(x + (q[1][k] - x) * f)) + ')'; } return 'rgb(' + ST[4][1] + ')'; };
 
-  /* ---------- الإسقاط على الشاشة (نفس حساب أهداف الكاميرا) ---------- */
-  let H = 0, E = 0, W = 0, Hh = 0;
-  const dAz = (a, b) => ((a - b) % 360 + 540) % 360 - 180;
-  const vis = p => Math.abs(dAz(p.az, H)) < 80;
-  const pr = p => ({x:W / 2 + dAz(p.az, H) / AR_HFOV * W, y:Hh / 2 - (p.alt - E) / AR_VFOV * Hh});
-  function line(pts){ let d = '', pen = false; pts.forEach(p => { if(!vis(p)){ pen = false; return; } const q = pr(p); d += (pen ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ' '; pen = true; }); return d; }
-  const T = (x, y, txt, o = '') => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" ' + o + '>' + txt + '</text>';
-  function nowSun(r){
-    const d = build(), n = Date.now(); if(n < d.R.t || n > d.S.t) return '';
-    const p = at(n); if(!vis(p)) return ''; const q = pr(p);
-    return '<g transform="translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ')"><circle r="' + (r * 2.4) + '" fill="rgba(255,236,190,.18)"/><circle r="' + r + '" fill="#FFF3D6" stroke="#FFC24A" stroke-width="2"/>' + T(0, -r - 9, 'الحين ' + fmt(n) + '  ' + Math.round(p.alt) + '°', 'text-anchor="middle" class="b"') + '</g>';
+  /* ---------- الشبكة ---------- */
+  const NM = {0:'شمال', 45:'ش شرق', 90:'شرق', 135:'ج شرق', 180:'جنوب', 225:'ج غرب', 270:'غرب', 315:'ش غرب'};
+  const ALT = [], AZ = []; for(let a = -80; a <= 80; a += 10){ const l = []; for(let z = 0; z <= 360; z += 4) l.push(vec(z, a)); ALT.push([a, l]); }
+  for(let z = 0; z < 360; z += 22.5){ const l = []; for(let a = -80; a <= 80; a += 4) l.push(vec(z, a)); AZ.push([z, l]); }
+  const HOR = []; for(let z = 0; z < 360; z += 22.5) HOR.push([z, vec(z, 0)]);
+  const LAD = []; [0, 90, 180, 270].forEach(z => [-60, -30, 30, 60].forEach(a => LAD.push([a, vec(z, a)])));
+  const ROSE = []; for(let z = 0; z < 360; z += 6) ROSE.push(vec(z, -72));
+
+  /* ---------- الاتجاه: حساس الدوران يحرّك بنعومة، والبوصلة (أو الـGPS وانت ماشي) تصحح بالهداوة ---------- */
+  let raw = null, off = null, n = 0, sure = false, abs = false, nudge = 0, manual = null, F = null, T = null, opened = 0, camAz = null, last = 0;
+  function sense(e){
+    if(!sunArActive || !window.MWS || e.beta == null) return; const A = e.type === 'deviceorientationabsolute' || e.absolute === true; if(e.type === 'deviceorientationabsolute') abs = true; else if(abs) return;
+    const D = MWS.devVec(e.alpha || 0, e.beta, e.gamma || 0); raw = D; const gps = window.arGps && arGps(), dec = MWS.declination(LOC.lat, LOC.lng, Date.now());
+    let o = null, good = true;
+    if(gps != null){ if(Math.hypot(D.f[0], D.f[1]) > .3) o = gps - Math.atan2(D.f[0], D.f[1]) / R; }
+    else if(e.webkitCompassHeading != null){ if(e.webkitCompassAccuracy < 0) return; good = Math.hypot(D.y[0], D.y[1]) > .25 && D.f[2] < .1; const r = good ? D.y : D.f; if(!good && Math.hypot(D.f[0], D.f[1]) < .3) return; o = e.webkitCompassHeading + dec - Math.atan2(r[0], r[1]) / R; }
+    else { off = A ? dec : (off || 0); return; }
+    if(o === null) return; if(off === null || (good && !sure)){ off = o; sure = good; n = 0; return; }
+    let d = dA(off, o); if(gps == null && Math.abs(d) > 110) d = dA(off, o + 180); off += d * Math.max(gps != null ? .03 : good ? .012 : .006, 1 / (++n + 1));
   }
-
-  const DRAW = {
-    hours(d){ let s = '<path d="' + line(d.D) + '" fill="none" stroke="rgba(255,236,190,.85)" stroke-width="2" stroke-dasharray="7 6"/>';
-      marks(60).forEach(p => { if(!vis(p)) return; const q = pr(p); s += '<circle cx="' + q.x + '" cy="' + q.y + '" r="4" fill="#FFE9B0"/>' + T(q.x + 8, q.y - 8, hr(p.t)); }); return s + nowSun(11); },
-    ribbon(d){ let s = ''; for(let i = 1; i < d.D.length; i++){ const a = d.D[i - 1], b = d.D[i]; if(!vis(a) || !vis(b)) continue; const f = (a.t - d.R.t) / (d.S.t - d.R.t), c = f < .15 ? '#FFC24A' : f < .3 ? '#FFE08A' : f < .7 ? '#FFF6E0' : f < .85 ? '#FFC07A' : '#FF6A3A', A = pr(a), B = pr(b);
-        s += '<line x1="' + A.x + '" y1="' + A.y + '" x2="' + B.x + '" y2="' + B.y + '" stroke="' + c + '" stroke-width="10" stroke-linecap="round" opacity=".45" filter="url(#spBlur)"/><line x1="' + A.x + '" y1="' + A.y + '" x2="' + B.x + '" y2="' + B.y + '" stroke="' + c + '" stroke-width="2.5" stroke-linecap="round"/>'; }
-      return s + nowSun(11); },
-    beads(d){ let s = '<path d="' + line(d.D) + '" fill="none" stroke="rgba(255,236,190,.35)" stroke-width="1"/>'; const n = Date.now();
-      marks(30).forEach(p => { if(!vis(p)) return; const q = pr(p), big = new Date(p.t).getMinutes() === 0, h = new Date(p.t).getHours();
-        s += '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + (big ? 9 : 4) + '" fill="' + (p.t < n ? 'rgba(255,233,176,.45)' : '#FFE9B0') + '" stroke="rgba(0,0,0,.35)"/>' + (big ? T(q.x, q.y + 4, (h % 12) || 12, 'text-anchor="middle" class="am"') : ''); });
-      return s + nowSun(11); },
-    photo(d){ let s = '<path d="' + line(d.D) + '" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>';
-      const ext = d.P.filter(p => p.alt > -6 && p.t > d.R.t - 36e5 && p.t < d.S.t + 36e5);
-      const seg = (f, c) => { const pts = ext.filter(f); if(pts.length > 1) s += '<path d="' + line(pts) + '" fill="none" stroke="' + c + '" stroke-width="5" stroke-linecap="round"/>'; return pts; };
-      const lab = (pts, txt, c, dx, dy, a) => { if(!pts.length) return; const p = pts[Math.floor(pts.length / 2)]; if(!vis(p)) return; const q = pr(p); s += T(q.x + dx, q.y + dy, txt + ' ' + fmt(pts[0].t) + '–' + fmt(pts[pts.length - 1].t), 'text-anchor="' + a + '" fill="' + c + '"'); };
-      lab(seg(p => p.alt >= -.8 && p.alt <= 6 && p.t < d.noon.t, '#F2C14E'), 'الذهبية', '#F2C14E', 14, -6, 'end');
-      lab(seg(p => p.alt >= -.8 && p.alt <= 6 && p.t > d.noon.t, '#F2C14E'), 'الذهبية', '#F2C14E', -14, -6, 'start');
-      lab(seg(p => p.alt < -.8 && p.t < d.noon.t, '#6FA8FF'), 'الزرقاء', '#9CC2FF', 18, 22, 'end');
-      lab(seg(p => p.alt < -.8 && p.t > d.noon.t, '#6FA8FF'), 'الزرقاء', '#9CC2FF', -18, 22, 'start');
-      return s + nowSun(9); },
-    ghost(d){ let s = ''; marks(60).forEach(p => { if(!vis(p)) return; const q = pr(p); s += '<circle cx="' + q.x + '" cy="' + q.y + '" r="13" fill="url(#spSun)" opacity=".55"/>' + T(q.x, q.y + 26, hr(p.t), 'text-anchor="middle"'); }); return s + nowSun(12); },
-    simple(d){ let s = '<path d="' + line(d.D) + '" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.3"/>';
-      if(vis(d.noon)){ const q = pr(d.noon); s += '<line x1="' + q.x + '" y1="' + (q.y - 8) + '" x2="' + q.x + '" y2="' + (q.y + 8) + '" stroke="#fff" stroke-width="1.5"/>' + T(q.x, q.y - 14, 'الظهر ' + fmt(d.noon.t) + '  ' + Math.round(d.noon.alt) + '°', 'text-anchor="middle"'); }
-      return s + nowSun(8); }
+  addEventListener('deviceorientationabsolute', sense, true); addEventListener('deviceorientation', sense, true);
+  function pose(){
+    if(raw){ const a = (off || 0) + nudge, f = yaw(raw.f, a), r = yaw(raw.x, a); let u = yaw(raw.y, a); const so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * R; if(so) u = u.map((x, i) => x * Math.cos(so) + r[i] * Math.sin(so)); return [f, u]; }
+    if(manual) return [vec(manual.az, manual.alt), vec(manual.az, manual.alt + 90)];
+    return null;
+  }
+  const _h = window.arHeading; window.arHeading = () => sunArActive && camAz !== null ? camAz : _h ? _h() : 0;   // القرص الصغير يمشي على نفس الاتجاه
+  let dr = null, foc = 700;
+  cv.addEventListener('pointerdown', e => { dr = [e.clientX, e.clientY]; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
+  cv.addEventListener('pointermove', e => { if(!dr) return; const dx = (e.clientX - dr[0]) / foc / R, dy = (e.clientY - dr[1]) / foc / R; dr = [e.clientX, e.clientY]; if(raw) nudge -= dx; else if(manual){ manual.az -= dx / Math.max(.3, Math.cos(manual.alt*R)); manual.alt = Math.max(-85, Math.min(85, manual.alt + dy)); } });
+  ['pointerup','pointercancel'].forEach(k => cv.addEventListener(k, () => dr = null));
+  const note = (m, ms) => { showSunARNote(m); setTimeout(() => $('sunArNote').classList.remove('show'), ms); };
+  calibrateSunHorizon = window.calibrateSunHorizon = function(){ nudge = 0; off = null; sure = false; n = 0; note('رجّعنا الاتجاه على البوصلة. إذا للحين مو مضبوط، حرّك جوالك على شكل 8 أو اسحب المسار بصبعك.', 5000); };
+  startSunARCamera = window.startSunARCamera = function(){
+    const fb = $('sunArFallbackBg'), no = m => { fb.classList.add('show'); note(m, 5000); };
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return no('الكاميرا مو مدعومة هني. مسار الشمس يبين بمكانه بدونها.');
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:960}}, audio:false}).then(s => { if(!sunArActive){ s.getTracks().forEach(t => t.stop()); return; } sunArStream = s; video.srcObject = s; fb.classList.remove('show'); }).catch(() => no('ما قدرنا نفتح الكاميرا. مسار الشمس يبين بمكانه بدونها.'));
   };
-  const DEFS = '<defs><filter id="spBlur"><feGaussianBlur stdDeviation="3"/></filter><radialGradient id="spSun"><stop offset="0" stop-color="#FFFBEF"/><stop offset=".6" stop-color="#FFE3A6"/><stop offset="1" stop-color="#FFC24A" stop-opacity="0"/></radialGradient></defs>';
-
-  /* ---------- الاختيار من نفس لوحة الرادار ---------- */
-  const sheet = document.getElementById('srSheet');
-  if(sheet){
-    const THUMB = {
-      hours:'<path d="M6 40 Q40 -4 74 40" fill="none" stroke="#FFE9B0" stroke-width="2" stroke-dasharray="5 4"/><circle cx="23" cy="20" r="3" fill="#FFE9B0"/><circle cx="40" cy="11" r="3" fill="#FFE9B0"/><circle cx="57" cy="20" r="3" fill="#FFE9B0"/>',
-      ribbon:'<defs><linearGradient id="tg1"><stop offset="0" stop-color="#FFC24A"/><stop offset=".5" stop-color="#FFF6E0"/><stop offset="1" stop-color="#FF6A3A"/></linearGradient></defs><path d="M6 40 Q40 -4 74 40" fill="none" stroke="url(#tg1)" stroke-width="5" stroke-linecap="round"/>',
-      beads:'<path d="M6 40 Q40 -4 74 40" fill="none" stroke="rgba(255,233,176,.4)"/>' + [[12, 31, 4], [23, 20, 6], [33, 13, 3], [40, 11, 6], [47, 13, 3], [57, 20, 6], [68, 31, 4]].map(([x, y, r]) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#FFE9B0"/>').join(''),
-      photo:'<path d="M6 40 Q40 -4 74 40" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.4"/><path d="M6 40 Q10 33 15 28" stroke="#F2C14E" stroke-width="4" fill="none"/><path d="M65 28 Q70 33 74 40" stroke="#F2C14E" stroke-width="4" fill="none"/>',
-      ghost:[[12, 31], [26, 17], [40, 11], [54, 17], [68, 31]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="6" fill="#FFE3A6" opacity=".55"/>').join(''),
-      simple:'<path d="M6 40 Q40 -4 74 40" fill="none" stroke="#fff" stroke-width="1.2"/><line x1="40" y1="6" x2="40" y2="16" stroke="#fff"/>'
-    };
-    sheet.insertAdjacentHTML('beforeend', '<div class="sr-sec">مسار الشمس</div><div class="sr-grid sp-grid">' +
-      STY.map(([k, n]) => '<button data-p="' + k + '"><svg viewBox="0 0 80 44" width="72" height="40">' + THUMB[k] + '</svg><span>' + n + '</span></button>').join('') +
-      '<button data-p="off" class="off"><i></i><span>بدون مسار</span></button></div>');
-    const g = sheet.querySelector('.sp-grid');
-    const mark = () => g.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === style));
-    g.onclick = e => { const b = e.target.closest('[data-p]'); if(!b) return; style = b.dataset.p; try{ localStorage.setItem('sun_path_style', style); }catch(_){} mark(); sheet.hidden = true; };
-    mark();
-  }
+  const _c = closeSunAR; closeSunAR = window.closeSunAR = function(){ _c(); opened = 0; nudge = 0; camAz = null; };
 
   /* ---------- الرسم ---------- */
-  let raf = 0, last = 0, key = '';
-  function loop(ts){
-    if(!ov.classList.contains('show')){ raf = 0; key = ''; svg.innerHTML = ''; return; }
-    raf = requestAnimationFrame(loop); if(ts - last < 33) return; last = ts;
-    W = innerWidth; Hh = innerHeight; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh);
-    H = window.arHeading ? arHeading() : (typeof deviceHeading === 'number' ? deviceHeading : 0);
-    const beta = window.__deviceBeta !== undefined ? window.__deviceBeta : 90; E = beta - (typeof sunArBetaRef === 'number' ? sunArBetaRef : 90);
-    // نعيد الرسم بس لما يتغير شي فعلاً (حركة الجوال أو الدقيقة أو الشكل)
-    const k = style + '|' + H.toFixed(1) + '|' + E.toFixed(1) + '|' + W + 'x' + Hh + '|' + Math.floor(Date.now() / 30000);
-    if(k === key) return; key = k;
-    const d = build(); if(!d || style === 'off' || !DRAW[style]){ svg.innerHTML = ''; return; }
-    svg.innerHTML = DEFS + DRAW[style](d);
-  }
-  new MutationObserver(() => { if(ov.classList.contains('show') && !raf) raf = requestAnimationFrame(loop); }).observe(ov, {attributes:true, attributeFilter:['class']});
+  sunArLoop = window.sunArLoop = function(){
+    if(!sunArActive){ sunArRafId = null; return; } sunArRafId = requestAnimationFrame(sunArLoop);
+    const t = performance.now(), d = build(), now = Date.now();
+    if(!opened){ opened = t; raw = null; off = null; sure = false; n = 0; F = null; manual = null; abs = false; }
+    if(!raw && !manual && t - opened > 900){ const e = d.ev.find(x => x.t > now) || d.ev[0]; manual = {az:e ? e.az : 180, alt:6}; note('جهازك ما يعطينا اتجاهه. اسحب بصبعك تتفرج على المسار.', 4500); }
+    const ps = pose(); if(!ps) return; const dt = Math.min(.1, (t - last) / 1000 || .016), k = raw ? 1 - Math.exp(-dt / .05) : 1; last = t;
+    if(!F){ F = ps[0]; T = ps[1]; } else { F = norm(F.map((x, i) => x + (ps[0][i] - x) * k)); T = norm(T.map((x, i) => x + (ps[1][i] - x) * k)); }
+    const X = norm(cross(F, T)), Y = cross(X, F), w = ov.clientWidth, h = ov.clientHeight, vw = video.videoWidth, vh = video.videoHeight, q = Math.min(devicePixelRatio || 1, 2);
+    const fh = F[2] > .9 ? [-T[0], -T[1]] : F[2] < -.9 ? [T[0], T[1]] : F; camAz = (Math.atan2(fh[0], fh[1]) / R + 360) % 360;
+    foc = (vw ? Math.max(vw, vh) * Math.max(w / vw, h / vh) : Math.max(w, h)) / 2 / Math.tan(33 * R);
+    if(cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)){ cv.width = Math.round(w * q); cv.height = Math.round(h * q); }
+    g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, w, h);
+    const pr = v => { const z = v[0]*F[0]+v[1]*F[1]+v[2]*F[2]; return z > .15 ? [(v[0]*X[0]+v[1]*X[1]+v[2]*X[2]) / z * foc + w/2, h/2 - (v[0]*Y[0]+v[1]*Y[1]+v[2]*Y[2]) / z * foc] : null; };
+    const inn = (p, m) => p && p[0] > -m && p[0] < w + m && p[1] > -m && p[1] < h + m;
+    // ميلان الكتابة مع الأفق عند هالنقطة
+    const tilt = (v, p) => { const up = pr(norm([v[0], v[1], v[2] + .03])); if(!up || Math.hypot(v[0], v[1]) < .1) return 0; return Math.atan2(up[0] - p[0], p[1] - up[1]); };
+    const poly = l => { let pen = false; g.beginPath(); for(const v of l){ const p = pr(v); if(!p){ pen = false; continue; } pen ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); pen = true; } g.stroke(); };
+    const text = (s, x, y, c, f) => { g.font = f; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); };
+    const FN = '"Readex Pro",system-ui,sans-serif'; g.textBaseline = 'middle'; g.direction = 'rtl';
+
+    ALT.forEach(([a, l]) => { if(!a) return; g.strokeStyle = a % 30 ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.36)'; g.lineWidth = a % 30 ? 1 : 1.5; poly(l); });
+    AZ.forEach(([z, l]) => { g.strokeStyle = z % 90 ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.42)'; g.lineWidth = z % 90 ? 1 : 2; poly(l); });
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2.5; poly(ALT[8][1]);
+    // وردة الاتجاهات تحت رجولك
+    if(F[2] < -.35){ const p = ROSE.map(pr); if(p.every(Boolean)){ g.beginPath(); p.forEach((c, i) => i ? g.lineTo(c[0], c[1]) : g.moveTo(c[0], c[1])); g.closePath(); g.fillStyle = 'rgba(214,150,70,.82)'; g.fill();
+      for(let i = 0; i < 8; i++){ const a = pr(vec(i*45, i % 2 ? -81 : -77)), b = pr(vec(i*45 + 22.5, -86.5)), c = pr(vec(i*45 - 22.5, -86.5)), o = pr([0, 0, -1]); if(!a || !b || !c || !o) continue; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...o); g.lineTo(...c); g.closePath(); g.fillStyle = i ? '#23180c' : '#fff'; g.fill(); }
+      g.textAlign = 'center'; [0, 90, 180, 270].forEach(z => { const v = vec(z, -74.3), c = pr(v), o = pr(vec(z, -70)); if(!c || !o) return; g.save(); g.translate(c[0], c[1]); g.rotate(Math.atan2(o[0] - c[0], c[1] - o[1])); g.font = '600 13px ' + FN; g.fillStyle = z ? '#23180c' : '#fff'; g.fillText(NM[z], 0, 0); g.restore(); }); } }
+    // علامات الاتجاهات على الأفق ودرجات الارتفاع
+    g.textAlign = 'center';
+    const evp = d.ev.map(e => pr(e.v)).filter(Boolean);
+    HOR.forEach(([z, v]) => { const p = pr(v); if(!inn(p, 50)) return; const nm = NM[z]; if(!nm && evp.some(e => Math.abs(e[0] - p[0]) < 150 && Math.abs(e[1] - p[1]) < 40)) return; const big = z % 90 === 0, r = big ? 25 : nm ? 21 : 13; g.save(); g.translate(p[0], p[1]); g.rotate(tilt(v, p)); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = z === 0 ? 'rgba(244,184,96,.95)' : 'rgba(236,236,236,.9)'; g.fill(); g.fillStyle = '#15120d';
+      if(nm){ g.font = '700 ' + (big ? 13.5 : 10.5) + 'px ' + FN; g.fillText(nm, 0, -4); g.font = '500 9px ' + FN; g.fillText(z + '°', 0, big ? 10 : 8); } else { g.font = '600 9px ' + FN; g.fillText(Math.round(z) + '°', 0, .5); } g.restore(); });
+    LAD.forEach(([a, v]) => { const p = pr(v); if(!inn(p, 20)) return; g.save(); g.translate(p[0], p[1]); g.rotate(tilt(v, p)); g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fillStyle = 'rgba(210,210,210,.75)'; g.fill(); g.fillStyle = '#15120d'; g.font = '600 9px ' + FN; g.direction = 'ltr'; g.fillText(a + '°', 0, .5); g.restore(); });
+    // المسار
+    const PP = d.P.map(p => pr(p.v)); g.lineCap = 'round';
+    const run = (lw, f) => { g.lineWidth = lw; for(let i = 1; i < PP.length; i++){ const a = PP[i-1], b = PP[i]; if(!a || !b || (!inn(a, 200) && !inn(b, 200))) continue; g.strokeStyle = f(i); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } };
+    run(7, () => 'rgba(0,0,0,.35)'); run(4, i => col((d.P[i-1].alt + d.P[i].alt) / 2)); g.lineCap = 'butt';
+    const sun = d.at(now), sp = pr(sun.v), mk = (p, r, s, big) => { const c = pr(p.v); if(!inn(c, 90)) return; const cl = col(p.alt); g.beginPath(); g.arc(c[0], c[1], r, 0, 7); g.fillStyle = cl; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,.5)'; g.stroke();
+      if(!big && sp && Math.hypot(sp[0] - c[0], sp[1] - c[1]) < 34) return; g.save(); g.translate(c[0], c[1]); g.rotate(tilt(p.v, c)); g.direction = 'rtl'; const nx = pr(d.at(p.t + 12e5).v), dn = nx && (nx[1] - c[1]) * (nx[0] - c[0]) > 0, lf = c[0] > w - (big ? 135 : 60);   // الكتابة بالجهة الفاضية من الخط
+      g.textAlign = lf ? 'right' : 'left'; text(s, lf ? -14 : 14, (dn ? -1 : 1) * (lf ? -1 : 1) * (big ? 19 : 9), cl, big ? '700 16px ' + FN : '600 13.5px ' + FN); g.restore(); };
+    d.H.forEach(p => mk(p, 5.5, hr(p.t))); d.ev.forEach(p => mk(p, 8, (p.rise ? 'الشروق ' : 'الغروب ') + tm(p.show), true));
+    // الشمس الحين
+    if(inn(sp, 60)){ const up = sun.alt > -.833, gr = g.createRadialGradient(sp[0], sp[1], 8, sp[0], sp[1], 46); gr.addColorStop(0, up ? 'rgba(255,214,110,.75)' : 'rgba(255,160,60,.35)'); gr.addColorStop(1, 'rgba(255,180,80,0)'); g.fillStyle = gr; g.beginPath(); g.arc(sp[0], sp[1], 46, 0, 7); g.fill();
+      g.beginPath(); g.arc(sp[0], sp[1], 17, 0, 7); g.fillStyle = up ? '#FFE27A' : '#F0982C'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,246,220,.9)'; g.stroke(); g.save(); g.translate(sp[0], sp[1]); g.rotate(tilt(sun.v, sp)); g.direction = 'rtl'; g.textAlign = 'left'; text('الشمس الحين', 25, 0, '#fff', '600 13.5px ' + FN); g.restore(); }
+    const s = new Date(now).toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'}) + '، ' + tm(now); if($('saNow').textContent !== s) $('saNow').textContent = s;
+  };
+  window.SUNAR = () => ({camAz, off, F, T, foc, day, raw:!!raw, manual});
 })();
 
 /* ================= صحتي (التصميم الجديد) =================
