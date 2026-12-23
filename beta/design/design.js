@@ -31,6 +31,7 @@ export default async function start(host, VER){
   const ic = k => '<svg viewBox="0 0 24 24">' + I[k] + '</svg>';
   const BG = ['#111111', '#ffffff', '#efe6d6', '#c8a27a', '#1f3a5f', '#2f4a3a', '#7a1f2b', '#F4B860'];
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+  const MOUSE = document.documentElement.classList.contains('pc'), HOW = MOUSE ? 'اسحبها بالماوس، والعجلة تكبّرها، ومع Shift تلفّها' : 'حرّكها بصبعك، وكبّرها ولفّها بصبعين';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   /* ---------- الخطوط ---------- */
@@ -184,7 +185,7 @@ export default async function start(host, VER){
   let hT = 0; const say = (t, ms = 2600) => { hint.textContent = t; hint.classList.remove('off'); clearTimeout(hT); hT = setTimeout(() => hint.classList.add('off'), ms); };
 
   function fit(){ // القسم يعبّي المسافة بين الشريط اللي فوق وشريط الأقسام
-    const full = PRO() && !!S.img && !!host.offsetParent; const hm = !S.img && !!host.offsetParent; document.body.classList.toggle('dz-full', full); document.body.classList.toggle('dz-home', hm); if(!host.offsetParent) return; if(full || hm) scrollTo(0, 0); const top = host.getBoundingClientRect().top + scrollY, tb = document.querySelector('.tabbar'), bot = tb ? tb.getBoundingClientRect().height : 0;
+    const full = PRO() && !!S.img && !!host.offsetParent; const hm = !S.img && !!host.offsetParent; document.body.classList.toggle('dz-full', full); document.body.classList.toggle('dz-home', hm); if(!host.offsetParent) return; if(full || hm) scrollTo(0, 0); const top = host.getBoundingClientRect().top + scrollY, tb = document.querySelector('.tabbar'), bot = tb && tb.offsetHeight < innerHeight / 2 ? tb.getBoundingClientRect().height : 0;
     if(document.activeElement !== txt) host.style.height = (full ? innerHeight - top : hm ? innerHeight - top - bot : Math.max(470, innerHeight - top - bot - 12)) + 'px'; layout(); }
   let CW = 0, CH = 0;
   function layout(){ if(!S.img) return; const st = $('.dz-stage'), r = crop().r, w = Math.min(st.clientWidth, st.clientHeight * r), h = w / r, k = Math.min(devicePixelRatio || 1, 3, 1300 / Math.max(w, h)); if(w < 5) return;
@@ -236,7 +237,8 @@ export default async function start(host, VER){
   const goTE = () => { if(wantTE && PRO() && L() && !L().im){ wantTE = false; lastTap = [-2, 0]; te(false); } }; cv.addEventListener('touchend', goTE); cv.addEventListener('click', goTE);
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('dblclick', () => { if(L() && !PRO()) txt.focus(); });
-  cv.addEventListener('wheel', e => { e.preventDefault(); const o = L(), k = e.deltaY < 0 ? 1.06 : .94; if(o) o.size = clamp(o.size * k, .02, o.im ? 4 : 1.2); else S.z = clamp(S.z * k, 1, 5); dirty(!o); }, {passive:false});
+  if(MOUSE) addEventListener('keydown', e => { if(!(e.metaKey || e.ctrlKey) || e.shiftKey || e.code !== 'KeyZ' || !document.body.classList.contains('dz-full') || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return; e.preventDefault(); if(hist.length || S.img) undo(); });
+  cv.addEventListener('wheel', e => { e.preventDefault(); const o = L(), dl = e.deltaY || e.deltaX, k = dl < 0 ? 1.06 : .94; if(o && e.shiftKey){ o.rot += (dl < 0 ? -1 : 1) * Math.PI / 90; dirty(); return; } if(o) o.size = clamp(o.size * k, .02, o.im ? 4 : 1.2); else S.z = clamp(S.z * k, 1, 5); dirty(!o); }, {passive:false});
 
   /* ---------- الكلمات ---------- */
   function select(i){ S.sel = i; const o = L(), lf = o && byId[o.font]; if(lf) lang = lf.own ? 'own' : lf.g[0] === 'e' ? 'en' : 'ar'; if(lf && lf.own) fgroup.own = lf.l; txt.value = o && !o.im ? o.t : ''; txt.disabled = !o || !!o.im; txt.placeholder = o ? 'اكتب كلمتك' : 'اضغط على الكلمة عشان تعدلها'; grow(); if(panel !== 'filter' && panel !== 'adj') render(); dirty(); proSel(); }
@@ -284,7 +286,7 @@ export default async function start(host, VER){
       (n ? S.layers.map((o, i) => [o, i]).reverse().map(([o, i]) => `<div class="dz-ly${i === S.sel ? ' on' : ''}${o.hid ? ' hid' : ''}" data-ly="${i}"><span class="th">${o.im ? `<img src="${thumbOf(o.im)}" alt="">` : `<i style="font-family:'dz-${o.font}','dzp-${o.font}','Readex Pro';color:${o.c1}">${esc((o.t || 'نص').trim().slice(0, 2) || 'نص')}</i>`}</span><b dir="auto">${o.im ? 'صورة ' + o.im.slice(2) : esc((o.t || '').split('\n')[0].slice(0, 26) || 'نص فاضي')}</b>
         <button data-lh="${i}" aria-label="إخفاء">${ic(o.hid ? 'eyeoff' : 'eye')}</button><button data-lu="${i}"${i === n - 1 ? ' disabled' : ''} aria-label="لفوق">${ic('up')}</button><button data-ld="${i}"${i === 0 ? ' disabled' : ''} aria-label="لتحت">${ic('dn')}</button></div>`).join('') : '') +
       `<div class="dz-ly base" data-lbase><span class="th"><img src="${thumbOf('base')}" alt=""></span><b>الخلفية</b><small>اضغطها عشان تعدل الصورة</small></div>`; },
-    crop(){ return `<div class="dz-row dz-crp">${Object.entries(RAT).map(([k, v]) => `<button class="dz-chip${S.ratio === k ? ' on' : ''}" data-r="${k}">${v[0]}</button>`).join('')}</div><p class="dz-cap">حرّك الصورة بصبع، وكبّرها بصبعين</p>`; },
+    crop(){ return `<div class="dz-row dz-crp">${Object.entries(RAT).map(([k, v]) => `<button class="dz-chip${S.ratio === k ? ' on' : ''}" data-r="${k}">${v[0]}</button>`).join('')}</div><p class="dz-cap">${MOUSE ? 'اسحب الصورة بالماوس، وكبّرها بالعجلة' : 'حرّك الصورة بصبع، وكبّرها بصبعين'}</p>`; },
     adj(){ if(PRO()){ const A = [['bri', 'السطوع', -100], ['con', 'التباين', -100], ['sat', 'التشبع', -100], ['warm', 'الحرارة', -100], ['fade', 'البهتان', 0], ['vig', 'الأطراف', 0], ['grain', 'حبيبات', 0]], a = A.find(x => x[0] === adjKey);
       return `<div class="dz-row dz-aj">${A.map(([k, n]) => `<button class="dz-chip${k === adjKey ? ' on' : ''}" data-aj="${k}">${n}${S.adj[k] ? '<i></i>' : ''}</button>`).join('')}</div>` + sl(a[0], a[1], a[2], 100, 1, () => Math.round(S.adj[a[0]] * 100), v => S.adj[a[0]] = v / 100, v => v); }
       return [['bri', 'السطوع', -100], ['con', 'التباين', -100], ['sat', 'التشبع', -100], ['warm', 'الحرارة', -100], ['fade', 'البهتان', 0], ['vig', 'تغميق الأطراف', 0], ['grain', 'حبيبات', 0]].map(([k, n, a]) => sl(k, n, a, 100, 1, () => Math.round(S.adj[k] * 100), v => S.adj[k] = v / 100, v => v)).join('') ; }};
@@ -380,7 +382,7 @@ export default async function start(host, VER){
   async function use(c, nm, flat){
     const first = !S.img; if(S.img) S.img.width = S.img.height = 0; S.img = c; setAl(); thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null; S.dn = {y:0, c:0, d:0}; S.z = 1; S.cx = S.cy = .5; name = (nm || 'صورة').replace(/\.[^.]+$/, '');
     if(first){ pj = {id:PJ.uid(), name:'', auto:true, created:Date.now(), base:'', ims:{}, mark:null}; parts(true); S.layers = [newLayer('اكتب هني')]; await loadFont('lalezar').catch(() => {}); select(0); }
-    pj.base = ''; pj.flat = !!flat; ratio(S.ratio); render(); resetHist(); touch(1); setTimeout(() => { warm(); bake(); }, 350); if(first) say('حرّكها بصبعك، وكبّرها ولفّها بصبعين', 4200); }
+    pj.base = ''; pj.flat = !!flat; ratio(S.ratio); render(); resetHist(); touch(1); setTimeout(() => { warm(); bake(); }, 350); if(first) say(HOW, 4200); }
   function ratio(r){ S.ratio = r; host.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === r)); fit(); }
   $('.dz-rt').onclick = e => { const b = e.target.closest('button'); if(b){ S.z = 1; S.cx = S.cy = .5; ratio(b.dataset.r); } };
 
@@ -438,7 +440,7 @@ export default async function start(host, VER){
   $('#dzAddImg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f || !S.img) return; let p; try{ p = await picOf(f); }catch(e){ say(why(f, e), 7000); return; }
     const k = Math.min(1, 2048 / Math.max(p.w, p.h)), c = mk(p.w * k, p.h * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(p.im, 0, 0, c.width, c.height); p.done();
     const id = 'im' + (++imgN); IMGS[id] = c; const r = crop().r, ar = c.height / c.width; let size = .6; if(size * ar * r > .6) size = .6 / (ar * r);
-    if(pm === 'photo') photoOut(true); S.layers.push({im:id, x:.5, y:.5, size, rot:0, op:1, flip:false}); select(S.layers.length - 1); dirty(); if(po && panel === 'layers') render(); say('حرّكها بصبعك، وكبّرها ولفّها بصبعين'); };
+    if(pm === 'photo') photoOut(true); S.layers.push({im:id, x:.5, y:.5, size, rot:0, op:1, flip:false}); select(S.layers.length - 1); dirty(); if(po && panel === 'layers') render(); say(HOW); };
   P.addEventListener('click', e => { if(e.target.closest('button')) return; const r = e.target.closest('[data-ly]'); if(r){ const i = +r.dataset.ly; if(S.layers[i] && S.layers[i].hid){ S.layers[i].hid = false; dirty(); } select(i); return; } if(e.target.closest('[data-lbase]')){ pclose(); photoIn(); } });
   const parts = on => ['.dz-top', '.dz-mode', '.dz-tx', '.dz-stage', '.dz-tabs', '.dz-panel', '.dz-pt', '.dz-pn'].forEach(s => $(s).hidden = !on) || ($('#dzHome').hidden = on);
   function wipe(){ if(S.img) S.img.width = S.img.height = 0; for(const id in IMGS){ IMGS[id].width = 0; delete IMGS[id]; delete TH[id]; } imgN = 0; pj = null; clearTimeout(svT);

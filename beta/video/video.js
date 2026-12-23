@@ -206,7 +206,7 @@ void main(){
   function layout(){ if(!P.clips.length) return; const r = outRatio(), w = Math.min(stage.clientWidth - 16, (stage.clientHeight - 8) * r), h = w / r; if(w < 10) return;
     cv.style.width = w + 'px'; cv.style.height = h + 'px'; if(!exporting){ const k = Math.min(devicePixelRatio || 1, 2), pw = Math.round(w * k), ph = Math.round(h * k); if(cv.width !== pw || cv.height !== ph){ cv.width = pw; cv.height = ph; } } dirtyF = true; }
   function fit(){ const full = !!P.clips.length && !!host.offsetParent; document.body.classList.toggle('vd-full', full); if(!host.offsetParent){ pause(); return; }
-    if(full) scrollTo(0, 0); const top = host.getBoundingClientRect().top + scrollY, tb = document.querySelector('.tabbar'), bot = tb ? tb.getBoundingClientRect().height : 0;
+    if(full) scrollTo(0, 0); const top = host.getBoundingClientRect().top + scrollY, tb = document.querySelector('.tabbar'), bot = tb && tb.offsetHeight < innerHeight / 2 ? tb.getBoundingClientRect().height : 0;
     host.style.height = (full ? innerHeight - top : Math.max(470, innerHeight - top - bot - 12)) + 'px'; layout(); syncUI(); }
   addEventListener('resize', fit); new ResizeObserver(layout).observe(stage);
   const tab = host.closest('.tab'); if(tab) new MutationObserver(fit).observe(tab, {attributes:true, attributeFilter:['class']});
