@@ -1,5 +1,5 @@
 // التجريبي: يمسح بس كاشات beta-cache- القديمة، وما يلمس كاش التطبيق الأصلي
-const CACHE_NAME = 'beta-cache-332';
+const CACHE_NAME = 'beta-cache-333';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -14,7 +14,7 @@ const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', '.
 
 self.addEventListener('install', function(event){
   self.skipWaiting();
-  event.waitUntil(caches.open(CACHE_NAME).then(function(cache){ return cache.addAll(APP_SHELL).catch(function(){}); }));
+  event.waitUntil(caches.open(CACHE_NAME).then(function(cache){ return cache.addAll(APP_SHELL.map(function(u){ return new Request(u, {cache:'reload'}); })).catch(function(){}); }));
 });
 
 self.addEventListener('activate', function(event){
@@ -69,17 +69,17 @@ self.addEventListener('fetch', function(event){
 
   // ملفات التطبيق: النسخة المحفوظة بالجهاز على طول، والتحديث ينزل بالخلفية ويطلع بالفتحة الجاية.
   // قبل كنا ننتظر النت (الصفحة 2 ميقا) فكان الفتح يبطئ، وبالبر مع نت ضعيف يعلّق
+  const root = new URL('./', self.location.href).pathname, isApp = req.mode === 'navigate' && (url.pathname === root || url.pathname === root + 'index.html');
+  const key = isApp ? new URL('./index.html', self.location.href).href : req;
   let putP = Promise.resolve();
   const netP = fetch(new Request(req.url, {cache:'no-cache', credentials:'same-origin'})).then(function(networkResp){
-    if(networkResp && networkResp.status === 200){ const clone = networkResp.clone(); putP = caches.open(CACHE_NAME).then(function(cache){ return cache.put(req, clone); }); }
+    if(networkResp && networkResp.status === 200){ const clone = networkResp.clone(); putP = caches.open(CACHE_NAME).then(function(cache){ return cache.put(key, clone); }); }
     return networkResp;
   });
   event.waitUntil(netP.then(function(){ return putP; }).catch(function(){}));
   // ندوّر بكاش التطبيق بس (مو بكل الكاشات، فيها أداة إزالة الخلفية ~120 ميقا): أول ما يصحى التطبيق كان ياخذ وقت هني
   // صفحة التطبيق نفسها بس (الجذر أو index.html). الإطارات مثل homeedit/design.html طلبها «navigate» بعد،
   // ولو رجعنا لها index.html ينفتح التطبيق داخل نفسه بلا نهاية ويعلّق الجوال
-  const root = new URL('./', self.location.href).pathname, isApp = req.mode === 'navigate' && (url.pathname === root || url.pathname === root + 'index.html');
-  const key = isApp ? new URL('./index.html', self.location.href).href : req;
   event.respondWith(caches.open(CACHE_NAME).then(function(c){ return c.match(key, {ignoreSearch: isApp}); })
     .then(function(hit){ return hit || inCaches(req, [ASSETS, MODELS_CACHE], {ignoreVary:true}); }).then(function(cached){
     if(!cached && isApp) return netP.catch(function(){ return Response.error(); });
