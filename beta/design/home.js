@@ -1,6 +1,6 @@
 /* صفحة «تصميم» الأولى: نفس المشاريع بـ 9 أشكال. ما تعرف شي عن المحرر: كل شي يمر من api */
 const MN = 'يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر'.split(','), DN = 'الأحد,الاثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت'.split(',');
-const FT_ = [['DhAX', 'alexandria', 1, '100 900'], ['DhPX', 'plex', 1], ['DhAM', 'almarai', 1], ['DhRX', 'readex', 1, '160 700'], ['DhLZ', 'lalezar', 1], ['DhYR', 'bodoni', 0, '400 900']];
+const FT_ = [['DhAX', 'alexandria', 1, '100 900'], ['DhPX', 'plex', 1], ['DhAM', 'almarai', 1], ['DhRX', 'readex', 1, '160 700'], ['DhLZ', 'lalezar', 1]];
 const COL = ['#ffffff', '#f3d9a0', '#d5301d', '#e87a1e', '#1f8f6b', '#1d5fae', '#6a3fa0', '#14110d'], KEYS = [99, 9, 23, 36, 73, 5, 100, 101, 114];
 const esc = s => String(s ?? '').replace(/[<&">]/g, c => '&#' + c.charCodeAt(0) + ';'), fz = (s, w, x) => Math.min(x, w / Math.max(1, s.length) * 1.75);
 const get = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, put = (k, v) => { try{ v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
