@@ -10535,7 +10535,7 @@ window.WX = (function(){
     ['Zain', 800, [['g', 100, 6]]],
     ['Kufam', 600, [['w', 104, 2, 1, 2.6], ['w', 97, 1.5, .7, 3], ['w', 90, 1.2, .45, 3.2]]],
     /* 21: دائرة 3 بخط 10 وحد رفيع حواليها */
-    ['Readex Pro', 500, [['t', 72, 80, 88.5, 1.6, .75], ['t', 12, 75, 88.5, 3, 1], ['a', 119, 1.3, .9, 0, 1]], 85, .82]
+    ['Readex Pro', 500, [['t', 72, 106, 115, 1.6, .75], ['t', 12, 100, 115, 3, 1], ['a', 118.5, 1.3, .9, 0, 1]], 104, .76, 0, 116]
   ];
   const CH = encodeURIComponent([...new Set('شمالشرقجنوبغرب')].join('')), got = {};
   const fnt = i => got[i] = got[i] || new Promise(ok => { const f = WD[i], l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f[0].replace(/ /g, '+') + ':wght@' + f[1] + '&display=swap&text=' + CH; l.onload = () => document.fonts.load(f[1] + " 20px '" + f[0] + "'", 'شمال').then(ok, ok); l.onerror = ok; document.head.appendChild(l); });
@@ -10558,7 +10558,10 @@ window.WX = (function(){
       if(T === 'g'){ for(let i = 0; i < 4; i++){ const a = i * 90 + g[i], b = i * 90 + 90 - g[(i + 1) % 4], n = 24; for(let q = 0; q < n && b > a; q++) out.push(`<path d="${arc(l[1], a + (b - a) * q / n - h, a + (b - a) * Math.min(n, q + 1.3) / n - h)}" stroke-width="${l[2] * sw}" stroke="${(v => `rgb(${v},${v},${v})`)(Math.round(255 * (.14 + .86 * Math.abs((q + .5) / n * 2 - 1))))}"/>`); } return; }
       out.push(`<path d="${p}" stroke-width="${T === 'm' ? 0 : l[T === 't' ? 4 : 2] * (l[T === 't' ? 4 : 2] > 5 ? 1.1 : sw)}" opacity="${(T === 't' ? l[5] : T === 'q' || T === 'm' ? 1 : l[3])}" stroke-linecap="${st}"${T === 'a' && l[4] ? ` stroke-dasharray="${l[4]}"` : ''}${T === 'm' ? ' fill="#fff"' : ''}/>`); });
     d.querySelector('.r').innerHTML = out.join('');
-    d.querySelectorAll('.c').forEach((c, i) => { const a = (i * 90 - h) * RAD, q = lr / 2.48; c.style.left = (50 + q * Math.sin(a)).toFixed(2) + '%'; c.style.top = (50 - q * Math.cos(a)).toFixed(2) + '%'; });
+    d.querySelectorAll('.c').forEach((c, i) => { const a = (i * 90 - h) * RAD; let R = lr;
+      /* الاسم يقعد أقرب ما يمكن للحد بدون ما يلمسه، بأي زاوية */
+      if(w[6]){ const x = M[i][0] - (k ? 5 : 7), y = 11, u = Math.abs(Math.sin(a)), v = Math.abs(Math.cos(a)); let lo = 40, hi = w[6]; for(let n = 0; n < 12; n++){ R = (lo + hi) / 2; Math.hypot(R * u + x, R * v + y) > w[6] ? hi = R : lo = R; } }
+      const q = R / 2.48; c.style.left = (50 + q * Math.sin(a)).toFixed(2) + '%'; c.style.top = (50 - q * Math.cos(a)).toFixed(2) + '%'; });
   }
   const q = s => root.querySelector(s), btn = q('.wnd'), pn = q('.wnd-p'), ds = [...root.querySelectorAll('.wnd-d')];
   let S = null, now = null, busy = 0, asked = 0, place = '', head = null, vel = 0, raf = 0, last = 0, said = '', perm = '', cp = 0;
