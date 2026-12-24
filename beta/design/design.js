@@ -67,6 +67,25 @@ export default async function start(host, VER){
   const saveOwn = ls => db('readwrite', s => { ls.forEach(o => s.put(o)); return s.put({id:'_idx', list:[...FONTS.filter(f => f.own).map(f => ({id:f.id, n:f.n, l:f.l})), ...ls.filter(o => !byId[o.id]).map(o => ({id:o.id, n:o.n, l:o.l}))]}); });
   async function unpack(file){ // ملف .kfonts: مجموعة خطوط بملف واحد (build/my_pack.py)
     const buf = await file.arrayBuffer(), n = new DataView(buf).getUint32(5), z = 9 + n; return JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 9, n))).map(o => ({id:o.id, n:o.n, l:o.l, buf:buf.slice(z + o.o, z + o.o + o.s)})); }
+  // خطوط خاصة مشفرة: تنزل بالرمز قطعة قطعة، وتكمل من وين وقفت (build: ~/VideoWork/kashkoli-fonts-import/encrypt.mjs)
+  const PK = 'https://kashkoli-wx.kashkoli-wx.workers.dev/m/my-fn/', PKON = !/^demo\./.test(location.hostname); let fpk = {}, pkBusy = false; try{ fpk = JSON.parse(localStorage.getItem('dz_pack') || '{}'); }catch(e){}
+  async function packRun(code){
+    if(pkBusy) return; code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if(code.length !== 16){ say('الرمز 16 حرف ورقم', 4000); return; }
+    pkBusy = true; const b64u = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+    try{ say('أتأكد من الرمز…', 60000);
+      const m = await fetch(PK + 'm.json', {cache:'no-store'}).then(r => { if(!r.ok) throw 0; return r.json(); });
+      const key = await crypto.subtle.deriveKey({name:'PBKDF2', hash:'SHA-256', salt:b64u(m.salt), iterations:m.it}, await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']), {name:'AES-GCM', length:256}, false, ['decrypt']);
+      const dec = u => crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(0, 12)}, key, u.slice(12));
+      try{ await dec(b64u(m.chk)); }catch(e){ say('الرمز غلط', 4000); return; }
+      if(fpk.v !== m.v) fpk = {v:m.v, done:[]}; fpk.code = code; fpk.all = m.files.length; let n = 0; const keepPk = () => { try{ localStorage.setItem('dz_pack', JSON.stringify(fpk)); }catch(e){} }; keepPk();
+      if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      for(const f of m.files){ if(!fpk.done.includes(f.f)){ say('أنزل خطوطك… ' + Math.round(n / m.n * 100) + '%', 120000);
+          const r = await fetch(PK + f.f + '.bin'); if(!r.ok) throw 0; const ls = await unpack(new Blob([await dec(new Uint8Array(await r.arrayBuffer()))]));
+          try{ await saveOwn(ls); }catch(e){ say('مساحة الجوال ما تكفي لكل الخطوط', 5000); return; } ls.forEach(regOwn); fpk.done.push(f.f); keepPk(); } n += f.n; }
+      lang = 'own'; say('كل خطوطك صارت بجوالك: ' + m.n + ' خط', 4000);
+    }catch(e){ say('انقطع التنزيل. تأكد من النت واضغط «كمّل التنزيل»', 6000); }
+    finally{ pkBusy = false; if(panel === 'font') render(); } }
+  const pkRow = () => !PKON || (fpk.all && fpk.done.length >= fpk.all) ? '' : fpk.code ? `<div class="dz-off"><span>خطوطك الخاصة: نزل ${Math.round(fpk.done.length / fpk.all * 100)}%</span><button class="dz-chip" data-pack>كمّل التنزيل</button></div>` : '<div class="dz-off dz-code"><input id="dzCode" dir="ltr" maxlength="24" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="عندك رمز خطوط؟"><button class="dz-chip" data-pack>نزّلها</button></div>';
   try{ const x = await db('readonly', s => s.get('_idx')); if(x) x.list.forEach(regOwn); else { const old = await db('readonly', s => s.getAll()); if(old.length){ old.forEach(o => { o.l = langOf(o.buf); regOwn(o); }); await saveOwn([]); } } }catch(e){}
 
   /* ---------- الحالة ---------- */
@@ -304,7 +323,7 @@ export default async function start(host, VER){
       const ls = fv ? FONTS.filter(f => FAV.includes(f.id)) : own ? mine.filter(f => f.l === cur) : FONTS.filter(f => !f.own && (f.g[0] === 'e') === (lang === 'en') && (cur === 'all' || f.g === cur)); let off = false; try{ off = localStorage.getItem('dz_fonts_off') === VER; }catch(e){}
       return `<div class="dz-lang">${[['fav', 'المفضلة'], ['ar', 'عربي'], ['en', 'إنجليزي'], ['own', 'خطوطي']].map(([k, n]) => `<button class="${k === lang ? 'on' : ''}" data-lang="${k}">${n}</button>`).join('')}</div>` + `<div class="dz-row"><button class="dz-chip dz-fav${isF ? ' on' : ''}" data-fav>${ic('star')}${isF ? 'بالمفضلة' : 'أضف للمفضلة'}</button>${own ? `<button class="dz-chip" data-own>${ic('plus')}أضف خطوط</button>` : ''}${G.map(([k, n]) => `<button class="dz-chip${k === cur ? ' on' : ''}" data-g="${k}">${n}</button>`).join('')}</div>` + (fv && !ls.length ? '<div class="dz-no">ما عندك خطوط مفضلة للحين.<br>اختار خط واضغط «أضف للمفضلة»</div>' : '') +
         `<div class="dz-fonts${lang === 'en' ? ' en' : ''}">${ls.map(f => `<button class="dz-f${f.id === o.font ? ' on' : ''}${f.own ? ' own' : ''}" data-f="${f.id}"${f.own ? '' : ` style="font-family:'dzp-${f.id}'${f.n.length > 9 ? ';font-size:16px' : ''}"`}>${f.own ? `<span style="font-family:'dz-${f.id}'">${f.l === 'en' ? 'Desert' : 'كشتة'}</span><small dir="auto">${esc(f.n)}</small>` : esc(f.n)}</button>`).join('')}</div>` +
-        (fv ? '' : own ? `<div class="dz-off"><span>${mine.length ? 'محفوظة بجوالك بس، وتشتغل بدون نت.' : 'عندك خطوط (TTF أو OTF)؟ أضفها، تقدر تختار أكثر من ملف مرة وحدة. تظل محفوظة بجوالك.'}</span></div>` : `<div class="dz-off"><span>${off ? 'كل الخطوط محفوظة، تشتغل بدون نت' : 'الخط ينزل لما تختاره. بتطلع البر؟ نزّلهم كلهم.'}</span>${off ? '' : '<button class="dz-chip" data-all>نزّل الكل · ' + (FONTS.reduce((a, f) => a + (f.kb || 0), 0) / 1024).toFixed(1) + ' ميقا</button>'}</div>`); },
+        (fv ? '' : own ? `<div class="dz-off"><span>${mine.length ? 'محفوظة بجوالك بس، وتشتغل بدون نت.' : 'عندك خطوط (TTF أو OTF)؟ أضفها، تقدر تختار أكثر من ملف مرة وحدة. تظل محفوظة بجوالك.'}</span></div>` + pkRow() : `<div class="dz-off"><span>${off ? 'كل الخطوط محفوظة، تشتغل بدون نت' : 'الخط ينزل لما تختاره. بتطلع البر؟ نزّلهم كلهم.'}</span>${off ? '' : '<button class="dz-chip" data-all>نزّل الكل · ' + (FONTS.reduce((a, f) => a + (f.kb || 0), 0) / 1024).toFixed(1) + ' ميقا</button>'}</div>`); },
     color(){ const o = L(); if(!o) return no; if(!o.c2) target = 'c1'; return `<div class="dz-row"><button class="dz-chip${o.c2 ? '' : ' on'}" data-x="one">لون واحد</button><button class="dz-chip${o.c2 ? ' on' : ''}" data-x="two">لونين متدرجين</button>${o.c2 ? `<button class="dz-chip" data-x="dir">${o.gv ? 'من فوق لتحت' : 'من اليمين لليسار'}</button>` : ''}</div>` +
       (o.c2 ? `<div class="dz-row"><button class="dz-chip${target === 'c1' ? ' on' : ''}" data-x="c1">اللون الأول</button><button class="dz-chip${target === 'c2' ? ' on' : ''}" data-x="c2">اللون الثاني</button></div>` : '') + sws(o[target], 'text') + sl('op', 'الشفافية', 0, 95, 1, () => 100 - o.op * 100, v => o.op = 1 - v / 100, pc); },
     shadow(){ const o = L(); if(!o) return no; const s = o.sh, d3 = s.m === '3d'; return `<div class="dz-row">${Object.entries(SHM).map(([k, v]) => `<button class="dz-chip${s.m === k ? ' on' : ''}" data-sh="${k}">${v[0]}</button>`).join('')}</div>` + (s.m === 'none' ? '' : sws(s.c, 'shadow') +
@@ -396,7 +415,7 @@ export default async function start(host, VER){
     else if(d.do === 'mid'){ o.x = o.y = .5; dirty(); } else if(d.do === 'dup'){ const n = newLayer(o.t, o); n.x = clamp(o.x + .04, 0, 1); n.y = clamp(o.y + .1, 0, .95); S.layers.push(n); select(S.layers.length - 1); } else if(d.do === 'front'){ S.layers.splice(S.sel, 1); S.layers.push(o); S.sel = S.layers.length - 1; dirty(); }
     else if(d.do === 'del'){ if(!b.classList.contains('warn')){ b.classList.add('warn'); b.textContent = 'تأكيد الحذف'; setTimeout(() => { if(b.isConnected){ b.classList.remove('warn'); b.textContent = 'حذف'; } }, 2500); return; } S.layers.splice(S.sel, 1); select(-1); }
     else if('fav' in d){ if(o){ favT(o.font); keep(); } }
-    else if('own' in d) $('#dzOwn').click();
+    else if('own' in d) $('#dzOwn').click(); else if('pack' in d){ const c = $('#dzCode'); if(c) c.blur(); packRun(c ? c.value : fpk.code); }
     else if('all' in d){ b.disabled = true; const ls = FONTS.filter(f => !f.own).flatMap(files).map(x => x[0]); let i = 0, n = 0, bad = 0; await Promise.all(Array.from({length:5}, async () => { while(i < ls.length){ const u = ls[i++]; try{ const r = await fetch(u); if(!r.ok) throw 0; await r.arrayBuffer(); }catch(e){ bad++; } n++; b.textContent = Math.round(n / ls.length * 100) + '%'; } }));
       if(!bad) try{ localStorage.setItem('dz_fonts_off', VER); }catch(e){} say(bad ? 'بعض الخطوط ما نزلت، جرب مرة ثانية' : 'كل الخطوط صارت بجوالك'); if(panel === 'font') keep(); } });
 
