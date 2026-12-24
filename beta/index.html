@@ -1666,9 +1666,9 @@ body:has(#tab-radar.active){overflow:hidden;}
 body .sr-wrap.clean .sr-pick{left:calc(50% + 52px); bottom:127px;} body:has(.sr-wrap.clean) .sa-moon{left:calc(50% - 94px); bottom:calc(141px + env(safe-area-inset-bottom));} body:has(.sr-wrap.clean) .sa-now{bottom:calc(138px + env(safe-area-inset-bottom));}
 
 /* التنقل: القسم يطلع على طول. قبل كان ينتظر نص ثانية حركة */
-.tab.active{transform:none}
-.tab.active.show{transform:none;transition:opacity .1s linear}
-.tab.active .card,.tab.active .card:nth-of-type(n){animation:none}
+/* translateY(0) تبقى: تحفظ ترتيب الطبقات مثل ما كان */
+.tab.active,.tab.active.show{opacity:1;transform:translateY(0);transition:none}
+.tab.active .card,.tab.active .card:nth-of-type(n){animation:none;transform:translateY(0)}
 :where(button,a,label,[onclick]){touch-action:manipulation}
 /* الأذكار: الخط القرآني ثقيل، فنرسم اللي جدامك بس والباقي مع النزول */
 #dkList>*{content-visibility:auto;contain-intrinsic-size:auto 240px}
