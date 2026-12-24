@@ -19,6 +19,8 @@ f.onsubmit=function(e){e.preventDefault();hx(i.value.trim()).then(function(h){if
 })();</script><style>html.kgate body>*:not(#kgate){display:none!important}#kgate{position:fixed;inset:0;z-index:99999;background:#0b0b0b;display:grid;place-items:center;font-family:'Readex Pro',system-ui,sans-serif;color:#f2f2f2;direction:rtl}#kgate .kg{width:min(320px,86vw);text-align:center}#kgate b{display:block;font-size:26px;margin-bottom:6px}#kgate p{color:#9a9a9a;font-size:14px;margin:0 0 22px}#kgate a{display:block;height:50px;line-height:50px;border-radius:14px;background:#e3b46a;color:#111;font-weight:700;text-decoration:none;margin-bottom:34px}#kgate form{display:flex;gap:8px;opacity:.55}#kgate input{flex:1;min-width:0;height:40px;border-radius:11px;border:1px solid #333;background:#161616;color:#f2f2f2;text-align:center;font-size:16px}#kgate button{height:40px;padding:0 14px;border-radius:11px;border:1px solid #333;background:none;color:#ddd}#kgate small{display:block;color:#ff6b61;margin-top:8px;min-height:16px}</style><!--/kgate-->
 <script>/*clean-url*/try{if(window===top&&/^https?:$/.test(location.protocol)&&/\/index\.html$/.test(location.pathname))history.replaceState(history.state,"",location.pathname.slice(0,-10)+location.search+location.hash)}catch(e){}</script>
 <!-- WELCOME SCREEN -->
+<script>/* الترحيبية مرة وحدة بكل فتحة: أي إعادة تحميل بعدها ما تطلعها */try{if(sessionStorage.kw_on)document.documentElement.classList.add("kw-skip");sessionStorage.kw_on=1}catch(e){}</script>
+<style>html.kw-skip,html.kw-skip body{background:#0b0b0b!important}html.kw-skip #kwel{display:none!important}</style>
 <link rel="preload" as="image" href="welcome/welcome.webp" fetchpriority="high">
 <style id="kwel-early">html,body{background:url(welcome/welcome.webp) center/cover no-repeat fixed,#0d0b09 url(data:image/jpeg;base64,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) center/cover no-repeat fixed !important}</style>
 <!-- /WELCOME SCREEN -->
@@ -1693,7 +1695,7 @@ body.dz-full .pre-pill{display:none}
 .wnd.no .a,.wnd-p.no .a{display:none}
 .wnd-p{background:#000}.wnd-p .wx-ph svg{width:20px;height:20px;color:#fff}
 .wnd-top{display:flex;flex-direction:column;align-items:center}.wnd-top .wnd-s{font-size:44px}.wnd-top .wnd-g{font-size:19px;margin-top:4px}
-.wnd-d.big{width:min(290px,78vw);height:min(290px,78vw)}.wnd-d.big .r{stroke-width:4}.wnd-d.big .a{stroke-width:2.9}.wnd-d.big .c{font-size:22px}
+.wnd-g i{font-style:normal;font-weight:400}.wnd-d.big{width:min(290px,78vw);height:min(290px,78vw)}.wnd-d.big .r{stroke-width:4}.wnd-d.big .a{stroke-width:2.9}.wnd-d.big .c{font-size:22px}
 .wnd-t{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;font-size:14px;color:var(--muted);align-items:baseline}.wnd-t .fr{font-size:20px;font-weight:600;color:#fff}.wnd-t .me{flex-basis:100%;text-align:center;font-weight:500;color:#fff}.wnd-t span:empty{display:none}
 .wnd-loc{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin-top:12px;padding:11px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:#fff;font:inherit;font-size:13.5px}.wnd-loc b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}.wnd-loc small{font-size:11.5px;color:var(--muted)}
 .wnd-go,.wnd-gps{display:block;width:100%;min-height:44px;margin-top:12px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-size:13.5px;font-weight:500}.wnd-go[hidden],.wnd-gps[hidden]{display:none}
@@ -9085,11 +9087,11 @@ window.WX = (function(){
   const low = document.createElement('canvas');
   function drawField(){
     const size = map.getSize(), ctx = fieldCv.getContext('2d'); if(!size.x || !size.y) return;
-    fieldCv.width = size.x; fieldCv.height = size.y; ctx.clearRect(0, 0, size.x, size.y);
+    if(fieldCv.width !== size.x || fieldCv.height !== size.y){ fieldCv.width = size.x; fieldCv.height = size.y; } ctx.clearRect(0, 0, size.x, size.y);
     L.DomUtil.setPosition(fieldCv, map.containerPointToLayerPoint([0, 0]));
     if(!data || NOFIELD(layer)) return;
     const L0 = LAYERS[layer], cell = 6, w = Math.ceil(size.x / cell), h = Math.ceil(size.y / cell);
-    low.width = w; low.height = h; const lc = low.getContext('2d'), img = lc.createImageData(w, h);
+    if(low.width !== w || low.height !== h){ low.width = w; low.height = h; } const lc = low.getContext('2d'), img = lc.createImageData(w, h);
     for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
       const ll = map.containerPointToLatLng([x * cell + cell / 2, y * cell + cell / 2]);
       const c = color(L0.stops, sample(L0.key, ll.lat, ll.lng, tIdx)); if(!c) continue;
@@ -9768,7 +9770,7 @@ window.WX = (function(){
       RMAP._me = L.circleMarker([LOC.lat, LOC.lng], {radius:6, weight:3, color:'#F4B860', fillColor:'#000', fillOpacity:1, interactive:false, pane:'markerPane'}).addTo(RMAP);
       if(window.WX) WX.init(RMAP, $('wxr'));
       wxrStart();
-    } else { RMAP.invalidateSize(); RMAP._me.setLatLng([LOC.lat, LOC.lng]); WX.refresh(); WX.resume(); }
+    } else { RMAP.invalidateSize(); RMAP._me.setLatLng([LOC.lat, LOC.lng]); if(window.kashMapRest) kashMapRest(true); WX.refresh(); WX.resume(); }
     if(!window._wxrPicked) wxrPlace(LOC.lat, LOC.lng);
   }
   /* اسم المكان فوق الخريطة: موقعي أو النقطة اللي اخترتها */
@@ -9869,16 +9871,19 @@ window.WX = (function(){
       let lost = 0;
       const mk = () => {
         const PR = Math.min(devicePixelRatio || 1, MOB ? 1.5 : 2);
-        const lay = L.maplibreGL({style:baseStyle, attributionControl:false, pixelRatio:PR, maxTileCacheSize:MOB ? 40 : 120, fadeDuration:0, antialias:false, refreshExpiredTiles:false}).addTo(map);
+        const lay = L.maplibreGL({style:baseStyle, attributionControl:false, pixelRatio:PR, maxTileCacheSize:MOB ? 12 : 120, fadeDuration:0, antialias:false, refreshExpiredTiles:false}).addTo(map);
         try{ if(window._wxLab) map.removeLayer(window._wxLab); }catch(e){}
         // الأسماء بدقة الشاشة الكاملة عشان تكون حادة
-        window._wxLab = L.maplibreGL({style:labStyle, pane:'wxLabels', attributionControl:false, pixelRatio:Math.min(devicePixelRatio || 1, 2), maxTileCacheSize:MOB ? 30 : 80, fadeDuration:0, antialias:false, refreshExpiredTiles:false}).addTo(map);
+        window._wxLab = L.maplibreGL({style:labStyle, pane:'wxLabels', attributionControl:false, pixelRatio:Math.min(devicePixelRatio || 1, 2), maxTileCacheSize:MOB ? 12 : 80, fadeDuration:0, antialias:false, refreshExpiredTiles:false}).addTo(map);
         const gm = lay.getMaplibreMap && lay.getMaplibreMap();
         if(gm) gm.once('idle', () => { if(ras && map.hasLayer(ras)) setTimeout(() => { if(ras){ map.removeLayer(ras); ras = null; } }, 150); });
         if(gm) gm.on('webglcontextlost', () => { lost++; setTimeout(() => { try{ map.removeLayer(lay); }catch(e){} if(lost <= 2) window._wxBase = mk(); else fallback(); }, 400); });
         return lay;
       };
       window._wxBase = mk();
+      /* إذا طلع من الرادار دقيقة نفضي ذاكرة الخريطتين، وترجعون أول ما يفتحه */
+      let away = 0; window.kashMapRest = on => { clearTimeout(away); if(!on){ away = setTimeout(() => { [window._wxBase, window._wxLab].forEach(l => { try{ if(l && map.hasLayer(l)) map.removeLayer(l); }catch(e){} }); window._wxBase = window._wxLab = null; }, 6e4); return; }
+        if(!window._wxBase && lost <= 2){ map.invalidateSize(); window._wxBase = mk(); } };
       map.getPane('tilePane').style.zIndex = 200;
     }catch(e){ fallback(); }
   }
@@ -9907,7 +9912,7 @@ window.WX = (function(){
   window.showTab = showTab = function(id, btn){
     _showTab(id, btn);
     if(id === 'tab-radar') setTimeout(openRadarTab, 30);
-    else if(RMAP && window.WX) WX.pause();
+    else if(RMAP && window.WX){ WX.pause(); if(window.kashMapRest) kashMapRest(false); }
     if(id === 'tab-sun') syncSunBtn();
     // المحفظة: الشريط ينرسم والصفحة مخفية فما يقدر يتحرك، نوسّط الشهر المختار أول ما تنفتح
     if(id === 'tab-wallet'){ const st = document.getElementById('walletMonthStrip'), c = st && st.querySelector('.wallet-month-chip.active');
@@ -10454,8 +10459,8 @@ window.WX = (function(){
   const ico = {tent:'<path d="M11 14l4 6h6l-9 -16l-9 16h6l4 -6"/>', flame:'<path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235"/>', wind:'<path d="M5 8h8.5a2.5 2.5 0 1 0 -2.34 -3.24"/><path d="M3 12h15.5a2.5 2.5 0 1 1 -2.34 3.24"/><path d="M4 16h5.5a2.5 2.5 0 1 1 -2.34 3.24"/>'};
   const I = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ico[k]}</svg>`;
   root.insertAdjacentHTML('beforeend', `<button class="wnd" aria-label="اتجاه الرياح بموقعك">${spd}<span class="wnd-d">${dial}</span></button>
-    <div class="wx-panel wnd-p" hidden><div class="wx-ph"><b>${I('wind')}الرياح بموقعك</b><button class="wx-x" aria-label="إغلاق">✕</button></div>
-      <div class="wnd-top">${spd}<span class="wnd-d big">${dial}</span></div>
+    <div class="wx-panel wnd-p" hidden><div class="wx-ph"><b>${I('wind')}اتجاه الرياح</b><button class="wx-x" aria-label="إغلاق">✕</button></div>
+      <div class="wnd-top">${spd.replace('Gusts', 'Gusts <i>(الهبّات)</i>')}<span class="wnd-d big">${dial}</span></div>
       <div class="wnd-t"><b class="fr"></b><span class="st"></span><span class="me"></span></div>
       <button class="wnd-loc" aria-label="نسخ الإحداثية"><span class="pl"></span><b dir="ltr"></b><small></small></button><button class="wnd-gps" hidden></button><button class="wnd-go" hidden></button>
       <div class="wnd-k"></div><div class="wnd-h"></div><p class="wnd-n"></p></div>`);
@@ -16528,20 +16533,20 @@ const KMSG = (function(){
 })();
 </script>
 <script>/* نسخة يديدة نزلت: نعرضها بروحها بدل ما ينتظر الفتحة الثانية.
-   ما نحدّث الصفحة إلا إذا ما لمس شي من فتحها، أو رجع لها بعد دقيقتين وما كان يكتب أو يسجل مسار أو يصمم */
+   ما نحدّث الصفحة إلا والترحيبية للحين ظاهرة (بعدها يطلع التحديث بالفتحة الجاية)، أو رجع لها بعد نص ساعة وما كان يكتب أو يسجل مسار أو يصمم */
 (function(){
   if(!('serviceWorker' in navigator)) return;
-  var sw = navigator.serviceWorker, had = !!sw.controller, pend = false, touched = false, dirty = false, since = Date.now(), hid = 0, chk = 0;
+  var sw = navigator.serviceWorker, had = !!sw.controller, pend = false, touched = false, dirty = false, since = Date.now(), hid = 0, chk = 0, back = false;
   function busy(){ if(dirty || document.body.classList.contains('dz-full')) return true; var a = document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
     try{ if((JSON.parse(localStorage.getItem('kash_tm_v1') || '{}') || {}).rec) return true; }catch(e){ return true; }
     return [].some.call(document.querySelectorAll('video'), function(v){ return v.srcObject; }); }
-  function go(){ if(pend && !document.hidden && !touched && Date.now() - since < 20000 && !busy()){ pend = false; location.reload(); } }
+  function go(){ if(pend && !document.hidden && !touched && (document.getElementById('kwel') || back) && Date.now() - since < 20000 && !busy()){ pend = false; location.reload(); } }
   ['pointerdown', 'touchstart', 'keydown'].forEach(function(e){ addEventListener(e, function(){ touched = true; }, {capture:true, passive:true}); });
   ['input', 'change'].forEach(function(e){ addEventListener(e, function(){ dirty = true; }, true); });
   addEventListener('click', function(e){ if(e.target && e.target.type === 'file') dirty = true; }, true);
   sw.addEventListener('controllerchange', function(){ if(!had){ had = true; return; } pend = true; go(); });
   document.addEventListener('visibilitychange', function(){ if(document.hidden){ hid = Date.now(); return; }
-    if(Date.now() - hid > 12e4){ touched = false; since = Date.now(); go(); }
+    back = false; if(hid && Date.now() - hid > 18e5){ back = true; touched = false; since = Date.now(); go(); }
     if(Date.now() - chk > 6e5){ chk = Date.now(); sw.getRegistration().then(function(r){ return r && r.update(); }).catch(function(){}); } });
 })();
 </script>
@@ -16555,6 +16560,7 @@ const KMSG = (function(){
      ولو بقت كانت تبين ورا التطبيق لحظة وقت ما تختفي الترحيبية */
   var e0=document.getElementById('kwel-early'); if(e0) e0.remove();
   if(!w) return;
+  if(document.documentElement.classList.contains('kw-skip')){ w.remove(); document.documentElement.classList.remove('kw-skip'); return; }
   w.querySelector('.kw-bar').addEventListener('click',function(e){ e.stopPropagation(); });
   var done=false, hold=false;
   function hide(){ if(done) return; done=true; w.classList.add('out'); setTimeout(function(){ w.remove(); },320); }
