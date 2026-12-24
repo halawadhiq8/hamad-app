@@ -1,0 +1,106 @@
+Open fonts added 24 Dec 2026
+
+Abhaya Libre ExtraBold
+  Copyright (c) 2013-2016 Abhaya Libre Project Authors (https://github.com/mooniak/abhaya-libre-font).
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+Aladin
+  Copyright (c) 2009 Angel Koziupa (sudtipos@sudtipos.com),Copyright (c) 2009 Alejandro Paul (sudtipos@sudtipos.com),with Reserved Font Name "Aladin"
+  This Font Software is licensed under the SIL Open Font License,Version 1.1. This license is available with a FAQ at:http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+Asap Bold
+  Copyright (c) 2011-2015, Omnibus-Type (www.omnibus-type.com omnibus.type@gmail.com)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1.
+  http://scripts.sil.org/OFL
+
+Bebas Kai
+  Copyright © 2014 by Dharma Type.
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+Lato
+  Copyright (c) 2010-2011 by tyPoland Lukasz Dziedzic with Reserved Font Name "Lato". Licensed under the SIL Open Font License, Version 1.1.
+  Copyright (c) 2010-2011 by tyPoland Lukasz Dziedzic (http://www.typoland.com/) with Reserved Font Name "Lato". Licensed under the SIL Open Font License, Version 1.1 (http://scripts.sil.org/OFL).
+  http://scripts.sil.org/OFL
+
+Panefresco 999wt
+  Copyright (c) 2008-2009, Accademia di Belle Arti di Urbino andstudents of MA course of Visual design (www.campivisivi.net),with Reserved Font Name Titillium.Copyright (c) 2011, Chank Co (www.chank.com), with Reserved Font Name Panefresco.This Font Software is licensed under the SIL Open Font Lic
+  This Font Software is licensed under the SIL Open Font License, Version 1.1.
+  http://scripts.sil.org/OFL
+
+Rubik Black
+  Copyright (c) 2015 by Hubert & Fischer. All rights reserved.
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+Source Sans Pro Black
+  Copyright 2010, 2012 Adobe Systems Incorporated. All Rights Reserved.
+  Copyright 2010, 2012 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.
+
+This Font Software is licensed under the SIL Open Font License, Version 
+  http://www.adobe.com/type/legal.html
+
+ZnikomitNo24
+  Created by gluk (gluksza@wp.pl | www.glukfonts.pl) with FontForge.
+  Copyright (c) 2011-2012, gluk (www.glukfonts.pl|gluksza@wp.pl),
+with Reserved Font Name ZnikomitNo24.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at:
+http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+ae AlBattar
+  Typeface and data © 2003, Arabeyes.org. This font is distributed under the terms of GPL license.
+  
+  http://www.gnu.org/copyleft/gpl.html
+
+AMoshref-Thulth
+  AMoshref-Thulth was drawn, designed and programed by Ali Moshref, it is an Open Font that distributed under OFL licesnce, appreciated if i got any comments or suggestions at my email addres: ali.moshref@yahoo.com.
+  Copyright (c) 2020, ali moshref (ali.moshref@yahoo.com),
+with Reserved Font Name AMoshref-Thulth.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+----------------------------
+  http://scripts.sil.org/OFL
+
+DG Tofan Al Aqsa
+  DG Tofan Al Aqsa Copyright (c) 2023 . All rights reserved Hossam El Deen Ahmed
+  DG Tofan Al Aqsa This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the 
+  abulbara91@gmail.com
+
+DimaThulth2
+  Copyright (c) 2018  Dima Software Group. All Rights Reserved.
+  SIL Open Font License 1.1
+Copyright (c) 2018  Dima Software Group. All Rights Reserved.
+  http://scripts.sil.org/OFL_web
+
+Raqq
+  Copyright 2021–2023 The Raqq Project Authors (github.com/aliftype/raqq)
+  This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will
+  https://www.gnu.org/licenses/agpl-3.0.html
+
+Sukar black
+  Copyright (c) 2016, Dario Manuel Muhafara, Ghiath Alsory (only Arabic glyphs), with Reserved Font Name "Sukar".
+  This Font Software is licensed under the SIL Open Font License,Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+Tasees Bold
+  Uyghur Computer Science Association. Free distributed and all rights reserved. http://www.ukij.org
+  LGPL
+  http://www.gnu.org/licenses/lgpl.html
+
+UKIJ Merdane
+  Uyghur Computer Science Association. Free distributed and all rights reserved. http://www.ukij.org
+  LGPL
+  http://www.gnu.org/licenses/lgpl.html
