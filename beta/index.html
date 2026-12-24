@@ -10474,7 +10474,7 @@ window.WX = (function(){
   }
   function render(){
     pick(); const n = now, L = n && lv(n.v); root.querySelectorAll('.wnd,.wnd-p').forEach(e => { e.classList.toggle('no', !n); e.dataset.l = L ? L[2] : 0; });
-    ds.forEach(d => { d.querySelector('.v b').textContent = n ? Math.round(n.v) : '–'; }); q('.wnd em').textContent = n ? 'من ' + nm(n.d) : busy ? 'لحظة…' : 'يحتاج نت'; btn.setAttribute('aria-label', n ? 'الرياح بموقعك من ' + nm(n.d) + '، ' + Math.round(n.v) + ' كيلومتر بالساعة' : 'الرياح بموقعك');
+    ds.forEach(d => { d.querySelector('.v b').textContent = n ? Math.round(n.v) : '–'; }); q('.wnd em').textContent = n ? 'من ' + nm(n.d) : busy || !asked ? 'لحظة…' : 'يحتاج نت'; btn.setAttribute('aria-label', n ? 'الرياح بموقعك من ' + nm(n.d) + '، ' + Math.round(n.v) + ' كيلومتر بالساعة' : 'الرياح بموقعك');
     paint(); if(pn.hidden) return;
     const fail = typeof KLOC !== 'undefined' && KLOC.fail, def = /افتراضي/.test(LOC.label || '');
     q('.wnd-t .pl').textContent = fail ? (def ? 'الكويت' : 'آخر موقع محفوظ') : place || 'موقعك'; const g = q('.wnd-gps'); g.hidden = !fail; g.textContent = fail === 'wait' ? 'أحدد موقعك…' : fail === 'deny' ? 'الموقع مقفل، اسمح له من إعدادات الجوال' : 'ما قدرنا نحدد موقعك · حاول مرة ثانية';
