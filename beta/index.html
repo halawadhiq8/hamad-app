@@ -1691,20 +1691,22 @@ body.dz-full .pre-pill{display:none}
 .wnd-d{position:relative;display:block;width:82px;height:82px;margin-top:1px;flex:none}
 .wnd-d svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#fff}
 .wnd-d .r{stroke-width:5}.wnd-d .a{stroke-width:4;stroke-linejoin:miter}.wnd-d .a .h{stroke:#FF4B45}
-.wnd-d .c{position:absolute;transform:translate(-50%,-50%);font:600 8.5px/1 'Readex Pro',sans-serif;color:#fff;white-space:nowrap}
+.wnd-d .c{position:absolute;transform:translate(-50%,-50%);font:var(--wfw,600) calc(var(--wfs,1)*8.5px)/1 var(--wf,'Readex Pro'),'Readex Pro',sans-serif;color:#fff;white-space:nowrap}
 .wnd.no .a,.wnd-p.no .a{display:none}
 .wnd-p{background:#000}.wnd-p .wx-ph svg{width:20px;height:20px;color:#fff}
 .wnd-top{display:flex;flex-direction:column;align-items:center}.wnd-top .wnd-s{font-size:44px}.wnd-top .wnd-g{font-size:19px;margin-top:4px}
-.wnd-g i{font-style:normal;font-weight:400}.wnd-d.big{width:min(290px,78vw);height:min(290px,78vw)}.wnd-d.big .r{stroke-width:4}.wnd-d.big .a{stroke-width:2.9}.wnd-d.big .c{font-size:22px}
+.wnd-g i{font-style:normal;font-weight:400}.wnd-d.big{width:min(290px,78vw);height:min(290px,78vw)}.wnd-d.big .r{stroke-width:4}.wnd-d.big .a{stroke-width:2.9}.wnd-d.big .c{font-size:calc(var(--wfs,1)*22px)}
+.wnd-f{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 12px}.wnd-f small{font-size:12px;color:var(--muted);margin-left:4px}.wnd-f button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:none;color:#fff;font:inherit;font-size:14px;font-weight:500}.wnd-f button.on{background:#fff;color:#000}
+[data-wf="0"]{--wfs:.94}[data-wf="1"]{--wfs:1.06}[data-wf="2"]{--wfs:1.12}[data-wf="3"]{--wfs:1}[data-wf="4"]{--wfs:1.08}
 .wnd-t{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;font-size:14px;color:var(--muted);align-items:baseline}.wnd-t .fr{font-size:20px;font-weight:600;color:#fff}.wnd-t .me{flex-basis:100%;text-align:center;font-weight:500;color:#fff}.wnd-t span:empty{display:none}
-.wnd-loc{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin-top:12px;padding:11px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:#fff;font:inherit;font-size:13.5px}.wnd-loc b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}.wnd-loc small{font-size:11.5px;color:var(--muted)}
+.wnd-loc{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin-top:12px;padding:11px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:#fff;font:inherit;font-size:13.5px}.wnd-loc b span{display:block;line-height:1.45}.wnd-loc b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}.wnd-loc small{font-size:11.5px;color:var(--muted)}
 .wnd-go,.wnd-gps{display:block;width:100%;min-height:44px;margin-top:12px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-size:13.5px;font-weight:500}.wnd-go[hidden],.wnd-gps[hidden]{display:none}
 .wnd-k{margin-top:12px;border-top:1px solid rgba(255,255,255,.08)}.wnd-k div{display:flex;align-items:center;gap:10px;padding:10px 2px;font-size:13.5px;line-height:1.5;border-bottom:1px solid rgba(255,255,255,.08)}.wnd-k svg{width:20px;height:20px;flex:none;color:var(--muted)}.wnd-k b{font-weight:600}.wnd-k .hot svg,.wnd-k .hot b{color:#FF6B5A}
 .wnd-h{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:12px -14px 0;padding:0 14px}.wnd-h::-webkit-scrollbar{display:none}
 .wnd-h span{--w:#EDE9E0;flex:none;min-width:60px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--muted)}.wnd-h small{font-size:11px;white-space:nowrap}.wnd-h svg{width:20px;height:20px;fill:var(--w)}.wnd-h b{font-size:16px;font-weight:600;color:var(--text);line-height:1}
 .wnd-n{margin:12px 0 0;font-size:11px;line-height:1.6;color:var(--muted)}
 @media (max-height:700px){.wnd{top:calc(132px + env(safe-area-inset-top))}}
-html.ipad .wnd{width:104px;right:16px}html.ipad .wnd>.wnd-d{width:104px;height:104px}html.ipad .wnd>.wnd-d .c{font-size:10px}html.ipad .wnd>.wnd-s{font-size:19px}html.ipad .wnd>.wnd-g{font-size:10.5px}
+html.ipad .wnd{width:104px;right:16px}html.ipad .wnd>.wnd-d{width:104px;height:104px}html.ipad .wnd>.wnd-d .c{font-size:calc(var(--wfs,1)*10px)}html.ipad .wnd>.wnd-s{font-size:19px}html.ipad .wnd>.wnd-g{font-size:10.5px}
 html.ipad .wnd-p{left:auto;width:420px}
 /* ملاحظات المواقع */
 .cnote{display:block;width:100%;box-sizing:border-box;min-height:96px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:11px 13px;font:inherit;font-size:16px;line-height:1.7;resize:none}
@@ -10464,6 +10466,15 @@ window.WX = (function(){
       <div class="wnd-t"><b class="fr"></b><span class="st"></span><span class="me"></span></div>
       <button class="wnd-loc" aria-label="نسخ الإحداثية"><span class="pl"></span><b dir="ltr"></b><small></small></button><button class="wnd-gps" hidden></button><button class="wnd-go" hidden></button>
       <div class="wnd-k"></div><div class="wnd-h"></div><p class="wnd-n"></p></div>`);
+  /* نفس صيغة أجهزة قارمن: درجات ودقايق */
+  const gm = (v, p, n, w) => { let a = Math.abs(v), d = Math.floor(a), m = ((a - d) * 60).toFixed(3); if(m === '60.000'){ d++; m = '0.000'; } return (v < 0 ? n : p) + ' ' + String(d).padStart(w, '0') + '° ' + m.padStart(6, '0') + "'"; };
+  const gmLL = () => [gm(LOC.lat, 'N', 'S', 2), gm(LOC.lng, 'E', 'W', 3)];
+  /* خط أسامي الجهات: 5 خيارات للتجربة */
+  const WF = [['Alexandria', 600], ['IBM Plex Sans Arabic', 600], ['Reem Kufi', 600], ['Tajawal', 800], ['El Messiri', 700]];
+  try{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + WF.map(f => 'family=' + f[0].replace(/ /g, '+') + ':wght@' + f[1]).join('&') + '&display=swap&text=' + encodeURIComponent([...new Set('شمالشرقجنوبغرب')].join('')); document.head.appendChild(l); }catch(e){}
+  root.querySelector('.wnd-top').insertAdjacentHTML('afterend', '<div class="wnd-f"><small>خط الجهات</small>' + WF.map((f, i) => `<button data-f="${i}">${i + 1}</button>`).join('') + '</div>');
+  function setF(i, keep){ i = WF[i] ? +i : 0; root.style.setProperty('--wf', "'" + WF[i][0] + "'"); root.style.setProperty('--wfw', WF[i][1]); root.dataset.wf = i; root.querySelectorAll('.wnd-f button').forEach((b, j) => b.classList.toggle('on', i === j)); if(keep) try{ localStorage.setItem('kash_wfont', i); }catch(e){} }
+  root.querySelector('.wnd-f').onclick = e => { const b = e.target.closest('button'); if(b) setF(b.dataset.f, true); }; { let i = 0; try{ i = localStorage.getItem('kash_wfont') || 0; }catch(e){} setF(i); }
   const q = s => root.querySelector(s), btn = q('.wnd'), pn = q('.wnd-p'), ds = [...root.querySelectorAll('.wnd-d')];
   let S = null, now = null, busy = 0, asked = 0, place = '', head = null, vel = 0, raf = 0, last = 0, said = '', perm = '', cp = 0;
   try{ S = JSON.parse(localStorage.getItem(K)); }catch(e){}
@@ -10488,7 +10499,7 @@ window.WX = (function(){
     paint(); if(pn.hidden) return;
     const fail = typeof KLOC !== 'undefined' && KLOC.fail, def = /افتراضي/.test(LOC.label || '');
     const acc = !fail && /دقة (\d+)/.exec(LOC.label || ''); q('.wnd-loc .pl').textContent = (fail ? (def ? 'الكويت (مو موقعك)' : 'آخر موقع محفوظ' + (place ? '، ' + place : '')) : place || 'موقعك الحالي');
-    q('.wnd-loc b').textContent = LOC.lat.toFixed(5) + ', ' + LOC.lng.toFixed(5); q('.wnd-loc small').textContent = Date.now() - cp < 2000 ? 'انتسخت' : (acc ? 'دقة ' + acc[1] + ' متر، ' : '') + 'اضغط للنسخ'; const g = q('.wnd-gps'); g.hidden = !fail; g.textContent = fail === 'wait' ? 'أحدد موقعك…' : fail === 'deny' ? 'الموقع مقفل، اسمح له من إعدادات الجوال' : 'ما قدرنا نحدد موقعك · حاول مرة ثانية';
+    q('.wnd-loc b').innerHTML = gmLL().map(x => '<span>' + x + '</span>').join(''); q('.wnd-loc small').textContent = Date.now() - cp < 2000 ? 'انتسخت' : (acc ? 'دقة ' + acc[1] + ' متر، ' : '') + 'اضغط للنسخ'; const g = q('.wnd-gps'); g.hidden = !fail; g.textContent = fail === 'wait' ? 'أحدد موقعك…' : fail === 'deny' ? 'الموقع مقفل، اسمح له من إعدادات الجوال' : 'ما قدرنا نحدد موقعك · حاول مرة ثانية';
     q('.fr').textContent = n ? 'من ' + nm(n.d) : 'ما في بيانات'; q('.st').textContent = n ? L[1] : 'افتحها مرة وعندك نت، وبعدها تشتغل بالبر';
     const t = Date.now() / 1000, H = n ? S.h.filter(x => x[0] > t - 1800).slice(0, 12) : [], to = n && nm(n.d + 180), mx = H.reduce((a, x) => !a || x[3] > a[3] ? x : a, null);
     q('.wnd-k').innerHTML = !n ? '' : (n.v < 6 ? `<div>${I('tent')}<span>الهوا هادي، حط الخيمة وين ما تبي</span></div>` : `<div>${I('tent')}<span>خل باب الخيمة جهة <b>${to}</b></span></div><div>${I('flame')}<span>دخان النار يروح جهة <b>${to}</b></span></div>`) + (mx && mx[3] != null ? `<div${mx[3] >= 45 ? ' class="hot"' : ''}>${I('wind')}<span>أقوى هبّة خلال 12 ساعة: <b>${Math.round(mx[3])} كم/س</b> الساعة ${hr(mx[0])}، من ${nm(mx[2])}</span></div>` : '');
@@ -10499,7 +10510,7 @@ window.WX = (function(){
   const live = () => compassEnabled && window.kashHead && kashHead() !== null;
   function paint(){
     const h = live() && head !== null ? head : 0, L = [0, 90, 180, 270].map(a => a - h), G = L.map(gap), ring = z => L.map((a, i) => { const k = (i + 1) % 4; return 'M' + xy(a + G[i] * z) + 'A100 100 0 0 1 ' + xy(a + 90 - G[k] * z); }).join('');
-    ds.forEach((d, i) => { if(i && pn.hidden) return; d.querySelector('.r').setAttribute('d', ring(i ? 1 : 1.22)); if(now) d.querySelector('.a').style.transform = 'rotate(' + (now.d + 180 - h).toFixed(2) + 'deg)';
+    ds.forEach((d, i) => { if(i && pn.hidden) return; d.querySelector('.r').setAttribute('d', ring(i ? 1.1 : 1.22)); if(now) d.querySelector('.a').style.transform = 'rotate(' + (now.d + 180 - h).toFixed(2) + 'deg)';
       d.querySelectorAll('.c').forEach((c, i) => { const a = L[i] * RAD; c.style.left = (50 + 40.32 * Math.sin(a)).toFixed(2) + '%'; c.style.top = (50 - 40.32 * Math.cos(a)).toFixed(2) + '%'; }); });
     if(pn.hidden) return; const go = q('.wnd-go'); go.hidden = live() || !need || perm === 'granted'; go.textContent = perm === 'denied' ? 'حركة الجوال مقفلة. سكّر التطبيق وافتحه واضغط «سماح»' : 'اضغط عشان تلف مع الجوال'; let s = '';
     if(live() && now && now.v >= 6){ const r = D(h, now.d), a = Math.abs(r), sd = r > 0 ? 'يمين' : 'يسار'; s = a < 25 ? 'الهوا بوجهك' : a < 65 ? 'الهوا جدامك على ال' + sd : a < 115 ? 'الهوا من ' + sd + 'ك' : a < 155 ? 'الهوا وراك على ال' + sd : 'الهوا من ظهرك'; }
@@ -10516,7 +10527,7 @@ window.WX = (function(){
   const openP = v => { if(v) root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); pn.hidden = !v; said = null; if(v){ refreshLocation(true); render(); load(); if(window.kashPlace && !(KLOC && KLOC.fail)) kashPlace(LOC.lat, LOC.lng).then(p => { place = (p.area || '').split('، ')[0] || p.country; render(); }).catch(() => {}); } };
   btn.onclick = () => openP(pn.hidden); pn.querySelector('.wx-x').onclick = () => openP(false); q('.wnd-gps').onclick = () => { refreshLocation(); render(); };
   q('.wnd-go').onclick = turn; const tap = () => { if(on()) turn(); }; if(need){ addEventListener('click', tap, true); addEventListener('click', tap); }
-  q('.wnd-loc').onclick = () => { const t = LOC.lat.toFixed(5) + ', ' + LOC.lng.toFixed(5), ok = () => { cp = Date.now(); render(); setTimeout(render, 2100); }; try{ navigator.clipboard.writeText(t).then(ok, () => {}); }catch(e){} };
+  q('.wnd-loc').onclick = () => { const t = gmLL().join(' '), ok = () => { cp = Date.now(); render(); setTimeout(render, 2100); }; try{ navigator.clipboard.writeText(t).then(ok, () => {}); }catch(e){} };
   root.addEventListener('click', e => { if(!pn.hidden && !e.target.closest('.wnd-p,.wnd')) openP(false); }, true);
   new MutationObserver(wake).observe(tab, {attributes:true, attributeFilter:['class']}); document.addEventListener('visibilitychange', wake); addEventListener('online', () => { if(on()) load(true); });
   document.addEventListener('kash:loc', e => { if(e.detail.km > 1) place = ''; if(on()) wake(); }); setInterval(wake, 6e4); render(); wake();
