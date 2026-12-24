@@ -9339,7 +9339,7 @@ window.WX = (function(){
   function ui(){
     root.insertAdjacentHTML('beforeend', `
       <button class="wx-cur" aria-label="طبقات الطقس"><span><b>هطول الأمطار</b><small>GFS</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
-      <div class="wx-panel" hidden>
+      <div class="wx-panel wx-maps" hidden>
         <div class="wx-ph"><b>${svgI('sat','hi')}خرائط الطقس</b><button class="wx-x" aria-label="إغلاق">✕</button></div>
         <div class="wx-lays">${MENU.map(layBtn).join('')}</div>
         <div class="wx-sec">يظهر على الخريطة</div>
@@ -9359,10 +9359,10 @@ window.WX = (function(){
         <div class="wx-legend"></div>
       </div>
       <div class="wx-load"><i></i></div>`);
-    $('.wx-cur').onclick = () => { const p = $('.wx-panel'); p.hidden = !p.hidden; $('.wx-days').hidden = true; if(!p.hidden) renderThumbs(); };
+    $('.wx-cur').onclick = () => { const p = $('.wx-maps'); p.hidden = !p.hidden; $('.wx-days').hidden = true; if(!p.hidden) renderThumbs(); };
     $('.wx-15').onclick = () => { const p = $('.wx-days'); if(!p.hidden){ p.hidden = true; return; } openDays(); };
-    $('.wx-x').onclick = () => $('.wx-panel').hidden = true;
-    root.querySelectorAll('.wx-lay').forEach(b => b.onclick = () => { setLayer(b.dataset.k); $('.wx-panel').hidden = true; });
+    $('.wx-maps .wx-x').onclick = () => $('.wx-maps').hidden = true;
+    root.querySelectorAll('.wx-lay').forEach(b => b.onclick = () => { setLayer(b.dataset.k); $('.wx-maps').hidden = true; });
     root.querySelectorAll('.wx-models button').forEach(b => b.onclick = () => setModel(b.dataset.m));
     root.querySelectorAll('.wx-ov').forEach(b => b.onclick = () => {
       const on = !b.classList.contains('on'); b.classList.toggle('on', on); const o = b.dataset.o;
@@ -9487,7 +9487,7 @@ window.WX = (function(){
     return d;
   }
   async function openDays(){
-    const pnl = $('.wx-days'); $('.wx-panel').hidden = true; pnl.hidden = false;
+    const pnl = $('.wx-days'); $('.wx-maps').hidden = true; pnl.hidden = false;
     const ll = pinMarker ? pinMarker._ll : (LOC && LOC.lat ? {lat:LOC.lat, lng:LOC.lng} : {lat:29.37, lng:47.98});
     const name = pinMarker ? 'النقطة اللي اخترتها' : (LOC && LOC.label || '').replace(/\s*\(.*\)\s*/, '') || 'الكويت';
     pnl.innerHTML = '<div class="wx-ph"><b>' + svgI('temp','hi') + 'توقعات 16 يوم</b><button class="wx-x" aria-label="إغلاق">✕</button></div><p class="wxd-loc">' + name + '</p><div class="wxd-load">جاري التحميل…</div>';
