@@ -1665,6 +1665,15 @@ body:has(#tab-radar.active){overflow:hidden;}
 .sr-wrap.dial .sr-pick{left:calc(50% + min(134px, 50vw - 50px)); bottom:0;} body:has(.sr-wrap.dial) .sa-moon{left:calc(50% - min(176px, 50vw - 8px));} body:has(.sr-wrap.dial) .sa-now{bottom:calc(246px + env(safe-area-inset-bottom));}
 body .sr-wrap.clean .sr-pick{left:calc(50% + 52px); bottom:127px;} body:has(.sr-wrap.clean) .sa-moon{left:calc(50% - 94px); bottom:calc(141px + env(safe-area-inset-bottom));} body:has(.sr-wrap.clean) .sa-now{bottom:calc(138px + env(safe-area-inset-bottom));}
 
+/* التنقل: القسم يطلع على طول. قبل كان ينتظر نص ثانية حركة */
+.tab.active{transform:none}
+.tab.active.show{transform:none;transition:opacity .1s linear}
+.tab.active .card,.tab.active .card:nth-of-type(n){animation:none}
+:where(button,a,label,[onclick]){touch-action:manipulation}
+/* الأذكار: الخط القرآني ثقيل، فنرسم اللي جدامك بس والباقي مع النزول */
+#dkList>*{content-visibility:auto;contain-intrinsic-size:auto 240px}
+body.dz-full .pre-pill{display:none}
+
 /* ================= صحتي: أسود + ليموني على نفس الصورة المرجعية ================= */
 #tab-health{background:#000;}
 .hp{--lime:#E4FF1A; --card:#1C1C1E; --card2:#2C2C2E; --mut:#8f8f8f; --or:#FF6B2C; --bl:#3D8BFF;
@@ -4237,7 +4246,7 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
 
 
 </style>
-<script>var _dz=null;function designOpen(){var h=document.getElementById('dz'),V='904c8115';if(_dz){_dz.then(function(a){a&&a.fit()});return}h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted)">لحظة…</p>';var c=new Promise(function(ok,no){var l=document.createElement('link');l.rel='stylesheet';l.href='./design/design.css?v='+V;l.onload=ok;l.onerror=no;document.head.appendChild(l);if(document.documentElement.classList.contains('ipad')){var i=l.cloneNode();i.onload=i.onerror=null;i.href='./design/design-ipad.css?v='+V;document.head.appendChild(i)}});_dz=Promise.all([import('./design/design.js?v='+V),c]).then(function(r){return r[0].default(h,V)}).catch(function(){_dz=null;h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted);line-height:1.9">القسم يحتاج نت أول مرة تفتحه.</p>'})}</script>
+<script>var _dz=null;function designOpen(){var h=document.getElementById('dz'),V='bb5395ce';if(_dz){_dz.then(function(a){a&&a.fit()});return}h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted)">لحظة…</p>';var c=new Promise(function(ok,no){var l=document.createElement('link');l.rel='stylesheet';l.href='./design/design.css?v='+V;l.onload=ok;l.onerror=no;document.head.appendChild(l);if(document.documentElement.classList.contains('ipad')){var i=l.cloneNode();i.onload=i.onerror=null;i.href='./design/design-ipad.css?v='+V;document.head.appendChild(i)}});_dz=Promise.all([import('./design/design.js?v='+V),c]).then(function(r){return r[0].default(h,V)}).catch(function(){_dz=null;h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted);line-height:1.9">القسم يحتاج نت أول مرة تفتحه.</p>'})}</script>
 <script>var _vd=null;function videoOpen(){var h=document.getElementById('vd'),V='58ec5d6a';if(_vd){_vd.then(function(a){a&&a.fit()});return}h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted)">لحظة…</p>';var c=new Promise(function(ok,no){var l=document.createElement('link');l.rel='stylesheet';l.href='./video/video.css?v='+V;l.onload=ok;l.onerror=no;document.head.appendChild(l)});_vd=Promise.all([import('./video/video.js?v='+V),c]).then(function(r){return r[0].default(h,V)}).catch(function(e){console.error(e);_vd=null;h.innerHTML='<p style="padding:60px 20px;text-align:center;color:var(--muted);line-height:1.9">القسم يحتاج نت أول مرة تفتحه.</p>'})}</script>
 <style>.pr-src summary{list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent;} .pr-src summary::-webkit-details-marker{display:none;} .pr-src summary h2{margin:0; display:flex; align-items:center; gap:8px;} .pr-src .pr-chev{width:20px; height:20px; margin-inline-start:auto; opacity:.6; transition:transform .25s;} .pr-src[open] .pr-chev{transform:rotate(180deg);} .pr-src .pr-src-b{margin-top:12px;}</style>
 <style>html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;} input,select,textarea{font-size:max(16px,1em) !important;}</style>
