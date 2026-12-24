@@ -2,7 +2,7 @@
    الملف ينطلب بس لما ينفتح القسم. الخط ينزل لما تختاره. الفلاتر حسابية (ctx.filter ما يشتغل بالآيفون) */
 export default async function start(host, VER){
   let pj = null; // المشروع المفتوح
-  const [FONTS, {LOOKS, GROUPS, process:gradePx, prep, seed, has}, {default:home}, PJ, {gpu}, {tuner, tuned, tkey, neutral, autoWB, D0}] = await Promise.all([fetch('./design/fonts.json?v=' + VER).then(r => r.json()), import('./looks.js?v=' + VER), import('./home.js?v=' + VER), import('./proj.js?v=' + VER), import('./gpu.js?v=' + VER), import('./tune.js?v=' + VER)]);
+  const [FONTS, {LOOKS, GROUPS, process:gradePx, prep, seed, has}, {default:home}, PJ, {gpu}, {tuner, tuned, tkey, neutral, autoWB, D0}, {default:logos}] = await Promise.all([fetch('./design/fonts.json?v=' + VER).then(r => r.json()), import('./looks.js?v=' + VER), import('./home.js?v=' + VER), import('./proj.js?v=' + VER), import('./gpu.js?v=' + VER), import('./tune.js?v=' + VER), import('./logo.js?v=' + VER)]);
   const I = {
     photo:'<path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/>',
     undo:'<path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>',
@@ -32,6 +32,7 @@ export default async function start(host, VER){
     star:'<path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/>',
     edit:'<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/>',
     ar:'<path d="M4 6l16 0"/><path d="M10 12l10 0"/><path d="M6 18l14 0"/>', ac:'<path d="M4 6l16 0"/><path d="M8 12l8 0"/><path d="M6 18l12 0"/>', al:'<path d="M4 6l16 0"/><path d="M4 12l10 0"/><path d="M4 18l14 0"/>'};
+  I.logo = '<path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10"/><path d="M6 9h4"/><path d="M8 9v6"/><path d="M13 15v-6l2 3l2 -3v6"/>';
   const ic = k => '<svg viewBox="0 0 24 24">' + I[k] + '</svg>';
   const BG = ['#111111', '#ffffff', '#efe6d6', '#c8a27a', '#1f3a5f', '#2f4a3a', '#7a1f2b', '#F4B860'];
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
@@ -212,7 +213,7 @@ export default async function start(host, VER){
     <div class="dz-panel" hidden></div>
     <div class="dz-pt" hidden><div class="m"><button data-pa="exit" aria-label="مشاريعي">${ic('down')}</button><button data-pa="undo" data-undo disabled aria-label="تراجع">${ic('undo')}</button><button data-pa="layers" aria-label="الطبقات">${ic('layers')}</button><button data-pa="see" aria-label="معاينة">${ic('eye')}</button><button data-pa="skin" aria-label="شكل القسم">${ic('skin')}</button><button data-pa="del" class="del" aria-label="حذف">${ic('trash')}</button><button data-pa="save" class="sv" aria-label="حفظ">${ic('dl')}</button></div>
       <div class="p"><button data-pa="cancel" aria-label="إلغاء">${ic('x')}</button><button data-pa="undo" data-undo disabled aria-label="تراجع">${ic('undo')}</button><b>Edit</b><button data-pa="ok" class="ok" aria-label="تم">${ic('check')}</button></div></div>
-    <div class="dz-pn" hidden><div data-g="main"><button data-t="img">${ic('t_filter')}<span>الصورة</span></button><button data-t="txt">${ic('letter')}<span>نص</span></button><button data-t="addimg">${ic('addimg')}<span>صورة فوق</span></button><button data-t="ratio">${ic('crop')}<span>Ratio</span></button><button data-t="new">${ic('photo')}<span>صورة ثانية</span></button></div>
+    <div class="dz-pn" hidden><div data-g="main"><button data-t="img">${ic('t_filter')}<span>الصورة</span></button><button data-t="txt">${ic('letter')}<span>نص</span></button><button data-t="addimg">${ic('addimg')}<span>صورة فوق</span></button><button data-t="logo">${ic('logo')}<span>LOGO</span></button><button data-t="ratio">${ic('crop')}<span>Ratio</span></button><button data-t="new">${ic('photo')}<span>صورة ثانية</span></button></div>
       <div data-g="text"><button data-t="done">${ic('check')}<span>تم</span></button><button data-t="edit">${ic('edit')}<span>تعديل</span></button>${TABS.filter(t => t[2] === 'text').map(([k, n]) => `<button data-t="${k}">${ic('t_' + k)}<span>${n}</span></button>`).join('')}<button data-t="txt">${ic('plus')}<span>نص ثاني</span></button></div>
       <div data-g="image"><button data-t="done">${ic('check')}<span>تم</span></button><button data-t="iop">${ic('t_adj')}<span>الشفافية</span></button><button data-t="iflip">${ic('flip')}<span>قلب</span></button><button data-t="imid">${ic('mid')}<span>بالنص</span></button><button data-t="idup">${ic('copy')}<span>نسخ</span></button><button data-t="layers">${ic('layers')}<span>الطبقات</span></button></div>
       <div data-g="photo"><button data-t="filter">${ic('t_filter')}<span>Filters</span></button>${TABS.slice(-5).map(([k, n]) => `<button data-t="${k}">${ic('t_' + k)}<span>${n}</span></button>`).join('')}<button data-t="crop">${ic('crop')}<span>Ratio</span></button></div></div>`;
@@ -348,7 +349,8 @@ export default async function start(host, VER){
         n:() => dl('y', 'Noise reduction') + dl('d', 'Detail'), c:() => dl('c', 'Color noise reduction')};
       return stab('d', [['s', 'Sharpening', () => moved0('shp')], ['n', 'Noise', () => d.y > 0], ['c', 'Color noise', () => d.c > 0]]) + (dtab === 'n' ? `<div class="dz-row dz-dnr">${DNP.map(([n, v], i) => `<button class="dz-chip${v[0] === d.y && v[1] === d.c && v[2] === d.d ? ' on' : ''}" data-dn="${i}">${n}</button>`).join('')}</div>` : '') + T[dtab]() + (dtab === 's' ? '' : `<div class="dz-ba"><figure><canvas id="dzB4"></canvas><figcaption>Before</figcaption></figure><figure><canvas id="dzAf"></canvas><figcaption>After</figcaption></figure></div><p class="dz-lv" id="dzLv"></p>`) + `<div class="dz-lh end">${rst('dt')}</div>`; },
     iop(){ const o = L(); if(!o || !o.im) return ''; return sl('iop', 'الشفافية', 0, 95, 1, () => 100 - o.op * 100, v => o.op = 1 - v / 100, pc) + sl('isz', 'الحجم', 2, 300, 1, () => Math.round(o.size * 100), v => o.size = v / 100, v => Math.round(v)) + sl('irot', 'الميلان', -180, 180, 1, () => Math.round(o.rot * 180 / Math.PI), v => o.rot = v * Math.PI / 180, v => v + '°'); },
-    layers(){ const n = S.layers.length; return `<div class="dz-lyadd"><button class="dz-chip" data-la="txt">${ic('letter')}نص</button><button class="dz-chip" data-la="img">${ic('addimg')}صورة فوق</button></div>` +
+    logo(){ return LG.html(); },
+    layers(){ const n = S.layers.length; return `<div class="dz-lyadd"><button class="dz-chip" data-la="txt">${ic('letter')}نص</button><button class="dz-chip" data-la="img">${ic('addimg')}صورة فوق</button><button class="dz-chip" data-la="logo">${ic('logo')}LOGO</button></div>` +
       (n ? S.layers.map((o, i) => [o, i]).reverse().map(([o, i]) => `<div class="dz-ly${i === S.sel ? ' on' : ''}${o.hid ? ' hid' : ''}" data-ly="${i}"><span class="th">${o.im ? `<img src="${thumbOf(o.im)}" alt="">` : `<i style="font-family:'dz-${o.font}','dzp-${o.font}','Readex Pro';color:${o.c1}">${esc((o.t || 'نص').trim().slice(0, 2) || 'نص')}</i>`}</span><b dir="auto">${o.im ? 'صورة ' + o.im.slice(2) : esc((o.t || '').split('\n')[0].slice(0, 26) || 'نص فاضي')}</b>
         <button data-lh="${i}" aria-label="إخفاء">${ic(o.hid ? 'eyeoff' : 'eye')}</button><button data-lu="${i}"${i === n - 1 ? ' disabled' : ''} aria-label="لفوق">${ic('up')}</button><button data-ld="${i}"${i === 0 ? ' disabled' : ''} aria-label="لتحت">${ic('dn')}</button></div>`).join('') : '') +
       `<div class="dz-ly base" data-lbase><span class="th"><img src="${thumbOf('base')}" alt=""></span><b>الخلفية</b><small>اضغطها عشان تعدل الصورة</small></div>`; },
@@ -401,7 +403,7 @@ export default async function start(host, VER){
   P.addEventListener('change', e => { if('wb' in e.target.dataset){ const i = +e.target.value; if(i === 1) setWB(wbAuto = autoWB(cut || S.img)); else if(WBS[i]) setWB({tp:WBS[i][1], tn:WBS[i][2]}); } });
   P.addEventListener('change', e => { if((e.target.dataset.s || '').startsWith('dn')) dnSync(); });
   P.addEventListener('click', async e => { const b = e.target.closest('button'); if(!b) return; const o = L(), d = b.dataset, keep = () => { const y = P.scrollTop, r = [...P.querySelectorAll('.dz-row')].map(x => x.scrollLeft); render(); P.scrollTop = y; P.querySelectorAll('.dz-row').forEach((x, i) => x.scrollLeft = r[i] || 0); };
-    if(d.lh || d.lu || d.ld || d.la){ if(d.la){ if(d.la === 'img') $('#dzAddImg').click(); else te(true); return; }
+    if(d.lh || d.lu || d.ld || d.la){ if(d.la){ if(d.la === 'img') $('#dzAddImg').click(); else if(d.la === 'logo') popen('logo', true); else te(true); return; }
       const i = +(d.lh || d.lu || d.ld), x = S.layers[i]; if(!x) return;
       if(d.lh){ x.hid = !x.hid; if(x.hid && S.sel === i){ S.sel = -1; } }
       else { const j = d.lu ? i + 1 : i - 1; if(j < 0 || j >= S.layers.length) return; const s0 = S.layers[S.sel]; S.layers.splice(i, 1); S.layers.splice(j, 0, x); S.sel = s0 ? S.layers.indexOf(s0) : -1; }
@@ -510,8 +512,10 @@ export default async function start(host, VER){
     if(TH[id]) return TH[id]; const im = IMGS[id]; if(!im) return ''; const k = 56 / Math.max(im.width, im.height), c = mk(im.width * k, im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return TH[id] = c.toDataURL('image/png'); }
   $('#dzAddImg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f || !S.img) return; let p; try{ p = await picOf(f); }catch(e){ say(why(f, e), 7000); return; }
     const k = Math.min(1, 2048 / Math.max(p.w, p.h)), c = mk(p.w * k, p.h * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(p.im, 0, 0, c.width, c.height); p.done();
-    const id = 'im' + (++imgN); IMGS[id] = c; const r = crop().r, ar = c.height / c.width; let size = .6; if(size * ar * r > .6) size = .6 / (ar * r);
-    if(pm === 'photo') photoOut(true); S.layers.push({im:id, x:.5, y:.5, size, rot:0, op:1, flip:false}); select(S.layers.length - 1); dirty(); if(po && panel === 'layers') render(); say(HOW); };
+    addPic(c, .6); };
+  function addPic(c, big){ if(!S.img) return; const id = 'im' + (++imgN); IMGS[id] = c; const r = crop().r, ar = c.height / c.width; let size = big; if(size * ar * r > big) size = big / (ar * r);
+    if(pm === 'photo') photoOut(true); S.layers.push({im:id, x:.5, y:.5, size, rot:0, op:1, flip:false}); select(S.layers.length - 1); dirty(); if(po && panel === 'layers') render(); say(HOW); }
+  const LG = logos({host, P, ic, mk, uid:PJ.uid, decode:picOf, seeThru:c => seeThru(c), add:addPic, say, why, isOpen:() => po && panel === 'logo', draw:() => { if(po && panel === 'logo'){ const y = P.scrollTop; render(); P.scrollTop = y; } }});
   P.addEventListener('click', e => { if(e.target.closest('button')) return; const r = e.target.closest('[data-ly]'); if(r){ const i = +r.dataset.ly; if(S.layers[i] && S.layers[i].hid){ S.layers[i].hid = false; dirty(); } select(i); return; } if(e.target.closest('[data-lbase]')){ pclose(); photoIn(); } });
   const parts = on => ['.dz-top', '.dz-mode', '.dz-tx', '.dz-stage', '.dz-tabs', '.dz-panel', '.dz-pt', '.dz-pn'].forEach(s => $(s).hidden = !on) || ($('#dzHome').hidden = on);
   function wipe(){ if(S.img) S.img.width = S.img.height = 0; for(const id in IMGS){ IMGS[id].width = 0; delete IMGS[id]; delete TH[id]; } imgN = 0; pj = null; clearTimeout(svT);
