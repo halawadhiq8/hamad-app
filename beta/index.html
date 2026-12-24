@@ -42,7 +42,9 @@ f.onsubmit=function(e){e.preventDefault();hx(i.value.trim()).then(function(h){if
     const u = typeof input === 'string' ? input : (input && input.url) || '';
     if(!RX.test(u)) return _f(input, init);
     const p = u.replace('https://api.open-meteo.com/v1/', W + '/v1/').replace('https://air-quality-api.open-meteo.com/v1/', W + '/aq/v1/').replace('https://nominatim.openstreetmap.org/search?', W + '/geo/search?');
-    return _f(p, init).then(r => r.ok ? r : Promise.reject(r)).catch(() => _f(input, init));
+    /* السيرفر إذا وصل الحد اليومي يعطي آخر قراءة عنده حتى لو من الصبح. نفحص وقتها، وإذا قديمة ناخذ الطقس مباشرة من المصدر */
+    const old = r => /[?&]current=/.test(u) ? r.clone().json().then(j => { const t = j && j.current && j.current.time; if(t == null) return false; const ms = typeof t === 'number' ? t * 1000 : Date.parse(t + 'Z') - (j.utc_offset_seconds || 0) * 1000; return Date.now() - ms > 100 * 6e4; }).catch(() => false) : Promise.resolve(false);
+    return _f(p, init).then(r => r.ok ? r : Promise.reject(r)).then(r => old(r).then(o => o ? _f(input, init).then(d => d.ok ? d : r).catch(() => r) : r)).catch(() => _f(input, init));
   };
 })();
 </script>
@@ -1676,6 +1678,34 @@ body .sr-wrap.clean .sr-pick{left:calc(50% + 52px); bottom:127px;} body:has(.sr-
 /* الأذكار: الخط القرآني ثقيل، فنرسم اللي جدامك بس والباقي مع النزول */
 #dkList>*{content-visibility:auto;contain-intrinsic-size:auto 240px}
 body.dz-full .pre-pill{display:none}
+
+/* ---------- بوصلة الرياح (رادار الطقس) ---------- */
+.wnd,.wnd-p{--w:#EDE9E0} .wnd[data-l="1"],.wnd-p[data-l="1"],.wnd-h [data-l="1"]{--w:#F4B860} .wnd[data-l="2"],.wnd-p[data-l="2"],.wnd-h [data-l="2"]{--w:#FF6B5A}
+.wnd{position:absolute;z-index:520;right:16px;top:calc(140px + env(safe-area-inset-top));width:104px;padding:0;border:0;background:none;color:var(--text);font:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .15s var(--obs-ease)}
+.wnd:active{transform:scale(.96)}
+.wnd em{font-style:normal;font-size:11.5px;font-weight:500;padding:4px 10px;border-radius:10px;background:var(--obs-glass);border:1px solid var(--border);white-space:nowrap}
+.wnd-d{position:relative;display:block;width:104px;height:104px;border-radius:50%;background:rgba(12,12,12,0.9);border:1px solid var(--border);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);flex:none}
+.wnd-d svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wnd-d g{transform-origin:100px 100px}
+.wnd-d .r{stroke:rgba(237,233,224,.38);stroke-width:1.6;stroke-linecap:round}.wnd-d .r .n{fill:#F4B860;stroke:none}
+.wnd-d .a{stroke:var(--w);stroke-width:6;stroke-linecap:round;fill:none}.wnd-d .a circle,.wnd-d .a .h{fill:var(--w);stroke:none}
+.wnd-d .c{position:absolute;transform:translate(-50%,-50%);font:500 10.5px/1 'Readex Pro',sans-serif;color:var(--muted);text-shadow:0 0 4px #0b0b0b,0 0 4px #0b0b0b}.wnd-d .c.n{color:#F4B860}
+.wnd-d .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.wnd-d .v b{font-size:25px;font-weight:600;line-height:1;color:var(--text)}.wnd-d .v small{font-size:9.5px;color:var(--muted);margin-top:2px;line-height:1.1}
+.wnd.no .a,.wnd-p.no .a{display:none}
+.wnd-p .wx-ph svg{width:20px;height:20px;color:var(--w)}
+.wnd-top{display:flex;align-items:center;gap:16px}
+.wnd-d.big{width:158px;height:158px;background:rgba(0,0,0,.28)}.wnd-d.big .r{stroke-width:1.1}.wnd-d.big .a{stroke-width:4.5}
+.wnd-d.big .c{font-size:11.5px}.wnd-d.big .v b{font-size:38px}.wnd-d.big .v small{font-size:11.5px}
+.wnd-t{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:13px;color:var(--muted)}.wnd-t .fr{font-size:20px;font-weight:600;color:var(--text);line-height:1.35}.wnd-t .st{color:var(--w)}.wnd-t .me{margin-top:4px;font-weight:500;color:var(--text)}.wnd-t span:empty{display:none}
+.wnd-go,.wnd-gps{display:block;width:100%;min-height:44px;margin-top:12px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-size:13.5px;font-weight:500}.wnd-go[hidden],.wnd-gps[hidden]{display:none}
+.wnd-k{margin-top:12px;border-top:1px solid rgba(255,255,255,.08)}.wnd-k div{display:flex;align-items:center;gap:10px;padding:10px 2px;font-size:13.5px;line-height:1.5;border-bottom:1px solid rgba(255,255,255,.08)}.wnd-k svg{width:20px;height:20px;flex:none;color:var(--muted)}.wnd-k b{font-weight:600}.wnd-k .hot svg,.wnd-k .hot b{color:#FF6B5A}
+.wnd-h{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:12px -14px 0;padding:0 14px}.wnd-h::-webkit-scrollbar{display:none}
+.wnd-h span{--w:#EDE9E0;flex:none;min-width:60px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--muted)}.wnd-h small{font-size:11px;white-space:nowrap}.wnd-h svg{width:20px;height:20px;fill:var(--w)}.wnd-h b{font-size:16px;font-weight:600;color:var(--text);line-height:1}
+.wnd-n{margin:12px 0 0;font-size:11px;line-height:1.6;color:var(--muted)}
+@media (max-height:700px){.wnd{top:calc(132px + env(safe-area-inset-top));width:88px}.wnd>.wnd-d{width:88px;height:88px}.wnd>.wnd-d .v b{font-size:21px}}
+html.ipad .wnd{width:132px}html.ipad .wnd>.wnd-d{width:132px;height:132px}html.ipad .wnd>.wnd-d .v b{font-size:32px}html.ipad .wnd em{font-size:13px}
+html.ipad .wnd-p{left:auto;width:420px}
 
 /* ================= صحتي: أسود + ليموني على نفس الصورة المرجعية ================= */
 #tab-health{background:#000;}
@@ -10374,6 +10404,8 @@ window.WX = (function(){
     else off = 0;
     head = g + off;
   }
+  /* الاتجاه الحقيقي لباقي الأقسام (بوصلة الرياح) */
+  let dk = '', dv = 0; window.kashHead = () => { if(head === null) return null; const k = LOC.lat.toFixed(1) + LOC.lng.toFixed(1); if(k !== dk && window.MWS){ dk = k; dv = MWS.declination(LOC.lat, LOC.lng, Date.now()); } return head + dv; };
   addEventListener('deviceorientationabsolute', sense, true); addEventListener('deviceorientation', sense, true);
 
   let rad = 0; addEventListener('resize', () => rad = 0);
@@ -10401,6 +10433,76 @@ window.WX = (function(){
   };
   const _r = renderMW; window.renderMW = renderMW = function(now){ window.__mwAlt = galacticCoreAltAz(now, LOC.lat, LOC.lng).altitude; _r(now); };
   try{ renderMW(new Date()); }catch(e){}
+})();
+
+/* ================= بوصلة الرياح برادار الطقس: اتجاه الهوا وسرعته بمكانك (LOC) =================
+   الاتجاه من open-meteo = الجهة اللي جاي منها الهوا (شمال حقيقي). السهم يأشر وين رايح.
+   كل تحميل ينحفظ معاه 3 أيام ساعة بساعة، فتشتغل بالبر بدون نت */
+(function(){
+  const root = document.getElementById('wxr'), tab = document.getElementById('tab-radar'); if(!root || !tab) return;
+  const K = 'kash_wind', DIR = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'], nm = d => DIR[Math.round((((d % 360) + 360) % 360) / 45) % 8];
+  const D = (a, b) => ((b - a) % 360 + 540) % 360 - 180;
+  const LV = [[6, 'هادي', 0], [20, 'نسيم خفيف', 0], [30, 'هوا متوسط', 1], [40, 'هوا نشط', 1], [50, 'هوا قوي', 2], [1e9, 'هوا شديد', 2]], lv = v => LV.find(x => v < x[0]);
+  const hr = t => { const h = new Date(t * 1000).getHours(); return (h % 12 || 12) + (h < 12 ? ' ص' : ' م'); };
+  const tk = (n, f) => Array.from({length:n}, (_, i) => f(i * 360 / n)).join('');
+  const dial = big => `<svg viewBox="0 0 200 200" aria-hidden="true"><g class="r">${tk(big ? 72 : 24, a => `<line x1="100" y1="6" x2="100" y2="${a % 90 ? (a % 30 ? 11 : 15) : 0}" transform="rotate(${a} 100 100)"${a % 90 ? '' : ' opacity="0"'}/>`)}<path class="n" d="M100 1l7 12h-14z"/></g>
+    <g class="a"><circle cx="100" cy="27" r="6"/><path d="M100 27V56M100 144V168"/><path class="h" d="M100 186l-13-23q13 6 26 0z"/></g></svg>${[['ش', 'شمال'], ['ق', 'شرق'], ['ج', 'جنوب'], ['غ', 'غرب']].map((x, i) => `<i class="c${i ? '' : ' n'}">${x[big ? 1 : 0]}</i>`).join('')}<span class="v"><b>–</b><small>كم/س</small></span>`;
+  const ico = {tent:'<path d="M11 14l4 6h6l-9 -16l-9 16h6l4 -6"/>', flame:'<path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235"/>', wind:'<path d="M5 8h8.5a2.5 2.5 0 1 0 -2.34 -3.24"/><path d="M3 12h15.5a2.5 2.5 0 1 1 -2.34 3.24"/><path d="M4 16h5.5a2.5 2.5 0 1 1 -2.34 3.24"/>'};
+  const I = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ico[k]}</svg>`;
+  root.insertAdjacentHTML('beforeend', `<button class="wnd" aria-label="اتجاه الرياح بموقعك"><span class="wnd-d">${dial(0)}</span><em>الرياح بموقعك</em></button>
+    <div class="wx-panel wnd-p" hidden><div class="wx-ph"><b>${I('wind')}الرياح بموقعك</b><button class="wx-x" aria-label="إغلاق">✕</button></div>
+      <div class="wnd-top"><span class="wnd-d big">${dial(1)}</span><div class="wnd-t"><small class="pl"></small><b class="fr"></b><span class="st"></span><span class="gu"></span><span class="me"></span></div></div>
+      <button class="wnd-go">فعّل البوصلة عشان تلف وياك</button><button class="wnd-gps" hidden></button>
+      <div class="wnd-k"></div><div class="wnd-h"></div><p class="wnd-n"></p></div>`);
+  const q = s => root.querySelector(s), btn = q('.wnd'), pn = q('.wnd-p'), ds = [...root.querySelectorAll('.wnd-d')];
+  let S = null, now = null, busy = 0, asked = 0, place = '', head = null, vel = 0, raf = 0, last = 0, said = '';
+  try{ S = JSON.parse(localStorage.getItem(K)); }catch(e){}
+  const near = () => S && kashKm(S.lat, S.lng, LOC.lat, LOC.lng) < 30;
+
+  function pick(){   // الحين: قراءة يديدة لو موجودة، وإلا أقرب ساعة من المحفوظ
+    now = null; if(!near() || !S.h) return; const t = Date.now() / 1000;
+    if(S.c && Math.abs(t - S.c[0]) < 75 * 60){ now = {t:S.c[0], v:S.c[1], d:S.c[2], g:S.c[3], live:true}; return; }
+    let b = -1; S.h.forEach((x, i) => { if(b < 0 || Math.abs(x[0] - t) < Math.abs(S.h[b][0] - t)) b = i; }); const x = S.h[b]; if(x && Math.abs(x[0] - t) < 5400) now = {t:x[0], v:x[1], d:x[2], g:x[3]};
+  }
+  async function load(force){
+    if(busy || (!force && Date.now() - asked < 6e4)) return; if(!force && near() && Date.now() - S.at < 10 * 6e4 && kashKm(S.lat, S.lng, LOC.lat, LOC.lng) < 5) return;
+    busy = 1; asked = Date.now(); const at = LOC, F = 'wind_speed_10m,wind_direction_10m,wind_gusts_10m';
+    try{ const j = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + at.lat + '&longitude=' + at.lng + '&timezone=GMT&timeformat=unixtime&current=' + F + '&hourly=' + F + '&forecast_days=3').then(r => r.json());
+      if(j.hourly && j.hourly.time){ const H = j.hourly, c = j.current; S = {lat:at.lat, lng:at.lng, at:Date.now(), c:c && c.wind_direction_10m != null ? [c.time, c.wind_speed_10m, c.wind_direction_10m, c.wind_gusts_10m] : null, h:H.time.map((t, i) => [t, H.wind_speed_10m[i], H.wind_direction_10m[i], H.wind_gusts_10m[i]]).filter(x => x[2] != null)};
+        try{ localStorage.setItem(K, JSON.stringify(S)); }catch(e){} } }catch(e){}
+    busy = 0; render(); if(at !== LOC && kashKm(at.lat, at.lng, LOC.lat, LOC.lng) > 5) load(true);
+  }
+  function render(){
+    pick(); const n = now, L = n && lv(n.v); root.querySelectorAll('.wnd,.wnd-p').forEach(e => { e.classList.toggle('no', !n); e.dataset.l = L ? L[2] : 0; });
+    ds.forEach(d => { d.querySelector('.v b').textContent = n ? Math.round(n.v) : '–'; }); q('.wnd em').textContent = n ? 'من ' + nm(n.d) : busy ? 'لحظة…' : 'يحتاج نت'; btn.setAttribute('aria-label', n ? 'الرياح بموقعك من ' + nm(n.d) + '، ' + Math.round(n.v) + ' كيلومتر بالساعة' : 'الرياح بموقعك');
+    paint(); if(pn.hidden) return;
+    const fail = typeof KLOC !== 'undefined' && KLOC.fail, def = /افتراضي/.test(LOC.label || '');
+    q('.wnd-t .pl').textContent = fail ? (def ? 'الكويت' : 'آخر موقع محفوظ') : place || 'موقعك'; const g = q('.wnd-gps'); g.hidden = !fail; g.textContent = fail === 'wait' ? 'أحدد موقعك…' : fail === 'deny' ? 'الموقع مقفل، اسمح له من إعدادات الجوال' : 'ما قدرنا نحدد موقعك · حاول مرة ثانية';
+    q('.fr').textContent = n ? 'من ' + nm(n.d) : 'ما في بيانات'; q('.st').textContent = n ? L[1] : 'افتحها مرة وعندك نت، وبعدها تشتغل بالبر'; q('.gu').textContent = n && n.g != null ? 'الهبّات لين ' + Math.round(n.g) + ' كم/س' : '';
+    const t = Date.now() / 1000, H = n ? S.h.filter(x => x[0] > t - 1800).slice(0, 12) : [], to = n && nm(n.d + 180), mx = H.reduce((a, x) => !a || x[3] > a[3] ? x : a, null);
+    q('.wnd-k').innerHTML = !n ? '' : (n.v < 6 ? `<div>${I('tent')}<span>الهوا هادي، حط الخيمة وين ما تبي</span></div>` : `<div>${I('tent')}<span>خل باب الخيمة جهة <b>${to}</b></span></div><div>${I('flame')}<span>دخان النار يروح جهة <b>${to}</b></span></div>`) + (mx && mx[3] != null ? `<div${mx[3] >= 45 ? ' class="hot"' : ''}>${I('wind')}<span>أقوى هبّة خلال 12 ساعة: <b>${Math.round(mx[3])} كم/س</b> الساعة ${hr(mx[0])}، من ${nm(mx[2])}</span></div>` : '');
+    q('.wnd-h').innerHTML = H.map((x, i) => `<span data-l="${lv(x[1])[2]}"><small>${i ? hr(x[0]) : 'الحين'}</small><svg viewBox="0 0 24 24" style="transform:rotate(${Math.round(x[2] + 180)}deg)"><path d="M12 3l6 9h-4v9h-4v-9H6z"/></svg><b>${Math.round(x[1])}</b><small>${nm(x[2])}</small></span>`).join('');
+    q('.wnd-n').textContent = n ? (n.live ? 'توقع الحين' : 'توقع محفوظ') + ' · آخر تحديث ' + new Date(S.at).toLocaleString('ar-KW-u-nu-latn', Date.now() - S.at > 72e6 ? {weekday:'long', hour:'numeric', minute:'2-digit'} : {hour:'numeric', minute:'2-digit'}) + '. الجبال والوديان تغير الهوا حواليك.' : '';
+  }
+  /* الدوران: نفس حساس بوصلة المجرة (ناعم)، والشمال فوق إذا البوصلة مو مفعّلة */
+  const live = () => compassEnabled && window.kashHead && kashHead() !== null;
+  function paint(){
+    const h = live() && head !== null ? head : 0; ds.forEach(d => { d.querySelector('.r').style.transform = 'rotate(' + (-h).toFixed(2) + 'deg)'; if(now) d.querySelector('.a').style.transform = 'rotate(' + (now.d - h).toFixed(2) + 'deg)';
+      const R = d.classList.contains('big') ? 35.5 : 37; d.querySelectorAll('.c').forEach((c, i) => { const a = (i * 90 - h) * Math.PI / 180; c.style.left = (50 + R * Math.sin(a)).toFixed(2) + '%'; c.style.top = (50 - R * Math.cos(a)).toFixed(2) + '%'; const k = now ? Math.abs(D(i * 90, now.d)) : 90; c.style.opacity = k < 24 || k > 156 ? 0 : 1; }); });
+    if(pn.hidden) return; q('.wnd-go').hidden = live(); let s = '';
+    if(live() && now && now.v >= 6){ const r = D(h, now.d), a = Math.abs(r), sd = r > 0 ? 'يمين' : 'يسار'; s = a < 25 ? 'الهوا بوجهك' : a < 65 ? 'الهوا جدامك على ال' + sd : a < 115 ? 'الهوا من ' + sd + 'ك' : a < 155 ? 'الهوا وراك على ال' + sd : 'الهوا من ظهرك'; }
+    if(s !== said){ said = s; q('.wnd-t .me').textContent = s; }
+  }
+  const on = () => tab.classList.contains('active') && !document.hidden;
+  function frame(t){ if(!on() || !live()){ raf = 0; return; } raf = requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1000 || .016), h = kashHead(); last = t;
+    if(head === null){ head = h; vel = 0; } else { const w = 11, x = -D(head, h), z = Math.exp(-w * dt), c = (vel + w * x) * dt; vel = (vel - w * c) * z; const nx = (x + c) * z; if(Math.abs(nx - x) < .004 && Math.abs(vel) < .05) return; head += nx - x; } paint(); }
+  function wake(){ if(!on()) return; load(); render(); if(!raf && live()){ last = performance.now(); raf = requestAnimationFrame(frame); } }
+  const openP = v => { if(v) root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); pn.hidden = !v; said = null; if(v){ render(); load(); if(window.kashPlace && !(KLOC && KLOC.fail)) kashPlace(LOC.lat, LOC.lng).then(p => { place = (p.area || '').split('، ')[0] || p.country; render(); }).catch(() => {}); } };
+  btn.onclick = () => openP(pn.hidden); pn.querySelector('.wx-x').onclick = () => openP(false); q('.wnd-gps').onclick = () => { refreshLocation(); render(); };
+  q('.wnd-go').onclick = () => { enableCompass(); let n = 0; const w = setInterval(() => { if(live() || ++n > 40){ clearInterval(w); wake(); } }, 200); };
+  root.addEventListener('click', e => { if(!pn.hidden && !e.target.closest('.wnd-p,.wnd')) openP(false); }, true);
+  new MutationObserver(wake).observe(tab, {attributes:true, attributeFilter:['class']}); document.addEventListener('visibilitychange', wake); addEventListener('online', () => { if(on()) load(true); });
+  document.addEventListener('kash:loc', e => { if(e.detail.km > 1) place = ''; if(on()) wake(); }); setInterval(wake, 6e4); render(); wake();
 })();
 
 /* ================= بوصلة القبلة: سجادة الصلاة ================= */
