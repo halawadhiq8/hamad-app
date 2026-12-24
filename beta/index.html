@@ -1681,15 +1681,15 @@ body.dz-full .pre-pill{display:none}
 
 /* ---------- بوصلة الرياح (رادار الطقس) ---------- */
 .wnd-h [data-l]{--w:#EDE9E0}.wnd-h [data-l="1"]{--w:#F4B860}.wnd-h [data-l="2"]{--w:#FF4B45}
-.wnd{position:absolute;z-index:520;right:8px;top:calc(136px + env(safe-area-inset-top));width:148px;padding:0;border:0;background:none;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;transition:transform .15s var(--obs-ease)}
-.wnd::before{content:"";position:absolute;z-index:-1;inset:-22px -26px;background:radial-gradient(closest-side,rgba(0,0,0,.86) 58%,rgba(0,0,0,.5) 80%,transparent)}
+.wnd{position:absolute;z-index:520;right:10px;top:calc(138px + env(safe-area-inset-top));width:112px;padding:0;border:0;background:none;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;transition:transform .15s var(--obs-ease)}
+.wnd::before{content:"";position:absolute;z-index:-1;inset:-16px -18px;background:radial-gradient(closest-side,rgba(0,0,0,.86) 58%,rgba(0,0,0,.5) 80%,transparent)}
 .wnd:active{transform:scale(.96)}
 .wnd-s,.wnd-g{direction:ltr;font-family:'Readex Pro',sans-serif;color:#fff;white-space:nowrap;line-height:1.1}
-.wnd-s{font-size:23px;font-weight:200}.wnd-s b{font-weight:700}.wnd-g{font-size:11px;font-weight:300;margin-top:2px}.wnd-g b{font-weight:600}
-.wnd-d{position:relative;display:block;width:148px;height:148px;margin-top:3px;flex:none}
+.wnd-s{font-size:18px;font-weight:200}.wnd-s b{font-weight:700}.wnd-g{font-size:9.5px;font-weight:300;margin-top:1px}.wnd-g b{font-weight:600}
+.wnd-d{position:relative;display:block;width:112px;height:112px;margin-top:2px;flex:none}
 .wnd-d svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#fff}
 .wnd-d .r{stroke-width:4}.wnd-d .a{stroke-width:3.2;stroke-linejoin:miter}.wnd-d .a .h{stroke:#FF4B45}
-.wnd-d .c{position:absolute;transform:translate(-50%,-50%);font:600 12px/1 'Readex Pro',sans-serif;color:#fff;white-space:nowrap}
+.wnd-d .c{position:absolute;transform:translate(-50%,-50%);font:600 9.5px/1 'Readex Pro',sans-serif;color:#fff;white-space:nowrap}
 .wnd.no .a,.wnd-p.no .a{display:none}
 .wnd-p{background:#000}.wnd-p .wx-ph svg{width:20px;height:20px;color:#fff}
 .wnd-top{display:flex;flex-direction:column;align-items:center}.wnd-top .wnd-s{font-size:44px}.wnd-top .wnd-g{font-size:19px;margin-top:4px}
@@ -1701,8 +1701,8 @@ body.dz-full .pre-pill{display:none}
 .wnd-h{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:12px -14px 0;padding:0 14px}.wnd-h::-webkit-scrollbar{display:none}
 .wnd-h span{--w:#EDE9E0;flex:none;min-width:60px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--muted)}.wnd-h small{font-size:11px;white-space:nowrap}.wnd-h svg{width:20px;height:20px;fill:var(--w)}.wnd-h b{font-size:16px;font-weight:600;color:var(--text);line-height:1}
 .wnd-n{margin:12px 0 0;font-size:11px;line-height:1.6;color:var(--muted)}
-@media (max-height:700px){.wnd{top:calc(130px + env(safe-area-inset-top));width:128px}.wnd>.wnd-d{width:128px;height:128px}.wnd>.wnd-d .c{font-size:11px}.wnd>.wnd-s{font-size:20px}}
-html.ipad .wnd{width:200px;right:14px}html.ipad .wnd>.wnd-d{width:200px;height:200px}html.ipad .wnd>.wnd-d .c{font-size:15.5px}html.ipad .wnd>.wnd-s{font-size:31px}html.ipad .wnd>.wnd-g{font-size:14px}
+@media (max-height:700px){.wnd{top:calc(132px + env(safe-area-inset-top))}}
+html.ipad .wnd{width:156px;right:12px}html.ipad .wnd>.wnd-d{width:156px;height:156px}html.ipad .wnd>.wnd-d .c{font-size:12.5px}html.ipad .wnd>.wnd-s{font-size:24px}html.ipad .wnd>.wnd-g{font-size:12px}
 html.ipad .wnd-p{left:auto;width:420px}
 /* ملاحظات المواقع */
 .cnote{display:block;width:100%;box-sizing:border-box;min-height:96px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:11px 13px;font:inherit;font-size:16px;line-height:1.7;resize:none}
