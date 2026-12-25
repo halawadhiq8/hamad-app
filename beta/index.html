@@ -12142,21 +12142,70 @@ render();
     for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && !SKIP.test(k)) data[k] = localStorage.getItem(k); }
     return {app:'kashkoli', v:1, at:new Date().toISOString(), keys:Object.keys(data).length, data};
   }
-  async function save(btn, note){
-    const B = collect(), txt = JSON.stringify(B); try{ localStorage.setItem(SNAP, txt); }catch(e){} const f = new File([txt], 'kashkoli-backup-' + today() + '.json', {type:'application/json'});
-    note.textContent = 'اختار «حفظ في الملفات».';
-    if(navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); note.textContent = '✓ انحفظت النسخة بجوالك. وقت الاسترجاع بتلقاها أول وحدة بالملفات.'; }catch(e){} return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    note.textContent = '✓ نزل الملف ' + f.name;
+  /* مشاريع «تصميم» وصور LOGO: محفوظة بقواعد بروحها، وقبل ما كانت تدخل بالنسخة. نفتحها بدون ما ننشئها لو مو موجودة */
+  const DBS = {kash_design_projects:['proj', 'media'], kash_design_logos:['logo']};
+  const openDb = (n, make) => new Promise((ok, no) => { const r = indexedDB.open(n, 1); let none = false;
+    r.onupgradeneeded = () => { if(make) DBS[n].forEach(t => r.result.createObjectStore(t, {keyPath:'id'})); else { none = true; r.transaction.abort(); } };
+    r.onsuccess = () => ok(r.result); r.onerror = e => { e.preventDefault(); none ? ok(null) : no(r.error); }; });
+  const ask1 = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  // الصور تطلع من السجل وتنكتب بعد السطر الأول مثل ما هي، ومكانها ينحفظ بالسجل. جذي الملف أصغر وما يعلق الجوال
+  function pack(v, parts){
+    if(v instanceof Blob){ parts.push(v); return {$bin:parts.length - 1, k:'blob', n:v.size, t:v.type}; }
+    if(v instanceof ArrayBuffer){ parts.push(v); return {$bin:parts.length - 1, k:'ab', n:v.byteLength}; }
+    if(ArrayBuffer.isView(v)){ parts.push(v); return {$bin:parts.length - 1, k:v.constructor.name, n:v.byteLength}; }
+    if(Array.isArray(v)) return v.map(x => pack(x, parts));
+    if(v && typeof v === 'object' && !(v instanceof Date)){ const o = {}; for(const k in v) o[k] = pack(v[k], parts); return o; }
+    return v;
   }
-  function load(file, box, note){
-    const r = new FileReader();
-    r.onload = () => {
-      let B = null; try{ B = JSON.parse(r.result); }catch(e){}
-      if(!B || B.app !== 'kashkoli' || !B.data || typeof B.data !== 'object'){ note.textContent = 'هذا الملف مو نسخة احتياطية من كشكولي.'; return; }
-      apply(B, box, note);
-    };
-    r.readAsText(file);
+  async function unpack(v, at){
+    if(Array.isArray(v)) return Promise.all(v.map(x => unpack(x, at)));
+    if(v && typeof v === 'object'){
+      if('$bin' in v){ const b = at(v.$bin); if(v.k === 'blob') return new Blob([await b.arrayBuffer()], {type:v.t}); const a = await b.arrayBuffer(); return v.k === 'ab' ? a : new globalThis[v.k](a); }
+      const o = {}; for(const k in v) o[k] = await unpack(v[k], at); return o;
+    }
+    return v;
+  }
+  async function build(){
+    const B = collect(), parts = [], db = {}; let recs = 0;
+    for(const n in DBS){ const d = await openDb(n); if(!d) continue;
+      try{ db[n] = {}; for(const t of DBS[n]){ const L = await ask1(d.transaction(t).objectStore(t).getAll()); recs += L.length; db[n][t] = L.map(r => pack(r, parts)); } } finally { d.close(); } }
+    if(recs){ B.v = 2; B.db = db; B.sizes = parts.map(x => x.size ?? x.byteLength); }
+    const c = new Date(), name = 'كشكولي ' + today() + ' ' + pad(c.getHours()) + '-' + pad(c.getMinutes()) + '.json';
+    return new File(recs ? [JSON.stringify(B), '\n', ...parts] : [JSON.stringify(B)], name, {type:'application/json'});
+  }
+  let ready = null; // الملف جاهز وينتظر ضغطة ثانية (الآيفون يرفض فتح المشاركة إذا التجهيز طول)
+  async function save(btn, note){
+    if(btn.disabled) return; const lbl = 'نسخة احتياطية'; let f = ready; ready = null; btn.disabled = true;
+    try{
+      if(!f){ note.textContent = 'نجهز النسخة…'; try{ localStorage.setItem(SNAP, JSON.stringify(collect())); }catch(e){} f = await build(); }
+      btn.textContent = lbl; note.textContent = 'اختار «حفظ في الملفات».';
+      if(navigator.canShare && navigator.canShare({files:[f]})){
+        try{ await navigator.share({files:[f]}); note.textContent = '✓ انحفظت باسم «' + f.name.replace('.json', '') + '» (' + fmtSize(f.size) + '). وقت الاسترجاع اكتب «كشكولي» بالبحث.'; }
+        catch(e){ if(e.name === 'NotAllowedError'){ ready = f; btn.textContent = 'احفظ الملف'; note.textContent = 'النسخة جاهزة (' + fmtSize(f.size) + '). اضغط «احفظ الملف».'; } else note.textContent = 'ما انحفظت النسخة. اضغط مرة ثانية إذا تبيها.'; }
+        return;
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      note.textContent = '✓ نزل الملف «' + f.name.replace('.json', '') + '».';
+    }catch(e){ note.textContent = 'ما قدرنا نجهز النسخة كاملة، فما حفظنا شي. جرب مرة ثانية.'; }
+    finally{ btn.disabled = false; }
+  }
+  // السطر الأول هو البيانات، وبعده الصور. الملفات القديمة سطر واحد بس وتشتغل مثل قبل
+  async function load(file, box, note){
+    const bad = 'هذا الملف مو نسخة احتياطية من كشكولي.'; let B = null, end = file.size;
+    try{ for(let p = 0; p < file.size; p += 1 << 20){ const u = new Uint8Array(await file.slice(p, p + (1 << 20)).arrayBuffer()), i = u.indexOf(10); if(i >= 0){ end = p + i; break; } }
+      try{ B = JSON.parse(await file.slice(0, end).text()); }catch(e){ B = JSON.parse(await file.text()); } }catch(e){}
+    if(!B || B.app !== 'kashkoli' || !B.data || typeof B.data !== 'object'){ note.textContent = bad; return; }
+    let pics = 0;
+    if(B.db){
+      const off = []; let o = end + 1; (B.sizes || []).forEach(n => { off.push([o, o += n]); });
+      if(o !== file.size){ note.textContent = 'الملف ناقص، يمكن ما انحفظ كامل. جرب نسخة ثانية.'; return; }
+      note.textContent = 'نرجع التصاميم والصور…';
+      try{
+        for(const n in DBS) if(B.db[n]){ const d = await openDb(n, true);
+          try{ for(const t of [...DBS[n]].reverse()) for(const r of B.db[n][t] || []){ const v = await unpack(r, i => file.slice(off[i][0], off[i][1])); await ask1(d.transaction(t, 'readwrite').objectStore(t).put(v)); if(t !== 'media') pics++; } } finally { d.close(); } }
+      }catch(e){ note.textContent = 'ما قدرنا نرجع كل التصاميم، يمكن مساحة الجوال ما تكفي. مواقعك وباقي بياناتك ما تغيرت.'; return; }
+    }
+    apply(B, box, note, pics);
   }
   function confirmB(B, box, src){
       const n = Object.keys(B.data).length;
@@ -12174,12 +12223,12 @@ render();
   }
   // الاسترجاع بضغطة: يفتح الملفات على طول، وأول ما يختار النسخة ترجع البيانات بدون أي سؤال.
   // قبلها نحفظ بياناته الحالية داخل التطبيق (kash_bk_prev) احتياط لو اختار ملف غلط
-  function apply(B, box, note){
+  function apply(B, box, note, pics){
     let ok = 0, bad = 0;
     try{ localStorage.setItem('kash_bk_prev', JSON.stringify(collect())); }catch(e){}
     Object.entries(B.data).forEach(([k, v]) => { try{ localStorage.setItem(k, v); ok++; }catch(e){ bad++; } });
-    try{ localStorage.setItem(SNAP, JSON.stringify(B)); localStorage.setItem(HIDE, '1'); }catch(e){}
-    note.textContent = '✓ رجعت بياناتك (' + ok + ' عنصر' + (bad ? '، ما قدرنا نرجع ' + bad : '') + '). التطبيق بيفتح من جديد…';
+    try{ localStorage.setItem(SNAP, JSON.stringify({app:B.app, v:1, at:B.at, keys:B.keys, data:B.data})); localStorage.setItem(HIDE, '1'); }catch(e){}
+    note.textContent = '✓ رجعت بياناتك (' + ok + ' عنصر' + (bad ? '، ما قدرنا نرجع ' + bad : '') + (pics ? '، و' + pics + ' من التصاميم والشعارات' : '') + '). التطبيق بيفتح من جديد…';
     note.classList.add('ok');
     setTimeout(() => location.reload(), 1200);
   }
@@ -12220,7 +12269,7 @@ render();
     return true;
   }
   if(!mount()){ let n = 0; const iv = setInterval(() => { if(mount() || ++n > 40) clearInterval(iv); }, 250); }
-  window.kashBackup = {collect};
+  window.kashBackup = {collect, build, load};
 })();
 
 /* ================= بوصلة القبلة: الحالية أو أحد التصاميم الـ 14 (تختار بالرقم) ================= */
