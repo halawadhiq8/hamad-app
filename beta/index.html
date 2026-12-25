@@ -1795,12 +1795,12 @@ html.ipad .wnd-p{left:auto;width:420px}
 
 .stn-ll{margin:18px 14px 4px;text-align:center;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}.stn-nt{margin:0;padding:4px 18px 20px;text-align:center;font-size:12px;line-height:1.8;color:var(--muted)}
 /* شكل القائمة نفس صفحة التوقعات: أسود وبعرض الشاشة */
-.wxr .stn-p{background:#0b0b0b}html:not(.ipad) .wxr .stn-p{inset:0;height:100%;border:0;border-radius:0}html:not(.ipad) .stn-h{padding-top:calc(14px + env(safe-area-inset-top))}
+.wxr .stn-p{background:#0b0b0b}.wxr .stn-p{inset:0;margin:auto;width:min(100% - 28px,460px);height:min(100% - 44px,620px);border:1px solid rgba(255,255,255,.14);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.6)}.stn-sc{position:absolute;inset:0;z-index:749;background:rgba(0,0,0,.5)}.stn-p[hidden]+.stn-sc{display:none}
 .stn-h{border:0}.stn-tt{gap:10px}.stn-tt b{font-size:20px;font-weight:700}.stn-tt small{font-size:12.5px}.stn-bk,.stn-tt .wx-x,.stn-h .wx-x{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.1)}
 .stn-h .wx-ph b{font-size:20px;font-weight:700}.stn-h .wx-ph svg{width:24px;height:24px;color:#F4B860}.stn-f label,.stn-sw{height:46px;background:#1d1d1d}.stn-f label:focus-within{box-shadow:0 0 0 1.5px #F4B860}
 .stn-sw[aria-checked=true] i{background:#F4B860}.stn-c{min-height:62px;background:#0b0b0b;border-color:rgba(255,255,255,.11);font-size:18px!important}.stn-c b{font-weight:600}.stn-c small{font-size:14px;font-variant-numeric:tabular-nums}.stn-c em{background:#F4B860;color:#17130a}.stn-l section:first-child .stn-c{border-top:1px solid rgba(255,255,255,.11)}
 .stn-r{min-height:58px;background:#161616;border-color:rgba(255,255,255,.08)}.stn-r b{font-size:15.5px}.stn-r small{font-size:13px;color:#fff;padding:4px 11px;border-radius:99px;background:#0b0b0b;font-variant-numeric:tabular-nums}.stn-r:active,.stn-c:active{background:#262626}
-.fc .stn-h{padding-bottom:9px}html:not(.ipad) .fc .stn-h{padding-top:calc(9px + env(safe-area-inset-top))}.fc .stn-bk,.fc .wx-x{width:38px;height:38px}
+.fc .stn-h{padding-bottom:9px}.fc .stn-bk,.fc .wx-x{width:38px;height:38px}
 .stn-d span{padding-top:5px;font-size:12px}.stn-d i{height:50px}
 .stn-hd,.stn-tb .rw{grid-template-columns:50px 40px var(--vw,68px) 20px 48px;gap:0;justify-content:space-between;padding:0 16px}.stn-hd{height:26px;font-size:12px;text-align:center}.stn-hd span:nth-child(3){text-align:right}.stn-hd span:nth-child(4){grid-column:5}.stn-x.sea{--vw:106px}
 .stn-tb h4{padding:8px 14px 6px}.stn-tb h4 b{font-size:16px}
@@ -1813,7 +1813,7 @@ html.ipad .wnd-p{left:auto;width:420px}
 
 @media(max-width:370px){.stn-hd,.stn-tb .rw{padding:0 12px}.stn-tb .v>small{font-size:11px}}
 @media(max-height:700px){.stn-d i{height:36px}.fc .stn-tt b{font-size:17px}.stn-tb .rw{--ih:28px}.stn-tb .wi{width:28px;height:28px}.stn-tb .x b{line-height:21px}.stn-tb .x small,.stn-tb .v>small{line-height:1.15}}
-html.ipad .wxr .stn-p{left:auto;width:480px}
+html.ipad .wxr .stn-p{height:min(100% - 60px,720px)}
 .stn-t{position:absolute;left:0;transform:translate(-50%,16px);display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 12px;border-radius:12px;background:rgba(14,14,14,0.94);border:1px solid rgba(91,214,200,.55);color:#fff;white-space:nowrap;pointer-events:none}.stn-t b{font-size:13px;font-weight:600}.stn-t small{font-size:11px;color:rgba(255,255,255,.72)}
 
 /* أيقونات الطقس: Meteocons, MIT License, Copyright (c) Bas Milius */
@@ -9681,15 +9681,15 @@ window.WX = (function(){
   const near = a => a.map(t => [km(t), t]).sort((x, y) => (x[0] || 0) - (y[0] || 0)).map(x => x[1]);
   function groups(){
     const w = plain(q).trim(); if(w){ const a = near(ST.filter(t => plain(t[2]).includes(w) || plain(t.c).includes(w))); return a.length ? a.slice(0, 80).map(t => row(t).replace('</b><small>', `</b><small>${t.c}، `)).join('') : '<p class="stn-e">ما لقينا مرصد بهالاسم. جرب تكتبه بالإنجليزي.</p>'; }
-    return [home, ...ORD.filter(c => c !== home)].map(c => { const a = ST.filter(t => t.c === c), o = openC === c; return `<section${o ? ' class="o"' : ''}><button class="stn-c" data-c="${c}" aria-expanded="${o}"><b>${c}</b>${c === home ? '<em>دولتك</em>' : ''}<small>${a.length}</small>${IC.down}</button>${o ? '<div>' + near(a).map(row).join('') + '</div>' : ''}</section>`; }).join('');
+    return [home, ...ORD.filter(c => c !== home)].map(c => { const a = ST.filter(t => t.c === c), o = openC === c; return `<section${o ? ' class="o"' : ''}><button class="stn-c" data-c="${c}" aria-expanded="${o}"><b>${c}</b>${c === home ? '<em>موقعك</em>' : ''}<small>${a.length}</small>${IC.down}</button>${o ? '<div>' + near(a).map(row).join('') + '</div>' : ''}</section>`; }).join('');
   }
   const fill = () => { const l = pn.querySelector('.stn-l'); if(l) l.innerHTML = groups(); };
   function list(keep){
-    cur = null; pn.classList.remove('fc'); if(!home){ home = guess(); openC = home; }
+    cur = null; pn.classList.remove('fc'); if(!home){ home = guess(); }
     pn.innerHTML = `<div class="stn-h"><div class="wx-ph"><b>${svg}مراصد الطقس</b><button class="wx-x" data-a="x" aria-label="إغلاق">✕</button></div>
       <div class="stn-f"><label>${IC.find}<input type="search" placeholder="دوّر على مرصد" value="${esc(q)}" aria-label="دوّر على مرصد"></label><button class="stn-sw" role="switch" aria-checked="${on}" data-a="sw">على الخريطة<i></i></button></div></div><div class="stn-l">${groups()}</div>`;
     const i = pn.querySelector('input'); i.oninput = () => { q = i.value; fill(); pn.querySelector('.stn-l').scrollTop = 0; }; pn.querySelector('.stn-l').scrollTop = keep ? listY : 0;
-    if(window.kashPlace && typeof LOC !== 'undefined' && LOC) kashPlace(LOC.lat, LOC.lng).then(p => { const n = plain(p.country), c = ORD.find(x => n && n.includes(plain(x))); if(c && c !== home){ if(openC === home) openC = c; home = c; if(!cur) fill(); } }).catch(() => {});
+    if(window.kashPlace && typeof LOC !== 'undefined' && LOC) kashPlace(LOC.lat, LOC.lng).then(p => { const n = plain(p.country), c = ORD.find(x => n && n.includes(plain(x))); if(c && c !== home){ home = c; if(!cur) fill(); } }).catch(() => {});
   }
 
   /* ---------- التوقعات: ساعة بساعة، 10 أيام ---------- */
@@ -9753,7 +9753,9 @@ window.WX = (function(){
     else if(d.c){ openC = openC === d.c ? null : d.c; fill(); const s = pn.querySelector('section.o'); if(s){ const l = pn.querySelector('.stn-l'); l.scrollTop = s.offsetTop - l.offsetTop; } }
     else if(d.s) open(ST[+d.s], true);
 else if(d.d){ const X = pn.querySelector('.stn-s'); X.scrollTo({top:X.querySelectorAll('section')[+d.d].offsetTop, behavior:'smooth'}); } };
-  btn.onclick = () => { if(!pn.hidden) return close(); root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); pn.hidden = false; list(false); };
+  btn.onclick = () => { if(!pn.hidden) return close(); root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); pn.hidden = false; openC = null; q = ''; list(false); };
+  /* خلفية معتمة ورا النافذة، والضغط عليها يسكرها */
+  const sc = document.createElement('div'); sc.className = 'stn-sc'; sc.onclick = close; pn.after(sc);
   set(on); window.kashStations = m => { if(m && m !== map) hook(m); };
 })();
 
