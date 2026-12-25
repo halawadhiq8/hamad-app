@@ -1,5 +1,5 @@
 // التجريبي: يمسح بس كاشات beta-cache- القديمة، وما يلمس كاش التطبيق الأصلي
-const CACHE_NAME = 'beta-cache-380';
+const CACHE_NAME = 'beta-cache-381';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -66,6 +66,7 @@ self.addEventListener('fetch', function(event){
     return;
   }
   if(url.origin !== self.location.origin) return;
+  if(url.pathname.indexOf('/design/stk/') !== -1) return;
 
   // ملفات التطبيق: النسخة المحفوظة بالجهاز على طول، والتحديث ينزل بالخلفية ويطلع بالفتحة الجاية.
   // قبل كنا ننتظر النت (الصفحة 2 ميقا) فكان الفتح يبطئ، وبالبر مع نت ضعيف يعلّق
