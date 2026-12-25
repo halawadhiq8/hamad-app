@@ -73,7 +73,7 @@ export default async function start(host, VER){
   // خطوط خاصة مشفرة: تنزل بالرمز قطعة قطعة، وتكمل من وين وقفت (build: ~/VideoWork/kashkoli-fonts-import/encrypt.mjs)
   const PK = 'https://kashkoli-wx.kashkoli-wx.workers.dev/m/my-fn/', PKON = !/^demo\./.test(location.hostname); let fpk = {}, pkBusy = false; try{ fpk = JSON.parse(localStorage.getItem('dz_pack') || '{}'); }catch(e){}
   async function packRun(code){
-    if(pkBusy) return; code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if(code.length !== 16){ say('الرمز 16 حرف ورقم', 4000); return; }
+    if(pkBusy) return; code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if(code.length < 4){ say('اكتب رمز خطوطك', 4000); return; }
     pkBusy = true; const b64u = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
     try{ say('أتأكد من الرمز…', 60000);
       const m = await fetch(PK + 'm.json', {cache:'no-store'}).then(r => { if(!r.ok) throw 0; return r.json(); });
