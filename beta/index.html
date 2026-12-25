@@ -4324,6 +4324,7 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
  padding:26px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:3px;
  background:linear-gradient(180deg,rgba(12,9,7,0) 0%,rgba(12,9,7,.86) 34%,rgba(10,8,6,.95) 100%);
  font-family:"Readex Pro",-apple-system,system-ui,sans-serif;direction:ltr}
+#kwel .kw-bar{opacity:0;transition:opacity .35s ease-out}#kwel.rdy .kw-bar{opacity:1}
 #kwel .kw-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px}
 #kwel .kw-row a{display:flex;align-items:center;gap:5px;color:#f3e7cc;text-decoration:none;font-size:11.5px;font-weight:500;letter-spacing:.1px;padding:4px 2px}
 #kwel .kw-row svg{width:14px;height:14px;fill:#e08a3a;flex:none}
@@ -4341,7 +4342,16 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
 }
 </style><script>if(document.documentElement.classList.contains("ipad"))document.getElementById("ipad-w").media="all"</script>
 <div id="kwel" role="button" aria-label="ابدأ الرحلة">
-  <img class="kw-bg" src="welcome/welcome.webp" alt="كشكولي" decoding="async" fetchpriority="high">
+  <img class="kw-bg" src="welcome/welcome.webp" alt="كشكولي" decoding="sync" fetchpriority="high">
+  <script>/* نثبت الصورة على مقاس الشاشة نفسها، نفس صورة الإطلاق بالضبط. ارتفاع الصفحة يتغير بأول لحظات فتح التطبيق وكانت الصورة تقفز معاه */
+  (function(){var w=document.getElementById('kwel'),m=w.querySelector('.kw-bg'),lw=0,app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  function fit(){var W=innerWidth,H=innerHeight,a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),sw=W>H?b:a,sh=W>H?a:b;if(W===lw)return;lw=W;
+    if(app&&navigator.maxTouchPoints>0&&Math.abs(sw-W)<3&&sh>H)H=sh;
+    m.style.bottom='auto';m.style.height=H+'px';
+    if(!(document.documentElement.classList.contains('ipad')&&W>=700&&H>=560)){var k=Math.max(W/1290,H/2796),x=1290*k,y=2796*k;m.style.width=x+'px';m.style.maxWidth='none';m.style.height=y+'px';m.style.left=(W-x)/2+'px';m.style.top=(H-y)/2+'px'}else m.style.width=m.style.left=m.style.maxWidth=m.style.top=''}
+  fit();addEventListener('resize',function(){if(w.isConnected)fit()});
+  var bar=0;function show(){if(!bar){bar=1;w.classList.add('rdy')}}
+  setTimeout(show,900);addEventListener('DOMContentLoaded',function(){(document.fonts&&document.fonts.load?document.fonts.load('600 13px "Readex Pro"','info'):Promise.resolve()).then(function(){setTimeout(show,120)},show)})})()</script>
   <div class="kw-bar">
     <div class="kw-row">
       <a href="https://instagram.com/alawadhiq8" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24ZM128,176a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176Zm60-96a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-28,48a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z"/></svg><span>@alawadhiq8</span></a><i></i>
@@ -16606,15 +16616,15 @@ const KMSG = (function(){
   if(document.readyState === 'complete') setTimeout(restore, 50); else addEventListener('load', function(){ setTimeout(restore, 50); });
 })();
 </script>
-<script>/* نسخة يديدة نزلت: نعرضها بروحها بدل ما ينتظر الفتحة الثانية.
-   ما نحدّث الصفحة إلا والترحيبية للحين ظاهرة (بعدها يطلع التحديث بالفتحة الجاية)، أو رجع لها بعد نص ساعة وما كان يكتب أو يسجل مسار أو يصمم */
+<script>/* نسخة يديدة نزلت: تطلع بالفتحة الجاية. ما نعيد التحميل والترحيبية ظاهرة، لأنها كانت تنقطع فجأة وتقفز.
+   نحدّث الصفحة بس إذا رجع لها بعد نص ساعة وما كان يكتب أو يسجل مسار أو يصمم */
 (function(){
   if(!('serviceWorker' in navigator)) return;
   var sw = navigator.serviceWorker, had = !!sw.controller, pend = false, touched = false, dirty = false, since = Date.now(), hid = 0, chk = 0, back = false;
   function busy(){ if(dirty || document.body.classList.contains('dz-full')) return true; var a = document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
     try{ if((JSON.parse(localStorage.getItem('kash_tm_v1') || '{}') || {}).rec) return true; }catch(e){ return true; }
     return [].some.call(document.querySelectorAll('video'), function(v){ return v.srcObject; }); }
-  function go(){ if(pend && !document.hidden && !touched && (document.getElementById('kwel') || back) && Date.now() - since < 20000 && !busy()){ pend = false; location.reload(); } }
+  function go(){ if(pend && !document.hidden && !touched && back && Date.now() - since < 20000 && !busy()){ pend = false; location.reload(); } }
   ['pointerdown', 'touchstart', 'keydown'].forEach(function(e){ addEventListener(e, function(){ touched = true; }, {capture:true, passive:true}); });
   ['input', 'change'].forEach(function(e){ addEventListener(e, function(){ dirty = true; }, true); });
   addEventListener('click', function(e){ if(e.target && e.target.type === 'file') dirty = true; }, true);
