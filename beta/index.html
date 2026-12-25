@@ -9764,12 +9764,20 @@ window.WX = (function(){
 
   /* ---------- اسم الدولة والمنطقة من الإحداثيات (BigDataCloud مجاني بدون مفتاح) ---------- */
   const PLACE_K = 'kash_places_v1';
+  // beta 386: لما خدمة الأسماء ترفض (رد خطأ) كنا نحسبه «موقع بالبحر» ونحفظه للأبد. الحين الخطأ ما ينحفظ، ونمسح مرة وحدة اللي انحفظ غلط
+  const netJson = r => { if(!r.ok) throw new Error('place ' + r.status); return r.json(); };
+  let placeBad = 0;   // بعد الرفض ننتظر دقيقة قبل ما نسأل مرة ثانية
+  try{ if(!localStorage.getItem('kash_places_fix1')){
+    const o = JSON.parse(localStorage.getItem(PLACE_K) || '{}'); Object.keys(o).forEach(k => { if(!o[k] || (o[k].country === 'موقع بالبحر' && !o[k].area)) delete o[k]; });
+    localStorage.setItem(PLACE_K, JSON.stringify(o)); localStorage.setItem('kash_places_fix1', '1');
+  } }catch(e){}
   window.kashPlace = async function(lat, lng){
     const key = lat.toFixed(2) + ',' + lng.toFixed(2);
     let db = {}; try{ db = JSON.parse(localStorage.getItem(PLACE_K) || '{}'); }catch(e){}
     const fix = p => (p && /إسرائيل|اسرائيل|Israel/i.test(p.country) ? Object.assign({}, p, {country:'فلسطين'}) : p);
     if(db[key]) return fix(db[key]);
-    const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lng + '&localityLanguage=ar').then(r => r.json());
+    if(Date.now() - placeBad < 60000) throw new Error('place wait');
+    const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lng + '&localityLanguage=ar').then(r => { if(!r.ok) placeBad = Date.now(); return netJson(r); });
     const uniq = [];
     [r.locality, r.city, r.principalSubdivision].forEach(x => { x = (x || '').trim(); if(x && x !== r.countryName && !uniq.some(u => u.includes(x) || x.includes(u))) uniq.push(x); });
     const p = {country: r.countryName || uniq.shift() || 'موقع بالبحر', area: uniq.slice(0, 2).join('، ')};
@@ -9799,7 +9807,7 @@ window.WX = (function(){
       const p = await kashPlace(at.lat, at.lng); if(at !== LOC && kashKm(at.lat, at.lng, LOC.lat, LOC.lng) > 1) return; PLACE = p;
       $('twCountry').textContent = p.country; $('twArea').textContent = p.area;
       if(p.area || p.country) $('twLoc').textContent = p.area.split('، ')[0] || p.country;
-    }catch(e){ $('twCountry').textContent = ''; $('twArea').textContent = ''; if(PLACE) PLACE = {country:'موقعك', area:''}; }
+    }catch(e){ $('twCountry').textContent = (LOC.label || '').replace(/\s*\(.*\)\s*/, ''); $('twArea').textContent = ''; if(PLACE) PLACE = {country:'موقعك', area:''}; }
   }
 
   /* مرة وحدة: نرجّع صورة سيارتي للصورة الجديدة الافتراضية ونصفّر موضعها */
@@ -12497,11 +12505,13 @@ render();
   let pos = null;   // {lat, lng, acc, alt}
   try{ if(typeof LOC !== 'undefined' && LOC && LOC.lat) pos = {lat:+LOC.lat, lng:+LOC.lng}; }catch(e){}
   const CCK = 'kash_sos_cc_v1';
+  // beta 386: رد الخطأ من خدمة الأسماء ما ينحفظ (كان يطلع «برا الدول العربية» للأبد)، ونمسح مرة وحدة اللي انحفظ فاضي
+  try{ if(!localStorage.getItem('kash_sos_cc_fix1')){ const o = JSON.parse(localStorage.getItem(CCK) || '{}'); Object.keys(o).forEach(k => { if(!o[k]) delete o[k]; }); localStorage.setItem(CCK, JSON.stringify(o)); localStorage.setItem('kash_sos_cc_fix1', '1'); } }catch(e){}
   async function countryOf(lat, lng){
     const key = lat.toFixed(1) + ',' + lng.toFixed(1);
     let db = {}; try{ db = JSON.parse(localStorage.getItem(CCK) || '{}'); }catch(e){}
     if(db[key] !== undefined) return db[key];
-    const j = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lng + '&localityLanguage=ar').then(r => r.json());
+    const j = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lng + '&localityLanguage=ar').then(r => { if(!r.ok) throw new Error('place ' + r.status); return r.json(); });
     const cc = (j.countryCode || '').toLowerCase();
     const ks = Object.keys(db); if(ks.length > 40) delete db[ks[0]];
     db[key] = cc; try{ localStorage.setItem(CCK, JSON.stringify(db)); }catch(e){}
