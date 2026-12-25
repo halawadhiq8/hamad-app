@@ -1771,11 +1771,11 @@ html.ipad .wnd-p{left:auto;width:420px}
 .cnote-p{font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 
 /* مراصد الطقس */
-.stn-b{position:absolute;z-index:520;left:16px;top:calc(258px + env(safe-area-inset-top));width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:14px;color:var(--muted);background:var(--obs-glass);border:1px solid var(--border);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.stn-b svg{width:19px;height:19px}.stn-b.on{color:#5BD6C8}
+.stn-b{position:absolute;z-index:520;left:16px;top:calc(258px + env(safe-area-inset-top));width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:14px;color:var(--muted);background:var(--obs-glass);border:1px solid var(--border);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.stn-b svg{width:19px;height:19px}.stn-b.on{color:#5BD6C8}.stn-off{top:calc(308px + env(safe-area-inset-top))}.stn-off .cut{stroke:#161616;stroke-width:5.5}.stn-off.act{color:#F4B860}
 .wxr .stn-p{padding:0;background:#0f0f0f;display:flex;flex-direction:column;overflow:hidden;max-height:none;height:calc(100% - 82px - env(safe-area-inset-top))}.wxr .stn-p[hidden]{display:none}
 .stn-p button{font:inherit;color:inherit}.stn-h{flex:none;padding:14px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08)}.stn-h .wx-ph svg{width:20px;height:20px;color:#5BD6C8}
 .stn-f{display:flex;gap:8px}.stn-f label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.07)}.stn-f label svg{width:18px;height:18px;flex:none;color:var(--muted)}.stn-f input{flex:1;min-width:0;width:100%;border:0;background:none;color:#fff;font:inherit;font-size:16px;outline:0;padding:0}.stn-f input::placeholder{color:var(--muted);font-size:13.5px}.stn-f label:focus-within{box-shadow:0 0 0 1.5px #5BD6C8}
-.stn-sw{flex:none;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:0;border-radius:12px;background:rgba(255,255,255,.07);font-size:12.5px!important}.stn-sw i{width:34px;height:20px;border-radius:10px;background:rgba(255,255,255,.2);position:relative;transition:background .15s}.stn-sw i:after{content:'';position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}.stn-sw[aria-checked=true] i{background:#2FA899}.stn-sw[aria-checked=true] i:after{transform:translateX(-14px)}
+
 .stn-l,.stn-x{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}.stn-x[hidden],.stn-st[hidden]{display:none}.stn-l{padding-bottom:14px}
 .stn-c{width:100%;min-height:50px;display:flex;align-items:center;gap:9px;padding:0 16px;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:#0f0f0f;font-size:15px!important;text-align:right}.stn-c b{font-weight:600}.stn-c em{font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:7px;background:#5BD6C8;color:#06201d}.stn-c small{margin-right:auto;font-size:12.5px;color:var(--muted)}.stn-c svg{width:18px;height:18px;color:var(--muted)}.stn-l .o .stn-c{position:sticky;top:0;z-index:1}.stn-l .o .stn-c svg{transform:rotate(180deg)}
 .stn-r{width:100%;min-height:46px;display:flex;align-items:center;gap:12px;padding:6px 16px 6px 18px;border:0;border-bottom:1px solid rgba(255,255,255,.05);background:rgba(255,255,255,.025);text-align:right}.stn-r b{flex:1;min-width:0;font-size:13.5px;font-weight:500;line-height:1.4;text-align:right}.stn-r small{flex:none;font-size:12px;color:var(--muted)}.stn-r:active,.stn-c:active{background:rgba(91,214,200,.12)}
@@ -1797,8 +1797,8 @@ html.ipad .wnd-p{left:auto;width:420px}
 /* شكل القائمة نفس صفحة التوقعات: أسود وبعرض الشاشة */
 .wxr .stn-p{background:#0b0b0b}.wxr .stn-p{inset:0;margin:auto;width:min(100% - 28px,460px);height:min(100% - 44px,620px);border:1px solid rgba(255,255,255,.14);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.6)}.stn-sc{position:absolute;inset:0;z-index:749;background:rgba(0,0,0,.5)}.stn-p[hidden]+.stn-sc{display:none}
 .stn-h{border:0}.stn-tt{gap:10px}.stn-tt b{font-size:20px;font-weight:700}.stn-tt small{font-size:12.5px}.stn-bk,.stn-tt .wx-x,.stn-h .wx-x{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.1)}
-.stn-h .wx-ph b{font-size:20px;font-weight:700}.stn-h .wx-ph svg{width:24px;height:24px;color:#F4B860}.stn-f label,.stn-sw{height:46px;background:#1d1d1d}.stn-f label:focus-within{box-shadow:0 0 0 1.5px #F4B860}
-.stn-sw[aria-checked=true] i{background:#F4B860}.stn-c{min-height:62px;background:#0b0b0b;border-color:rgba(255,255,255,.11);font-size:18px!important}.stn-c b{font-weight:600}.stn-c small{font-size:14px;font-variant-numeric:tabular-nums}.stn-c em{background:#F4B860;color:#17130a}.stn-l section:first-child .stn-c{border-top:1px solid rgba(255,255,255,.11)}
+.stn-h .wx-ph b{font-size:20px;font-weight:700}.stn-h .wx-ph svg{width:24px;height:24px;color:#F4B860}.stn-f label{background:#1d1d1d}.stn-f label:focus-within{box-shadow:0 0 0 1.5px #F4B860}
+.stn-c{min-height:62px;background:#0b0b0b;border-color:rgba(255,255,255,.11);font-size:18px!important}.stn-c b{font-weight:600}.stn-c small{font-size:14px;font-variant-numeric:tabular-nums}.stn-c em{background:#F4B860;color:#17130a}.stn-l section:first-child .stn-c{border-top:1px solid rgba(255,255,255,.11)}
 .stn-r{min-height:58px;background:#161616;border-color:rgba(255,255,255,.08)}.stn-r b{font-size:15.5px}.stn-r small{font-size:13px;color:#fff;padding:4px 11px;border-radius:99px;background:#0b0b0b;font-variant-numeric:tabular-nums}.stn-r:active,.stn-c:active{background:#262626}
 .fc .stn-h{padding-bottom:9px}.fc .stn-bk,.fc .wx-x{width:38px;height:38px}
 .stn-d span{padding-top:5px;font-size:12px}.stn-d i{height:50px}
@@ -1814,6 +1814,10 @@ html.ipad .wnd-p{left:auto;width:420px}
 @media(max-width:370px){.stn-hd,.stn-tb .rw{padding:0 12px}.stn-tb .v>small{font-size:11px}}
 @media(max-height:700px){.stn-d i{height:36px}.fc .stn-tt b{font-size:17px}.stn-tb .rw{--ih:28px}.stn-tb .wi{width:28px;height:28px}.stn-tb .x b{line-height:21px}.stn-tb .x small,.stn-tb .v>small{line-height:1.15}}
 html.ipad .wxr .stn-p{height:min(100% - 60px,720px)}
+/* لستة المراصد: خط عادي (بدون bold) وخانات أصغر، طلب المستخدم 25 ديسمبر */
+.stn-h .wx-ph b{font-size:16.5px;font-weight:400}.stn-h .wx-ph svg{width:20px;height:20px}.stn-h .wx-x{width:36px;height:36px}.stn-f label{height:40px}
+.stn-c{min-height:46px;font-size:14.5px!important}.stn-c b{font-weight:400}.stn-c small{font-size:12.5px}.stn-c em{font-size:10.5px;font-weight:400;padding:2px 7px}.stn-c svg{width:16px;height:16px}
+.stn-r{min-height:42px;padding-block:4px}.stn-r b{font-size:13.5px;font-weight:400}.stn-r small{font-size:11.5px;padding:2px 9px}
 .stn-t{position:absolute;left:0;transform:translate(-50%,16px);display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 12px;border-radius:12px;background:rgba(14,14,14,0.94);border:1px solid rgba(91,214,200,.55);color:#fff;white-space:nowrap;pointer-events:none}.stn-t b{font-size:13px;font-weight:600}.stn-t small{font-size:11px;color:rgba(255,255,255,.72)}
 
 /* أيقونات الطقس: Meteocons, MIT License, Copyright (c) Bas Milius */
@@ -9639,9 +9643,9 @@ window.WX = (function(){
   const line = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`, svg = line(P.map(d => `<path d="${d}"/>`).join(''));
   const IC = {find:line('<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/>'), pin:line('<path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/>'), back:line('<path d="M9 6l6 6l-6 6"/>', 2), down:line('<path d="M6 9l6 6l6 -6"/>', 2),
     rise:line('<path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0"/><path d="M3 21l18 0"/><path d="M12 9v-6l3 3m-6 0l3 -3"/>'), set:line('<path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0"/><path d="M3 21l18 0"/><path d="M12 3v6l3 -3m-6 0l3 3"/>')};
-  tools.insertAdjacentHTML('afterend', `<button class="stn-b" aria-label="مراصد الطقس">${svg}</button>`);
+  tools.insertAdjacentHTML('afterend', `<button class="stn-b" aria-label="مراصد الطقس">${svg}</button><button class="stn-b stn-off">${svg.replace('</svg>', '<path class="cut" d="M3 3l18 18"/><path d="M3 3l18 18"/></svg>')}</button>`);
   root.insertAdjacentHTML('beforeend', '<div class="wx-panel stn-p" hidden></div>');
-  const btn = root.querySelector('.stn-b'), pn = root.querySelector('.stn-p'), paths = P.map(d => new Path2D(d)); let on = true, map = null, cv, cx, z0 = 0, nw = null, tag = null, R = 1;
+  const btn = root.querySelector('.stn-b'), off = root.querySelector('.stn-off'), pn = root.querySelector('.stn-p'), paths = P.map(d => new Path2D(d)); let on = true, map = null, cv, cx, z0 = 0, nw = null, tag = null, R = 1;
   try{ on = localStorage.getItem(K) !== '0'; }catch(e){}
   const PAD = .2;
   function draw(){
@@ -9670,7 +9674,7 @@ window.WX = (function(){
     m.on('click', e => { untag(); const b = hitAt(e.latlng); if(b){ show(b); setTimeout(() => open(b, false), 0); } });
     draw();
   }
-  function set(v){ on = v; btn.classList.toggle('on', on); if(!on) untag(); draw(); }
+  function set(v){ on = v; btn.classList.toggle('on', on); off.classList.toggle('act', !on); off.setAttribute('aria-label', on ? 'إخفاء المراصد من الخريطة' : 'إظهار المراصد على الخريطة'); if(!on) untag(); draw(); }
 
   /* ---------- القائمة: دولتك أول، والأقرب لك فوق ---------- */
   const km = t => typeof LOC !== 'undefined' && LOC && LOC.lat ? kashKm(LOC.lat, LOC.lng, t[0], t[1]) : null, kmT = d => d == null ? '' : d < 1 ? 'عندك' : Math.round(d).toLocaleString('en') + ' كم';
@@ -9687,7 +9691,7 @@ window.WX = (function(){
   function list(keep){
     cur = null; pn.classList.remove('fc'); if(!home){ home = guess(); }
     pn.innerHTML = `<div class="stn-h"><div class="wx-ph"><b>${svg}مراصد الطقس</b><button class="wx-x" data-a="x" aria-label="إغلاق">✕</button></div>
-      <div class="stn-f"><label>${IC.find}<input type="search" placeholder="دوّر على مرصد" value="${esc(q)}" aria-label="دوّر على مرصد"></label><button class="stn-sw" role="switch" aria-checked="${on}" data-a="sw">على الخريطة<i></i></button></div></div><div class="stn-l">${groups()}</div>`;
+      <div class="stn-f"><label>${IC.find}<input type="search" placeholder="دوّر على مرصد" value="${esc(q)}" aria-label="دوّر على مرصد"></label></div></div><div class="stn-l">${groups()}</div>`;
     const i = pn.querySelector('input'); i.oninput = () => { q = i.value; fill(); pn.querySelector('.stn-l').scrollTop = 0; }; pn.querySelector('.stn-l').scrollTop = keep ? listY : 0;
     if(window.kashPlace && typeof LOC !== 'undefined' && LOC) kashPlace(LOC.lat, LOC.lng).then(p => { const n = plain(p.country), c = ORD.find(x => n && n.includes(plain(x))); if(c && c !== home){ home = c; if(!cur) fill(); } }).catch(() => {});
   }
@@ -9748,7 +9752,6 @@ window.WX = (function(){
   const close = () => { pn.hidden = true; cur = null; req++; };
   pn.onclick = e => { const b = e.target.closest('button'); if(!b) return; const d = b.dataset;
     if(d.a === 'x') close(); else if(d.a === 'bk'){ req++; list(back); } else if(d.a === 're') fc(cur);
-    else if(d.a === 'sw'){ set(!on); b.setAttribute('aria-checked', on); try{ localStorage.setItem(K, on ? '1' : '0'); }catch(x){} }
     else if(d.a === 'go'){ const t = cur; close(); if(!on){ set(true); try{ localStorage.setItem(K, '1'); }catch(x){} } if(map){ map.setView([t[0], t[1]], Math.max(map.getZoom(), 9)); show(t); } }
     else if(d.c){ openC = openC === d.c ? null : d.c; fill(); const s = pn.querySelector('section.o'); if(s){ const l = pn.querySelector('.stn-l'); l.scrollTop = s.offsetTop - l.offsetTop; } }
     else if(d.s) open(ST[+d.s], true);
@@ -9756,6 +9759,7 @@ else if(d.d){ const X = pn.querySelector('.stn-s'); X.scrollTo({top:X.querySelec
   btn.onclick = () => { if(!pn.hidden) return close(); root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); pn.hidden = false; openC = null; q = ''; list(false); };
   /* خلفية معتمة ورا النافذة، والضغط عليها يسكرها */
   const sc = document.createElement('div'); sc.className = 'stn-sc'; sc.onclick = close; pn.after(sc);
+  off.onclick = () => { set(!on); try{ localStorage.setItem(K, on ? '1' : '0'); }catch(e){} };
   set(on); window.kashStations = m => { if(m && m !== map) hook(m); };
 })();
 
