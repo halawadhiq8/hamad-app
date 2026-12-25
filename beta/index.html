@@ -1755,7 +1755,7 @@ body.dz-full .pre-pill{display:none}
 .wnd-top{display:flex;flex-direction:column;align-items:center}.wnd-top .wnd-s{font-size:44px}.wnd-top .wnd-g{font-size:19px;margin-top:4px}
 .wnd-g i{font-style:normal;font-weight:400}.wnd-top .wnd-d.big{margin-bottom:14px}.wnd-d.big{width:min(290px,78vw);height:min(290px,78vw)}.wnd-d.big .a{stroke-width:2.9}.wnd-d.big .c{font-size:calc(var(--wfs,1)*22px)}
 .wnd-t{margin:8px 0 10px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;font-size:14px;color:var(--muted);align-items:baseline}.wnd-t .fr,.wnd-t .st{font-family:KWindDir,'Readex Pro',sans-serif;font-weight:700;line-height:1.35}.wnd-t .fr{font-size:23px;color:#fff}.wnd-t .st{font-size:17px}.wnd-t .me{flex-basis:100%;text-align:center;font-weight:500;color:#fff}.wnd-t span:empty{display:none}
-.wnd-loc{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin-top:12px;padding:11px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:#fff;font:inherit;font-size:13.5px}.wnd-loc b span{display:block;line-height:1.45}.wnd-loc b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}.wnd-loc small{font-size:11.5px;color:var(--muted)}
+.wnd-loc{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin-top:12px;padding:11px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:#fff;font:inherit;font-size:13.5px}.wnd-loc small.ok{color:#3ddc84!important;font-size:14px}.wnd-loc b span{display:block;line-height:1.45}.wnd-loc b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}.wnd-loc small{font-size:11.5px;color:var(--muted)}
 .wnd-go,.wnd-gps{display:block;width:100%;min-height:44px;margin-top:12px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-size:13.5px;font-weight:500}.wnd-go[hidden],.wnd-gps[hidden]{display:none}
 .wnd-k{margin-top:12px;border-top:1px solid rgba(255,255,255,.08)}.wnd-k div{display:flex;align-items:center;gap:10px;padding:10px 2px;font-size:13.5px;line-height:1.5;border-bottom:1px solid rgba(255,255,255,.08)}.wnd-k svg{width:20px;height:20px;flex:none;color:var(--muted)}.wnd-k b{font-weight:600}.wnd-k .hot svg,.wnd-k .hot b{color:#FF6B5A}
 .wnd-h{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:12px -14px 0;padding:0 14px}.wnd-h::-webkit-scrollbar{display:none}
@@ -1771,7 +1771,7 @@ html.ipad .wnd-p{left:auto;width:420px}
 .cnote-p{font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 
 /* مراصد الطقس */
-.stn-b{position:absolute;z-index:520;left:16px;top:calc(258px + env(safe-area-inset-top));width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:14px;color:var(--muted);background:var(--obs-glass);border:1px solid var(--border);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.stn-b svg{width:19px;height:19px}.stn-b.on{color:#5BD6C8}.stn-off{top:calc(308px + env(safe-area-inset-top))}.stn-off .cut{stroke:#161616;stroke-width:5.5}.stn-off.act{color:#F4B860}
+.stn-b{position:absolute;z-index:520;left:16px;top:calc(299px + env(safe-area-inset-top));width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:14px;color:var(--muted);background:var(--obs-glass);border:1px solid var(--border);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.stn-b svg{width:19px;height:19px}.stn-b.on{color:#5BD6C8}.stn-off{top:calc(349px + env(safe-area-inset-top))}.stn-off .cut{stroke:#161616;stroke-width:5.5}.stn-off.act{color:#F4B860}
 .wxr .stn-p{padding:0;background:#0f0f0f;display:flex;flex-direction:column;overflow:hidden;max-height:none;height:calc(100% - 82px - env(safe-area-inset-top))}.wxr .stn-p[hidden]{display:none}
 .stn-p button{font:inherit;color:inherit}.stn-h{flex:none;padding:14px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08)}.stn-h .wx-ph svg{width:20px;height:20px;color:#5BD6C8}
 .stn-f{display:flex;gap:8px}.stn-f label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.07)}.stn-f label svg{width:18px;height:18px;flex:none;color:var(--muted)}.stn-f input{flex:1;min-width:0;width:100%;border:0;background:none;color:#fff;font:inherit;font-size:16px;outline:0;padding:0}.stn-f input::placeholder{color:var(--muted);font-size:13.5px}.stn-f label:focus-within{box-shadow:0 0 0 1.5px #5BD6C8}
@@ -1822,6 +1822,10 @@ html.ipad .wxr .stn-p{height:min(100% - 60px,720px)}
 .wxr .stn-p{--sw:#c6c6c6;color:var(--sw)}.wxr .stn-p *{font-weight:400!important}
 .stn-p .stn-tb h4 b,.stn-p b,.stn-p button,.stn-p input,.stn-p small,.stn-p h4,.stn-p .stn-ll,.stn-p .stn-hd,.stn-p .t,.stn-p .stn-d .on,.stn-p .stn-tb .v b small{color:var(--sw)}
 .stn-p .ar{fill:var(--sw)}.stn-p .stn-c em,.stn-p .stn-tb .x b{color:#17130a}.stn-p .stn-tb .i small{color:#7cc4ff}.stn-p .stn-tb .nw .t{background:var(--sw);color:#0b0b0b}
+.fc .stn-tt{gap:7px}.fc .stn-tt>div{padding-inline:3px}.fc .stn-tt b{font-size:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fc .stn-tt small{white-space:nowrap}
+.fc .stn-tt b.lg{font-size:13.5px;line-height:1.3}html .wxr .stn-p.fv,html.ipad .wxr .stn-p.fv{height:fit-content;max-height:min(100% - 44px,620px)}.stn-fl{padding-bottom:0}.stn-fl .stn-r:last-child{border-bottom:0}
+@media(max-width:370px){.fc .stn-tt b.lg{font-size:12.5px;-webkit-line-clamp:3}}
+.stn-st1.on{color:#F4B860!important}.stn-st1.on svg{fill:currentColor}.stn-fl .stn-r{min-height:48px;background:none}.stn-r i{font-style:normal;font-size:12px;color:#969696}.stn-e svg{display:block;width:30px;height:30px;margin:0 auto 12px;color:#F4B860}
 .stn-t{position:absolute;left:0;transform:translate(-50%,16px);display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 12px;border-radius:12px;background:rgba(14,14,14,0.94);border:1px solid rgba(91,214,200,.55);color:#fff;white-space:nowrap;pointer-events:none}.stn-t b{font-size:13px;font-weight:600}.stn-t small{font-size:11px;color:rgba(255,255,255,.72)}
 
 /* أيقونات الطقس: Meteocons, MIT License, Copyright (c) Bas Milius */
@@ -9647,6 +9651,8 @@ window.WX = (function(){
   const line = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`, svg = line(P.map(d => `<path d="${d}"/>`).join(''));
   const IC = {find:line('<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/>'), pin:line('<path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/>'), back:line('<path d="M9 6l6 6l-6 6"/>', 2), down:line('<path d="M6 9l6 6l6 -6"/>', 2),
     rise:line('<path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0"/><path d="M3 21l18 0"/><path d="M12 9v-6l3 3m-6 0l3 -3"/>'), set:line('<path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0"/><path d="M3 21l18 0"/><path d="M12 3v6l3 -3m-6 0l3 3"/>')};
+  IC.star = line('<path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/>');
+  tools.insertAdjacentHTML('beforeend', `<button class="stn-fb" aria-label="المراصد المفضلة">${IC.star}</button>`);
   tools.insertAdjacentHTML('afterend', `<button class="stn-b" aria-label="مراصد الطقس">${svg}</button><button class="stn-b stn-off">${svg.replace('</svg>', '<path class="cut" d="M3 3l18 18"/><path d="M3 3l18 18"/></svg>')}</button>`);
   root.insertAdjacentHTML('beforeend', '<div class="wx-panel stn-p" hidden></div>');
   const btn = root.querySelector('.stn-b'), off = root.querySelector('.stn-off'), pn = root.querySelector('.stn-p'), paths = P.map(d => new Path2D(d)); let on = true, map = null, cv, cx, z0 = 0, nw = null, tag = null, R = 1;
@@ -9692,8 +9698,13 @@ window.WX = (function(){
     return [home, ...ORD.filter(c => c !== home)].map(c => { const a = ST.filter(t => t.c === c), o = openC === c; return `<section${o ? ' class="o"' : ''}><button class="stn-c" data-c="${c}" aria-expanded="${o}"><b>${c}</b>${c === home ? '<em>موقعك</em>' : ''}<small>${a.length}</small>${IC.down}</button>${o ? '<div>' + near(a).map(row).join('') + '</div>' : ''}</section>`; }).join('');
   }
   const fill = () => { const l = pn.querySelector('.stn-l'); if(l) l.innerHTML = groups(); };
+  /* المفضلة: تنحفظ بإحداثية المرصد (مو برقمه) عشان ما تخرب إذا تغيرت القائمة */
+  const VK = 'kash_stn_fav', fid = t => t[0] + ',' + t[1]; let view = 'all', fav = []; try{ fav = JSON.parse(localStorage.getItem(VK)) || []; }catch(e){}
+  const favs = () => { const a = near(ST.filter(t => fav.includes(fid(t)))); return a.length ? a.map(t => row(t).replace('</b><small>', `</b><i>${t.c}</i><small>`)).join('') : `<p class="stn-e">${IC.star}ما عندك مراصد مفضلة.<br>افتح أي مرصد واضغط النجمة فوق.</p>`; };
+  function starred(b, t){ const v = fav.includes(fid(t)); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'شيله من المفضلة' : 'أضفه للمفضلة'); }
   function list(keep){
-    cur = null; pn.classList.remove('fc'); if(!home){ home = guess(); }
+    cur = null; pn.classList.remove('fc'); pn.classList.toggle('fv', view === 'fav');
+    if(view === 'fav'){ pn.innerHTML = `<div class="stn-h"><div class="wx-ph"><b>${IC.star}المراصد المفضلة</b><button class="wx-x" data-a="x" aria-label="إغلاق">✕</button></div></div><div class="stn-l stn-fl">${favs()}</div>`; pn.querySelector('.stn-l').scrollTop = keep ? listY : 0; return; } if(!home){ home = guess(); }
     pn.innerHTML = `<div class="stn-h"><div class="wx-ph"><b>${svg}مراصد الطقس</b><button class="wx-x" data-a="x" aria-label="إغلاق">✕</button></div>
       <div class="stn-f"><label>${IC.find}<input type="search" placeholder="دوّر على مرصد" value="${esc(q)}" aria-label="دوّر على مرصد"></label></div></div><div class="stn-l">${groups()}</div>`;
     const i = pn.querySelector('input'); i.oninput = () => { q = i.value; fill(); pn.querySelector('.stn-l').scrollTop = 0; }; pn.querySelector('.stn-l').scrollTop = keep ? listY : 0;
@@ -9747,20 +9758,22 @@ window.WX = (function(){
       S.innerHTML = 'ما قدرنا نحمّل التوقعات. تأكد من النت.<button data-a="re">حاول مرة ثانية</button>'; }
   }
   function open(t, fromList){
-    root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); if(fromList) listY = (pn.querySelector('.stn-l') || {}).scrollTop || 0; cur = t; back = fromList; pn.hidden = false; pn.classList.add('fc');
-    pn.innerHTML = `<div class="stn-h"><div class="stn-tt">${`<button class="stn-bk" data-a="bk" aria-label="رجوع لقائمة المراصد">${IC.back}</button>`}<div><b dir="auto">${esc(t[2])}</b><small>${t.c}${km(t) != null ? '، يبعد عنك ' + kmT(km(t)) : ''}</small></div><button class="stn-bk" data-a="go" aria-label="وين مكانه على الخريطة">${IC.pin}</button><button class="wx-x" data-a="x" aria-label="إغلاق">✕</button></div></div>
+    root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); if(fromList) listY = (pn.querySelector('.stn-l') || {}).scrollTop || 0; cur = t; back = fromList; if(!fromList) view = 'all'; pn.hidden = false; pn.classList.add('fc'); pn.classList.remove('fv');
+    pn.innerHTML = `<div class="stn-h"><div class="stn-tt">${`<button class="stn-bk" data-a="bk" aria-label="رجوع لقائمة المراصد">${IC.back}</button>`}<div><b dir="auto"${t[2].length > 17 ? ' class="lg"' : ''}>${esc(t[2])}</b><small>${t.c}${km(t) != null ? '، ' + kmT(km(t)) : ''}</small></div><button class="stn-bk stn-st1" data-a="fv">${IC.star}</button><button class="stn-bk" data-a="go" aria-label="وين مكانه على الخريطة">${IC.pin}</button><button class="wx-x" data-a="x" aria-label="إغلاق">✕</button></div></div>
       <p class="stn-st"></p><div class="stn-x" hidden><div class="stn-d"></div><div class="stn-hd"><span>الحرارة</span><span>الجو</span><span>الرياح</span><span>الوقت</span></div><div class="stn-s"><div class="stn-tb"></div><p class="stn-ll" dir="ltr">${gm(t[0], 'N', 'S', 2)} &nbsp; ${gm(t[1], 'E', 'W', 3)}</p><p class="stn-nt"></p></div></div>`;
-    const X = pn.querySelector('.stn-s'); X.onscroll = () => { const y = X.scrollTop + 60; let a = 0; X.querySelectorAll('section').forEach((s, i) => { if(s.offsetTop <= y) a = i; }); if(X.dataset.a !== String(a)){ X.dataset.a = a; pn.querySelectorAll('.stn-d button').forEach((b, i) => b.classList.toggle('on', i === a)); } };
+    starred(pn.querySelector('.stn-st1'), t); const X = pn.querySelector('.stn-s'); X.onscroll = () => { const y = X.scrollTop + 60; let a = 0; X.querySelectorAll('section').forEach((s, i) => { if(s.offsetTop <= y) a = i; }); if(X.dataset.a !== String(a)){ X.dataset.a = a; pn.querySelectorAll('.stn-d button').forEach((b, i) => b.classList.toggle('on', i === a)); } };
     fc(t);
   }
   const close = () => { pn.hidden = true; cur = null; req++; };
   pn.onclick = e => { const b = e.target.closest('button'); if(!b) return; const d = b.dataset;
     if(d.a === 'x') close(); else if(d.a === 'bk'){ req++; list(back); } else if(d.a === 're') fc(cur);
+    else if(d.a === 'fv'){ const k = fid(cur); fav = fav.includes(k) ? fav.filter(x => x !== k) : [...fav, k]; try{ localStorage.setItem(VK, JSON.stringify(fav)); }catch(x){} starred(b, cur); }
     else if(d.a === 'go'){ const t = cur; close(); if(!on){ set(true); try{ localStorage.setItem(K, '1'); }catch(x){} } if(map){ map.setView([t[0], t[1]], Math.max(map.getZoom(), 9)); show(t); } }
     else if(d.c){ openC = openC === d.c ? null : d.c; fill(); const s = pn.querySelector('section.o'); if(s){ const l = pn.querySelector('.stn-l'); l.scrollTop = s.offsetTop - l.offsetTop; } }
     else if(d.s) open(ST[+d.s], true);
 else if(d.d){ const X = pn.querySelector('.stn-s'); X.scrollTo({top:X.querySelectorAll('section')[+d.d].offsetTop, behavior:'smooth'}); } };
-  btn.onclick = () => { if(!pn.hidden) return close(); root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); pn.hidden = false; openC = null; q = ''; list(false); };
+  const show1 = v => { if(!pn.hidden) return close(); root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); pn.hidden = false; openC = null; q = ''; view = v; list(false); };
+  btn.onclick = () => show1('all'); tools.querySelector('.stn-fb').onclick = e => { e.stopPropagation(); show1('fav'); };
   /* خلفية معتمة ورا النافذة، والضغط عليها يسكرها */
   const sc = document.createElement('div'); sc.className = 'stn-sc'; sc.onclick = close; pn.after(sc);
   off.onclick = () => { set(!on); try{ localStorage.setItem(K, on ? '1' : '0'); }catch(e){} };
@@ -10711,7 +10724,7 @@ else if(d.d){ const X = pn.querySelector('.stn-s'); X.scrollTo({top:X.querySelec
     paint(); if(pn.hidden) return;
     const fail = typeof KLOC !== 'undefined' && KLOC.fail, def = /افتراضي/.test(LOC.label || '');
     const acc = !fail && /دقة (\d+)/.exec(LOC.label || ''); q('.wnd-loc .pl').textContent = (fail ? (def ? 'الكويت (مو موقعك)' : 'آخر موقع محفوظ' + (place ? '، ' + place : '')) : place || 'موقعك الحالي');
-    q('.wnd-loc b').innerHTML = gmLL().map(x => '<span>' + x + '</span>').join(''); q('.wnd-loc small').textContent = Date.now() - cp < 2000 ? 'انتسخت' : (acc ? 'دقة ' + acc[1] + ' متر، ' : '') + 'اضغط للنسخ'; const g = q('.wnd-gps'); g.hidden = !fail; g.textContent = fail === 'wait' ? 'أحدد موقعك…' : fail === 'deny' ? 'الموقع مقفل، اسمح له من إعدادات الجوال' : 'ما قدرنا نحدد موقعك · حاول مرة ثانية';
+    q('.wnd-loc b').innerHTML = gmLL().map(x => '<span>' + x + '</span>').join(''); q('.wnd-loc small').classList.toggle('ok', Date.now() - cp < 2000); q('.wnd-loc small').textContent = Date.now() - cp < 2000 ? 'تم النسخ' : (acc ? 'دقة ' + acc[1] + ' متر، ' : '') + 'اضغط للنسخ'; const g = q('.wnd-gps'); g.hidden = !fail; g.textContent = fail === 'wait' ? 'أحدد موقعك…' : fail === 'deny' ? 'الموقع مقفل، اسمح له من إعدادات الجوال' : 'ما قدرنا نحدد موقعك · حاول مرة ثانية';
     q('.fr').textContent = n ? 'من ' + nm(n.d) : 'ما في بيانات'; q('.st').textContent = n ? L[1] : 'افتحها مرة وعندك نت، وبعدها تشتغل بالبر';
     const t = Date.now() / 1000, H = n ? S.h.filter(x => x[0] > t - 1800).slice(0, 12) : [], to = n && nm(n.d + 180), mx = H.reduce((a, x) => !a || x[3] > a[3] ? x : a, null);
     q('.wnd-k').innerHTML = !n ? '' : (n.v < 6 ? `<div>${I('tent')}<span>الهوا هادي، حط الخيمة وين ما تبي</span></div>` : `<div>${I('tent')}<span>خل باب الخيمة جهة <b>${to}</b></span></div><div>${I('flame')}<span>دخان النار يروح جهة <b>${to}</b></span></div>`) + (mx && mx[3] != null ? `<div${mx[3] >= 45 ? ' class="hot"' : ''}>${I('wind')}<span>أقوى هبّة خلال 12 ساعة: <b>${Math.round(mx[3])} كم/س</b> الساعة ${hr(mx[0])}، من ${nm(mx[2])}</span></div>` : '');
