@@ -367,3 +367,10 @@ body.dz-home #dz{position:relative;background:#141414}
 .dz-stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;padding-bottom:6px}#dz .dz-stk button{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.06);min-width:0;min-height:0;overflow:hidden}.dz-stk button:active{transform:scale(.93)}.dz-stk .ld{opacity:.4}
 .dz-stk img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain;pointer-events:none;-webkit-user-drag:none}.dz-stk img:not([src]){visibility:hidden}
 @media(max-width:430px){#dz .dz-pn [data-g="main"] button{min-width:0;flex:1 1 0;padding:0 1px}#dz .dz-pn [data-g="main"] button span{font-size:10px;white-space:nowrap}}
+/* زر الرجوع فوق كل أداة، وقسم Adjustments */
+.dz-bkr{display:none}#dz[data-skin="pro"][data-po="1"] .dz-bkr{display:flex;order:3;flex:none;direction:ltr;justify-content:flex-end;background:#141414;padding:6px 10px 0;position:relative;z-index:3;pointer-events:none}
+.dz-bkr button{width:40px;height:40px;margin-bottom:-6px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff!important;pointer-events:auto}#dz .dz-bkr svg{width:21px;height:21px;stroke-width:2}.dz-bkr button:active{background:rgba(255,255,255,.22)}
+#dz[data-skin="pro"][data-pm="photo"][data-pg="filter"] .dz-bkr{height:0;padding-top:0;overflow:visible}#dz[data-pm="photo"][data-pg="filter"] .dz-bkr button{margin-top:12px}
+#dz[data-skin="pro"][data-pg="filter"] .dz-panel[data-v="filter"]>.dz-sl{margin-right:50px}
+#dz[data-pm="photo"]:not([data-pg="adj"]) .dz-pn [data-g="photo"]{display:none}
+@media(max-width:430px){#dz .dz-pn [data-g="main"]{justify-content:flex-start}#dz .dz-pn [data-g="main"] button{flex:0 0 auto;min-width:56px;padding:0 4px}}
