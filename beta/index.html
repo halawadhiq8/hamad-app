@@ -12131,7 +12131,8 @@ render();
 /* beta 182: نسخة احتياطية لكل بيانات المستخدم (localStorage) + استرجاع من ملف
    عشان يقدر يحذف التطبيق ويضيفه من جديد (أيقونة جديدة / جهاز جديد) بدون ما تروح بياناته */
 (function(){
-  const SKIP = /^(wxgrid|wxdays_|kash_pre_|kash_bk_snap$|kash_uid$|kash_ping_)/, SNAP = 'kash_bk_snap', HIDE = 'kash_bk_home_off';
+  // kash_tm_maps: قائمة الخرايط المنزّلة على هالجهاز بس. لو رجعت بدون الخرايط نفسها كان TRACK ME يظنها موجودة
+  const SKIP = /^(wxgrid|wxdays_|kash_pre_|kash_bk_snap$|kash_bk_prev$|kash_tm_maps$|kash_uid$|kash_ping_)/, SNAP = 'kash_bk_snap', HIDE = 'kash_bk_home_off';
   const snap = () => { try{ const B = JSON.parse(localStorage.getItem(SNAP) || 'null'); return B && B.app === 'kashkoli' && B.data ? B : null; }catch(e){ return null; } };
   const fdate = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long', year:'numeric'}) + ' · ' + d.toLocaleTimeString('ar-KW-u-nu-latn', {hour:'numeric', minute:'2-digit'}); };
   const pad = n => String(n).padStart(2, '0');
@@ -12142,8 +12143,8 @@ render();
     for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && !SKIP.test(k)) data[k] = localStorage.getItem(k); }
     return {app:'kashkoli', v:1, at:new Date().toISOString(), keys:Object.keys(data).length, data};
   }
-  /* مشاريع «تصميم» وصور LOGO: محفوظة بقواعد بروحها، وقبل ما كانت تدخل بالنسخة. نفتحها بدون ما ننشئها لو مو موجودة */
-  const DBS = {kash_design_projects:['proj', 'media'], kash_design_logos:['logo']};
+  /* مشاريع «تصميم» وصور LOGO والخطوط اللي ضافها: محفوظة بقواعد بروحها، وقبل ما كانت تدخل بالنسخة. نفتحها بدون ما ننشئها لو مو موجودة */
+  const DBS = {kash_design_projects:['proj', 'media'], kash_design_logos:['logo'], kash_design:['fonts']}; // kash_design = خطوط المستخدم
   const openDb = (n, make) => new Promise((ok, no) => { const r = indexedDB.open(n, 1); let none = false;
     r.onupgradeneeded = () => { if(make) DBS[n].forEach(t => r.result.createObjectStore(t, {keyPath:'id'})); else { none = true; r.transaction.abort(); } };
     r.onsuccess = () => ok(r.result); r.onerror = e => { e.preventDefault(); none ? ok(null) : no(r.error); }; });
@@ -12151,8 +12152,8 @@ render();
   // الصور تطلع من السجل وتنكتب بعد السطر الأول مثل ما هي، ومكانها ينحفظ بالسجل. جذي الملف أصغر وما يعلق الجوال
   function pack(v, parts){
     if(v instanceof Blob){ parts.push(v); return {$bin:parts.length - 1, k:'blob', n:v.size, t:v.type}; }
-    if(v instanceof ArrayBuffer){ parts.push(v); return {$bin:parts.length - 1, k:'ab', n:v.byteLength}; }
-    if(ArrayBuffer.isView(v)){ parts.push(v); return {$bin:parts.length - 1, k:v.constructor.name, n:v.byteLength}; }
+    if(v instanceof ArrayBuffer){ parts.push(new Blob([v])); return {$bin:parts.length - 1, k:'ab', n:v.byteLength}; }
+    if(ArrayBuffer.isView(v)){ parts.push(new Blob([v])); return {$bin:parts.length - 1, k:v.constructor.name, n:v.byteLength}; }
     if(Array.isArray(v)) return v.map(x => pack(x, parts));
     if(v && typeof v === 'object' && !(v instanceof Date)){ const o = {}; for(const k in v) o[k] = pack(v[k], parts); return o; }
     return v;
@@ -12168,8 +12169,8 @@ render();
   async function build(){
     const B = collect(), parts = [], db = {}; let recs = 0;
     for(const n in DBS){ const d = await openDb(n); if(!d) continue;
-      try{ db[n] = {}; for(const t of DBS[n]){ const L = await ask1(d.transaction(t).objectStore(t).getAll()); recs += L.length; db[n][t] = L.map(r => pack(r, parts)); } } finally { d.close(); } }
-    if(recs){ B.v = 2; B.db = db; B.sizes = parts.map(x => x.size ?? x.byteLength); }
+      try{ db[n] = {}; for(const t of DBS[n]){ const ks = await ask1(d.transaction(t).objectStore(t).getAllKeys()), L = db[n][t] = []; for(const k of ks){ const r = await ask1(d.transaction(t).objectStore(t).get(k)); if(r){ L.push(pack(r, parts)); recs++; } } } } finally { d.close(); } }
+    if(recs){ B.v = 2; B.db = db; B.sizes = parts.map(x => x.size); }
     const c = new Date(), name = 'كشكولي ' + today() + ' ' + pad(c.getHours()) + '-' + pad(c.getMinutes()) + '.json';
     return new File(recs ? [JSON.stringify(B), '\n', ...parts] : [JSON.stringify(B)], name, {type:'application/json'});
   }
@@ -12177,7 +12178,7 @@ render();
   async function save(btn, note){
     if(btn.disabled) return; const lbl = 'نسخة احتياطية'; let f = ready; ready = null; btn.disabled = true;
     try{
-      if(!f){ note.textContent = 'نجهز النسخة…'; try{ localStorage.setItem(SNAP, JSON.stringify(collect())); }catch(e){} f = await build(); }
+      if(!f){ note.textContent = 'نجهز النسخة…'; f = await build(); }
       btn.textContent = lbl; note.textContent = 'اختار «حفظ في الملفات».';
       if(navigator.canShare && navigator.canShare({files:[f]})){
         try{ await navigator.share({files:[f]}); note.textContent = '✓ انحفظت باسم «' + f.name.replace('.json', '') + '» (' + fmtSize(f.size) + '). وقت الاسترجاع اكتب «كشكولي» بالبحث.'; }
@@ -12195,17 +12196,19 @@ render();
     try{ for(let p = 0; p < file.size; p += 1 << 20){ const u = new Uint8Array(await file.slice(p, p + (1 << 20)).arrayBuffer()), i = u.indexOf(10); if(i >= 0){ end = p + i; break; } }
       try{ B = JSON.parse(await file.slice(0, end).text()); }catch(e){ B = JSON.parse(await file.text()); } }catch(e){}
     if(!B || B.app !== 'kashkoli' || !B.data || typeof B.data !== 'object'){ note.textContent = bad; return; }
-    let pics = 0;
+    let pics = 0, fonts = 0;
     if(B.db){
       const off = []; let o = end + 1; (B.sizes || []).forEach(n => { off.push([o, o += n]); });
       if(o !== file.size){ note.textContent = 'الملف ناقص، يمكن ما انحفظ كامل. جرب نسخة ثانية.'; return; }
-      note.textContent = 'نرجع التصاميم والصور…';
+      note.textContent = 'نرجع التصاميم والصور والخطوط…';
       try{
         for(const n in DBS) if(B.db[n]){ const d = await openDb(n, true);
-          try{ for(const t of [...DBS[n]].reverse()) for(const r of B.db[n][t] || []){ const v = await unpack(r, i => file.slice(off[i][0], off[i][1])); await ask1(d.transaction(t, 'readwrite').objectStore(t).put(v)); if(t !== 'media') pics++; } } finally { d.close(); } }
-      }catch(e){ note.textContent = 'ما قدرنا نرجع كل التصاميم، يمكن مساحة الجوال ما تكفي. مواقعك وباقي بياناتك ما تغيرت.'; return; }
+          try{ for(const t of [...DBS[n]].reverse()) for(const r of B.db[n][t] || []){ const v = await unpack(r, i => file.slice(off[i][0], off[i][1]));
+            if(v.id === '_idx'){ const old = await ask1(d.transaction(t).objectStore(t).get('_idx')); if(old){ const has = new Set(v.list.map(x => x.id)); v.list = v.list.concat(old.list.filter(x => !has.has(x.id))); } }
+            await ask1(d.transaction(t, 'readwrite').objectStore(t).put(v)); if(t === 'fonts') fonts += v.id !== '_idx'; else if(t !== 'media') pics++; } } finally { d.close(); } }
+      }catch(e){ note.textContent = 'ما قدرنا نرجع كل التصاميم والخطوط، يمكن مساحة الجوال ما تكفي. مواقعك وباقي بياناتك ما تغيرت.'; return; }
     }
-    apply(B, box, note, pics);
+    apply(B, box, note, (pics ? '، و' + pics + ' من التصاميم والشعارات' : '') + (fonts ? '، و' + fonts + ' خط' : ''));
   }
   function confirmB(B, box, src){
       const n = Object.keys(B.data).length;
@@ -12224,11 +12227,12 @@ render();
   // الاسترجاع بضغطة: يفتح الملفات على طول، وأول ما يختار النسخة ترجع البيانات بدون أي سؤال.
   // قبلها نحفظ بياناته الحالية داخل التطبيق (kash_bk_prev) احتياط لو اختار ملف غلط
   function apply(B, box, note, pics){
-    let ok = 0, bad = 0;
-    try{ localStorage.setItem('kash_bk_prev', JSON.stringify(collect())); }catch(e){}
-    Object.entries(B.data).forEach(([k, v]) => { try{ localStorage.setItem(k, v); ok++; }catch(e){ bad++; } });
-    try{ localStorage.setItem(SNAP, JSON.stringify({app:B.app, v:1, at:B.at, keys:B.keys, data:B.data})); localStorage.setItem(HIDE, '1'); }catch(e){}
-    note.textContent = '✓ رجعت بياناتك (' + ok + ' عنصر' + (bad ? '، ما قدرنا نرجع ' + bad : '') + (pics ? '، و' + pics + ' من التصاميم والشعارات' : '') + '). التطبيق بيفتح من جديد…';
+    let ok = 0, bad = 0; const prev = JSON.stringify(collect());
+    // البيانات أول، والنسخة الاحتياطية من القديم بعدها إذا بقت مساحة (قبل كانت تاخذ المساحة وما ترجع كل البيانات)
+    try{ localStorage.removeItem('kash_bk_prev'); localStorage.removeItem(SNAP); }catch(e){}
+    Object.entries(B.data).forEach(([k, v]) => { if(SKIP.test(k)) return; try{ localStorage.setItem(k, v); ok++; }catch(e){ bad++; } });
+    try{ localStorage.setItem(HIDE, '1'); localStorage.setItem('kash_bk_prev', prev); }catch(e){}
+    note.textContent = '✓ رجعت بياناتك (' + ok + ' عنصر' + (bad ? '، ما قدرنا نرجع ' + bad : '') + (pics || '') + '). التطبيق بيفتح من جديد…';
     note.classList.add('ok');
     setTimeout(() => location.reload(), 1200);
   }
