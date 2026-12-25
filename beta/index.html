@@ -9102,16 +9102,16 @@ window.WX = (function(){
 
   /* ---------- رسم الطبقة: شبكة منخفضة الدقة ثم تكبير ناعم ---------- */
   const low = document.createElement('canvas');
+  const axes = (w, h, c, o) => { const la = [], lo = []; for(let y = 0; y < h; y++) la.push(map.containerPointToLatLng([0, y * c + o]).lat); for(let x = 0; x < w; x++) lo.push(map.containerPointToLatLng([x * c + o, 0]).lng); return [la, lo]; };
   function drawField(){
     const size = map.getSize(), ctx = fieldCv.getContext('2d'); if(!size.x || !size.y) return;
     if(fieldCv.width !== size.x || fieldCv.height !== size.y){ fieldCv.width = size.x; fieldCv.height = size.y; } ctx.clearRect(0, 0, size.x, size.y);
     L.DomUtil.setPosition(fieldCv, map.containerPointToLayerPoint([0, 0]));
     if(!data || NOFIELD(layer)) return;
     const L0 = LAYERS[layer], cell = 6, w = Math.ceil(size.x / cell), h = Math.ceil(size.y / cell);
-    if(low.width !== w || low.height !== h){ low.width = w; low.height = h; } const lc = low.getContext('2d'), img = lc.createImageData(w, h);
+    if(low.width !== w || low.height !== h){ low.width = w; low.height = h; } const lc = low.getContext('2d'), img = lc.createImageData(w, h), [la, lo] = axes(w, h, cell, cell / 2);
     for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
-      const ll = map.containerPointToLatLng([x * cell + cell / 2, y * cell + cell / 2]);
-      const c = color(L0.stops, sample(L0.key, ll.lat, ll.lng, tIdx)); if(!c) continue;
+      const c = color(L0.stops, sample(L0.key, la[y], lo[x], tIdx)); if(!c) continue;
       const o = (y * w + x) * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = c[3] * 255;
     }
     lc.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(low, 0, 0, w * cell, h * cell);
@@ -9119,13 +9119,14 @@ window.WX = (function(){
 
   /* ---------- جسيمات الرياح ---------- */
   let parts = [], flow = null, pRaf = 0;
-  function buildFlow(){
+  // keep = الخريطة ما تحركت وبس الوقت تغير: نغير اتجاه الخطوط وهي تمشي بدون ما نمسحها (المسح كان يفضّي الخريطة طول ما الصبع على الشريط)
+  function buildFlow(keep){
     if(!data) return; const size = map.getSize(); if(!size.x || !size.y) return; const c = 10, w = Math.ceil(size.x / c), h = Math.ceil(size.y / c);
-    const u = new Float32Array(w * h), v = new Float32Array(w * h);
+    const u = new Float32Array(w * h), v = new Float32Array(w * h), [la, lo] = axes(w, h, c, 0);
     for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
-      const ll = map.containerPointToLatLng([x * c, y * c]); u[y * w + x] = sample('u', ll.lat, ll.lng, tIdx); v[y * w + x] = sample('v', ll.lat, ll.lng, tIdx);
+      u[y * w + x] = sample('u', la[y], lo[x], tIdx); v[y * w + x] = sample('v', la[y], lo[x], tIdx);
     }
-    flow = {c, w, h, u, v};
+    flow = {c, w, h, u, v}; if(keep) return;
     L.DomUtil.setPosition(partCv, map.containerPointToLayerPoint([0, 0]));
     const pc = partCv.getContext('2d'); pc.clearRect(0, 0, partCv.width, partCv.height);
   }
@@ -9226,10 +9227,10 @@ window.WX = (function(){
     const d = tLocal(tIdx), h = d.getHours();
     $('.wx-bubble').textContent = d.toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long'}) + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + '، ' + (h % 12 || 12) + ' ' + (h < 12 ? 'ص' : 'م');
   }
-  let rafField = 0;
+  let rafField = 0, labAt = 0;
   function setTime(t, fast){
     tIdx = Math.max(0, Math.min(times.length - 1, t)); updateTimeUI(); updateCross();
-    cancelAnimationFrame(rafField); rafField = requestAnimationFrame(() => { drawField(); if(!fast){ drawCities(); if(pinMarker) setPin(pinMarker._ll); } buildFlow(); });
+    cancelAnimationFrame(rafField); rafField = requestAnimationFrame(() => { drawField(); const n = performance.now(); if(!fast || n - labAt > 160){ labAt = n; drawCities(); if(pinMarker) setPin(pinMarker._ll); } buildFlow(true); });
   }
   function play(on){
     playing = on; $('.wx-play').innerHTML = on ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>';
@@ -9421,7 +9422,7 @@ window.WX = (function(){
       if(playing) play(false); setTime(f * (times.length - 1), true);
     };
     tl.addEventListener('pointerdown', e => { e.stopPropagation(); tl.setPointerCapture(e.pointerId); scrub(e); tl.onpointermove = scrub; });
-    tl.addEventListener('pointerup', () => { tl.onpointermove = null; if(!OBS(layer)) setTime(Math.round(tIdx)); });
+    const tlEnd = () => { if(!tl.onpointermove) return; tl.onpointermove = null; if(!OBS(layer)) setTime(Math.round(tIdx)); }; tl.addEventListener('pointerup', tlEnd); tl.addEventListener('pointercancel', tlEnd);
     play(false);
   }
 
