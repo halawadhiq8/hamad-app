@@ -358,3 +358,6 @@ body.dz-home #dz{position:relative;background:#141414}
 #dz.kb .dz-panel,#dz.kb .dz-pn,#dz.kb .dz-bkr{display:none!important}
 #dz.kb .dz-pt{padding-top:env(safe-area-inset-top);height:calc(54px + env(safe-area-inset-top))}
 #dz.kb .dz-hint{display:none}
+
+#dz .dz-bkr .dz-fav{order:-1;margin:3px auto 0 2px;width:auto;height:34px;padding:0 14px;display:inline-flex;direction:rtl;border:1px solid var(--border);border-radius:99px;background:rgba(255,255,255,.04)}#dz .dz-bkr .dz-fav[hidden]{display:none}#dz .dz-bkr .dz-fav svg{stroke-width:1.7}
+#dz .dz-bkr .dz-fav{background:#202020}#dz .dz-bkr .dz-fav.on{background:#33291a!important}
