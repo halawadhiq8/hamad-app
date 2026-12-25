@@ -209,14 +209,14 @@ export default async function start(host, VER){
     <div id="dzHome"></div>
     <div class="dz-top" hidden><button class="dz-ic" id="dzOut" aria-label="مشاريعي"><svg viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6"/></svg></button><button class="dz-ic" id="dzNew" aria-label="غيّر الصورة">${ic('photo')}</button><div class="dz-rt">${Object.entries(RAT).map(([k, v]) => `<button data-r="${k}">${v[0]}</button>`).join('')}</div><button class="dz-save" id="dzSave">حفظ</button><button class="dz-ic dz-skb" id="dzSkin" aria-label="شكل القسم">${ic('skin')}</button></div>
     <div class="dz-mode" hidden><button data-m="text">${ic('letter')}الكتابة</button><button data-m="photo">${ic('photo')}الصورة</button></div>
-    <div class="dz-tx" hidden><textarea id="dzText" rows="1" placeholder="اكتب كلمتك"></textarea><button class="dz-add" id="dzAdd">كلمة${ic('plus')}</button></div>
+    <div class="dz-tx" hidden><textarea id="dzText" rows="1" dir="auto" placeholder="اكتب كلمتك" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><button class="dz-tok" id="dzTok" aria-label="تم">${ic('check')}</button><button class="dz-add" id="dzAdd">كلمة${ic('plus')}</button></div>
     <div class="dz-stage" hidden><canvas id="dzC"></canvas><i class="dz-gd" hidden></i><button class="dz-undo" id="dzUndo" data-undo dir="ltr" disabled>${ic('undo')}Undo</button><button class="dz-undo dz-see" id="dzSee">${ic('eye')}معاينة</button><span class="dz-hint off" id="dzHint"></span></div>
     <div class="dz-tabs" hidden>${TABS.map(([k, n, m]) => `<button data-p="${k}" data-g="${m}">${ic('t_' + k)}<span>${n}</span><small></small></button>`).join('')}</div>
     <div class="dz-bkr"><button aria-label="رجوع">${ic('bk')}</button></div><div class="dz-panel" hidden></div>
     <div class="dz-pt" hidden><div class="m"><button data-pa="exit" aria-label="مشاريعي">${ic('down')}</button><button data-pa="undo" data-undo disabled aria-label="تراجع">${ic('undo')}</button><button data-pa="layers" aria-label="الطبقات">${ic('layers')}</button><button data-pa="see" aria-label="معاينة">${ic('eye')}</button><button data-pa="skin" aria-label="شكل القسم">${ic('skin')}</button><button data-pa="del" class="del" aria-label="حذف">${ic('trash')}</button><button data-pa="save" class="sv" aria-label="حفظ">${ic('dl')}</button></div>
       <div class="p"><button data-pa="cancel" aria-label="إلغاء">${ic('x')}</button><button data-pa="undo" data-undo disabled aria-label="تراجع">${ic('undo')}</button><b>Edit</b><button data-pa="ok" class="ok" aria-label="تم">${ic('check')}</button></div></div>
-    <div class="dz-pn" hidden><div data-g="main"><button data-t="img">${ic('t_filter')}<span>Filters</span></button><button data-t="adj">${ic('adj')}<span>Adjustments</span></button><button data-t="txt">${ic('letter')}<span>نص</span></button><button data-t="addimg">${ic('addimg')}<span>صورة فوق</span></button><button data-t="stk">${ic('stk')}<span>Stickers</span></button><button data-t="logo">${ic('logo')}<span>LOGO</span></button><button data-t="ratio">${ic('crop')}<span>Ratio</span></button><button data-t="new">${ic('photo')}<span>صورة ثانية</span></button></div>
-      <div data-g="text"><button data-t="done">${ic('check')}<span>تم</span></button><button data-t="edit">${ic('edit')}<span>تعديل</span></button>${TABS.filter(t => t[2] === 'text').map(([k, n]) => `<button data-t="${k}">${ic('t_' + k)}<span>${n}</span></button>`).join('')}<button data-t="txt">${ic('plus')}<span>نص ثاني</span></button></div>
+    <div class="dz-pn" hidden><div data-g="main"><button data-t="img">${ic('t_filter')}<span>Filters</span></button><button data-t="adj">${ic('adj')}<span>Adjustments</span></button><button data-t="txt">${ic('letter')}<span>الكتابة</span></button><button data-t="addimg">${ic('addimg')}<span>صورة فوق</span></button><button data-t="stk">${ic('stk')}<span>Stickers</span></button><button data-t="logo">${ic('logo')}<span>LOGO</span></button><button data-t="ratio">${ic('crop')}<span>Ratio</span></button><button data-t="new">${ic('photo')}<span>صورة ثانية</span></button></div>
+      <div data-g="text"><button data-t="done">${ic('check')}<span>تم</span></button><button data-t="edit">${ic('edit')}<span>تعديل</span></button>${TABS.filter(t => t[2] === 'text').map(([k, n]) => `<button data-t="${k}">${ic('t_' + k)}<span>${n}</span></button>`).join('')}<button data-t="txt">${ic('plus')}<span>كتابة ثانية</span></button></div>
       <div data-g="image"><button data-t="done">${ic('check')}<span>تم</span></button><button data-t="iop">${ic('t_adj')}<span>الشفافية</span></button><button data-t="iflip">${ic('flip')}<span>قلب</span></button><button data-t="imid">${ic('mid')}<span>بالنص</span></button><button data-t="idup">${ic('copy')}<span>نسخ</span></button><button data-t="layers">${ic('layers')}<span>الطبقات</span></button></div>
       <div data-g="photo">${TABS.slice(-5).map(([k, n]) => `<button data-t="${k}">${ic('t_' + k)}<span>${n}</span></button>`).join('')}</div></div>`;
   const $ = s => host.querySelector(s), cv = $('#dzC'), cx = cv.getContext('2d'), txt = $('#dzText'), P = $('.dz-panel'), hint = $('#dzHint'), base = mk(1, 1);
@@ -287,11 +287,24 @@ export default async function start(host, VER){
   cv.addEventListener('wheel', e => { e.preventDefault(); const o = L(), dl = e.deltaY || e.deltaX, k = dl < 0 ? 1.06 : .94; if(o && e.shiftKey){ o.rot += (dl < 0 ? -1 : 1) * Math.PI / 90; dirty(); return; } if(o) o.size = clamp(o.size * k, .02, o.im ? 4 : 1.2); else if(focus()){ blOn(); S.adj.bs = clamp((S.adj.bs + .05) * k - .05, 0, 1); ring(); render(); } else S.z = clamp(S.z * k, 1, 5); dirty(!o); }, {passive:false});
 
   /* ---------- الكلمات ---------- */
-  function select(i){ S.sel = i; const o = L(), lf = o && byId[o.font]; if(lf) lang = lf.own ? 'own' : lf.g[0] === 'e' ? 'en' : 'ar'; if(lf && lf.own) fgroup.own = lf.l; txt.value = o && !o.im ? o.t : ''; txt.disabled = !o || !!o.im; txt.placeholder = o ? 'اكتب كلمتك' : 'اضغط على الكلمة عشان تعدلها'; grow(); if(!PH(panel)) render(); dirty(); proSel(); }
+  const PHT = 'اكتب هني';
+  /* كلمة انضافت وما انكتب فيها شي: تنشال أول ما يطلع منها */
+  function prune(i){ const j = S.layers.findIndex((o, k) => o.ph && o.t === PHT && k !== i); if(j < 0) return i; S.layers.splice(j, 1); return i > j ? i - 1 : i; }
+  function select(i){ i = prune(i); S.sel = i; const o = L(), lf = o && byId[o.font]; if(lf) lang = lf.own ? 'own' : lf.g[0] === 'e' ? 'en' : 'ar'; if(lf && lf.own) fgroup.own = lf.l; txt.value = o && !o.im && !(PRO() && o.t === PHT) ? o.t : ''; txt.disabled = !o || !!o.im; txt.placeholder = o ? 'اكتب كلمتك' : 'اضغط على الكلمة عشان تعدلها'; grow(); if(!PH(panel)) render(); dirty(); proSel(); }
   const grow = () => { txt.style.height = '42px'; txt.style.height = Math.min(88, Math.max(42, txt.scrollHeight + 2)) + 'px'; };
-  txt.oninput = () => { const o = L(); if(o){ o.t = txt.value; dirty(); } const h = txt.offsetHeight; grow(); if(h !== txt.offsetHeight) layout(); };
-  txt.onfocus = () => { if(txt.value === 'اكتب هني') txt.select(); };
-  txt.onblur = () => setTimeout(() => { scrollTo(0, 0); fit(); }, 60);
+  txt.oninput = () => { const o = L(); if(o){ o.t = PRO() ? txt.value.trim() ? txt.value : PHT : txt.value; if(o.t === PHT) o.ph = 1; else delete o.ph; dirty(); } const h = txt.offsetHeight; grow(); if(h !== txt.offsetHeight) layout(); };
+  txt.onfocus = () => { if(PRO()){ wrOn(); return; } if(txt.value === PHT) txt.select(); };
+  txt.onblur = () => { if(PRO()){ wrOff(); return; } setTimeout(() => { scrollTo(0, 0); fit(); }, 60); };
+  /* الكتابة على الصورة: وقت الكيبورد القسم يصير بمقاس المساحة اللي فوقه (الصورة والخانة بس)، وبعده ترجع الخطوط تحت */
+  const vv = window.visualViewport; let wr = false, fullH = 0, wrT = 0, h0 = '';
+  const kbUp = () => !!vv && vv.height < fullH * .8;
+  function wrFit(){ if(!wr) return; const k = kbUp(); host.classList.toggle('kb', k); host.style.top = k ? vv.offsetTop + 'px' : ''; host.style.height = k ? vv.height + 'px' : h0; layout(); }
+  function wrOn(){ clearTimeout(wrT); if(!wr){ fullH = Math.max(innerHeight, vv ? vv.height : 0); h0 = host.style.height; } wr = true; host.classList.add('wr'); grow(); wrFit(); }
+  /* الخانة ما تختفي إلا بعد ما ينزل الكيبورد كامل، وإلا يعلق شريطه بالآيفون */
+  function wrOff(){ const t0 = Date.now(), go = () => { if(document.activeElement === txt) return; if(kbUp() && Date.now() - t0 < 1200){ wrT = setTimeout(go, 60); return; } wr = false; host.classList.remove('wr', 'kb'); host.style.top = ''; scrollTo(0, 0); fit(); }; clearTimeout(wrT); wrT = setTimeout(go, 60); }
+  const kbDown = async () => { const a = document.activeElement; if(a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); for(let i = 0; i < 25 && wr; i++) await new Promise(r => setTimeout(r, 60)); };
+  if(vv){ vv.addEventListener('resize', wrFit); vv.addEventListener('scroll', wrFit); }
+  $('#dzTok').onpointerdown = e => e.preventDefault(); $('#dzTok').onclick = () => txt.blur();
   $('#dzAdd').onclick = () => { const p = lastTxt(), o = newLayer('', p); o.y = clamp((p ? p.y : .3) + .18, .12, .88); o.rot = 0; S.layers.push(o); select(S.layers.length - 1); txt.focus(); };
   let pickN = 0;
   async function setFont(id){ const o = L(); if(!o) return; const n = ++pickN, mark = x => P.querySelectorAll('.dz-f').forEach(b => b.classList.toggle('on', b.dataset.f === x)); mark(id);
@@ -352,7 +365,7 @@ export default async function start(host, VER){
       return stab('d', [['s', 'Sharpening', () => moved0('shp')], ['n', 'Noise', () => d.y > 0], ['c', 'Color noise', () => d.c > 0]]) + (dtab === 'n' ? `<div class="dz-row dz-dnr">${DNP.map(([n, v], i) => `<button class="dz-chip${v[0] === d.y && v[1] === d.c && v[2] === d.d ? ' on' : ''}" data-dn="${i}">${n}</button>`).join('')}</div>` : '') + T[dtab]() + (dtab === 's' ? '' : `<div class="dz-ba"><figure><canvas id="dzB4"></canvas><figcaption>Before</figcaption></figure><figure><canvas id="dzAf"></canvas><figcaption>After</figcaption></figure></div><p class="dz-lv" id="dzLv"></p>`) + `<div class="dz-lh end">${rst('dt')}</div>`; },
     iop(){ const o = L(); if(!o || !o.im) return ''; return sl('iop', 'الشفافية', 0, 95, 1, () => 100 - o.op * 100, v => o.op = 1 - v / 100, pc) + sl('isz', 'الحجم', 2, 300, 1, () => Math.round(o.size * 100), v => o.size = v / 100, v => Math.round(v)) + sl('irot', 'الميلان', -180, 180, 1, () => Math.round(o.rot * 180 / Math.PI), v => o.rot = v * Math.PI / 180, v => v + '°'); },
     logo(){ return LG.html(); }, stk(){ return SK.html(); },
-    layers(){ const n = S.layers.length; return `<div class="dz-lyadd"><button class="dz-chip" data-la="txt">${ic('letter')}نص</button><button class="dz-chip" data-la="img">${ic('addimg')}صورة فوق</button><button class="dz-chip" data-la="stk">${ic('stk')}Stickers</button><button class="dz-chip" data-la="logo">${ic('logo')}LOGO</button></div>` +
+    layers(){ const n = S.layers.length; return `<div class="dz-lyadd"><button class="dz-chip" data-la="txt">${ic('letter')}الكتابة</button><button class="dz-chip" data-la="img">${ic('addimg')}صورة فوق</button><button class="dz-chip" data-la="stk">${ic('stk')}Stickers</button><button class="dz-chip" data-la="logo">${ic('logo')}LOGO</button></div>` +
       (n ? S.layers.map((o, i) => [o, i]).reverse().map(([o, i]) => `<div class="dz-ly${i === S.sel ? ' on' : ''}${o.hid ? ' hid' : ''}" data-ly="${i}"><span class="th">${o.im ? `<img src="${thumbOf(o.im)}" alt="">` : `<i style="font-family:'dz-${o.font}','dzp-${o.font}','Readex Pro';color:${o.c1}">${esc((o.t || 'نص').trim().slice(0, 2) || 'نص')}</i>`}</span><b dir="auto">${o.im ? 'صورة ' + o.im.slice(2) : esc((o.t || '').split('\n')[0].slice(0, 26) || 'نص فاضي')}</b>
         <button data-lh="${i}" aria-label="إخفاء">${ic(o.hid ? 'eyeoff' : 'eye')}</button><span class="gr" aria-label="اسحب عشان تغير الترتيب">${ic('grip')}</span></div>`).join('') : '') +
       `<div class="dz-ly base" data-lbase><span class="th"><img src="${thumbOf('base')}" alt=""></span><b>الخلفية</b><small>اضغطها عشان تعدل الصورة</small></div>`; },
@@ -530,7 +543,6 @@ export default async function start(host, VER){
     else if(a === 'exit') leave(); };
   new ResizeObserver(() => { if(S.img) layout(); }).observe($('.dz-stage'));
   const tabEl = host.closest('.tab'); if(tabEl) new MutationObserver(() => fit()).observe(tabEl, {attributes:true, attributeFilter:['class']});
-  /* كتابة النص: شاشة سودا كاملة، النص كبير بخطه، وشريط الخطوط فوق الكيبورد */
   /* صورة فوق الصورة */
   const TH = {}; function thumbOf(id){ if(id === 'base'){ if(!S.img) return ''; const c = mk(56, 56), g = c.getContext('2d'), s = Math.min(S.img.width, S.img.height); g.drawImage(S.img, (S.img.width - s) / 2, (S.img.height - s) / 2, s, s, 0, 0, 56, 56); return c.toDataURL(al ? 'image/png' : 'image/jpeg', .7); }
     if(TH[id]) return TH[id]; const im = IMGS[id]; if(!im) return ''; const k = 56 / Math.max(im.width, im.height), c = mk(im.width * k, im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return TH[id] = c.toDataURL('image/png'); }
@@ -543,7 +555,7 @@ export default async function start(host, VER){
   const LG = logos({host, P, ic, mk, uid:PJ.uid, decode:picOf, seeThru:c => seeThru(c), add:addPic, say, why, isOpen:() => po && panel === 'logo', draw:() => { if(po && panel === 'logo'){ const y = P.scrollTop; render(); P.scrollTop = y; } }});
   P.addEventListener('click', e => { if(e.target.closest('button,.gr')) return; const r = e.target.closest('[data-ly]'); if(r){ const i = +r.dataset.ly; if(S.layers[i] && S.layers[i].hid){ S.layers[i].hid = false; dirty(); } select(i); return; } if(e.target.closest('[data-lbase]')){ pclose(); photoIn(); } });
   const parts = on => ['.dz-top', '.dz-mode', '.dz-tx', '.dz-stage', '.dz-tabs', '.dz-panel', '.dz-pt', '.dz-pn'].forEach(s => $(s).hidden = !on) || ($('#dzHome').hidden = on);
-  function wipe(){ if(S.img) S.img.width = S.img.height = 0; for(const id in IMGS){ IMGS[id].width = 0; delete IMGS[id]; delete TH[id]; } imgN = 0; pj = null; clearTimeout(svT);
+  function wipe(){ clearTimeout(wrT); wr = false; host.classList.remove('wr', 'kb'); host.style.top = ''; if(S.img) S.img.width = S.img.height = 0; for(const id in IMGS){ IMGS[id].width = 0; delete IMGS[id]; delete TH[id]; } imgN = 0; pj = null; clearTimeout(svT);
     S.img = null; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null;
     Object.assign(S, {ratio:'orig', z:1, cx:.5, cy:.5, preset:'none', k:1, adj:{...D0}, dn:{y:0, c:0, d:0}, layers:[], sel:-1});
     clearTimeout(hTm); hist.length = 0; last = ''; undoBtn(); pm = 'main'; host.dataset.pm = 'main'; pclose(); ratio('orig'); parts(false); fit(); }
@@ -565,7 +577,7 @@ export default async function start(host, VER){
     }).catch(e => { console.error('dz save', e); todo = true; say(e && e.name === 'QuotaExceededError' ? 'مساحة الجوال ممتلية، ما انحفظ آخر تعديل' : 'ما انحفظ آخر تعديل، بجرب مع التعديل الجاي', 4000); }); }
   const flush = () => { commit(); return save(); };
   let busy = false;
-  async function leave(){ if(busy || !S.img) return; busy = true; txt.blur(); await flush(); busy = false; if(todo){ const b = $('[data-pa="exit"]'); if(!b.dataset.w){ b.dataset.w = 1; setTimeout(() => delete b.dataset.w, 4000); say('ما انحفظ آخر تعديل. اضغط ˅ مرة ثانية إذا تبي تطلع', 4000); return; } } wipe(); HM.first(); await HM.refresh(); }
+  async function leave(){ if(busy || !S.img) return; busy = true; await kbDown(); if(S.layers.some(o => o.ph && o.t === PHT)) select(-1); await flush(); busy = false; if(todo){ const b = $('[data-pa="exit"]'); if(!b.dataset.w){ b.dataset.w = 1; setTimeout(() => delete b.dataset.w, 4000); say('ما انحفظ آخر تعديل. اضغط ˅ مرة ثانية إذا تبي تطلع', 4000); return; } } wipe(); HM.first(); await HM.refresh(); }
   async function kill(){ const id = pj && pj.id; pj = null; await svQ; wipe(); if(id) await PJ.del(id); HM.first(); await HM.refresh(); HM.toast('انحذف المشروع'); }
   async function canvasOf(id){ const m = await PJ.media(id); if(!m) throw 0; const u = URL.createObjectURL(new Blob([m.buf], {type:m.type})), im = new Image(); im.src = u; try{ await im.decode(); const c = mk(im.naturalWidth, im.naturalHeight); c.getContext('2d').drawImage(im, 0, 0); return c; } finally { URL.revokeObjectURL(u); } }
   async function openP(id){ if(busy || S.img) return; busy = true;
@@ -578,33 +590,11 @@ export default async function start(host, VER){
     list:async () => (await PJ.list()).map(r => { const k = r.id + r.updated; if(urls[r.id]?.k !== k){ if(urls[r.id]) URL.revokeObjectURL(urls[r.id].u); urls[r.id] = {k, u:URL.createObjectURL(new Blob([r.th], {type:'image/jpeg'}))}; } return {id:r.id, n:r.name, updated:r.updated, mark:r.mark, fr:r.fr, al:r.al, url:urls[r.id].u}; }),
     rename:(id, v) => PJ.patch(id, {name:v, auto:false}), mark:(id, m) => PJ.patch(id, {mark:m}), frame:(id, fr) => PJ.patch(id, {fr}), dup:PJ.dup, del:PJ.del}, VER);
   $('#dzOut').onclick = leave; addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if(document.hidden) flush(); });
-  function te(isNew){ if(document.querySelector('.dz-te')) return; let o;
-    if(isNew){ const p = lastTxt(); o = newLayer('', p); o.x = .5; o.y = p ? clamp(p.y + .18, .12, .88) : .5; o.rot = 0; o.kw = []; S.layers.push(o); select(S.layers.length - 1); } else o = L();
-    if(!o) return; const was = {t:o.t, font:o.font, align:o.align}, AL = {right:'ar', center:'ac', left:'al'};
-    const d = document.createElement('div'); d.className = 'dz-te';
-    d.innerHTML = `<div class="tb"><button class="x" aria-label="إلغاء">${ic('x')}</button><span class="mid"><button class="st" aria-label="المفضلة">${ic('star')}</button><button class="al" aria-label="محاذاة">${ic(AL[o.align] || 'ac')}</button></span><button class="ok" aria-label="تم">${ic('check')}</button></div><div class="ar"><textarea rows="1" dir="auto" placeholder="اكتب هني" enterkeyhint="enter"></textarea></div>
-      <div class="lg"><button data-l="fav">${ic('star')}المفضلة</button><button data-l="ar">عربي</button><button data-l="en">إنجليزي</button></div><div class="fs"></div>`;
-    document.body.append(d); const ta = d.querySelector('textarea'), fs = d.querySelector('.fs'), lg = d.querySelector('.lg');
-    const cf = byId[o.font]; let tl = cf && (cf.g[0] === 'e' || cf.l === 'en') ? 'en' : 'ar';
-    const strip = () => { lg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === tl)); fs.classList.toggle('en', tl === 'en');
-      const ls = tl === 'fav' ? FONTS.filter(f => !f.own && FAV.includes(f.id)) : FONTS.filter(f => !f.own && (f.g[0] === 'e') === (tl === 'en')); fs.innerHTML = (tl === 'fav' && !ls.length ? '<span class="nf">اختار خط واضغط النجمة فوق عشان ينضاف هني</span>' : '') + ls.map(f => `<button data-f="${f.id}" class="${f.id === o.font ? 'on' : ''}" style="font-family:'dzp-${f.id}','dz-${f.id}'">${esc(f.n)}</button>`).join(''); fs.scrollLeft = 0; preload(fs);
-      const on = fs.querySelector('.on'); if(on) requestAnimationFrame(() => on.scrollIntoView({inline:'center', block:'nearest'})); };
-    const st = d.querySelector('.st'), stOn = () => st.classList.toggle('on', FAV.includes(o.font)); stOn(); st.onpointerdown = e => e.preventDefault();
-    st.onclick = () => { const on = favT(o.font); stOn(); say(on ? 'انضاف للمفضلة' : 'انشال من المفضلة', 1600); if(tl === 'fav') strip(); };
-    strip(); lg.onpointerdown = e => e.preventDefault(); lg.onclick = e => { const b = e.target.closest('[data-l]'); if(b && b.dataset.l !== tl){ tl = b.dataset.l; strip(); } };
-    const look = () => { ta.style.fontFamily = `'dz-${o.font}','dzp-${o.font}','Readex Pro',sans-serif`; ta.style.setProperty('font-size', (ta.value.length > 60 ? 28 : ta.value.length > 30 ? 34 : 42) + 'px', 'important'); ta.style.setProperty('line-height', '1.45', 'important'); ta.style.textAlign = o.align; ta.style.color = o.c1; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, d.querySelector('.ar').clientHeight - 10) + 'px'; };
-    ta.value = o.t === 'اكتب هني' ? '' : o.t; ta.focus(); look(); loadPreviews();
-    const vv = window.visualViewport, sz = () => { if(!vv) return; d.style.height = vv.height + 'px'; d.style.top = vv.offsetTop + 'px'; d.classList.toggle('kb', vv.height < innerHeight * .8); look(); }; if(vv){ vv.addEventListener('resize', sz); vv.addEventListener('scroll', sz); } sz();
-    ta.oninput = () => { o.t = ta.value; dirty(); look(); };
-    fs.onpointerdown = e => e.preventDefault(); // الكيبورد يظل مفتوح
-    fs.onclick = async e => { const b = e.target.closest('[data-f]'); if(!b) return; fs.querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); b.style.opacity = .5; await setFont(b.dataset.f); b.style.opacity = ''; look(); stOn(); };
-    d.querySelector('.al').onpointerdown = e => e.preventDefault();
-    d.querySelector('.al').onclick = e => { o.align = {right:'center', center:'left', left:'right'}[o.align] || 'center'; e.currentTarget.innerHTML = ic(AL[o.align]); look(); dirty(); };
-    const close = ok => { if(vv){ vv.removeEventListener('resize', sz); vv.removeEventListener('scroll', sz); } ta.blur(); d.remove(); const i = S.layers.indexOf(o);
-      if(!ok){ if(isNew){ if(i >= 0) S.layers.splice(i, 1); select(-1); } else { Object.assign(o, was); select(i); } }
-      else { o.t = ta.value; if(!o.t.trim() && !isNew && was.t === 'اكتب هني') o.t = was.t; if(!o.t.trim()){ if(i >= 0) S.layers.splice(i, 1); select(-1); } else { o.kw = isNew ? [] : o.kw; select(i); } }
-      dirty(); setTimeout(() => { scrollTo(0, 0); fit(); }, 60); };
-    d.querySelector('.x').onclick = () => close(false); d.querySelector('.ok').onclick = () => close(true); }
+  /* «الكتابة»: تكتب على الصورة نفسها والخطوط تحتها. لو فيه «اكتب هني» ما انلمست نكتب فيها بدل ما نضيف وحدة */
+  function te(isNew){
+    if(isNew){ const e = S.layers.findIndex(o => !o.im && o.t === PHT && !o.hid); if(e >= 0) select(e);
+      else { const p = lastTxt(), o = newLayer(PHT, p); o.x = .5; o.y = p ? clamp(p.y + .18, .12, .88) : .5; o.rot = 0; o.kw = []; o.ph = 1; S.layers.push(o); select(S.layers.length - 1); } }
+    if(!L() || L().im) return; if(!po || panel !== 'font') popen('font', true); wrOn(); txt.focus({preventScroll:true}); const n = txt.value.length; txt.setSelectionRange(n, n); }
 
   setTimeout(() => { fetch(DNURL).catch(() => {}); fetch(RAWURL).catch(() => {}); fetch(GWURL).catch(() => {}); }, 4000); // ينحفظ عشان يشتغل بدون نت
   addEventListener('resize', fit); setTimeout(loadPreviews, 1500); fit();
