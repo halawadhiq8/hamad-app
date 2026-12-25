@@ -12198,7 +12198,7 @@ render();
    عشان يقدر يحذف التطبيق ويضيفه من جديد (أيقونة جديدة / جهاز جديد) بدون ما تروح بياناته */
 (function(){
   // kash_tm_maps: قائمة الخرايط المنزّلة على هالجهاز بس. لو رجعت بدون الخرايط نفسها كان TRACK ME يظنها موجودة
-  const SKIP = /^(wxgrid|wxdays_|kash_pre_|kash_bk_snap$|kash_bk_prev$|kash_tm_maps$|kash_uid$|kash_ping_)/, SNAP = 'kash_bk_snap', HIDE = 'kash_bk_home_off';
+  const SKIP = /^(wxgrid|wxdays_|kash_pre_|kash_bk_snap$|kash_bk_prev$|kash_bk_merged$|kash_tm_maps$|kash_uid$|kash_ping_)/, SNAP = 'kash_bk_snap', HIDE = 'kash_bk_home_off';
   const snap = () => { try{ const B = JSON.parse(localStorage.getItem(SNAP) || 'null'); return B && B.app === 'kashkoli' && B.data ? B : null; }catch(e){ return null; } };
   const fdate = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long', year:'numeric'}) + ' · ' + d.toLocaleTimeString('ar-KW-u-nu-latn', {hour:'numeric', minute:'2-digit'}); };
   const pad = n => String(n).padStart(2, '0');
@@ -12257,12 +12257,12 @@ render();
     finally{ btn.disabled = false; }
   }
   // السطر الأول هو البيانات، وبعده الصور. الملفات القديمة سطر واحد بس وتشتغل مثل قبل
-  async function load(file, box, note){
+  async function load(file, box, note, mrg){
     const bad = 'هذا الملف مو نسخة احتياطية من كشكولي.'; let B = null, end = file.size;
     try{ for(let p = 0; p < file.size; p += 1 << 20){ const u = new Uint8Array(await file.slice(p, p + (1 << 20)).arrayBuffer()), i = u.indexOf(10); if(i >= 0){ end = p + i; break; } }
       try{ B = JSON.parse(await file.slice(0, end).text()); }catch(e){ B = JSON.parse(await file.text()); } }catch(e){}
     if(!B || B.app !== 'kashkoli' || !B.data || typeof B.data !== 'object'){ note.textContent = bad; return; }
-    let pics = 0, fonts = 0;
+    let pics = 0, fonts = 0; note.classList.remove('ok');
     if(B.db){
       const off = []; let o = end + 1; (B.sizes || []).forEach(n => { off.push([o, o += n]); });
       if(o !== file.size){ note.textContent = 'الملف ناقص، يمكن ما انحفظ كامل. جرب نسخة ثانية.'; return; }
@@ -12271,10 +12271,78 @@ render();
         for(const n in DBS) if(B.db[n]){ const d = await openDb(n, true);
           try{ for(const t of [...DBS[n]].reverse()) for(const r of B.db[n][t] || []){ const v = await unpack(r, i => file.slice(off[i][0], off[i][1]));
             if(v.id === '_idx'){ const old = await ask1(d.transaction(t).objectStore(t).get('_idx')); if(old){ const has = new Set(v.list.map(x => x.id)); v.list = v.list.concat(old.list.filter(x => !has.has(x.id))); } }
+            // الدمج: الموجود يبقى، إلا مشروع بالملف أحدث من اللي بالجهاز
+            if(mrg && v.id !== '_idx'){ const h = await ask1(d.transaction(t).objectStore(t).get(v.id)); if(h && !(t === 'proj' && (v.updated || 0) > (h.updated || 0))) continue; }
             await ask1(d.transaction(t, 'readwrite').objectStore(t).put(v)); if(t === 'fonts') fonts += v.id !== '_idx'; else if(t !== 'media') pics++; } } finally { d.close(); } }
       }catch(e){ note.textContent = 'ما قدرنا نرجع كل التصاميم والخطوط، يمكن مساحة الجوال ما تكفي. مواقعك وباقي بياناتك ما تغيرت.'; return; }
     }
+    if(mrg) return applyMerge(B, note, pics + fonts);
     apply(B, box, note, (pics ? '، و' + pics + ' من التصاميم والشعارات' : '') + (fonts ? '، و' + fonts + ' خط' : ''));
+  }
+  /* دمج نسختين (مؤقت، طلب حمد 25 ديسمبر): يضيف الناقص بس. إذا نفس الشي موجود بالاثنين يبقى اللي بهالجهاز */
+  // دايم بالتجريبي والعرض. بالأساسي يختفي بعد أول دمج ناجح أو بهالتاريخ
+  const MDONE = 'kash_bk_merged', canMix = () => /\/beta\//.test(location.pathname) || /^demo\./.test(location.hostname) || (Date.now() < Date.parse('2027-01-02T00:00:00+03:00') && !localStorage.getItem(MDONE));
+  const isO = v => v && typeof v === 'object' && !Array.isArray(v), none = v => v == null || v === '', J = JSON.stringify;
+  const LISTS = ['locations', 'items', 'entries'], near = (a, b) => Math.abs(a - b) < 1e-5;
+  function same(a, b){
+    if(!isO(a) || !isO(b)) return J(a) === J(b);
+    if(a.id != null && a.id === b.id) return true;
+    const la = a.name ?? a.n ?? a.t ?? a.text, lb = b.name ?? b.n ?? b.t ?? b.text;
+    if(a.lat != null && b.lat != null) return near(a.lat, b.lat) && near(a.lng, b.lng) && (a.id == null || la === lb);
+    if(LISTS.some(k => Array.isArray(a[k]) && Array.isArray(b[k]))) return !none(la) && la === lb && a.type === b.type;
+    if(a.id != null || b.id != null) return false;
+    return !none(la) ? la === lb && ['time', 'date', 'amt', 'price'].every(k => a[k] === b[k]) : J(a) === J(b);
+  }
+  let added = 0;
+  function mix(a, b){
+    if(none(a)) return b;
+    if(Array.isArray(a) && Array.isArray(b)){
+      if(!a.length){ added += b.length; return b; }
+      if(Array.isArray(a[0]) || typeof a[0] === 'number') return a; // نقاط المسار ما تنخلط
+      const o = a.slice(), used = new Set();
+      b.forEach(x => { let i = -1; for(let j = 0; j < a.length; j++) if(!used.has(j) && same(a[j], x)){ i = j; break; } if(i < 0){ o.push(x); added++; } else { used.add(i); if(isO(x)) o[i] = mix(a[i], x); } });
+      return o;
+    }
+    if(isO(a) && isO(b)){ const o = {...a}; for(const k in b) o[k] = k in a ? mix(a[k], b[k]) : b[k]; return o; }
+    return a;
+  }
+  const MIX = ['rihala_notes', 'rihala_car_sections', 'rihala_wallet', 'rihala_storage', 'rihala_coord_folders', 'rihala_health', 'kash_health_v2', 'kash_check_v1', 'kash_trips_log_v1', 'kash_stn_fav', 'kash_tm_v1', 'kash_kashta_v1'];
+  function merged(data){
+    const out = {}, P = v => { try{ return JSON.parse(v); }catch(e){ return null; } }, cur = k => P(localStorage.getItem(k)); added = 0;
+    for(const k in data){ if(SKIP.test(k)) continue; if(localStorage.getItem(k) == null) out[k] = data[k]; }
+    MIX.forEach(k => {
+      if(!(k in data)) return; const b = P(data[k]); let a = cur(k); if(b == null) return;
+      if(a == null){ added += Array.isArray(b) ? b.length : 1; out[k] = data[k]; return; }
+      if(k === 'kash_kashta_v1' && a.trip && b.trip && !(a.trip.name === b.trip.name && a.trip.start === b.trip.start)){
+        // رحلتين حاليتين مختلفتين: رحلة الملف تروح لسجل الرحلات كاملة
+        const L = out.kash_trips_log_v1 ? P(out.kash_trips_log_v1) : cur('kash_trips_log_v1') || [], id = 9e14 + [...J([b.trip.name, b.trip.start])].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 1e12, 7);
+        if(!L.some(x => x.id === id)){ L.unshift({id, at:Date.now(), trip:b.trip, majla:b.majla || [], bills:b.bills || [], qatta:b.qatta || [], qt:b.qt, plan:b.plan || []}); added++; out.kash_trips_log_v1 = J(L); }
+        return;
+      }
+      const o = mix(a, b);
+      if(k === 'kash_tm_v1'){
+        ['act', 'kashta', 'entry', 'rec', 'cfg'].forEach(x => { if(x in a) o[x] = a[x]; });
+        const had = new Set((a.camps || []).map(c => c.id)), nums = new Set((a.camps || []).map(c => c.n)); let cn = Math.max(a.cn || 0, b.cn || 0);
+        (o.camps || []).forEach((c, i) => { if(had.has(c.id) || !nums.has(c.n)) return; const n = ++cn; o.camps[i] = {...c, n, name:c.name === 'كشتة ' + c.n ? 'كشتة ' + n : c.name}; }); o.cn = cn;
+        (o.camps || []).sort((x, y) => (y.at || 0) - (x.at || 0)); (o.tracks || []).sort((x, y) => (y.start || 0) - (x.start || 0));
+      }
+      if(k === 'kash_trips_log_v1') o.sort((x, y) => (y.at || 0) - (x.at || 0));
+      const t = J(o); if(t !== J(a)) out[k] = t;
+    });
+    return out;
+  }
+  // كله أو ولا شي: إذا ما كفت المساحة ترجع البيانات مثل ما كانت
+  function applyMerge(B, note, extra){
+    const old = {}, keep = ['kash_bk_prev', SNAP].map(k => [k, localStorage.getItem(k)]), out = merged(B.data), prev = J(collect());
+    keep.forEach(([k]) => localStorage.removeItem(k));
+    try{ for(const k in out){ old[k] = localStorage.getItem(k); localStorage.setItem(k, out[k]); } }
+    catch(e){ for(const k in old) localStorage.removeItem(k); for(const k in old) if(old[k] != null) localStorage.setItem(k, old[k]); keep.forEach(([k, v]) => { try{ v != null && localStorage.setItem(k, v); }catch(x){} });
+      note.textContent = 'مساحة التطبيق ما تكفي للنسختين مع بعض، فما تغير شي ببياناتك.'; return; }
+    try{ localStorage.setItem('kash_bk_prev', prev); }catch(e){}
+    try{ localStorage.setItem(MDONE, '1'); }catch(e){}
+    const n = added + extra;
+    note.textContent = n ? '✓ اندمجت النسختين وانضاف ' + n + ' عنصر. التطبيق بيفتح من جديد…' : '✓ كل اللي بالملف موجود عندك، ما في شي ناقص.';
+    note.classList.add('ok'); if(n || Object.keys(out).length) setTimeout(() => location.reload(), 1800);
   }
   function confirmB(B, box, src){
       const n = Object.keys(B.data).length;
@@ -12329,13 +12397,14 @@ render();
     const w = document.createElement('div');
     w.innerHTML = '<div class="hsw-s"><span><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>بياناتك</span></div>' +
       '<div class="kbk"><p>احفظ نسخة من بياناتك بجوالك، وترجعها بضغطة لو حذفت التطبيق أو غيرت جوالك.</p>' +
-      '<div class="kbk-b"><button type="button" data-bks>نسخة احتياطية</button><button type="button" data-bkl>استرجاع البيانات</button></div>' +
+      '<div class="kbk-b"><button type="button" data-bks>نسخة احتياطية</button><button type="button" data-bkl>استرجاع البيانات</button></div>' + (canMix() ? '<div class="kbk-b" style="margin-top:8px"><button type="button" data-bkm>دمج نسخة مع بياناتي</button></div><p style="margin:8px 0 0">الاسترجاع يبدل بياناتك باللي بالملف. الدمج يضيف الناقص بس وما يمسح شي.</p>' : '') +
       '<input type="file" accept=".json,application/json" hidden><small class="kbk-n"></small></div>';
     P.appendChild(w);
     const box = w.querySelector('.kbk'), note = w.querySelector('.kbk-n'), inp = w.querySelector('input');
     w.querySelector('[data-bks]').onclick = e => save(e.currentTarget, note);
-    w.querySelector('[data-bkl]').onclick = () => restore(box, inp);
-    inp.onchange = () => inp.files[0] && load(inp.files[0], box, note);
+    let mrg = false; w.querySelector('[data-bkl]').onclick = () => { mrg = false; restore(box, inp); };
+    const mb = w.querySelector('[data-bkm]'); if(mb) mb.onclick = () => { mrg = true; restore(box, inp); };
+    inp.onchange = () => inp.files[0] && load(inp.files[0], box, note, mrg);
     return true;
   }
   if(!mount()){ let n = 0; const iv = setInterval(() => { if(mount() || ++n > 40) clearInterval(iv); }, 250); }
