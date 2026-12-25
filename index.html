@@ -12257,9 +12257,9 @@ render();
     if(mrg) return applyMerge(B, note, pics + fonts);
     apply(B, box, note, (pics ? '، و' + pics + ' من التصاميم والشعارات' : '') + (fonts ? '، و' + fonts + ' خط' : ''));
   }
-  /* دمج نسختين (مؤقت، طلب حمد 25 ديسمبر): يضيف الناقص بس. إذا نفس الشي موجود بالاثنين يبقى اللي بهالجهاز */
-  // دايم بالتجريبي والعرض. بالأساسي يختفي بعد أول دمج ناجح أو بهالتاريخ
-  const MDONE = 'kash_bk_merged', canMix = () => /\/beta\//.test(location.pathname) || /^demo\./.test(location.hostname) || (Date.now() < Date.parse('2027-01-02T00:00:00+03:00') && !localStorage.getItem(MDONE));
+  /* دمج نسختين (طلب حمد 25 ديسمبر): يضيف الناقص بس. إذا نفس الشي موجود بالاثنين يبقى اللي بهالجهاز */
+  // بالتجريبي والعرض بس (انشال من الأساسي بعد ما نقل حمد بياناته، 25 ديسمبر)
+  const canMix = () => /\/beta\//.test(location.pathname) || /^demo\./.test(location.hostname);
   const isO = v => v && typeof v === 'object' && !Array.isArray(v), none = v => v == null || v === '', J = JSON.stringify;
   const LISTS = ['locations', 'items', 'entries'], near = (a, b) => Math.abs(a - b) < 1e-5;
   function same(a, b){
@@ -12317,7 +12317,6 @@ render();
     catch(e){ for(const k in old) localStorage.removeItem(k); for(const k in old) if(old[k] != null) localStorage.setItem(k, old[k]); keep.forEach(([k, v]) => { try{ v != null && localStorage.setItem(k, v); }catch(x){} });
       note.textContent = 'مساحة التطبيق ما تكفي للنسختين مع بعض، فما تغير شي ببياناتك.'; return; }
     try{ localStorage.setItem('kash_bk_prev', prev); }catch(e){}
-    try{ localStorage.setItem(MDONE, '1'); }catch(e){}
     const n = added + extra;
     note.textContent = n ? '✓ اندمجت النسختين وانضاف ' + n + ' عنصر. التطبيق بيفتح من جديد…' : '✓ كل اللي بالملف موجود عندك، ما في شي ناقص.';
     note.classList.add('ok'); if(n || Object.keys(out).length) setTimeout(() => location.reload(), 1800);
