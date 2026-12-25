@@ -1538,27 +1538,12 @@ body:has(#tab-radar.active){overflow:hidden;}
 .bgr-savehint{grid-column:1/-1; font-size:11.5px; color:var(--muted); text-align:center; margin:-2px 0 2px;}
 #bgrCopy[hidden],#bgrOffBtn[hidden],#bgrSaveHint[hidden]{display:none!important}
 /* توقعات 15 يوم */
-.wx-15{position:absolute; z-index:520; top:calc(74px + env(safe-area-inset-top)); right:16px; height:52px; min-width:52px; padding:0 10px; border-radius:16px; border:1px solid var(--border); background:var(--obs-glass); color:var(--text); font:inherit;
-  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;}
-.wx-15 b{font-size:17px; font-weight:600; color:var(--accent);} .wx-15 span{font-size:10.5px; color:var(--muted);}
+.wx-15{position:absolute;z-index:520;top:calc(72px + env(safe-area-inset-top));right:16px;padding:6px 3px 6px 7px;border-radius:14px;border:1px solid var(--border);background:var(--obs-glass);color:#c6c6c6;font:inherit;font-weight:400;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;gap:1px;line-height:1.1;transition:transform .15s var(--obs-ease)}
+.wx-15[hidden]{display:none}.wx-15>svg{width:12px;height:12px;flex:none;opacity:.7}.wx-15 .d{display:flex}.wx-15 .d>span,.wx-15 .v{display:flex;flex-direction:column;align-items:center;gap:1px}.wx-15 .d>span{width:42px}
+.wx-15 small{font-size:9px;color:#969696}.wx-15 .wi{width:17px;height:17px}.wx-15 b{font-weight:400;font-size:11.5px}
+.wxr-tools .wx-cal{color:#8b8b8b}.wxr-tools .wx-cal.on{color:#5BD6C8}
+.wxr.dcard .wnd{top:calc(136px + env(safe-area-inset-top))}
 .wx-15:active{transform:scale(.96);}
-.wxd-loc{margin:-6px 2px 10px; font-size:12px; color:var(--muted);}
-.wxd-load{padding:30px 0; text-align:center; color:var(--muted); font-size:13px;}
-.wxd-list{display:flex; flex-direction:column;}
-.wxd-row{display:grid; grid-template-columns:52px 30px 1fr 22px; align-items:center; gap:8px; padding:10px 2px; border:0; border-top:1px solid rgba(255,255,255,.06); background:none; color:var(--text); font:inherit; text-align:right; width:100%;}
-.wxd-row:active{background:rgba(255,255,255,.04);}
-.wxd-day b{display:block; font-size:13.5px; font-weight:500;} .wxd-day small{font-size:11px; color:var(--muted);}
-.wxd-ic{width:28px; height:28px;}
-.wxd-t{display:flex; align-items:center; gap:8px; font-size:14px;}
-.wxd-t span{width:28px; text-align:center; font-weight:500;} .wxd-t .lo{color:var(--muted); font-weight:400;}
-.wxd-t i{flex:1; height:5px; border-radius:3px; background:rgba(255,255,255,.08); position:relative;}
-.wxd-t em{position:absolute; top:0; bottom:0; border-radius:3px; background:linear-gradient(to left,#F2A23A,#5DB8E8);}
-.wxd-meta{display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:5px; font-size:11px; color:var(--muted);}
-.wxd-meta .r{color:#6FB2FF;} .wxd-meta .bad{color:#F0A37A;}
-.wxd-c{display:flex; flex-direction:column; gap:3px; align-items:center;}
-.wxd-c i{width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,.12);}
-.wxd-c.h i{background:#7DDB8E;} .wxd-c.m i:nth-child(n+2){background:#E8C14A;} .wxd-c.l i:nth-child(3){background:#F07A5A;}
-.wxd-note{font-size:11.5px; color:var(--muted); line-height:1.7; margin:12px 2px 2px;}
 
 /* اسم الدولة والمنطقة */
 .tw-place{flex:1; min-width:0; align-self:center; text-align:center; padding:0 6px;}
@@ -1736,8 +1721,6 @@ body.dz-full .pre-pill{display:none}
 
 /* ---------- بوصلة الرياح (رادار الطقس) ---------- */
 .wnd-h [data-l]{--w:#EDE9E0}.wnd-h [data-l="1"]{--w:#F4B860}.wnd-h [data-l="2"]{--w:#FF4B45}
-@font-face{font-family:KWindDir;font-weight:700;src:url(data:font/woff2;base64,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) format('woff2')}
-@font-face{font-family:KWind;font-weight:500;src:url(data:font/woff2;base64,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) format('woff2')}
 .wnd{position:absolute;z-index:522;right:14px;top:calc(136px + env(safe-area-inset-top));width:82px;padding:0;border:0;background:none;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;transition:transform .15s var(--obs-ease)}
 .wnd::before{content:"";position:absolute;z-index:-1;inset:-13px -15px;background:radial-gradient(closest-side,rgba(0,0,0,.86) 58%,rgba(0,0,0,.5) 80%,transparent)}
 .wnd:active{transform:scale(.96)}
@@ -1753,15 +1736,19 @@ body.dz-full .pre-pill{display:none}
 .wnd-top{display:flex;flex-direction:column;align-items:center}.wnd-top .wnd-s{font-size:44px}.wnd-top .wnd-g{font-size:19px;margin-top:4px}
 .wnd-g i{font-style:normal;font-weight:400}.wnd-top .wnd-d.big{margin-bottom:14px}.wnd-d.big{width:min(290px,78vw);height:min(290px,78vw)}.wnd-d.big .a{stroke-width:2.9}.wnd-d.big .c{font-size:calc(var(--wfs,1)*22px)}
 .wnd-t{margin:8px 0 10px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;font-size:14px;color:var(--muted);align-items:baseline}.wnd-t .fr,.wnd-t .st{font-family:KWindDir,'Readex Pro',sans-serif;font-weight:700;line-height:1.35}.wnd-t .fr{font-size:23px;color:#fff}.wnd-t .st{font-size:17px}.wnd-t .me{flex-basis:100%;text-align:center;font-weight:500;color:#fff}.wnd-t span:empty{display:none}
-.wnd-loc{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin-top:12px;padding:11px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:#fff;font:inherit;font-size:13.5px}.wnd-loc b span{display:block;line-height:1.45}.wnd-loc b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}.wnd-loc small{font-size:11.5px;color:var(--muted)}
+.wnd-loc{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin-top:12px;padding:11px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:#fff;font:inherit;font-size:13.5px}.wnd-loc small.ok{color:#3ddc84!important;font-size:14px}.wnd-loc b span{display:block;line-height:1.45}.wnd-loc b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}.wnd-loc small{font-size:11.5px;color:var(--muted)}
 .wnd-go,.wnd-gps{display:block;width:100%;min-height:44px;margin-top:12px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-size:13.5px;font-weight:500}.wnd-go[hidden],.wnd-gps[hidden]{display:none}
 .wnd-k{margin-top:12px;border-top:1px solid rgba(255,255,255,.08)}.wnd-k div{display:flex;align-items:center;gap:10px;padding:10px 2px;font-size:13.5px;line-height:1.5;border-bottom:1px solid rgba(255,255,255,.08)}.wnd-k svg{width:20px;height:20px;flex:none;color:var(--muted)}.wnd-k b{font-weight:600}.wnd-k .hot svg,.wnd-k .hot b{color:#FF6B5A}
 .wnd-h{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:12px -14px 0;padding:0 14px}.wnd-h::-webkit-scrollbar{display:none}
 .wnd-h span{--w:#EDE9E0;flex:none;min-width:60px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--muted)}.wnd-h small{font-size:11px;white-space:nowrap}.wnd-h svg{width:20px;height:20px;fill:var(--w)}.wnd-h b{font-size:16px;font-weight:600;color:var(--text);line-height:1}
 .wnd-n{margin:12px 0 0;font-size:11px;line-height:1.6;color:var(--muted)}
-@media (max-height:700px){.wnd{top:calc(132px + env(safe-area-inset-top))}}
+@media (max-height:700px){.wxr:not(.dcard) .wnd{top:calc(132px + env(safe-area-inset-top))}}
 html.ipad .wnd{width:104px;right:16px}html.ipad .wnd>.wnd-d{width:104px;height:104px}html.ipad .wnd>.wnd-d .c{font-size:calc(var(--wfs,1)*10px)}html.ipad .wnd>.wnd-s{font-size:19px}html.ipad .wnd>.wnd-g{font-size:10.5px}
 html.ipad .wnd-p{left:auto;width:420px}
+/* البوصلة ونافذتها: نفس خط ولون نافذة المراصد (عادي وأبيض هادي)، طلب المستخدم 25 ديسمبر */
+.wnd,.wnd-p{--sw:#c6c6c6}.wnd *,.wnd-p *{font-weight:400!important}.wnd-d .c,.wnd-t .fr,.wnd-t .st{font-family:'Readex Pro',sans-serif}
+.wnd,.wnd-s,.wnd-g,.wnd-d .c,.wnd-p .wx-ph b,.wnd-p .wx-ph svg,.wnd-p .wx-x,.wnd-t .fr,.wnd-t .me,.wnd-loc,.wnd-go,.wnd-gps,.wnd-k,.wnd-h b{color:var(--sw)}
+.wnd-d svg{stroke:var(--sw)}.wnd-h span,.wnd-h [data-l="0"]{--w:#c6c6c6}
 /* ملاحظات المواقع */
 .cnote{display:block;width:100%;box-sizing:border-box;min-height:96px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:11px 13px;font:inherit;font-size:16px;line-height:1.7;resize:none}
 .cnote::placeholder{color:var(--muted);opacity:.75}.cnote:focus{outline:none;border-color:var(--accent)}
@@ -1769,11 +1756,11 @@ html.ipad .wnd-p{left:auto;width:420px}
 .cnote-p{font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 
 /* مراصد الطقس */
-.stn-b{position:absolute;z-index:520;left:16px;top:calc(258px + env(safe-area-inset-top));width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:14px;color:var(--muted);background:var(--obs-glass);border:1px solid var(--border);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.stn-b svg{width:19px;height:19px}.stn-b.on{color:#5BD6C8}
+.stn-b{position:absolute;z-index:520;left:16px;top:calc(340px + env(safe-area-inset-top));width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:14px;color:var(--muted);background:var(--obs-glass);border:1px solid var(--border);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.stn-b svg{width:19px;height:19px}.stn-b.on{color:#5BD6C8}.stn-off{top:calc(390px + env(safe-area-inset-top))}.stn-off .cut{stroke:#161616;stroke-width:5.5}.stn-off.act{color:#F4B860}
 .wxr .stn-p{padding:0;background:#0f0f0f;display:flex;flex-direction:column;overflow:hidden;max-height:none;height:calc(100% - 82px - env(safe-area-inset-top))}.wxr .stn-p[hidden]{display:none}
 .stn-p button{font:inherit;color:inherit}.stn-h{flex:none;padding:14px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08)}.stn-h .wx-ph svg{width:20px;height:20px;color:#5BD6C8}
 .stn-f{display:flex;gap:8px}.stn-f label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.07)}.stn-f label svg{width:18px;height:18px;flex:none;color:var(--muted)}.stn-f input{flex:1;min-width:0;width:100%;border:0;background:none;color:#fff;font:inherit;font-size:16px;outline:0;padding:0}.stn-f input::placeholder{color:var(--muted);font-size:13.5px}.stn-f label:focus-within{box-shadow:0 0 0 1.5px #5BD6C8}
-.stn-sw{flex:none;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:0;border-radius:12px;background:rgba(255,255,255,.07);font-size:12.5px!important}.stn-sw i{width:34px;height:20px;border-radius:10px;background:rgba(255,255,255,.2);position:relative;transition:background .15s}.stn-sw i:after{content:'';position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}.stn-sw[aria-checked=true] i{background:#2FA899}.stn-sw[aria-checked=true] i:after{transform:translateX(-14px)}
+
 .stn-l,.stn-x{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}.stn-x[hidden],.stn-st[hidden]{display:none}.stn-l{padding-bottom:14px}
 .stn-c{width:100%;min-height:50px;display:flex;align-items:center;gap:9px;padding:0 16px;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:#0f0f0f;font-size:15px!important;text-align:right}.stn-c b{font-weight:600}.stn-c em{font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:7px;background:#5BD6C8;color:#06201d}.stn-c small{margin-right:auto;font-size:12.5px;color:var(--muted)}.stn-c svg{width:18px;height:18px;color:var(--muted)}.stn-l .o .stn-c{position:sticky;top:0;z-index:1}.stn-l .o .stn-c svg{transform:rotate(180deg)}
 .stn-r{width:100%;min-height:46px;display:flex;align-items:center;gap:12px;padding:6px 16px 6px 18px;border:0;border-bottom:1px solid rgba(255,255,255,.05);background:rgba(255,255,255,.025);text-align:right}.stn-r b{flex:1;min-width:0;font-size:13.5px;font-weight:500;line-height:1.4;text-align:right}.stn-r small{flex:none;font-size:12px;color:var(--muted)}.stn-r:active,.stn-c:active{background:rgba(91,214,200,.12)}
@@ -1793,12 +1780,12 @@ html.ipad .wnd-p{left:auto;width:420px}
 
 .stn-ll{margin:18px 14px 4px;text-align:center;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}.stn-nt{margin:0;padding:4px 18px 20px;text-align:center;font-size:12px;line-height:1.8;color:var(--muted)}
 /* شكل القائمة نفس صفحة التوقعات: أسود وبعرض الشاشة */
-.wxr .stn-p{background:#0b0b0b}html:not(.ipad) .wxr .stn-p{inset:0;height:100%;border:0;border-radius:0}html:not(.ipad) .stn-h{padding-top:calc(14px + env(safe-area-inset-top))}
+.wxr .stn-p{background:#0b0b0b}.wxr .stn-p{inset:0;margin:auto;width:min(100% - 28px,460px);height:min(100% - 44px,620px);border:1px solid rgba(255,255,255,.14);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.6)}.stn-sc{position:absolute;inset:0;z-index:749;background:rgba(0,0,0,.5)}.stn-p[hidden]+.stn-sc{display:none}
 .stn-h{border:0}.stn-tt{gap:10px}.stn-tt b{font-size:20px;font-weight:700}.stn-tt small{font-size:12.5px}.stn-bk,.stn-tt .wx-x,.stn-h .wx-x{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.1)}
-.stn-h .wx-ph b{font-size:20px;font-weight:700}.stn-h .wx-ph svg{width:24px;height:24px;color:#F4B860}.stn-f label,.stn-sw{height:46px;background:#1d1d1d}.stn-f label:focus-within{box-shadow:0 0 0 1.5px #F4B860}
-.stn-sw[aria-checked=true] i{background:#F4B860}.stn-c{min-height:62px;background:#0b0b0b;border-color:rgba(255,255,255,.11);font-size:18px!important}.stn-c b{font-weight:600}.stn-c small{font-size:14px;font-variant-numeric:tabular-nums}.stn-c em{background:#F4B860;color:#17130a}.stn-l section:first-child .stn-c{border-top:1px solid rgba(255,255,255,.11)}
+.stn-h .wx-ph b{font-size:20px;font-weight:700}.stn-h .wx-ph svg{width:24px;height:24px;color:#F4B860}.stn-f label{background:#1d1d1d}.stn-f label:focus-within{box-shadow:0 0 0 1.5px #F4B860}
+.stn-c{min-height:62px;background:#0b0b0b;border-color:rgba(255,255,255,.11);font-size:18px!important}.stn-c b{font-weight:600}.stn-c small{font-size:14px;font-variant-numeric:tabular-nums}.stn-c em{background:#F4B860;color:#17130a}.stn-l section:first-child .stn-c{border-top:1px solid rgba(255,255,255,.11)}
 .stn-r{min-height:58px;background:#161616;border-color:rgba(255,255,255,.08)}.stn-r b{font-size:15.5px}.stn-r small{font-size:13px;color:#fff;padding:4px 11px;border-radius:99px;background:#0b0b0b;font-variant-numeric:tabular-nums}.stn-r:active,.stn-c:active{background:#262626}
-.fc .stn-h{padding-bottom:9px}html:not(.ipad) .fc .stn-h{padding-top:calc(9px + env(safe-area-inset-top))}.fc .stn-bk,.fc .wx-x{width:38px;height:38px}
+.fc .stn-h{padding-bottom:9px}.fc .stn-bk,.fc .wx-x{width:38px;height:38px}
 .stn-d span{padding-top:5px;font-size:12px}.stn-d i{height:50px}
 .stn-hd,.stn-tb .rw{grid-template-columns:50px 40px var(--vw,68px) 20px 48px;gap:0;justify-content:space-between;padding:0 16px}.stn-hd{height:26px;font-size:12px;text-align:center}.stn-hd span:nth-child(3){text-align:right}.stn-hd span:nth-child(4){grid-column:5}.stn-x.sea{--vw:106px}
 .stn-tb h4{padding:8px 14px 6px}.stn-tb h4 b{font-size:16px}
@@ -1811,7 +1798,23 @@ html.ipad .wnd-p{left:auto;width:420px}
 
 @media(max-width:370px){.stn-hd,.stn-tb .rw{padding:0 12px}.stn-tb .v>small{font-size:11px}}
 @media(max-height:700px){.stn-d i{height:36px}.fc .stn-tt b{font-size:17px}.stn-tb .rw{--ih:28px}.stn-tb .wi{width:28px;height:28px}.stn-tb .x b{line-height:21px}.stn-tb .x small,.stn-tb .v>small{line-height:1.15}}
-html.ipad .wxr .stn-p{left:auto;width:480px}
+html.ipad .wxr .stn-p{height:min(100% - 60px,720px)}
+/* لستة المراصد: خط عادي (بدون bold) وخانات أصغر، طلب المستخدم 25 ديسمبر */
+.stn-h .wx-ph b{font-size:16.5px;font-weight:400}.stn-h .wx-ph svg{width:20px;height:20px}.stn-h .wx-x{width:36px;height:36px}.stn-f label{height:40px}
+.stn-c{min-height:46px;font-size:14.5px!important}.stn-c b{font-weight:400}.stn-c small{font-size:12.5px}.stn-c em{font-size:10.5px;font-weight:400;padding:2px 7px}.stn-c svg{width:16px;height:16px}
+.stn-r{min-height:42px;padding-block:4px}.stn-r b{font-size:13.5px;font-weight:400}.stn-r small{font-size:11.5px;padding:2px 9px}
+/* كل كتابة نافذة المراصد: خط عادي وأبيض هادي مثل «25 ديسمبر»، طلب المستخدم 25 ديسمبر */
+.wxr .stn-p{--sw:#c6c6c6;color:var(--sw)}.wxr .stn-p *{font-weight:400!important}
+.stn-p .stn-tb h4 b,.stn-p b,.stn-p button,.stn-p input,.stn-p small,.stn-p h4,.stn-p .stn-ll,.stn-p .stn-hd,.stn-p .t,.stn-p .stn-d .on,.stn-p .stn-tb .v b small{color:var(--sw)}
+.stn-p .ar{fill:var(--sw)}.stn-p .stn-c em,.stn-p .stn-tb .x b{color:#17130a}.stn-p .stn-tb .i small{color:#7cc4ff}.stn-p .stn-tb .nw .t{background:var(--sw);color:#0b0b0b}
+.fc .stn-tt{gap:7px}.fc .stn-tt>div{padding-inline:3px}.fc .stn-tt b{font-size:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fc .stn-tt small{white-space:nowrap}
+.fc .stn-tt b.lg{font-size:13.5px;line-height:1.3}html .wxr .stn-p.fv,html.ipad .wxr .stn-p.fv{height:fit-content;max-height:min(100% - 44px,620px)}.stn-fl{padding-bottom:0}.stn-fl .stn-r:last-child{border-bottom:0}
+@media(max-width:370px){.fc .stn-tt b.lg{font-size:12.5px;-webkit-line-clamp:3}}
+.stn-st1.on{color:#F4B860!important}.stn-st1.on svg{fill:currentColor}.stn-fl .stn-r{min-height:48px;background:none}.stn-r i{font-style:normal;font-size:12px;color:#969696}.stn-e svg{display:block;width:30px;height:30px;margin:0 auto 12px;color:#F4B860}
+/* نافذة الـ16 يوم */
+.dys .stn-hd,.dys .stn-tb .rw{grid-template-columns:50px 40px 98px 20px 58px}.stn-tb .x{direction:ltr}.dys .stn-tb .rw{width:100%;border-width:0 0 1px;background:none;text-align:right}.dys .stn-tb .rw:active{background:#1a1a1a}
+.dys .stn-tb .t{padding:3px 7px;border-radius:10px;text-align:center;line-height:1.25}.dys .stn-tb .t b{display:block;font-size:12.5px}.dys .stn-tb .t small{display:block;font-size:10px}.dys .stn-tb .nw .t *{color:#0b0b0b}
+.dys .stn-d span{font-size:11px}.dys .stn-d u{margin-inline:3px}.dys .stn-tt small{overflow:hidden;text-overflow:ellipsis;display:block}
 .stn-t{position:absolute;left:0;transform:translate(-50%,16px);display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 12px;border-radius:12px;background:rgba(14,14,14,0.94);border:1px solid rgba(91,214,200,.55);color:#fff;white-space:nowrap;pointer-events:none}.stn-t b{font-size:13px;font-weight:600}.stn-t small{font-size:11px;color:rgba(255,255,255,.72)}
 
 /* أيقونات الطقس: Meteocons, MIT License, Copyright (c) Bas Milius */
@@ -8947,7 +8950,7 @@ window.WX = (function(){
   const EUM_LAYERS = {obsrain:{top:'msg_iodc:h63', base:'msg_iodc:ir108', baseOp:.5}, clouds:{top:'msg_iodc:ir108', topOp:.85}};
   const OBS = k => k === 'radar' || k === 'obsrain' || k === 'clouds', NOFIELD = k => OBS(k) || k === 'sat';
   // القائمة المختصرة: 6 خرائط بس، وتحت كل وحدة شرح بسيط
-  const MENU = [['obsrain','كل ربع ساعة'],['precip','الأيام الجاية'],
+  const MENU = [['obsrain','كل ربع ساعة'],['precip','الأيام القادمة'],
     ['wind','السرعة والاتجاه'],['temp','بكل منطقة']];
   const layBtn = ([k, t]) => `<button class="wx-lay" data-k="${k}"><span class="th"><canvas data-th="${k}"></canvas>${svgI(k,'ic')}</span><span class="tx"><b>${LAYERS[k].ar}</b><small>${t}</small></span></button>`;
   // وش يعني كل لون بالشريط (بنفس ترتيب legend)
@@ -9404,8 +9407,8 @@ window.WX = (function(){
           <button class="wx-ov on" data-o="pin">${svgI('tap')}القيمة عند اللمس</button>
         </div>
       </div>
-      <button class="wx-15" aria-label="توقعات 16 يوم"><b>16</b><span>يوم</span></button>
-      <div class="wx-panel wx-days" hidden></div>
+      <button class="wx-15" aria-label="توقعات الأيام القادمة"><span class="d"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9l6 6l6-6"/></svg></button>
+      <div class="wx-panel wx-days stn-p fc dys" hidden></div><div class="stn-sc"></div>
       <div class="wx-crosshair" hidden>${svgI('cross')}<span></span></div>
       <div class="wx-bottom">
         <div class="wx-models">${MODELS.map(([m, n]) => `<button data-m="${m}">${n}</button>`).join('')}</div>
@@ -9415,6 +9418,7 @@ window.WX = (function(){
       <div class="wx-load"><i></i></div>`);
     $('.wx-cur').onclick = () => { const p = $('.wx-maps'); p.hidden = !p.hidden; $('.wx-days').hidden = true; if(!p.hidden) renderThumbs(); };
     $('.wx-15').onclick = () => { const p = $('.wx-days'); if(!p.hidden){ p.hidden = true; return; } openDays(); };
+    dayCard(); $('.wx-days + .stn-sc').onclick = () => { $('.wx-days').hidden = true; };
     $('.wx-maps .wx-x').onclick = () => $('.wx-maps').hidden = true;
     root.querySelectorAll('.wx-lay').forEach(b => b.onclick = () => { setLayer(b.dataset.k); $('.wx-maps').hidden = true; });
     root.querySelectorAll('.wx-models button').forEach(b => b.onclick = () => setModel(b.dataset.m));
@@ -9493,7 +9497,7 @@ window.WX = (function(){
       const lc = lo.getContext('2d'), img = lc.createImageData(w, h);
       for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
         const [la, ln] = pxToLL(x * cell + 2, y * cell + 2);
-        // الأمطار: نعرض أعلى قيمة خلال الأيام الجاية عشان الكرت يبين وين بيكون المطر
+        // الأمطار: نعرض أعلى قيمة خلال الأيام القادمة عشان الكرت يبين وين بيكون المطر
         let v = sample(L0.key, la, ln, tIdx); if(k === 'precip'){ for(let t = 0; t < times.length; t += 3) v = Math.max(v, sample(L0.key, la, ln, t)); }
         const col = color(L0.stops, v); if(!col) continue;
         const o = (y * w + x) * 4, boost = k === 'cloud' ? 1.1 : 1.6; img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = Math.min(1, col[3] * boost) * 255;
@@ -9528,11 +9532,34 @@ window.WX = (function(){
   window.kashWxI = {of:WC, name:WCN, svg:WI};   // أيقونات الجو لتوقعات المراصد
   const DIRS = ['ش','ش ق','ق','ج ق','ج','ج غ','غ','ش غ'];
   let daysAt = null;
+  /* خانة الأيام القادمة: باجر واللي بعده، وضغطة تفتح كل الأيام. زر الرزنامة بالشريط يظهرها ويخفيها */
+  function dayCard(){
+    const K = 'kash_dcard', DK = 'kash_dcard_d', card = $('.wx-15'), tools = document.querySelector('.wxr-tools'), tab = document.getElementById('tab-radar'); if(!card || !tools || !tab) return;
+    tools.insertAdjacentHTML('beforeend', '<button class="wx-cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm12-4v4M8 3v4m-4 4h16M7 14h.013m2.997 0h.005m2.995 0h.005m3 0h.005m-3.005 3h.005m-6.01 0h.005m2.995 0h.005"/></svg></button>');
+    const btn = tools.querySelector('.wx-cal'), box = document.getElementById('wxr'); let on = true, S = null, busy = 0, tried = 0; try{ on = localStorage.getItem(K) !== '0'; S = JSON.parse(localStorage.getItem(DK)); }catch(e){}
+    const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), day = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+    function draw(){
+      card.hidden = !on; box.classList.toggle('dcard', on); btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'إخفاء الأيام القادمة' : 'إظهار الأيام القادمة');
+      const ok = S && S.r && kashKm(S.lat, S.lng, LOC.lat, LOC.lng) < 30;
+      card.querySelector('.d').innerHTML = [1, 2].map(n => { const d = day(n), x = ok && S.r[key(d)], w = x && WC(x[0]); return '<span><small>' + d.toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long'}) + '</small><span class="v">' + (x ? '<i class="wi w-' + (w === 'part' ? 'pd' : w) + '" role="img" aria-label="' + WCN[w] + '"></i><b>' + Math.round(x[1]) + '°</b>' : '<b>–</b>') + '</span></span>'; }).join('');
+    }
+    async function load(){
+      if(busy || !on || document.hidden || !tab.classList.contains('active')) return; draw();
+      if(S && Date.now() - S.at < 72e5 && kashKm(S.lat, S.lng, LOC.lat, LOC.lng) < 10 && S.r[key(day(2))]) return; if(Date.now() - tried < 6e4) return;
+      busy = 1; tried = Date.now(); const lat = +LOC.lat, lng = +LOC.lng;
+      try{ const D = (await fetchDays(+lat.toFixed(2), +lng.toFixed(2))).daily, r = {}, M = [model].concat(MODELS.map(x => x[0])), g = (k, m, i) => (D[k + '_' + m] || [])[i];
+        D.time.forEach((t, i) => { const m = M.find(m => g('temperature_2m_max', m, i) != null && g('weather_code', m, i) != null); if(m && i < 9) r[t] = [g('weather_code', m, i), g('temperature_2m_max', m, i)]; });
+        if(Object.keys(r).length){ S = {lat, lng, at:Date.now(), r}; try{ localStorage.setItem(DK, JSON.stringify(S)); }catch(e){} } }catch(e){}
+      busy = 0; draw();
+    }
+    btn.onclick = e => { e.stopPropagation(); on = !on; try{ localStorage.setItem(K, on ? '1' : '0'); }catch(x){} draw(); load(); };
+    new MutationObserver(() => setTimeout(load, 300)).observe(tab, {attributes:true, attributeFilter:['class']}); document.addEventListener('visibilitychange', load); addEventListener('online', load); document.addEventListener('kash:loc', () => { draw(); load(); }); setTimeout(() => { draw(); load(); }, 0);
+  }
   async function fetchDays(lat, lon){
     const k = 'days_' + lat.toFixed(2) + '_' + lon.toFixed(2), hit = await cGet(k, 2 * 36e5); if(hit) return hit;
     const ms = MODELS.map(x => x[0]).join(',');
     const [f, aq] = await Promise.all([
-      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant&forecast_days=16&timezone=auto&models=' + ms).then(r => { if(!r.ok) throw 0; return r.json(); }),
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant&forecast_days=16&timezone=auto&models=' + ms).then(r => { if(!r.ok) throw 0; return r.json(); }),
       fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat + '&longitude=' + lon + '&hourly=dust&forecast_days=6&timezone=auto').then(r => r.json()).catch(() => null)
     ]);
     const dust = {};
@@ -9541,38 +9568,35 @@ window.WX = (function(){
     cSet(k, d);
     return d;
   }
+  /* نافذة الـ16 يوم: نفس تصميم نافذة المراصد (نفس الألوان والأعمدة) */
   async function openDays(){
-    const pnl = $('.wx-days'); $('.wx-maps').hidden = true; pnl.hidden = false;
-    const ll = pinMarker ? pinMarker._ll : (LOC && LOC.lat ? {lat:LOC.lat, lng:LOC.lng} : {lat:29.37, lng:47.98});
+    const pnl = $('.wx-days'); root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); pnl.hidden = false;
+    const ll = pinMarker ? pinMarker._ll : (LOC && LOC.lat ? {lat:LOC.lat, lng:LOC.lng} : {lat:29.37, lng:47.98}), la = +ll.lat.toFixed(2), lo = +ll.lng.toFixed(2);
     const name = pinMarker ? 'النقطة اللي اخترتها' : (LOC && LOC.label || '').replace(/\s*\(.*\)\s*/, '') || 'الكويت';
-    pnl.innerHTML = '<div class="wx-ph"><b>' + svgI('temp','hi') + 'توقعات 16 يوم</b><button class="wx-x" aria-label="إغلاق">✕</button></div><p class="wxd-loc">' + name + '</p><div class="wxd-load">جاري التحميل…</div>';
-    pnl.querySelector('.wx-x').onclick = () => pnl.hidden = true;
-    let r; try{ r = await fetchDays(+ll.lat.toFixed(2), +ll.lng.toFixed(2)); }catch(e){ pnl.querySelector('.wxd-load').textContent = 'تعذر تحميل التوقعات، تأكد من النت'; return; }
-    const D = r.daily, pm = model, get = (key, m, i) => { const a = D[key + '_' + m]; return a ? a[i] : null; };
-    const rows = [];
+    const head = n => '<div class="stn-h"><div class="stn-tt"><div><b>توقعات ' + n + ' يوم</b><small>' + name + '، ' + MODELS.find(x => x[0] === model)[1] + '</small></div><button class="wx-x" aria-label="إغلاق">✕</button></div></div>', shut = () => { pnl.querySelector('.wx-x').onclick = () => { pnl.hidden = true; }; };
+    pnl.innerHTML = head(16) + '<p class="stn-st">نحمّل التوقعات…</p>'; shut();
+    let r, old = false; try{ r = await fetchDays(la, lo); }catch(e){ r = await cGet('days_' + la.toFixed(2) + '_' + lo.toFixed(2), 3 * 864e5); old = true; }
+    if(pnl.hidden) return;
+    if(!r){ const m = pnl.querySelector('.stn-st'); m.innerHTML = 'ما قدرنا نحمّل التوقعات. تأكد من النت.<button>حاول مرة ثانية</button>'; m.querySelector('button').onclick = openDays; return; }
+    const D = r.daily, pm = model, get = (key, m, i) => { const a = D[key + '_' + m]; return a && a[i] != null ? a[i] : null; }, C = window.kashStnS, today = (n => n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()))(new Date()), rows = [];
     D.time.forEach((t, i) => {
       // النموذج المختار، وإذا خلص مداه ناخذ اللي بعده
-      const order = [pm].concat(MODELS.map(x => x[0]).filter(x => x !== pm)), m = order.find(x => get('temperature_2m_max', x, i) != null); if(!m) return;
-      const maxs = MODELS.map(x => get('temperature_2m_max', x[0], i)).filter(v => v != null), spread = Math.max(...maxs) - Math.min(...maxs);
-      const rains = MODELS.map(x => get('precipitation_sum', x[0], i)).filter(v => v != null), wet = rains.filter(v => v >= 1).length;
-      let prob = get('precipitation_probability_max', m, i); if(prob == null) prob = get('precipitation_probability_max', 'gfs_seamless', i);
-      rows.push({t, m, code:get('weather_code', m, i), hi:get('temperature_2m_max', m, i), lo:get('temperature_2m_min', m, i), rain:get('precipitation_sum', m, i) || 0, prob,
-        wind:get('wind_speed_10m_max', m, i), dir:get('wind_direction_10m_dominant', m, i), n:maxs.length, spread, wet, nr:rains.length, dust:r.dust[t]});
+      const m = [pm].concat(MODELS.map(x => x[0]).filter(x => x !== pm)).find(x => get('temperature_2m_max', x, i) != null); if(!m || t < today) return;
+      const maxs = MODELS.map(x => get('temperature_2m_max', x[0], i)).filter(v => v != null); let prob = get('precipitation_probability_max', m, i); if(prob == null) prob = get('precipitation_probability_max', 'gfs_seamless', i);
+      rows.push({t, code:get('weather_code', m, i), hi:get('temperature_2m_max', m, i), lo:get('temperature_2m_min', m, i), rain:get('precipitation_sum', m, i) || 0, prob, wind:get('wind_speed_10m_max', m, i) || 0, gust:get('wind_gusts_10m_max', m, i), dir:get('wind_direction_10m_dominant', m, i), unsure:maxs.length > 1 && Math.max(...maxs) - Math.min(...maxs) > 3.5, dust:r.dust[t]});
     });
-    const lo = Math.min(...rows.map(x => x.lo)), hi = Math.max(...rows.map(x => x.hi)), today = (n => n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()))(new Date());
-    const conf = x => x.n < 2 ? ['—','نموذج واحد'] : x.spread <= 1.5 ? ['h','ثقة عالية'] : x.spread <= 3.5 ? ['m','ثقة متوسطة'] : ['l','ثقة منخفضة'];
-    pnl.innerHTML = '<div class="wx-ph"><b>' + svgI('temp','hi') + 'توقعات ' + rows.length + ' يوم</b><button class="wx-x" aria-label="إغلاق">✕</button></div>' +
-      '<p class="wxd-loc">' + name + '، النموذج الأساسي ' + MODELS.find(x => x[0] === pm)[1] + '</p>' +
-      '<div class="wxd-list">' + rows.map(x => { const d = new Date(x.t + 'T12:00'), w = WC(x.code), c = conf(x), L = (x.lo - lo) / (hi - lo || 1) * 100, R = (x.hi - lo) / (hi - lo || 1) * 100;
-        return '<button class="wxd-row" data-t="' + x.t + '"><div class="wxd-day"><b>' + (x.t === today ? 'اليوم' : d.toLocaleDateString('ar-KW-u-nu-latn', {weekday:'short'})) + '</b><small>' + d.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'short'}) + '</small></div>' +
-          '<svg class="wxd-ic" viewBox="0 0 24 24" aria-label="' + WCN[w] + '">' + WI[w] + '</svg>' +
-          '<div class="wxd-mid"><div class="wxd-t"><span class="lo">' + Math.round(x.lo) + '°</span><i><em style="right:' + L.toFixed(1) + '%;left:' + (100 - R).toFixed(1) + '%"></em></i><span>' + Math.round(x.hi) + '°</span></div>' +
-          '<div class="wxd-meta">' + (x.rain >= .2 ? '<span class="r">' + x.rain.toFixed(1) + ' مم' + (x.prob != null ? ' (' + x.prob + '%)' : '') + '</span>' : (x.prob ? '<span>مطر ' + x.prob + '%</span>' : '')) +
-          '<span>' + Math.round(x.wind) + ' كم/س ' + DIRS[Math.round((x.dir || 0) / 45) % 8] + '</span>' + (x.dust != null ? '<span class="' + (x.dust > 150 ? 'bad' : '') + '">غبار ' + Math.round(x.dust) + ' µg</span>' : '') + '</div></div>' +
-          '<span class="wxd-c ' + c[0] + '" title="' + c[1] + '"><i></i><i></i><i></i></span></button>'; }).join('') + '</div>' +
-      '<p class="wxd-note">النقاط الثلاث تبين مدى اتفاق النماذج (ECMWF وGFS وICON) على الحرارة: 3 نقاط يعني متفقين. بعد اليوم 10 التوقع تقريبي. الغبار متوفر لأول 5 أيام. اضغط على أي يوم يوديك له بالخريطة.</p>';
-    pnl.querySelector('.wx-x').onclick = () => pnl.hidden = true;
-    pnl.querySelectorAll('.wxd-row').forEach(b => b.onclick = () => {
+    if(!rows.length){ pnl.querySelector('.stn-st').textContent = 'ما في توقعات لهالمكان الحين.'; return; }
+    const top = Math.max(40, ...rows.map(x => x.gust || x.wind)), H = v => (Math.max(.6, v) / top * 94).toFixed(1), day = t => new Date(t + 'T12:00'), nm = t => t === today ? 'اليوم' : day(t).toLocaleDateString('ar-KW-u-nu-latn', {weekday:'long'}), dt = t => day(t).toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long'});
+    pnl.innerHTML = head(rows.length) + '<div class="stn-x"><div class="stn-d">' + rows.map((x, i) => '<button data-d="' + i + '"' + (i ? '' : ' class="on"') + ' aria-label="' + nm(x.t) + ' ' + dt(x.t) + '"><span>' + +x.t.slice(8) + '</span><i><u style="height:' + H(x.wind) + '%;background:' + C.wc(x.wind) + '">' + (x.gust != null ? '<s style="bottom:' + (Math.max(.6, x.gust) / Math.max(.6, x.wind) * 100).toFixed(0) + '%;background:' + C.wc(x.gust) + '"></s>' : '') + '</u></i></button>').join('') + '</div>' +
+      '<div class="stn-hd"><span>الحرارة</span><span>الجو</span><span>الرياح</span><span>اليوم</span></div><div class="stn-s"><div class="stn-tb">' + rows.map(x => { const w = WC(x.code), c = C.wc(x.wind), sub = [x.gust != null ? 'الهبّات ' + Math.round(x.gust) : '', x.dust > 150 ? 'غبار' : x.unsure ? 'مو مؤكد' : ''].filter(Boolean).join('، ');
+        return '<button class="rw' + (x.t === today ? ' nw' : '') + '" data-t="' + x.t + '" style="--c:' + c + ';--k:' + c + (x.wind < 14 ? '' : '90') + ';--w:' + Math.min(96, 7 + x.wind * 1.05) + '%"><span class="x"><b style="background:' + C.tc(x.hi) + '">' + Math.round(x.hi) + '°</b><small>' + Math.round(x.lo) + '°</small></span><span class="i"><i class="wi w-' + (w === 'part' ? 'pd' : w) + '" role="img" aria-label="' + WCN[w] + '"></i>' + (x.rain >= .2 ? '<small>' + x.rain.toFixed(1) + ' ملم</small>' : x.prob >= 20 ? '<small>' + Math.round(x.prob) + '%</small>' : '') + '</span><span class="v"><b>' + Math.round(x.wind) + '<small>كم/س</small></b><small>' + sub + '</small></span><span class="d">' + (x.dir != null ? C.arw(x.dir) : '') + '</span><span class="t"><b>' + nm(x.t) + '</b><small>' + dt(x.t) + '</small></span></button>'; }).join('') + '</div>' +
+      '<p class="stn-nt">اضغط على أي يوم يوديك له بالخريطة. الحرارة: الأعلى بالمربع والأقل تحته. الرياح أقوى سرعة باليوم. «مو مؤكد» يعني النماذج مختلفة على الحرارة، وبعد اليوم العاشر التوقع تقريبي.' + (old ? ' بدون نت، توقعات محفوظة.' : '') + '</p></div></div>';
+    shut(); const X = pnl.querySelector('.stn-s'), R = [...X.querySelectorAll('.rw')], B = [...pnl.querySelectorAll('.stn-d button')];
+    X.style.setProperty('--rh', Math.max(44, Math.min(56, Math.floor(X.clientHeight / 8))) + 'px'); X.scrollTop = 0;
+    let hold = null; const mark = a => B.forEach((b, i) => b.classList.toggle('on', i === a)); X.addEventListener('pointerdown', () => { hold = null; }); X.addEventListener('wheel', () => { hold = null; }, {passive:true});
+    B.forEach((b, i) => b.onclick = () => { hold = i; mark(i); X.scrollTo({top:R[i].offsetTop, behavior:'smooth'}); });
+    X.onscroll = () => { if(hold !== null) return; let a = 0; R.forEach((e, i) => { if(e.offsetTop <= X.scrollTop + 20) a = i; }); mark(a); };
+    R.forEach(b => b.onclick = () => {
       // نروح للظهر بذاك اليوم على الخريطة
       const target = new Date(b.dataset.t + 'T12:00').getTime(); let best = 0;
       times.forEach((t, i) => { if(Math.abs(new Date(t + 'Z') - target) < Math.abs(new Date(times[best] + 'Z') - target)) best = i; });
@@ -9617,9 +9641,11 @@ window.WX = (function(){
   const line = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`, svg = line(P.map(d => `<path d="${d}"/>`).join(''));
   const IC = {find:line('<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/>'), pin:line('<path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/>'), back:line('<path d="M9 6l6 6l-6 6"/>', 2), down:line('<path d="M6 9l6 6l6 -6"/>', 2),
     rise:line('<path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0"/><path d="M3 21l18 0"/><path d="M12 9v-6l3 3m-6 0l3 -3"/>'), set:line('<path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0"/><path d="M3 21l18 0"/><path d="M12 3v6l3 -3m-6 0l3 3"/>')};
-  tools.insertAdjacentHTML('afterend', `<button class="stn-b" aria-label="مراصد الطقس">${svg}</button>`);
+  IC.star = line('<path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/>');
+  tools.insertAdjacentHTML('beforeend', `<button class="stn-fb" aria-label="المراصد المفضلة">${IC.star}</button>`);
+  tools.insertAdjacentHTML('afterend', `<button class="stn-b" aria-label="مراصد الطقس">${svg}</button><button class="stn-b stn-off">${svg.replace('</svg>', '<path class="cut" d="M3 3l18 18"/><path d="M3 3l18 18"/></svg>')}</button>`);
   root.insertAdjacentHTML('beforeend', '<div class="wx-panel stn-p" hidden></div>');
-  const btn = root.querySelector('.stn-b'), pn = root.querySelector('.stn-p'), paths = P.map(d => new Path2D(d)); let on = true, map = null, cv, cx, z0 = 0, nw = null, tag = null, R = 1;
+  const btn = root.querySelector('.stn-b'), off = root.querySelector('.stn-off'), pn = root.querySelector('.stn-p:not(.wx-days)'), paths = P.map(d => new Path2D(d)); let on = true, map = null, cv, cx, z0 = 0, nw = null, tag = null, R = 1;
   try{ on = localStorage.getItem(K) !== '0'; }catch(e){}
   const PAD = .2;
   function draw(){
@@ -9648,7 +9674,7 @@ window.WX = (function(){
     m.on('click', e => { untag(); const b = hitAt(e.latlng); if(b){ show(b); setTimeout(() => open(b, false), 0); } });
     draw();
   }
-  function set(v){ on = v; btn.classList.toggle('on', on); if(!on) untag(); draw(); }
+  function set(v){ on = v; btn.classList.toggle('on', on); off.classList.toggle('act', !on); off.setAttribute('aria-label', on ? 'إخفاء المراصد من الخريطة' : 'إظهار المراصد على الخريطة'); if(!on) untag(); draw(); }
 
   /* ---------- القائمة: دولتك أول، والأقرب لك فوق ---------- */
   const km = t => typeof LOC !== 'undefined' && LOC && LOC.lat ? kashKm(LOC.lat, LOC.lng, t[0], t[1]) : null, kmT = d => d == null ? '' : d < 1 ? 'عندك' : Math.round(d).toLocaleString('en') + ' كم';
@@ -9659,15 +9685,20 @@ window.WX = (function(){
   const near = a => a.map(t => [km(t), t]).sort((x, y) => (x[0] || 0) - (y[0] || 0)).map(x => x[1]);
   function groups(){
     const w = plain(q).trim(); if(w){ const a = near(ST.filter(t => plain(t[2]).includes(w) || plain(t.c).includes(w))); return a.length ? a.slice(0, 80).map(t => row(t).replace('</b><small>', `</b><small>${t.c}، `)).join('') : '<p class="stn-e">ما لقينا مرصد بهالاسم. جرب تكتبه بالإنجليزي.</p>'; }
-    return [home, ...ORD.filter(c => c !== home)].map(c => { const a = ST.filter(t => t.c === c), o = openC === c; return `<section${o ? ' class="o"' : ''}><button class="stn-c" data-c="${c}" aria-expanded="${o}"><b>${c}</b>${c === home ? '<em>دولتك</em>' : ''}<small>${a.length}</small>${IC.down}</button>${o ? '<div>' + near(a).map(row).join('') + '</div>' : ''}</section>`; }).join('');
+    return [home, ...ORD.filter(c => c !== home)].map(c => { const a = ST.filter(t => t.c === c), o = openC === c; return `<section${o ? ' class="o"' : ''}><button class="stn-c" data-c="${c}" aria-expanded="${o}"><b>${c}</b>${c === home ? '<em>موقعك</em>' : ''}<small>${a.length}</small>${IC.down}</button>${o ? '<div>' + near(a).map(row).join('') + '</div>' : ''}</section>`; }).join('');
   }
   const fill = () => { const l = pn.querySelector('.stn-l'); if(l) l.innerHTML = groups(); };
+  /* المفضلة: تنحفظ بإحداثية المرصد (مو برقمه) عشان ما تخرب إذا تغيرت القائمة */
+  const VK = 'kash_stn_fav', fid = t => t[0] + ',' + t[1]; let view = 'all', fav = []; try{ fav = JSON.parse(localStorage.getItem(VK)) || []; }catch(e){}
+  const favs = () => { const a = near(ST.filter(t => fav.includes(fid(t)))); return a.length ? a.map(t => row(t).replace('</b><small>', `</b><i>${t.c}</i><small>`)).join('') : `<p class="stn-e">${IC.star}ما عندك مراصد مفضلة.<br>افتح أي مرصد واضغط النجمة فوق.</p>`; };
+  function starred(b, t){ const v = fav.includes(fid(t)); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'شيله من المفضلة' : 'أضفه للمفضلة'); }
   function list(keep){
-    cur = null; pn.classList.remove('fc'); if(!home){ home = guess(); openC = home; }
+    cur = null; pn.classList.remove('fc'); pn.classList.toggle('fv', view === 'fav');
+    if(view === 'fav'){ pn.innerHTML = `<div class="stn-h"><div class="wx-ph"><b>${IC.star}المراصد المفضلة</b><button class="wx-x" data-a="x" aria-label="إغلاق">✕</button></div></div><div class="stn-l stn-fl">${favs()}</div>`; pn.querySelector('.stn-l').scrollTop = keep ? listY : 0; return; } if(!home){ home = guess(); }
     pn.innerHTML = `<div class="stn-h"><div class="wx-ph"><b>${svg}مراصد الطقس</b><button class="wx-x" data-a="x" aria-label="إغلاق">✕</button></div>
-      <div class="stn-f"><label>${IC.find}<input type="search" placeholder="دوّر على مرصد" value="${esc(q)}" aria-label="دوّر على مرصد"></label><button class="stn-sw" role="switch" aria-checked="${on}" data-a="sw">على الخريطة<i></i></button></div></div><div class="stn-l">${groups()}</div>`;
+      <div class="stn-f"><label>${IC.find}<input type="search" placeholder="دوّر على مرصد" value="${esc(q)}" aria-label="دوّر على مرصد"></label></div></div><div class="stn-l">${groups()}</div>`;
     const i = pn.querySelector('input'); i.oninput = () => { q = i.value; fill(); pn.querySelector('.stn-l').scrollTop = 0; }; pn.querySelector('.stn-l').scrollTop = keep ? listY : 0;
-    if(window.kashPlace && typeof LOC !== 'undefined' && LOC) kashPlace(LOC.lat, LOC.lng).then(p => { const n = plain(p.country), c = ORD.find(x => n && n.includes(plain(x))); if(c && c !== home){ if(openC === home) openC = c; home = c; if(!cur) fill(); } }).catch(() => {});
+    if(window.kashPlace && typeof LOC !== 'undefined' && LOC) kashPlace(LOC.lat, LOC.lng).then(p => { const n = plain(p.country), c = ORD.find(x => n && n.includes(plain(x))); if(c && c !== home){ home = c; if(!cur) fill(); } }).catch(() => {});
   }
 
   /* ---------- التوقعات: ساعة بساعة، 10 أيام ---------- */
@@ -9688,6 +9719,7 @@ window.WX = (function(){
   const wc = pick([[8, '#7a5cff'], [14, '#3f6dff'], [20, '#2b9dff'], [28, '#1fc8e3'], [36, '#35cf7c'], [46, '#dcd93f'], [60, '#f59a2c'], [1e9, '#ef4a3c']]), tc = pick([[5, '#8cc4ee'], [10, '#d9e36a'], [14, '#f6dc4b'], [18, '#f8c132'], [22, '#f6a227'], [27, '#f08522'], [35, '#e4611f'], [1e9, '#d8452a']]);
   const DR = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'], di = d => Math.round(((d % 360) + 360) % 360 / 45) % 8;
   const arw = d => `<svg class="ar" viewBox="0 0 24 24" style="transform:rotate(${Math.round(d + 180)}deg)" aria-hidden="true"><path d="M12 2l6.5 19l-6.5 -4.6l-6.5 4.6z"/></svg>`;
+  window.kashStnS = {wc, tc, arw};   // نفس الألوان والسهم لتوقعات الـ16 يوم
   const gm = (v, p, n, w) => { let a = Math.abs(v), d = Math.floor(a), m = ((a - d) * 60).toFixed(3); if(m === '60.000'){ d++; m = '0.000'; } return (v < 0 ? n : p) + ' ' + String(d).padStart(w, '0') + '° ' + m.padStart(6, '0') + "'"; };
   function table(t, D){
     const loc = x => new Date((x + D.o) * 1000), key = x => loc(x).toISOString().slice(0, 10), clock = x => { const d = loc(x); return (d.getUTCHours() % 12 || 12) + ':' + String(d.getUTCMinutes()).padStart(2, '0'); }, hr = x => { const h = loc(x).getUTCHours(); return (h % 12 || 12) + (h < 12 ? ' ص' : ' م'); };
@@ -9702,7 +9734,7 @@ window.WX = (function(){
     const top = Math.max(40, ...D.h.map(x => x[2] || 0)), H = v => (Math.max(.6, v) / top * 94).toFixed(1);
     pn.querySelector('.stn-d').innerHTML = days.map((d, i) => `<button data-d="${i}"${i ? '' : ' class="on"'} aria-label="${nm(d.k)} ${dt(d.k)}"><span>${+d.k.slice(8)}</span><i>${(all[d.k] || []).map(x => `<u style="height:${H(x[1])}%;background:${wc(x[1])}"><s style="bottom:${(Math.max(.6, x[2]) / Math.max(.6, x[1]) * 100).toFixed(0)}%;background:${wc(x[2])}"></s></u>`).join('')}</i></button>`).join('');
     const sea = D.sea; pn.querySelector('.stn-x').classList.toggle('sea', !!sea && D.h.some(x => x[9] >= .1)); const pc = v => Math.min(96, 7 + v * 1.05);
-    pn.querySelector('.stn-tb').innerHTML = days.map((d, i) => `<section data-i="${i}"><h4><b>${nm(d.k)}</b>${dt(d.k)}${d.n ? `<span>${IC.rise}${clock(d.n[0])}</span><span>${IC.set}${clock(d.n[1])}</span>` : ''}</h4>` + d.r.map(r => { const x = r.x, c = wc(x[1]); return `<div class="rw${x[0] <= now && x[0] + step * 3600 > now ? ' nw' : ''}" style="--c:${c};--k:${c}${x[1] < 20 ? '' : '90'};--w:${pc(x[1])}%"><span class="x"><b style="background:${tc(x[4])}">${Math.round(x[4])}°</b><small>${Math.round(x[7])}</small></span><span class="i">${wx(r)}${r.rain >= .1 ? `<small>${r.rain.toFixed(1)} ملم</small>` : ''}</span><span class="v"><b>${Math.round(x[1])}<small>كم/س</small></b><small>الهبّات ${Math.round(x[2])}${sea && x[9] >= .1 ? '، الموج ' + x[9].toFixed(1) : ''}</small></span><span class="d" title="من ${DR[di(x[3])]}">${arw(x[3])}</span><span class="t">${hr(x[0])}</span></div>`; }).join('') + '</section>').join('');
+    pn.querySelector('.stn-tb').innerHTML = days.map((d, i) => `<section data-i="${i}"><h4><b>${nm(d.k)}</b>${dt(d.k)}${d.n ? `<span>${IC.rise}${clock(d.n[0])}</span><span>${IC.set}${clock(d.n[1])}</span>` : ''}</h4>` + d.r.map(r => { const x = r.x, c = wc(x[1]); return `<div class="rw${x[0] <= now && x[0] + step * 3600 > now ? ' nw' : ''}" style="--c:${c};--k:${c}${x[1] < 14 ? '' : '90'};--w:${pc(x[1])}%"><span class="x"><b style="background:${tc(x[4])}">${Math.round(x[4])}°</b><small>${Math.round(x[7])}</small></span><span class="i">${wx(r)}${r.rain >= .1 ? `<small>${r.rain.toFixed(1)} ملم</small>` : ''}</span><span class="v"><b>${Math.round(x[1])}<small>كم/س</small></b><small>الهبّات ${Math.round(x[2])}${sea && x[9] >= .1 ? '، الموج ' + x[9].toFixed(1) : ''}</small></span><span class="d" title="من ${DR[di(x[3])]}">${arw(x[3])}</span><span class="t">${hr(x[0])}</span></div>`; }).join('') + '</section>').join('');
     fit();
     pn.querySelector('.stn-nt').textContent = 'السهم يأشر وين رايح الهوا. السرعة كم/س، المطر ملم' + (sea ? '، الموج متر' : '') + '، الضغط hPa. هذا توقع لمكان المرصد، مو قراءة أجهزته. ' + (D.old ? 'بدون نت، محفوظ من ' : 'آخر تحديث ') + new Date(D.at).toLocaleString('ar-KW-u-nu-latn', D.old ? {weekday:'long', hour:'numeric', minute:'2-digit'} : {hour:'numeric', minute:'2-digit'}) + '.';
   }
@@ -9717,21 +9749,25 @@ window.WX = (function(){
       S.innerHTML = 'ما قدرنا نحمّل التوقعات. تأكد من النت.<button data-a="re">حاول مرة ثانية</button>'; }
   }
   function open(t, fromList){
-    root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); if(fromList) listY = (pn.querySelector('.stn-l') || {}).scrollTop || 0; cur = t; back = fromList; pn.hidden = false; pn.classList.add('fc');
-    pn.innerHTML = `<div class="stn-h"><div class="stn-tt">${`<button class="stn-bk" data-a="bk" aria-label="رجوع لقائمة المراصد">${IC.back}</button>`}<div><b dir="auto">${esc(t[2])}</b><small>${t.c}${km(t) != null ? '، يبعد عنك ' + kmT(km(t)) : ''}</small></div><button class="stn-bk" data-a="go" aria-label="وين مكانه على الخريطة">${IC.pin}</button><button class="wx-x" data-a="x" aria-label="إغلاق">✕</button></div></div>
+    root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); if(fromList) listY = (pn.querySelector('.stn-l') || {}).scrollTop || 0; cur = t; back = fromList; if(!fromList) view = 'all'; pn.hidden = false; pn.classList.add('fc'); pn.classList.remove('fv');
+    pn.innerHTML = `<div class="stn-h"><div class="stn-tt">${`<button class="stn-bk" data-a="bk" aria-label="رجوع لقائمة المراصد">${IC.back}</button>`}<div><b dir="auto"${t[2].length > 17 ? ' class="lg"' : ''}>${esc(t[2])}</b><small>${t.c}${km(t) != null ? '، ' + kmT(km(t)) : ''}</small></div><button class="stn-bk stn-st1" data-a="fv">${IC.star}</button><button class="stn-bk" data-a="go" aria-label="وين مكانه على الخريطة">${IC.pin}</button><button class="wx-x" data-a="x" aria-label="إغلاق">✕</button></div></div>
       <p class="stn-st"></p><div class="stn-x" hidden><div class="stn-d"></div><div class="stn-hd"><span>الحرارة</span><span>الجو</span><span>الرياح</span><span>الوقت</span></div><div class="stn-s"><div class="stn-tb"></div><p class="stn-ll" dir="ltr">${gm(t[0], 'N', 'S', 2)} &nbsp; ${gm(t[1], 'E', 'W', 3)}</p><p class="stn-nt"></p></div></div>`;
-    const X = pn.querySelector('.stn-s'); X.onscroll = () => { const y = X.scrollTop + 60; let a = 0; X.querySelectorAll('section').forEach((s, i) => { if(s.offsetTop <= y) a = i; }); if(X.dataset.a !== String(a)){ X.dataset.a = a; pn.querySelectorAll('.stn-d button').forEach((b, i) => b.classList.toggle('on', i === a)); } };
+    starred(pn.querySelector('.stn-st1'), t); const X = pn.querySelector('.stn-s'); X.onscroll = () => { const y = X.scrollTop + 60; let a = 0; X.querySelectorAll('section').forEach((s, i) => { if(s.offsetTop <= y) a = i; }); if(X.dataset.a !== String(a)){ X.dataset.a = a; pn.querySelectorAll('.stn-d button').forEach((b, i) => b.classList.toggle('on', i === a)); } };
     fc(t);
   }
   const close = () => { pn.hidden = true; cur = null; req++; };
   pn.onclick = e => { const b = e.target.closest('button'); if(!b) return; const d = b.dataset;
     if(d.a === 'x') close(); else if(d.a === 'bk'){ req++; list(back); } else if(d.a === 're') fc(cur);
-    else if(d.a === 'sw'){ set(!on); b.setAttribute('aria-checked', on); try{ localStorage.setItem(K, on ? '1' : '0'); }catch(x){} }
+    else if(d.a === 'fv'){ const k = fid(cur); fav = fav.includes(k) ? fav.filter(x => x !== k) : [...fav, k]; try{ localStorage.setItem(VK, JSON.stringify(fav)); }catch(x){} starred(b, cur); }
     else if(d.a === 'go'){ const t = cur; close(); if(!on){ set(true); try{ localStorage.setItem(K, '1'); }catch(x){} } if(map){ map.setView([t[0], t[1]], Math.max(map.getZoom(), 9)); show(t); } }
     else if(d.c){ openC = openC === d.c ? null : d.c; fill(); const s = pn.querySelector('section.o'); if(s){ const l = pn.querySelector('.stn-l'); l.scrollTop = s.offsetTop - l.offsetTop; } }
     else if(d.s) open(ST[+d.s], true);
 else if(d.d){ const X = pn.querySelector('.stn-s'); X.scrollTo({top:X.querySelectorAll('section')[+d.d].offsetTop, behavior:'smooth'}); } };
-  btn.onclick = () => { if(!pn.hidden) return close(); root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); pn.hidden = false; list(false); };
+  const show1 = v => { if(!pn.hidden) return close(); root.querySelectorAll('.wx-panel').forEach(p => p.hidden = true); pn.hidden = false; openC = null; q = ''; view = v; list(false); };
+  btn.onclick = () => show1('all'); tools.querySelector('.stn-fb').onclick = e => { e.stopPropagation(); show1('fav'); };
+  /* خلفية معتمة ورا النافذة، والضغط عليها يسكرها */
+  const sc = document.createElement('div'); sc.className = 'stn-sc'; sc.onclick = close; pn.after(sc);
+  off.onclick = () => { set(!on); try{ localStorage.setItem(K, on ? '1' : '0'); }catch(e){} };
   set(on); window.kashStations = m => { if(m && m !== map) hook(m); };
 })();
 
@@ -10640,9 +10676,9 @@ else if(d.d){ const X = pn.querySelector('.stn-s'); X.scrollTo({top:X.querySelec
   /* نفس صيغة أجهزة قارمن: درجات ودقايق */
   const gm = (v, p, n, w) => { let a = Math.abs(v), d = Math.floor(a), m = ((a - d) * 60).toFixed(3); if(m === '60.000'){ d++; m = '0.000'; } return (v < 0 ? n : p) + ' ' + String(d).padStart(w, '0') + '° ' + m.padStart(6, '0') + "'"; };
   const gmLL = () => [gm(LOC.lat, 'N', 'S', 2), gm(LOC.lng, 'E', 'W', 3)];
-  /* البوصلة المعتمدة (25 ديسمبر 2026): تدريجات وحد رفيع ملاصق لها، وخط الأسامي KWind محفوظ داخل obs.css */
+  /* البوصلة المعتمدة (25 ديسمبر 2026): تدريجات وحد رفيع ملاصق لها، وخط الأسامي نفس خط التطبيق */
   const TK = [[72, 106, 115, 1.6, .75], [12, 100, 115, 3, 1]], BR = 118.5, IN = 116, LR = 104, AS = .76;
-  let HW = []; if(document.fonts) document.fonts.load("500 20px KWind", 'شمال').then(() => { HW = []; paint(); }, () => {});
+  let HW = []; if(document.fonts) document.fonts.load("400 20px 'Readex Pro'", 'شمال').then(() => { HW = []; paint(); }, () => {});
   /* قياس الأسامي بالخط الفعلي عشان فتحة الدائرة تطلع على قدها بأي خط */
   function size(d, k){ if(HW[k]) return HW[k]; const c = [...d.querySelectorAll('.c')], D = d.offsetWidth; if(!D) return null; d.style.setProperty('--wfs', 1); const u = 248 / D, m = c[0].offsetWidth * u, z = Math.max(.8, Math.min(1.3, 50 / m)); d.style.setProperty('--wfs', z); return HW[k] = c.map(e => [e.offsetWidth * u / 2 + (k ? 5 : 7), k ? 19 : 19]); }
   const P = (r, a) => (r * Math.sin(a * RAD)).toFixed(2) + ' ' + (-r * Math.cos(a * RAD)).toFixed(2);
@@ -10679,7 +10715,7 @@ else if(d.d){ const X = pn.querySelector('.stn-s'); X.scrollTo({top:X.querySelec
     paint(); if(pn.hidden) return;
     const fail = typeof KLOC !== 'undefined' && KLOC.fail, def = /افتراضي/.test(LOC.label || '');
     const acc = !fail && /دقة (\d+)/.exec(LOC.label || ''); q('.wnd-loc .pl').textContent = (fail ? (def ? 'الكويت (مو موقعك)' : 'آخر موقع محفوظ' + (place ? '، ' + place : '')) : place || 'موقعك الحالي');
-    q('.wnd-loc b').innerHTML = gmLL().map(x => '<span>' + x + '</span>').join(''); q('.wnd-loc small').textContent = Date.now() - cp < 2000 ? 'انتسخت' : (acc ? 'دقة ' + acc[1] + ' متر، ' : '') + 'اضغط للنسخ'; const g = q('.wnd-gps'); g.hidden = !fail; g.textContent = fail === 'wait' ? 'أحدد موقعك…' : fail === 'deny' ? 'الموقع مقفل، اسمح له من إعدادات الجوال' : 'ما قدرنا نحدد موقعك · حاول مرة ثانية';
+    q('.wnd-loc b').innerHTML = gmLL().map(x => '<span>' + x + '</span>').join(''); q('.wnd-loc small').classList.toggle('ok', Date.now() - cp < 2000); q('.wnd-loc small').textContent = Date.now() - cp < 2000 ? 'تم النسخ' : (acc ? 'دقة ' + acc[1] + ' متر، ' : '') + 'اضغط للنسخ'; const g = q('.wnd-gps'); g.hidden = !fail; g.textContent = fail === 'wait' ? 'أحدد موقعك…' : fail === 'deny' ? 'الموقع مقفل، اسمح له من إعدادات الجوال' : 'ما قدرنا نحدد موقعك · حاول مرة ثانية';
     q('.fr').textContent = n ? 'من ' + nm(n.d) : 'ما في بيانات'; q('.st').textContent = n ? L[1] : 'افتحها مرة وعندك نت، وبعدها تشتغل بالبر';
     const t = Date.now() / 1000, H = n ? S.h.filter(x => x[0] > t - 1800).slice(0, 12) : [], to = n && nm(n.d + 180), mx = H.reduce((a, x) => !a || x[3] > a[3] ? x : a, null);
     q('.wnd-k').innerHTML = !n ? '' : (n.v < 6 ? `<div>${I('tent')}<span>الهوا هادي، حط الخيمة وين ما تبي</span></div>` : `<div>${I('tent')}<span>خل باب الخيمة جهة <b>${to}</b></span></div><div>${I('flame')}<span>دخان النار يروح جهة <b>${to}</b></span></div>`) + (mx && mx[3] != null ? `<div${mx[3] >= 45 ? ' class="hot"' : ''}>${I('wind')}<span>أقوى هبّة خلال 12 ساعة: <b>${Math.round(mx[3])} كم/س</b> الساعة ${hr(mx[0])}، من ${nm(mx[2])}</span></div>` : '');
