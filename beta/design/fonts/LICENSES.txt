@@ -6,8 +6,12 @@ Abhaya Libre ExtraBold
   http://scripts.sil.org/OFL
 
 Aladin
-  Copyright (c) 2009 Angel Koziupa (sudtipos@sudtipos.com),Copyright (c) 2009 Alejandro Paul (sudtipos@sudtipos.com),with Reserved Font Name "Aladin"
-  This Font Software is licensed under the SIL Open Font License,Version 1.1. This license is available with a FAQ at:http://scripts.sil.org/OFL
+  Copyright (c) 2009 Angel Koziupa (sudtipos@sudtipos.com),
+Copyright (c) 2009 Alejandro Paul (sudtipos@sudtipos.com),
+with Reserved Font Name "Aladin"
+  This Font Software is licensed under the SIL Open Font License,
+Version 1.1. This license is available with a FAQ at:
+http://scripts.sil.org/OFL
   http://scripts.sil.org/OFL
 
 Asap Bold
@@ -26,7 +30,11 @@ Lato
   http://scripts.sil.org/OFL
 
 Panefresco 999wt
-  Copyright (c) 2008-2009, Accademia di Belle Arti di Urbino andstudents of MA course of Visual design (www.campivisivi.net),with Reserved Font Name Titillium.Copyright (c) 2011, Chank Co (www.chank.com), with Reserved Font Name Panefresco.This Font Software is licensed under the SIL Open Font Lic
+  Copyright (c) 2008-2009, Accademia di Belle Arti di Urbino and
+students of MA course of Visual design (www.campivisivi.net),
+with Reserved Font Name Titillium.
+Copyright (c) 2011, Chank Co (www.chank.com), with Reserved Font Name Panefresco.
+This Font Software is licensed under the SIL Open Font Lic
   This Font Software is licensed under the SIL Open Font License, Version 1.1.
   http://scripts.sil.org/OFL
 
@@ -92,7 +100,9 @@ This program is distributed in the hope that it will
 
 Sukar black
   Copyright (c) 2016, Dario Manuel Muhafara, Ghiath Alsory (only Arabic glyphs), with Reserved Font Name "Sukar".
-  This Font Software is licensed under the SIL Open Font License,Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+  This Font Software is licensed under the SIL Open Font License,
+Version 1.1. This license is available with a FAQ at:
+ http://scripts.sil.org/OFL
   http://scripts.sil.org/OFL
 
 Tasees Bold
@@ -104,3 +114,493 @@ UKIJ Merdane
   Uyghur Computer Science Association. Free distributed and all rights reserved. http://www.ukij.org
   LGPL
   http://www.gnu.org/licenses/lgpl.html
+
+
+Open Arabic fonts added 26 Dec 2026
+
+
+Satare KUFIC
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org https://openfontlicense.org Copyright 2026 The Satare KUFIC Project Authors (https://github.com/PIIIX-org/satare-kufic)
+  https://github.com/PIIIX-org/satare-kufic
+
+IRArshia
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRArshia.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 ---------------------
+  https://github.com/harfchin-fonts/arshia
+
+IRDast Nevis
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRDast Nevis.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 -----------------
+  https://github.com/harfchin-fonts/dastnevis
+
+Masar
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. https://openfontlicense.org https://openfontlicense.org Copyright 2026 The Masar Project Authors (https://github.com/iret33/masar-arabic-plotter-font) Arabic single-line font for pen plotters. The SVG table holds open centreline strokes.
+  https://github.com/iret33/masar-arabic-plotter-font
+
+XP Paatch
+  This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+
+http://scripts.sil.org/OFL
+
+
+
+
+
+-----------------------------------------------------------
+
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+-----------------------------------------------------------
+
+
+
+PREAMBLE
+
+The goals of the Open Font License (OFL) are to stimul
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+AlYarmook
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+XB Titre Shadow
+  GNU General Public License  Copyright (c) Irmug.org, 2007. All rights reserved. This font is upgraded and extended for Mac OS X
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+AlHor
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+Bouazzi Maghribi
+  MIT License  https://mit-license.org
+  https://github.com/aleftypefoundry/bouazzi-maghribi
+
+Hor
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+Nada Dash
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. https://openfontlicense.org https://openfontlicense.org Copyright 2026 The Masar Project Authors (https://github.com/iret33/masar-arabic-plotter-font). Modifications copyright 2026 Nada contributors. Arabic single-line font for pen plotters. The SVG table holds open centreline strokes.
+  https://github.com/iret33/nada-arabic-plotter-font
+
+Am-Hal
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL http://scripts.sil.org/OFL
+  https://github.com/Gue3bara/Am-Hal
+
+Nice
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+IRTabassom
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRTabassom.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 -------------------
+  https://github.com/harfchin-fonts/tabassom
+
+PakType Naqsh
+  PakType Naqsh 
+ Version 3.1
+ 
+ 
+ Latin script characters are taken from Universalis ADF Std Regular which has following license:  "Copyright Arkandis Digital Foundry, under GNU General Public Licence V2 and later, with font exception."  Arabic glyphs designed and OTF made by Lateef Sagar Shaikh. This font is free for distribution under GPL. Please visit groups.yahoo.com/group/paktype for more details.
+ 
+ Copyright (c
+  Debian fonts-paktype
+
+UKIJ Diwani Tom
+  LGPL http://www.gnu.org/licenses/lgpl.html Uyghur Computer Science Association. Free distributed and all rights reserved. http://www.ukij.org
+  https://github.com/Uyghur-Institute/Uyghur-Fonts-UKIJ
+
+Ulduz
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 -----------------------------------------------------------  PREAMBLE The goals of the Open Font License (OFL) are to stimulate worldw
+  https://github.com/zoha-fontgraph/Ulduz
+
+Jet
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+Graph
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+Daneshgah
+  This font is licensed under the MIT License: free to use, copy, modify, merge, publish, distribute, sublicense and sell, provided the copyright and permission notices are kept. The font is provided as is, without warranty of any kind. https://opensource.org/license/mit Copyright (c) 2026 Hatef Mohammad Ali (Kouzehchi) Daneshgah is a geometric square-Kufic Persian display typeface, rebuilt from the lettering of the cl
+  https://github.com/happydreammmer/daneshgah
+
+AMoshref-Naskh
+  http://scripts.sil.org/OFL AMSoft, AMoshref Naskh is one prepared and programed by Ali Moshref, and it is an Open Font that destrebuted under  the OFL licesnce.  I will be broued if I get any comment or  sugestion at my email addres :ali.moshref@yahoo.com
+  https://github.com/mokhtarbsaid/rare-arabic-fonts
+
+Dimnah
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+Shado
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+Kairouan Kufic
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org https://openfontlicense.org Copyright 2026 Momen, with Reserved Font Names "Kairouan Kufic" and "الكوفي القيرواني". Kairouan Kufic: an Arabic Kufic typeface drawn on the nuqta grid of the Kairouan school (lines and true arcs, 60-degree pen cuts), after the construction rule
+  https://github.com/MomenSirri/KairouanKufic
+
+Hani
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+PakType Ajrak
+  PakType Ajrak 
+ 
+ Version 2.1
+ 
+ 
+ Latin script characters are taken from Universalis ADF Std Regular which has following license:  "Copyright Arkandis Digital Foundry, under GNU General Public Licence V2 and later, with font exception."  Arabic glyphs designed by Ayaz Gul Soomro. OTF made by Lateef Sagar Shaikh. This font is free for distribution under GPL. Please visit groups.yahoo.com/group/paktype for more detail
+  Debian fonts-paktype
+
+Darine
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL http://scripts.sil.org/OFL
+  https://github.com/bluemix/darine-typeface
+
+Jawi Kufi
+  Copyright (c) 2015, Zairochess Psudo (zairochess@gmail.com), with Reserved Font Name Kufi.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 ------------------------------------------
+  https://github.com/jawikufi/kufi-font
+
+Farangis
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org https://openfontlicense.org Copyright 2026 Alireza Rahimi. Licensed under the SIL Open Font License, Version 1.1.
+  https://github.com/rahimixyz/persian-fonts-farangis-ghorbanali
+
+Urdu Khush Khati
+  Copyright (c) 2010, urdukhushkhati (<URL|email>), with Reserved Font Name Urdu khush khati.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 -----------------------------------------
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+Rack Kufi
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org https://openfontlicense.org Copyright 2026 ArabyHost (https://arabyhost.com) A heavy square Kufi for Arabic with a Latin of the same build. Every stroke and every gap is two cells of one grid, like units in a server rack.
+  https://github.com/arabyhost/rack-kufi
+
+XP Vosta
+  GNU General Public License  Copyright (c) Irmug.org, 2007. All rights reserved. This font is upgraded and extended for Mac OS X
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+Hashareh
+  This font is licensed under the MIT License: free to use, copy, modify, merge, publish, distribute, sublicense and sell, provided the copyright and permission notices are kept. The font is provided as is, without warranty of any kind. https://opensource.org/license/mit Copyright (c) 2026 Hatef Mohammad Ali (Kouzehchi) Hashareh is a geometric square Persian display typeface, rebuilt from the lettering of the 1347 / 19
+  https://github.com/happydreammmer/hashareh
+
+Khalid
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+KacstLetter
+  GPL http://www.gnu.org/copyleft/gpl.html KACST holds the copyright of the included Arabic font which is donated under GPL by KACST.
+  Debian fonts-kacst
+
+Sindbad
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+Arab
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+PakType Tehreer
+  PakType Tehreer 
+ 
+ Version 2.1
+ 
+ 
+ Latin script characters are taken from Universalis ADF Std Regular which has following license:  "Copyright Arkandis Digital Foundry, under GNU General Public Licence V2 and later, with font exception."  Arabic designed by Mohammad Hanif. OTF made by Lateef Sagar Shaikh. This font is free for distribution under GPL. Please visit groups.yahoo.com/group/paktype for more details.
+  Debian fonts-paktype
+
+Kuhmard
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org https://openfontlicense.org Copyright 2026 The Kuhmard Project Authors (https://github.com/azrast-type/kuhmard). Letterforms after the lettering of the 3rd Tehran International Film Festival (1974). Latin letters, digits and signs adapted from Rokkitt, Copyright 2016 The Ro
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+CEF Fonts Arabic
+  SIL Open Font License V1.1 https://scripts.sil.org/OFL PartyBoss All rights reserved.
+  https://github.com/Partyb0ssishere/cef-fonts-arabic
+
+KacstScreen
+  GPL http://www.gnu.org/copyleft/gpl.html KACST holds the copyright of the included Arabic font which is donated under GPL by KACST.
+  Debian fonts-kacst
+
+
+Arabic Calligraphy Font
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org https://openfontlicense.org Copyright 2026 Arabic Calligraphy
+  https://github.com/Designerasik/arabic-calligraphy-font
+
+Sharjah
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+IRFarnaz
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRFarnaz.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 ---------------------
+  https://github.com/harfchin-fonts/farnaz
+
+unixel
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL https://scripts.sil.org/OFL Copyright 2023 The Rooyin Project Authors (https://github.com/MDarvishi5124/unixel)
+  https://github.com/MDarvishi5124/Unixel
+
+Thabit
+  Copyright (c) 2002-2008, Khaled Hosny (http://www.arabeyes.org).  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 -----------------------------------------------------------  PREAMBL
+  Debian fonts-hosny-thabit
+
+Tarablus
+  http://www.gnu.org/copyleft/gpl.html Typeface and data `2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+XB Riyaz
+  GNU General Public License  Copyright (c) Irmug.org, 2008. All rights reserved. This font is upgraded and extended for Mac OS X
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+DejaVu Sans
+  Fonts are (c) Bitstream (see below). DejaVu changes are in public domain. Glyphs imported from Arev fonts are (c) Tavmjung Bah (see below)  Bitstream Vera Fonts Copyright ------------------------------  Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc.  Permission is hereby granted, free of charge, to any person obtaining a copy of the fonts accompanying this
+  Debian fonts-dejavu-core
+
+H34 Tulis
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 -----------------------------------------------------------  PREAMBLE The goals of the Open Font License (OFL) are to stimulate worldw
+  https://github.com/H34Type/Tulis
+
+IRMehr
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRMehr.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 -----------------------
+  https://github.com/harfchin-fonts/mehr
+
+XB Kayhan Pook
+  This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+
+http://scripts.sil.org/OFL
+
+
+
+
+
+-----------------------------------------------------------
+
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+-----------------------------------------------------------
+
+
+
+PREAMBLE
+
+The goals of the Open Font License (OFL) are to stimul
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+Furat
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+IRNarges
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRNarges.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 ---------------------
+  https://github.com/harfchin-fonts/narges
+
+KacstOffice
+  GPL http://www.gnu.org/copyleft/gpl.html KACST holds the copyright of the included Arabic font which is donated under GPL by KACST.
+  Debian fonts-kacst
+
+Sorena
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL https://scripts.sil.org/OFL Copyright 2024 The Sorena Project Authors (https://github.com/MDarvishi5124/Sorena)
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+UKIJ Basma
+  LGPL http://www.gnu.org/licenses/lgpl.html Uyghur Computer Science Association. Free distributed and all rights reserved. http://www.ukij.org
+  https://github.com/Uyghur-Institute/Uyghur-Fonts-UKIJ
+
+Homa
+  Copyright (c) 2003 by Sharif FarsiWeb Inc. All Rights Reserved.
+ Copyright (c) 1999 by (URW)++ Design & Development
+ 
+ This font is based on the Homa and URW Gothic L fonts.
+ 
+ The original source of the Homa font is unknown, and the version this font is based on, had a copyright phrase of "(c) 1999 Everybody!". You may freely change and/or redistribute this font under the GNU General Public License. Versions with ot
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+IRDavat
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRDavat.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 ----------------------
+  https://github.com/harfchin-fonts/davat
+
+XM Traffic
+  GNU General Public License  Copyright (c) Irmug.org, 2007. All rights reserved. This font is upgraded and extended for Mac OS X
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+XB Yagut
+  GNU General Public License  Copyright (c) Irmug.org, 2007. All rights reserved. This font is upgraded and extended for Mac OS X
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+IREntezar
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IREntezar.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 --------------------
+  https://github.com/harfchin-fonts/entezar
+
+IRFerdosi
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRFerdosi.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 --------------------
+  https://github.com/harfchin-fonts/ferdosi
+
+IRMaryam
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRMaryam.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 ---------------------
+  https://github.com/harfchin-fonts/maryam
+
+IRZeytoon
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRZeytoon.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 --------------------
+  https://github.com/harfchin-fonts/zeytoon
+
+Noqte
+  Copyright (c) 2022, Mehdi Sadeghi (https://mehdix.ir), with Reserved Font Name Noqte.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 ---------------------------------------------
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+Rasheeq
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+KacstBook
+  GPL http://www.gnu.org/copyleft/gpl.html KACST holds the copyright of the included Arabic font which is donated under GPL by KACST.
+  Debian fonts-kacst
+
+UKIJ Esliye
+  LGPL http://www.gnu.org/licenses/lgpl.html Uyghur Computer Science Association. Free distributed and all rights reserved. http://www.ukij.org
+  https://github.com/Uyghur-Institute/Uyghur-Fonts-UKIJ
+
+Beaconhouse Nastaliq
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL https://scripts.sil.org/OFL Copyright 2026 Beaconhouse Group This OpenType Urdu Nastaliq font was developed by Muhammad Zeeshan Nasar for Beaconhouse Group.
+  https://github.com/BSS-codeoutsourced/Beaconhouse-Nastaliq
+
+XB Yas
+  GNU General Public License  Copyright (c) Irmug.org, 2007. All rights reserved. This font is upgraded and extended for Mac OS X
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+IRNaskh
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRNaskh.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 ----------------------
+  https://github.com/harfchin-fonts/naskh
+
+JF Flat
+  Copyright © 2014 ( Jozoor Fonts ) All Rights Reserved Flat Font - Arabic & Latin Typeface. SIL Open Font License 1.1 (see project)
+  https://github.com/jozoor/Flat
+
+Javidnam
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org https://openfontlicense.org Copyright 2017 The Markazi Text Project Authors (https://github.com/BornaIz/markazitext). Modifications copyright 2026 Danial Keshani (https://cubexic.com). Latin glyphs copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) Jav
+  https://github.com/daanial/javidnam
+
+Atiq
+  This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR P
+  https://github.com/aliftype/atiq
+
+Montserrat-Arabic
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL http://scripts.sil.org/OFL Copyright 2011-2017 The Montserrat-Arabic Project Authors (gaber@kieftype.com)
+  https://github.com/typeagm/Montserrat-Arabic
+
+
+IRAban
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRAban.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 -----------------------
+  https://github.com/harfchin-fonts/aban
+
+IRMomtaz
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRMomtaz.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 ---------------------
+  https://github.com/harfchin-fonts/momtaz
+
+mim bold
+  SIL Open Font License 1.1 Copyright (c) 2016 by Saber Rastikerdar. All Rights Reserved. http://fontha.com Copyright (c) 2020 by Mahdi Ravandi & Mojtaba Zand. All Rights Reserved. Based on DejaVu font. Non-Arabic(Latin) glyphs and data are imported from Open Sans font under the Apache License, Version 2.0.
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+Ghorbanali
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org https://openfontlicense.org Copyright 2026 Alireza Rahimi. Licensed under the SIL Open Font License, Version 1.1.
+  https://github.com/rahimixyz/persian-fonts-farangis-ghorbanali
+
+KhoshKhat CircleBar
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org https://openfontlicense.org Copyright 2026 The KhoshKhat Project Authors (https://github.com/dastyar-io/khoshkhat-open-font). Copyright 2025 The Google Sans Project Authors (https://github.com/googlefonts/googlesans)
+  https://github.com/dastyar-io/khoshkhat-open-font
+
+Ario
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL https://scripts.sil.org/OFL Copyright 2026 The Ario Project Authors (https://github.com/MohamadDarvishi/Ario)
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+IRAmir
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRAmir.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 -----------------------
+  https://github.com/harfchin-fonts/amir
+
+IRJadid
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRJadid.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 ----------------------
+  https://github.com/harfchin-fonts/jadid
+
+XB Shafigh
+  GNU General Public License  Copyright (c) Irmug.org, 2008. All rights reserved. This font is upgraded and extended for Mac OS X
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+Salem
+  http://www.gnu.org/copyleft/gpl.html Typeface and data © 2003-2007, Arabeyes.org. Latin glyphs are based on "Free UCS Outline Fonts", www.nongnu.org/freefont. This font is distributed under the terms of GPL license with font embedding exception.
+  Debian fonts-arabeyes
+
+Nastaliq Khodkar
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL https://scripts.sil.org/OFL Copyright 2022 The Noto Project Authors (https://github.com/notofonts/nastaliq) Modified version of Noto Nastaliq Urdu (Google): outlines redrawn as a monoline ballpoint stroke. Licensed under the SIL Open Font License 1.1.
+  https://github.com/AlirezaParsi/NastaliqKhodkar
+
+XB Kayhan Navaar
+  This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+
+http://scripts.sil.org/OFL
+
+
+
+
+
+-----------------------------------------------------------
+
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+-----------------------------------------------------------
+
+
+
+PREAMBLE
+
+The goals of the Open Font License (OFL) are to stimul
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+UKIJ Esliye Chiwer
+  LGPL http://www.gnu.org/licenses/lgpl.html Uyghur Computer Science Association. Free distributed and all rights reserved. http://www.ukij.org
+  https://github.com/Uyghur-Institute/Uyghur-Fonts-UKIJ
+
+vahid
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL https://scripts.sil.org/OFL Copyright 2015-2022 The Aref Ruqaa Project Authors (https://github.com/aliftype/aref-ruqaa), with Reserved Font Name EURM10. Aref Ruqaa is an Arabic typeface that aspires to capture the essence of the classical Ruqaa calligraphic style.
+  https://github.com/muctebanesiri/vahid-font
+
+IRKamran
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRKamran.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 ---------------------
+  https://github.com/harfchin-fonts/kamran
+
+IRSina
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRSina.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 -----------------------
+  https://github.com/harfchin-fonts/sina
+
+Mikhak
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL https://scripts.sil.org/OFL Copyright 2022 The Mikhak Project Authors (https://github.com/aminabedi68/Mikhak)
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+XB Sols
+  GNU General Public License  Copyright (c) Irmug.org, 2007. All rights reserved. This font is upgraded and extended for Mac OS X
+  https://github.com/alr-rashidi/Awesome-Persian-Fonts
+
+KacstPen
+  GPL http://www.gnu.org/copyleft/gpl.html KACST holds the copyright of the included Arabic font which is donated under GPL by KACST.
+  Debian fonts-kacst
+
+Khar Bokhar
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL http://scripts.sil.org/OFL Copyright 2015 The Lalezar Project Authors (https://github.com/BornaIz/Lalezar) Modified version of Lalezar: round dots and softened corners. SIL Open Font License 1.1.
+  https://github.com/abalfazljam/KharBokhar
+
+IRMashhad
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRMashhad.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 --------------------
+  https://github.com/harfchin-fonts/mashhad
+
+
+English fonts added 26 Dec 2026 are from Google Fonts (SIL Open Font License 1.1 / Apache 2.0, https://fonts.google.com)
+
+Zira Code
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL http://scripts.sil.org/OFL Copyright 2014-2021 The Fira Code Project Authors (https://github.com/tonsky/FiraCode) Changes by Saber Rastikerdar are in public domain.
+  zira-code-font-v2.0.0
+
+UKIJ Tuz Gezit
+  LGPL http://www.gnu.org/licenses/lgpl.html Uyghur Computer Science Association. Free distributed and all rights reserved. http://www.ukij.org
+  https://github.com/Uyghur-Institute/Uyghur-Fonts-UKIJ
+
+IRHoma
+  Copyright (c) 2022, Information Technology Organization of Iran (ito.gov.ir), with Reserved Font Name IRHoma.  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL   ----------------------------------------------------------- SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 -----------------------
+  https://github.com/harfchin-fonts/homa
