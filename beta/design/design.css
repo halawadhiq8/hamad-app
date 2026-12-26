@@ -250,7 +250,7 @@ body.dz-full #tab-design,body.dz-home #tab-design{padding:0;max-width:none}
 .dz-ly button:disabled{opacity:.2}
 #dz .dz-ly button svg{width:20px;height:20px}
 .dz-ly.base{background:none;border:1px dashed rgba(255,255,255,.12)}
-.dz-ly.base b{flex:none}
+.dz-ly.base b{flex:none}.dz-ly.base small{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dz .dz-ly.base .nb{width:auto;height:36px;display:flex;align-items:center;gap:6px;margin-inline-start:auto;margin-inline-end:4px;padding:0 13px;border:1px solid var(--border)}
 .dz-back{align-self:center;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:99px;border:1px solid var(--border);background:var(--card2);font-size:14px;font-weight:600;flex:none}
 /* المفضلة */
 .dz-fav.on{background:rgba(244,184,96,.14)!important;color:var(--accent)!important;border-color:rgba(244,184,96,.5)!important}
