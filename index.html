@@ -12188,6 +12188,23 @@ render();
   // kash_tm_maps: قائمة الخرايط المنزّلة على هالجهاز بس. لو رجعت بدون الخرايط نفسها كان TRACK ME يظنها موجودة
   const SKIP = /^(wxgrid|wxdays_|kash_pre_|kash_bk_snap$|kash_bk_prev$|kash_bk_merged$|kash_tm_maps$|kash_uid$|kash_ping_)/, SNAP = 'kash_bk_snap', HIDE = 'kash_bk_home_off';
   const snap = () => { try{ const B = JSON.parse(localStorage.getItem(SNAP) || 'null'); return B && B.app === 'kashkoli' && B.data ? B : null; }catch(e){ return null; } };
+  /* مساحة localStorage صغيرة (5 ميقا) والنسختين الاحتياط (kash_bk_prev وkash_bk_snap) كل وحدة بحجم بيانات المستخدم كلها، فكانت تمتلي بعد الاسترجاع.
+     ننقلهم لقاعدة بروحها (مساحتها كبيرة) ولا نشيلهم من هني إلا بعد ما تأكد الحفظ هناك. ولو امتلت وقت الحفظ نفضي النسختين ونعيد المحاولة */
+  const COPIES = ['kash_bk_prev', SNAP], rawSet = Storage.prototype.setItem;
+  const toDb = (k, v) => new Promise((res, rej) => { const q = indexedDB.open('kashkoli-bk', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onerror = () => rej(q.error);
+    q.onsuccess = () => { const db = q.result, t = db.transaction('s', 'readwrite'); t.objectStore('s').put(v, k); t.oncomplete = () => { db.close(); res(); }; t.onerror = t.onabort = () => { db.close(); rej(t.error); }; }; });
+  const moveCopies = async () => { for(const k of COPIES){ try{ const v = localStorage.getItem(k); if(v == null) continue; await toDb(k, v); if(localStorage.getItem(k) === v) localStorage.removeItem(k); }catch(e){} } };
+  Storage.prototype.setItem = function(k, v){
+    try{ return rawSet.call(this, k, v); }
+    catch(e){
+      if(this !== localStorage || COPIES.includes(k)) throw e;
+      const had = COPIES.map(c => [c, localStorage.getItem(c)]).filter(x => x[1] != null); if(!had.length) throw e;
+      had.forEach(([c]) => localStorage.removeItem(c));
+      try{ rawSet.call(this, k, v); }catch(x){ had.forEach(([c, o]) => { try{ rawSet.call(localStorage, c, o); }catch(y){} }); throw x; }
+      had.forEach(([c, o]) => toDb(c, o).catch(() => {}));
+    }
+  };
+  setTimeout(moveCopies, 4000);
   const fdate = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('ar-KW-u-nu-latn', {day:'numeric', month:'long', year:'numeric'}) + ' · ' + d.toLocaleTimeString('ar-KW-u-nu-latn', {hour:'numeric', minute:'2-digit'}); };
   const pad = n => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -14024,10 +14041,14 @@ window.AID = {
     if(!confirm(`تحفظ «${D.trip.name || 'الرحلة'}» بسجل الرحلات مع الماجلة والفواتير والقطية، وتبدأ رحلة جديدة؟`)) return false;
     const e = {id:Date.now(), at:Date.now(), trip:D.trip, majla:D.majla, bills:D.bills || [], qatta:D.qatta, qt:D.qt, plan:D.plan};
     LOG.unshift(e);
-    try{ saveLog(); }catch(_){
+    /* الرحلة تنتقل من مكانها للسجل، فما تحتاج مساحتها مرتين. لو ما انحفظ السجل ترجع مثل ما كانت */
+    const cur0 = localStorage.getItem(DK); localStorage.removeItem(DK);
+    /* خط الطريق ينجاب من النت من جديد، فهو أول شي نستغني عنه */
+    const put = () => { try{ saveLog(); }catch(x){ if(!e.trip.road) throw x; e.trip = Object.assign({}, e.trip); delete e.trip.road; saveLog(); } };
+    try{ put(); }catch(_){
       /* الذاكرة امتلت: نحفظ بدون صور الأصناف والفواتير (صورة الرحلة تبقى) */
       e.majla = e.majla.map(i => { const c = Object.assign({}, i); delete c.img; return c; }); e.bills = e.bills.map(b => { const c = Object.assign({}, b); delete c.img; return c; });
-      try{ saveLog(); alert('الذاكرة امتلت، انحفظت الرحلة بدون صور الأصناف والفواتير'); }catch(_){ LOG.shift(); alert('ما قدرت أحفظ الرحلة، الذاكرة ممتلية'); return false; }
+      try{ put(); alert('الذاكرة امتلت، انحفظت الرحلة بدون صور الأصناف والفواتير'); }catch(_){ LOG.shift(); if(cur0 != null) localStorage.setItem(DK, cur0); alert('ما قدرت أحفظ الرحلة، الذاكرة ممتلية'); return false; }
     }
     D = {trip:null, majla:[], qatta:[], plan:[], bills:[]}; save(); return true;
   }
