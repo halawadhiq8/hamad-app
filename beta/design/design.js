@@ -302,10 +302,15 @@ export default async function start(host, VER){
   /* الكتابة على الصورة: وقت الكيبورد القسم يصير بمقاس المساحة اللي فوقه (الصورة والخانة بس)، وبعده ترجع الخطوط تحت */
   const vv = window.visualViewport; let wr = false, fullH = 0, wrT = 0, h0 = '';
   const kbUp = () => !!vv && vv.height < fullH * .8;
-  function wrFit(){ if(!wr) return; const k = kbUp(); host.classList.toggle('kb', k); host.style.top = k ? vv.offsetTop + 'px' : ''; host.style.height = k ? vv.height + 'px' : h0; layout(); }
-  function wrOn(){ clearTimeout(wrT); if(!wr){ fullH = Math.max(innerHeight, vv ? vv.height : 0); h0 = host.style.height; } wr = true; host.classList.add('wr'); grow(); wrFit(); }
+  /* الآيفون يعطي offsetTop قديم بعد ما ترجع الصفحة مكانها، فكان القسم ينزل وتروح خانة الكتابة تحت شريط الكيبورد. نثبت فوق ونرجع الصفحة للصفر.
+     وقبل ما يطلع الكيبورد نحجز مكانه، عشان الآيفون ما يسحب الصفحة */
+  let kbH = 0, kbT = [];
+  function wrFit(){ if(!wr) return; const k = kbUp(), e = !k && kbH; host.classList.toggle('kb', k || !!e); if(k){ kbH = 0; if(scrollY || scrollX || vv.offsetTop) scrollTo(0, 0); try{ localStorage.setItem('dz_kb', JSON.stringify([innerWidth, Math.round(vv.height)])); }catch(x){} }
+    host.style.top = k || e ? '0px' : ''; host.style.height = k ? vv.height + 'px' : e ? e + 'px' : h0; layout(); }
+  function kbGuess(){ if(!vv || !navigator.maxTouchPoints || MOUSE || kbUp()) return 0; let g = null; try{ g = JSON.parse(localStorage.getItem('dz_kb')); }catch(x){} return g && g[0] === innerWidth && g[1] < fullH * .8 ? g[1] : Math.round(fullH * .5); }
+  function wrOn(){ clearTimeout(wrT); if(!wr){ fullH = Math.max(innerHeight, vv ? vv.height : 0); h0 = host.style.height; } else if(kbUp()){ grow(); wrFit(); return; } wr = true; host.classList.add('wr'); kbH = kbGuess(); grow(); wrFit(); kbT.forEach(clearTimeout); kbT = [150, 350, 600, 900, 1400].map((t, i, a) => setTimeout(() => { if(i === a.length - 1) kbH = 0; wrFit(); }, t)); }
   /* الخانة ما تختفي إلا بعد ما ينزل الكيبورد كامل، وإلا يعلق شريطه بالآيفون */
-  function wrOff(){ const t0 = Date.now(), go = () => { if(document.activeElement === txt) return; if(kbUp() && Date.now() - t0 < 1200){ wrT = setTimeout(go, 60); return; } wr = false; host.classList.remove('wr', 'kb'); host.style.top = ''; scrollTo(0, 0); fit(); }; clearTimeout(wrT); wrT = setTimeout(go, 60); }
+  function wrOff(){ kbH = 0; kbT.forEach(clearTimeout); const t0 = Date.now(), go = () => { if(document.activeElement === txt) return; if(kbUp() && Date.now() - t0 < 1200){ wrT = setTimeout(go, 60); return; } wr = false; host.classList.remove('wr', 'kb'); host.style.top = ''; scrollTo(0, 0); fit(); }; clearTimeout(wrT); wrT = setTimeout(go, 60); }
   const kbDown = async () => { const a = document.activeElement; if(a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); for(let i = 0; i < 25 && wr; i++) await new Promise(r => setTimeout(r, 60)); };
   if(vv){ vv.addEventListener('resize', wrFit); vv.addEventListener('scroll', wrFit); }
   $('#dzTok').onpointerdown = e => e.preventDefault(); $('#dzTok').onclick = () => txt.blur();
@@ -560,7 +565,7 @@ export default async function start(host, VER){
   const LG = logos({host, P, ic, mk, uid:PJ.uid, decode:picOf, seeThru:c => seeThru(c), add:addPic, say, why, isOpen:() => po && panel === 'logo', draw:() => { if(po && panel === 'logo'){ const y = P.scrollTop; render(); P.scrollTop = y; } }});
   P.addEventListener('click', e => { if(e.target.closest('button,.gr')) return; const r = e.target.closest('[data-ly]'); if(r){ const i = +r.dataset.ly; if(S.layers[i] && S.layers[i].hid){ S.layers[i].hid = false; dirty(); } select(i); return; } if(e.target.closest('[data-lbase]')){ pclose(); photoIn(); } });
   const parts = on => ['.dz-top', '.dz-mode', '.dz-tx', '.dz-stage', '.dz-tabs', '.dz-panel', '.dz-pt', '.dz-pn'].forEach(s => $(s).hidden = !on) || ($('#dzHome').hidden = on);
-  function wipe(){ clearTimeout(wrT); wr = false; host.classList.remove('wr', 'kb'); host.style.top = ''; if(S.img) S.img.width = S.img.height = 0; for(const id in IMGS){ IMGS[id].width = 0; delete IMGS[id]; delete TH[id]; } imgN = 0; pj = null; clearTimeout(svT);
+  function wipe(){ clearTimeout(wrT); kbH = 0; kbT.forEach(clearTimeout); wr = false; host.classList.remove('wr', 'kb'); host.style.top = ''; if(S.img) S.img.width = S.img.height = 0; for(const id in IMGS){ IMGS[id].width = 0; delete IMGS[id]; delete TH[id]; } imgN = 0; pj = null; clearTimeout(svT);
     S.img = null; thumb = null; job++; clean = null; cleanKey = ''; profP = null; spot = null;
     Object.assign(S, {ratio:'orig', z:1, cx:.5, cy:.5, preset:'none', k:1, adj:{...D0}, dn:{y:0, c:0, d:0}, layers:[], sel:-1});
     clearTimeout(hTm); hist.length = 0; last = ''; undoBtn(); pm = 'main'; host.dataset.pm = 'main'; pclose(); ratio('orig'); parts(false); fit(); }
