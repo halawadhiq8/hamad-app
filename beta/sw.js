@@ -1,5 +1,5 @@
 // التجريبي: يمسح بس كاشات beta-cache- القديمة، وما يلمس كاش التطبيق الأصلي
-const CACHE_NAME = 'beta-cache-411';
+const CACHE_NAME = 'beta-cache-412';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -12,9 +12,17 @@ const SWR_HOSTS = ['fonts.googleapis.com', 'tiles.openfreemap.org', 'server.arcg
 const LIVE_HOSTS = ['kashkoli-wx.kashkoli-wx.workers.dev', 'api.open-meteo.com', 'air-quality-api.open-meteo.com', 'api.bigdatacloud.net', 'api.rainviewer.com', 'tilecache.rainviewer.com', 'gibs.earthdata.nasa.gov'];
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png', './favicon-16.png', './favicon.ico', './kashta/inl/hero.jpg', './kashta/inl/topbar.jpg', './kashta/inl/casio.jpg', './kashta/inl/moon.png', './lib/leaflet.min.js', './lib/leaflet.min.css', './lib/images/layers.png', './lib/images/layers-2x.png', './lib/images/marker-icon.png', './lib/images/marker-icon-2x.png', './lib/images/marker-shadow.png', './lib/maplibre-gl.js', './lib/maplibre-gl.css', './lib/leaflet-maplibre-gl.js', './lib/mapbox-gl-rtl-text.min.js', './lib/adhan.umd.min.js', './lib/suncalc.js', './lib/tesseract.min.js'];
 
+/* صفحة التطبيق محفوظة بمكان ثاني (IndexedDB) غير الكاش: بالآيفون أول لمسة للكاش تنتظر يقرا كل خرايط TRACK ME المنزّلة
+   (20 ألف مربع = 1.3 ثانية على الماك)، فكان التطبيق يطوّل لين يفتح. نقراها من هني أول، وأي خلل نرجع للكاش مثل قبل */
+const SHELL_DB = 'kashkoli-shell' + new URL('./', self.location.href).pathname.replace(/\//g, '-');
+function shellDb(){ return new Promise(function(ok, no){ const r = indexedDB.open(SHELL_DB, 1); r.onupgradeneeded = function(){ r.result.createObjectStore('f'); }; r.onsuccess = function(){ ok(r.result); }; r.onerror = r.onblocked = function(){ no(r.error); }; }); }
+function shellPut(resp){ return resp.arrayBuffer().then(function(b){ if(b.byteLength < 5e5) return; return shellDb().then(function(db){ return new Promise(function(ok){ const t = db.transaction('f', 'readwrite'); t.objectStore('f').put(b, 'index'); t.oncomplete = t.onerror = t.onabort = function(){ db.close(); ok(); }; }); }); }).catch(function(){}); }
+function shellGet(){ return Promise.race([shellDb().then(function(db){ return new Promise(function(ok, no){ const q = db.transaction('f').objectStore('f').get('index'); q.onsuccess = function(){ ok(q.result); db.close(); }; q.onerror = function(){ no(q.error); db.close(); }; }); }), new Promise(function(ok){ setTimeout(ok, 700); })])
+  .then(function(b){ return b && b.byteLength > 5e5 ? new Response(b, {headers:{'Content-Type':'text/html; charset=utf-8'}}) : null; }).catch(function(){ return null; }); }
+
 self.addEventListener('install', function(event){
   self.skipWaiting();
-  event.waitUntil(caches.open(CACHE_NAME).then(function(cache){ return cache.addAll(APP_SHELL.map(function(u){ return new Request(u, {cache:'reload'}); })).catch(function(){}); }));
+  event.waitUntil(caches.open(CACHE_NAME).then(function(cache){ return cache.addAll(APP_SHELL.map(function(u){ return new Request(u, {cache:'reload'}); })).then(function(){ return cache.match(new URL('./index.html', self.location.href).href); }).then(function(r){ return r && shellPut(r); }).catch(function(){}); }));
 });
 
 self.addEventListener('activate', function(event){
@@ -74,19 +82,19 @@ self.addEventListener('fetch', function(event){
   const key = isApp ? new URL('./index.html', self.location.href).href : req;
   let putP = Promise.resolve();
   const netP = fetch(new Request(req.url, {cache:'no-cache', credentials:'same-origin'})).then(function(networkResp){
-    if(networkResp && networkResp.status === 200){ const clone = networkResp.clone(); putP = caches.open(CACHE_NAME).then(function(cache){ return cache.put(key, clone); }); }
+    if(networkResp && networkResp.status === 200){ const clone = networkResp.clone(), sh = isApp ? networkResp.clone() : null; putP = Promise.all([sh && shellPut(sh), caches.open(CACHE_NAME).then(function(cache){ return cache.put(key, clone); })]); }
     return networkResp;
   });
   event.waitUntil(netP.then(function(){ return putP; }).catch(function(){}));
   // ندوّر بكاش التطبيق بس (مو بكل الكاشات، فيها أداة إزالة الخلفية ~120 ميقا): أول ما يصحى التطبيق كان ياخذ وقت هني
   // صفحة التطبيق نفسها بس (الجذر أو index.html). الإطارات مثل homeedit/design.html طلبها «navigate» بعد،
   // ولو رجعنا لها index.html ينفتح التطبيق داخل نفسه بلا نهاية ويعلّق الجوال
-  event.respondWith(caches.open(CACHE_NAME).then(function(c){ return c.match(key, {ignoreSearch: isApp}); })
+  event.respondWith((isApp ? shellGet() : Promise.resolve(null)).then(function(quick){ return quick || caches.open(CACHE_NAME).then(function(c){ return c.match(key, {ignoreSearch: isApp}); })
     .then(function(hit){ return hit || inCaches(req, [ASSETS, MODELS_CACHE], {ignoreVary:true}); }).then(function(cached){
     if(!cached && isApp) return netP.catch(function(){ return Response.error(); });
     // إطار أو صفحة ثانية بدون نت: نفس الملف حتى لو تغيّر رقم الإصدار بالرابط
     if(!cached && req.mode === 'navigate') return netP.catch(function(){ return inCaches(req, [CACHE_NAME, ASSETS], {ignoreSearch:true}).then(function(r){ return r || Response.error(); }); });
     if(!cached) return netP.catch(function(){ return Response.error(); });
     return cached;
-  }));
+  }); }));
 });
