@@ -16852,8 +16852,8 @@ const KMSG = (function(){
   function hide(){ if(done) return; done=true; R.classList.remove('kw-on');
     /* التطبيق ينرسم ورا الصورة أول، وبعدها تختفي */
     setTimeout(function(){ w.classList.add('out'); setTimeout(function(){ w.remove(); },320); },60); }
-  /* تختفي بروحها: تبقى ثانيتين ونص تقريباً من فتح التطبيق (وأقل شي ثانية بعد ما يجهز). */
-  setTimeout(function(){ hide(); }, Math.max(1000, 2500 - performance.now()));
+  /* تختفي بروحها: ثانية وشوي من فتح التطبيق، وإذا الجهاز بطيء تختفي أول ما يجهز (كانت 2.5 ثانية وحس فيها بطيئة، 26 ديسمبر) */
+  setTimeout(function(){ hide(); }, Math.max(250, 1200 - performance.now()));
 })();
 </script>
 <!-- /WELCOME SCREEN -->
