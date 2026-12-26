@@ -124,6 +124,63 @@ html.kw-ios:not(.ipad) #kwel{background:#0d0805}
 </div>
 <!-- /WELCOME SCREEN -->
 <script>/*paint*/</script>
+<script>
+/* مخزن الصور (26 ديسمبر): صور المستخدم كانت مكتوبة نص داخل localStorage (5 ميقا بس) فتمتلي. الحين الصورة بقاعدة kashkoli-img ومكانها رمز kimg:xxxx.
+   - ما تنشال الصورة من localStorage إلا بعد ما تنحفظ بالقاعدة وتنطابق حرف بحرف
+   - العرض يمر على kI()، والنسخة الاحتياطية ترجع الرموز صور كاملة، فالملف مثل قبل
+   - الرجوع لنسخة أقدم من هالملف (109 وتحت) يخفي الصور لأنها ما تعرف الرمز */
+(function(){
+  const RX = /data:(image\/[a-z0-9+.-]+);base64,([A-Za-z0-9+\/=]{3000,})/g, REF = /kimg:([0-9a-z]+)/g, HAS = new Map(), SKIP = /^(kash_bk_|wxgrid|wxdays_)/;
+  // التجريبي والأساسي على نفس الرابط يشتركون بالبيانات بالمتصفح. الآيفون يفصل كل تطبيق مثبت، فالنقل بالتجريبي هناك بس لين ينزل الأساسي
+  const ON = !/\/beta\//.test(location.pathname) || navigator.standalone === true;
+  const raw = Storage.prototype.setItem;
+  let db = null, ok = false;
+  const hash = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (b >>> 0).toString(36) + 'z' + (a >>> 0).toString(36) + 'z' + s.length.toString(36); };
+  const enc = u => { let s = ''; for(let i = 0; i < u.length; i += 24576) s += btoa(String.fromCharCode.apply(null, u.subarray(i, i + 24576))); return s; };
+  const dec = s => { const b = atob(s), u = new Uint8Array(b.length); for(let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  const keep = r => { if(!HAS.has(r.id)) HAS.set(r.id, {u:new Uint8Array(r.b), t:r.t, at:r.at, url:''}); };
+  const url = s => { if(typeof s !== 'string' || !s.startsWith('kimg:')) return s; const o = HAS.get(s.slice(5)); return o ? o.url || (o.url = URL.createObjectURL(new Blob([o.u], {type:o.t}))) : s; };
+  const openDb = () => new Promise((res, rej) => { const q = indexedDB.open('kashkoli-img', 1); q.onupgradeneeded = () => q.result.createObjectStore('s', {keyPath:'id'}); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); q.onblocked = () => rej(new Error('blocked')); });
+  const run = async (mode, f) => { for(let i = 0; ; i++){ try{ if(!db){ db = await openDb(); db.onclose = () => { db = null; }; db.onversionchange = () => { db.close(); db = null; }; }
+      return await new Promise((res, rej) => { const t = db.transaction('s', mode), r = f(t.objectStore('s')); t.oncomplete = () => res(r && r.result); t.onerror = t.onabort = () => rej(t.error || new Error('idb')); }); }
+    catch(e){ db = null; if(i) throw e; } } };
+  const shrink = v => HAS.size ? v.replace(RX, m => { const h = hash(m); return HAS.has(h) ? 'kimg:' + h : m; }) : v;
+  const expand = v => typeof v === 'string' && v.includes('kimg:') ? v.replace(REF, (m, h) => { const o = HAS.get(h); return o ? 'data:' + o.t + ';base64,' + enc(o.u) : m; }) : v;
+  async function stash(list){ // يحفظ كل صور النصوص بالقاعدة. اللي ما تنطابق بعد التحويل تبقى مكانها
+    if(!ON || !ok) return; const add = new Map();
+    list.forEach(v => { if(typeof v === 'string' && v.length > 3000) for(const m of v.matchAll(RX)){ const id = hash(m[0]); if(HAS.has(id) || add.has(id)) continue; try{ const u = dec(m[2]); if(enc(u) === m[2]) add.set(id, {id, b:u.buffer, t:m[1], at:Date.now()}); }catch(e){} } });
+    if(!add.size) return; await run('readwrite', s => { add.forEach(r => s.put(r)); }); add.forEach(keep);
+  }
+  let busy = false, again = false, tm = 0;
+  async function move(){
+    if(!ON || !ok) return; if(busy){ again = true; return; } busy = true;
+    try{ const ks = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!SKIP.test(k)) ks.push(k); }
+      for(const k of ks){ const v = localStorage.getItem(k); if(!v || v.length < 3000 || !v.includes('data:image')) continue;
+        await stash([v]); const now = localStorage.getItem(k); if(now){ const s = shrink(now); if(s.length < now.length) raw.call(localStorage, k, s); } } }
+    catch(e){ console.warn('kimg', e); } busy = false; if(again){ again = false; later(1500); }
+  }
+  const later = ms => { clearTimeout(tm); tm = setTimeout(move, ms); };
+  Storage.prototype.setItem = function(k, v){
+    if(this === localStorage && typeof v === 'string' && v.length > 3000 && !SKIP.test(k) && v.includes('data:image')){ v = shrink(v); if(ON && v.includes(';base64,')) later(1200); }
+    return raw.call(this, k, v);
+  };
+  function sweep(){ // اللي انرسم قبل ما تنفتح القاعدة
+    document.querySelectorAll('img[src^="kimg:"]').forEach(e => { e.src = url(e.getAttribute('src')); });
+    document.querySelectorAll('[style*="kimg:"]').forEach(e => e.setAttribute('style', e.getAttribute('style').replace(REF, m => url(m))));
+  }
+  async function clean(){ // صورة ما عاد لها مكان، وعمرها فوق 30 يوم
+    let all = ''; for(let i = 0; i < localStorage.length; i++){ const v = localStorage.getItem(localStorage.key(i)); if(v.includes('kimg:')) all += v; }
+    const dead = [...HAS].filter(([id, o]) => o.at < Date.now() - 2592e6 && !all.includes('kimg:' + id)).map(x => x[0]); if(dead.length) await run('readwrite', s => { dead.forEach(id => s.delete(id)); });
+  }
+  let job = null;
+  const start = () => job || (job = (async () => { (await run('readonly', s => s.getAll()) || []).forEach(keep); ok = true; sweep(); later(2500); setTimeout(() => clean().catch(() => {}), 15000); })().catch(e => { job = null; throw e; }));
+  start().catch(() => {}); addEventListener('load', () => { sweep(); start().catch(() => {}); }); document.addEventListener('visibilitychange', () => { if(!document.hidden && !ok) start().catch(() => {}); });
+  const ready = () => ok ? Promise.resolve() : Promise.race([start(), new Promise((_, no) => setTimeout(() => no(new Error('kimg timeout')), 12000))]);
+  window.kI = url; window.kImg = {ready, stash, expand, move, sweep, size:() => HAS.size};
+})();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Aref+Ruqaa:wght@700&family=Noto+Kufi+Arabic:wght@700;800;900&family=Josefin+Sans:wght@700&family=Oswald:wght@600&family=Barlow+Condensed:wght@700&family=Archivo+Black&family=Playfair+Display:ital,wght@1,700&family=Bebas+Neue&family=Cinzel:wght@700&family=DM+Serif+Display&family=Inter:wght@600&family=Zilla+Slab:wght@700&family=JetBrains+Mono:wght@800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200;300;400;500;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./lib/leaflet.min.css">
@@ -6826,7 +6883,7 @@ function renderCarGrid(){
     const card = document.createElement('div'); card.className='storage-card';
     const iconBox = document.createElement('div'); iconBox.className='icon-box';
     const photo = sec.thumb || (sec.type==='gear' ? sec.carPhoto : null);
-    if(photo){ iconBox.style.backgroundImage = "url('"+photo+"')"; }
+    if(photo){ iconBox.style.backgroundImage = "url('"+kI(photo)+"')"; }
     else{ iconBox.innerHTML = '<div class="placeholder-ic">'+(sec.type==='oil'?ICONS.gear:ICONS.offroad)+'</div>'; }
     const menuBtn = document.createElement('button'); menuBtn.className='cardmenubtn'; menuBtn.title='خيارات'; menuBtn.innerHTML = ICONS['kebab'];
     menuBtn.onclick = (e)=>{ openCardMenu('car', sec.id, e); };
@@ -6960,7 +7017,7 @@ function renderOilEntries(){
   sec.entries.slice().reverse().forEach(entry=>{
     const row = document.createElement('div'); row.className='oil-entry';
     const thumb = document.createElement('div'); thumb.className='oil-entry-thumb';
-    if(entry.photo) thumb.style.backgroundImage = "url('"+entry.photo+"')";
+    if(entry.photo) thumb.style.backgroundImage = "url('"+kI(entry.photo)+"')";
     const info = document.createElement('div'); info.className='oil-entry-info';
     const nextDue = (entry.mileage && entry.interval) ? (Number(entry.mileage)+Number(entry.interval)) : null;
     const reminderDue = entry.reminderDate && isReminderDue(entry.reminderDate);
@@ -7006,7 +7063,7 @@ function openOilForm(entryId){
   onOilReminderInput();
   updateOilNextChangePreview();
   const preview = document.getElementById('oilf-photo-preview');
-  if(entry && entry.photo){ preview.style.backgroundImage = "url('"+entry.photo+"')"; preview.innerHTML=''; }
+  if(entry && entry.photo){ preview.style.backgroundImage = "url('"+kI(entry.photo)+"')"; preview.innerHTML=''; }
   else { preview.style.backgroundImage='none'; preview.innerHTML = ICONS.camera; }
   document.getElementById('oilFormOverlay').classList.add('show');
 }
@@ -7027,7 +7084,7 @@ function onOilPhotoSelected(e){
       canvas.getContext('2d').drawImage(img,0,0,w,h);
       pendingOilPhoto = canvas.toDataURL('image/jpeg', 0.82);
       const preview = document.getElementById('oilf-photo-preview');
-      preview.style.backgroundImage = "url('"+pendingOilPhoto+"')"; preview.innerHTML='';
+      preview.style.backgroundImage = "url('"+kI(pendingOilPhoto)+"')"; preview.innerHTML='';
       e.target.value='';
     };
     img.src = ev.target.result;
@@ -7127,7 +7184,7 @@ function renderCarProfile(){
   const sec = getCurrentCarSection(); if(!sec) return;
   const img = document.getElementById('carPhotoImg');
   const placeholder = document.getElementById('carPhotoPlaceholder');
-  if(sec.carPhoto){ img.src = sec.carPhoto; img.style.display='block'; placeholder.style.display='none'; }
+  if(sec.carPhoto){ img.src = kI(sec.carPhoto); img.style.display='block'; placeholder.style.display='none'; }
   else { img.style.display='none'; placeholder.style.display='flex'; }
   document.getElementById('carTitleText').textContent = (sec.carTitle && sec.carTitle.trim()) ? sec.carTitle : 'اضغط لإضافة اسم سيارتك';
 }
@@ -7167,7 +7224,7 @@ function renderGearGrid(){
   (sec.items||[]).forEach(item=>{
     const card = document.createElement('div'); card.className='gear-card';
     const photo = document.createElement('div'); photo.className='gear-photo';
-    if(item.photo) photo.style.backgroundImage = "url('"+item.photo+"')";
+    if(item.photo) photo.style.backgroundImage = "url('"+kI(item.photo)+"')";
     else photo.innerHTML = ICONS.gear || '';
     const del = document.createElement('button'); del.className='gear-del'; del.innerHTML = ICONS['x'];
     del.onclick=(e)=>{ e.stopPropagation(); deleteGearItem(item.id); };
@@ -7201,7 +7258,7 @@ function openGearForm(itemId){
   document.getElementById('gf-name').value = item ? item.name||'' : '';
   document.getElementById('gf-url').value = item ? item.url||'' : '';
   const preview = document.getElementById('gf-photo-preview');
-  if(item && item.photo){ preview.style.backgroundImage = "url('"+item.photo+"')"; preview.innerHTML=''; }
+  if(item && item.photo){ preview.style.backgroundImage = "url('"+kI(item.photo)+"')"; preview.innerHTML=''; }
   else { preview.style.backgroundImage='none'; preview.innerHTML = ICONS.camera; }
   document.getElementById('gearFormOverlay').classList.add('show');
 }
@@ -7213,7 +7270,7 @@ function onGearPhotoSelected(e){
   startImageCrop(file, 480, function(dataUrl){
     pendingGearPhoto = dataUrl;
     const preview = document.getElementById('gf-photo-preview');
-    preview.style.backgroundImage = "url('" + dataUrl + "')"; preview.innerHTML = '';
+    preview.style.backgroundImage = "url('"+kI(dataUrl)+"')"; preview.innerHTML = '';
   });
   e.target.value = '';
 }
@@ -7238,7 +7295,7 @@ function openGearDetail(itemId){
   const sec = getCurrentCarSection(); if(!sec) return;
   const item = sec.items.find(i=>i.id===itemId); if(!item) return;
   currentGearItemId = itemId;
-  document.getElementById('gd-photo').style.backgroundImage = item.photo ? "url('"+item.photo+"')" : 'none';
+  document.getElementById('gd-photo').style.backgroundImage = item.photo ? "url('"+kI(item.photo)+"')" : 'none';
   document.getElementById('gd-name').textContent = item.name;
   document.getElementById('gd-notes').value = item.notes || '';
   const linkBtn = document.getElementById('gd-link-btn');
@@ -7273,7 +7330,7 @@ function applyHeroImgSettings(s){
 }
 function loadHeroImgSrc(){
   const saved = localStorage.getItem('rihala_hero_img_src');
-  if(saved) document.documentElement.style.setProperty('--hero-img', "url('"+saved+"')");
+  if(saved) document.documentElement.style.setProperty('--hero-img', "url('"+kI(saved)+"')");
 }
 function resizeImageFileToDataUrl(file, maxW, cb){
   const reader = new FileReader();
@@ -7296,7 +7353,7 @@ function onHeroImgSelected(e){
   if(!file) return;
   resizeImageFileToDataUrl(file, 1000, function(dataUrl){
     localStorage.setItem('rihala_hero_img_src', dataUrl);
-    document.documentElement.style.setProperty('--hero-img', "url('"+dataUrl+"')");
+    document.documentElement.style.setProperty('--hero-img', "url('"+kI(dataUrl)+"')");
     e.target.value='';
   });
 }
@@ -7306,7 +7363,7 @@ function resetHeroImgSrc(){
 }
 function loadTopbarImgSrc(){
   const saved = localStorage.getItem('rihala_topbar_img_src');
-  if(saved) document.documentElement.style.setProperty('--topbar-img', "url('"+saved+"')");
+  if(saved) document.documentElement.style.setProperty('--topbar-img', "url('"+kI(saved)+"')");
 }
 function triggerTopbarImgUpload(){ document.getElementById('topbarImgUploadInput').click(); }
 function onTopbarImgSelected(e){
@@ -7314,7 +7371,7 @@ function onTopbarImgSelected(e){
   if(!file) return;
   resizeImageFileToDataUrl(file, 1000, function(dataUrl){
     localStorage.setItem('rihala_topbar_img_src', dataUrl);
-    document.documentElement.style.setProperty('--topbar-img', "url('"+dataUrl+"')");
+    document.documentElement.style.setProperty('--topbar-img', "url('"+kI(dataUrl)+"')");
     e.target.value='';
   });
 }
@@ -7365,7 +7422,7 @@ function renderHomeNotes(){
   const sorted = homeNotes.slice().sort((a,b)=>b.createdAt-a.createdAt);
   list.innerHTML = sorted.map(n=>{
     const thumb = n.photo
-      ? '<div class="home-note-thumb" style="background-image:url(\''+n.photo+'\')"></div>'
+      ? '<div class="home-note-thumb" style="background-image:url(\''+kI(n.photo)+'\')"></div>'
       : '<div class="home-note-thumb">'+NOTES_ICON_EMPTY+'</div>';
     const snippet = (n.text||'').replace(/\n/g,' ').slice(0,60);
     return '<div class="home-note-item" onclick="openNoteForm(\''+n.id+'\')">'+thumb+
@@ -7390,7 +7447,7 @@ function onNotePhotoSelected(e){
       canvas.getContext('2d').drawImage(img,0,0,w,h);
       pendingNotePhoto = canvas.toDataURL('image/jpeg', 0.82);
       const preview = document.getElementById('note-photo-preview');
-      preview.style.backgroundImage = "url('"+pendingNotePhoto+"')"; preview.textContent='';
+      preview.style.backgroundImage = "url('"+kI(pendingNotePhoto)+"')"; preview.textContent='';
       e.target.value='';
     };
     img.src = ev.target.result;
@@ -7412,7 +7469,7 @@ function openNoteForm(id){
       document.getElementById('note-form-title').textContent = 'تعديل الملاحظة';
       titleEl.value = n.title||'';
       textEl.value = n.text||'';
-      if(n.photo){ preview.style.backgroundImage = "url('"+n.photo+"')"; preview.textContent=''; pendingNotePhoto = n.photo; }
+      if(n.photo){ preview.style.backgroundImage = "url('"+kI(n.photo)+"')"; preview.textContent=''; pendingNotePhoto = n.photo; }
       createdRow.style.display = 'block';
       createdRow.textContent = 'أُنشئت في: ' + formatNoteDateTime(n.createdAt);
       delBtn.style.display = 'block';
@@ -7479,7 +7536,7 @@ function applyNoteIconImage(dataUrl){
   const editBtn = document.getElementById('noteIconEditBtn');
   if(!imgEl) return;
   if(dataUrl){
-    imgEl.style.backgroundImage = "url('"+dataUrl+"')";
+    imgEl.style.backgroundImage = "url('"+kI(dataUrl)+"')";
     imgEl.style.display = 'block';
     if(defaultSvg) defaultSvg.style.display = 'none';
     if(editBtn) editBtn.style.display = 'flex';
@@ -8011,7 +8068,7 @@ function renderStorageGrid(){
     card.className = 'storage-card';
     const iconBox = document.createElement('div');
     iconBox.className = 'icon-box';
-    if(sec.image){ iconBox.style.backgroundImage = "url('"+sec.image+"')"; }
+    if(sec.image){ iconBox.style.backgroundImage = "url('"+kI(sec.image)+"')"; }
     else { iconBox.innerHTML = '<div class="placeholder-ic">'+ICONS['storage']+'</div>'; }
     const countBadge = document.createElement('span');
     countBadge.className = 'scount' + (sec.items.length===0 ? ' zero' : '');
@@ -8079,7 +8136,7 @@ function renderStorageDetail(){
   if(!sec){ closeStorageDetail(); return; }
   document.getElementById('stDetailTitle').textContent = sec.name;
   const thumb = document.getElementById('stDetailThumb');
-  if(sec.image){ thumb.style.backgroundImage = "url('"+sec.image+"')"; thumb.innerHTML=''; }
+  if(sec.image){ thumb.style.backgroundImage = "url('"+kI(sec.image)+"')"; thumb.innerHTML=''; }
   else { thumb.style.backgroundImage = 'none'; thumb.innerHTML = ICONS['storage']; }
   const list = document.getElementById('storageItemsList');
   list.innerHTML = '';
@@ -8265,7 +8322,7 @@ function renderCoordsList(){
     item.className = 'coord-item' + (loc.id===selectedCoordId ? ' selected' : '');
     const thumb = document.createElement('div');
     thumb.className = 'coord-thumb';
-    if(loc.images && loc.images.length){ thumb.style.backgroundImage = "url('"+loc.images[0]+"')"; }
+    if(loc.images && loc.images.length){ thumb.style.backgroundImage = "url('"+kI(loc.images[0])+"')"; }
     else { thumb.innerHTML = ICONS['pin'] || '<svg viewBox="0 0 24 24" class="isvg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>'; }
     const info = document.createElement('div');
     info.className = 'coord-info';
@@ -8470,7 +8527,7 @@ function onCtqaPhotoSelected(evt){
       canvas.getContext('2d').drawImage(img, 0, 0, w, h);
       ctqaPendingImage = canvas.toDataURL('image/jpeg', 0.8);
       const preview = document.getElementById('ctqa-photo-preview');
-      if(preview) preview.style.backgroundImage = "url('"+ctqaPendingImage+"')";
+      if(preview) preview.style.backgroundImage = "url('"+kI(ctqaPendingImage)+"')";
       evt.target.value = '';
     };
     img.src = e.target.result;
@@ -8672,7 +8729,7 @@ function renderCoordLocationDetail(){
     loc.images.forEach((img, idx)=>{
       const cell = document.createElement('div');
       cell.className = 'cloc-photo';
-      cell.style.backgroundImage = "url('"+img+"')";
+      cell.style.backgroundImage = "url('"+kI(img)+"')";
       const del = document.createElement('button');
       del.className = 'cloc-photo-del';
       del.innerHTML = ICONS['x'];
@@ -12227,7 +12284,7 @@ render();
   const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
   function collect(){
     const data = {};
-    for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && !SKIP.test(k)) data[k] = localStorage.getItem(k); }
+    for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && !SKIP.test(k)) data[k] = kImg.expand(localStorage.getItem(k)); }
     return {app:'kashkoli', v:1, at:new Date().toISOString(), keys:Object.keys(data).length, data};
   }
   /* مشاريع «تصميم» وصور LOGO والخطوط اللي ضافها: محفوظة بقواعد بروحها، وقبل ما كانت تدخل بالنسخة. نفتحها بدون ما ننشئها لو مو موجودة */
@@ -12254,6 +12311,7 @@ render();
     return v;
   }
   async function build(){
+    await kImg.ready(); // الصور ترجع كاملة بالملف
     const B = collect(), parts = [], db = {}; let recs = 0;
     for(const n in DBS){ const d = await openDb(n); if(!d) continue;
       try{ db[n] = {}; for(const t of DBS[n]){ const ks = await ask1(d.transaction(t).objectStore(t).getAllKeys()), L = db[n][t] = []; for(const k of ks){ const r = await ask1(d.transaction(t).objectStore(t).get(k)); if(r){ L.push(pack(r, parts)); recs++; } } } } finally { d.close(); } }
@@ -12297,6 +12355,7 @@ render();
             await ask1(d.transaction(t, 'readwrite').objectStore(t).put(v)); if(t === 'fonts') fonts += v.id !== '_idx'; else if(t !== 'media') pics++; } } finally { d.close(); } }
       }catch(e){ note.textContent = 'ما قدرنا نرجع كل التصاميم والخطوط، يمكن مساحة الجوال ما تكفي. مواقعك وباقي بياناتك ما تغيرت.'; return; }
     }
+    try{ await kImg.ready(); await kImg.stash(Object.values(B.data)); }catch(e){ note.textContent = 'ما قدرنا نرجع الصور، فما غيرنا شي. سكر التطبيق وافتحه وجرب مرة ثانية.'; return; }
     if(mrg) return applyMerge(B, note, pics + fonts);
     apply(B, box, note, (pics ? '، و' + pics + ' من التصاميم والشعارات' : '') + (fonts ? '، و' + fonts + ' خط' : ''));
   }
@@ -12329,7 +12388,7 @@ render();
   }
   const MIX = ['rihala_notes', 'rihala_car_sections', 'rihala_wallet', 'rihala_storage', 'rihala_coord_folders', 'rihala_health', 'kash_health_v2', 'kash_check_v1', 'kash_trips_log_v1', 'kash_stn_fav', 'kash_tm_v1', 'kash_kashta_v1'];
   function merged(data){
-    const out = {}, P = v => { try{ return JSON.parse(v); }catch(e){ return null; } }, cur = k => P(localStorage.getItem(k)); added = 0;
+    const out = {}, P = v => { try{ return JSON.parse(v); }catch(e){ return null; } }, cur = k => P(kImg.expand(localStorage.getItem(k))); added = 0;
     for(const k in data){ if(SKIP.test(k)) continue; if(localStorage.getItem(k) == null) out[k] = data[k]; }
     MIX.forEach(k => {
       if(!(k in data)) return; const b = P(data[k]); let a = cur(k); if(b == null) return;
@@ -13976,7 +14035,7 @@ window.AID = {
     return '';
     const T = tripTotals(D);
     return `<div class="tile kt-cur">
-      <button class="kt-cov" data-cover aria-label="صورة الرحلة">${t.cover ? `<img src="${t.cover}" alt="">` : `${PHOTO}<small>أضف صورة</small>`}</button>
+      <button class="kt-cov" data-cover aria-label="صورة الرحلة">${t.cover ? `<img src="${kI(t.cover)}" alt="">` : `${PHOTO}<small>أضف صورة</small>`}</button>
       <div class="kt-cin"><small>الرحلة الحالية</small><b>${esc(t.name || 'رحلة بدون اسم')}</b>
         <span>${[esc(t.dest || ''), tripDates(t)].filter(Boolean).join(' · ')}</span>
         <span class="kt-chips">${T.mem ? `<i>${T.mem} أعضاء</i>` : ''}${D.majla.length ? `<i>الماجلة ${D.majla.length}</i>` : ''}${(D.bills || []).length ? `<i>فواتير ${money(T.bl, 'KWD')} د.ك</i>` : ''}${T.qt ? `<i>القطية ${money(T.qt, 'KWD')} د.ك</i>` : ''}</span>
@@ -14011,7 +14070,7 @@ window.AID = {
     return `<div class="tile kt-lc ${op ? 'open' : ''}" data-lk="${key}">
       ${pts.length ? `<div class="kt-lcm" data-mini="${cur ? 'c' : i}"></div>` : ''}
       <div class="kt-lcb">
-        ${cur ? `<button class="kt-cov" data-cover aria-label="صورة الرحلة">${t.cover ? `<img src="${t.cover}" alt="">` : `${PHOTO}<small>أضف صورة</small>`}</button>` : `<span class="kt-cov">${t.cover ? `<img src="${t.cover}" alt="">` : PHOTO}</span>`}
+        ${cur ? `<button class="kt-cov" data-cover aria-label="صورة الرحلة">${t.cover ? `<img src="${kI(t.cover)}" alt="">` : `${PHOTO}<small>أضف صورة</small>`}</button>` : `<span class="kt-cov">${t.cover ? `<img src="${kI(t.cover)}" alt="">` : PHOTO}</span>`}
         <div class="kt-cin">${cur ? '<small>الرحلة الحالية</small>' : ''}<b>${esc(t.name || 'رحلة بدون اسم')}</b><span>${[esc(t.dest || ''), dt].filter(Boolean).join(' · ')}</span></div>
       </div>
       <div class="kt-lcs">${st(days || '—', days === 1 ? 'يوم' : days === 2 ? 'يومين' : 'أيام')}${st(mem || '—', mem === 1 ? 'عضو' : mem === 2 ? 'عضوين' : 'أعضاء')}${st(t.km ? t.km.toLocaleString('en') : '—', 'كم')}</div>
@@ -14074,13 +14133,13 @@ window.AID = {
     const mem = (t.members || []).filter(m => m && m.n), Q = x.qatta || [], share = Q.length ? T.qt / Q.length : 0;
     const sec = (h, b) => b ? `<div class="kt-lb">${h}</div>${b}` : '';
     const close = sheet(esc(t.name || 'رحلة'), `
-      ${t.cover ? `<img class="kt-lgcov" src="${t.cover}" alt="">` : ''}
+      ${t.cover ? `<img class="kt-lgcov" src="${kI(t.cover)}" alt="">` : ''}
       <p class="kt-lgd">${[esc(t.dest || ''), tripDates(t), t.km ? '≈ ' + t.km + ' كم' : ''].filter(Boolean).join(' · ')}</p>
       <div class="kt-sum"><div><small>الماجلة</small><b>${money(T.mj, 'KWD')}</b><small>د.ك</small></div><div><small>الفواتير</small><b>${money(T.bl, 'KWD')}</b><small>د.ك</small></div><div><small>القطية</small><b>${money(T.qt, 'KWD')}</b><small>د.ك</small></div></div>
       ${sec('خط السير', rt.length ? `<p class="kt-lgt">${rt.map(esc).join(' ← ')}${t.dest ? ' ← ' + esc(t.dest) : ''}</p>` : '')}
       ${sec('الأعضاء', mem.length ? mem.map(m => `<div class="kt-row"><span class="kt-t">${esc(m.n)}</span><span class="kt-w">${m.rid ? 'مردوف' + (m.w ? ' مع ' + esc(m.w) : '') : esc(m.car || '')}</span></div>`).join('') : '')}
-      ${sec('الماجلة', (x.majla || []).map(m => `<div class="kt-row"><span class="kt-t">${esc(m.t)}</span><span class="kt-w">${num(m.price) ? (num(m.qty) || 1) + ' × ' + mjS(num(m.price), m.cur) : ''}${m.who ? ' · ' + esc(m.who) : ''}</span>${m.img ? `<img class="kt-mji" data-z src="${m.img}" alt="">` : ''}</div>`).join(''))}
-      ${sec('الفواتير', (x.bills || []).map(b => `<div class="kt-row"><span class="kt-t">${esc(b.name || 'فاتورة')}</span><span class="kt-w">${money(num(b.amt), b.cur)} ${b.cur} · ${+b.n === 1 ? 'عضو واحد' : +b.n === 2 ? 'عضوين' : b.n + ' أعضاء'}</span>${b.img ? `<img class="kt-mji" data-z src="${b.img}" alt="">` : ''}</div>`).join(''))}
+      ${sec('الماجلة', (x.majla || []).map(m => `<div class="kt-row"><span class="kt-t">${esc(m.t)}</span><span class="kt-w">${num(m.price) ? (num(m.qty) || 1) + ' × ' + mjS(num(m.price), m.cur) : ''}${m.who ? ' · ' + esc(m.who) : ''}</span>${m.img ? `<img class="kt-mji" data-z src="${kI(m.img)}" alt="">` : ''}</div>`).join(''))}
+      ${sec('الفواتير', (x.bills || []).map(b => `<div class="kt-row"><span class="kt-t">${esc(b.name || 'فاتورة')}</span><span class="kt-w">${money(num(b.amt), b.cur)} ${b.cur} · ${+b.n === 1 ? 'عضو واحد' : +b.n === 2 ? 'عضوين' : b.n + ' أعضاء'}</span>${b.img ? `<img class="kt-mji" data-z src="${kI(b.img)}" alt="">` : ''}</div>`).join(''))}
       ${(() => { const QI = qInfo(x); return QI.a ? sec('القطية', `<p class="kt-lgt">${money(QI.a, QI.cur)} ${csh(QI.cur)}${QI.n ? ' · على كل واحد ' + money(QI.share, QI.cur) + ' ' + csh(QI.cur) : ''}</p>` + QI.mem.map(m => `<div class="kt-row"><span class="kt-t">${esc(m.n)}</span><span class="kt-w">${money(QI.share, QI.cur)} ${csh(QI.cur)}</span>${QI.paid.includes(m.n) ? '<em class="z">دفع</em>' : '<em class="out">ما دفع</em>'}</div>`).join('')) : ''; })()}
       ${D.trip ? '' : '<button class="kt-btn" data-back>رجّعها الرحلة الحالية</button>'}
       <button class="kt-btn ghost" data-rm>احذفها من السجل</button>`, c => {
@@ -14703,7 +14762,7 @@ window.AID = {
         const tot = B.reduce((s, b) => s + conv(num(b.amt), b.cur, 'KWD'), 0), per = B.reduce((s, b) => s + conv(num(b.amt), b.cur, 'KWD') / (num(b.n) || 1), 0);
         L.innerHTML = `<div class="kt-sum"><div><small>كل الفواتير</small><b>${money(tot, 'KWD')}</b><small>د.ك</small></div><div><small>على كل عضو</small><b>${money(per, 'KWD')}</b><small>د.ك</small></div></div>` +
           B.map((b, i) => { const a = num(b.amt), v = conv(a, b.cur, b.to), n = num(b.n) || 1;
-            return `<div class="kt-row kt-mjr">${b.img ? `<img class="kt-mji" data-v="${i}" src="${b.img}" alt="صورة الفاتورة">` : `<span class="kt-bno">${RECEIPT}</span>`}
+            return `<div class="kt-row kt-mjr">${b.img ? `<img class="kt-mji" data-v="${i}" src="${kI(b.img)}" alt="صورة الفاتورة">` : `<span class="kt-bno">${RECEIPT}</span>`}
               <div class="kt-t"><b>${esc(b.name || 'فاتورة ' + (i + 1))}</b><small>${money(a, b.cur)} ${b.cur}${b.cur !== b.to ? ' = ' + money(v, b.to) + ' ' + b.to : ''} · ${n === 1 ? 'عضو واحد' : n === 2 ? 'عضوين' : n + ' أعضاء'} · كل عضو ${money(v / n, b.to)} ${b.to}</small></div>
               <button class="kt-del" data-d="${i}" aria-label="حذف">✕</button></div>`; }).join('');
       };
@@ -14726,7 +14785,7 @@ window.AID = {
       $('[data-cx]').onclick = () => { if(A.value.trim() || N.value.trim() || img) reset(); else close(); };
       L.onclick = e => {
         const v = e.target.closest('[data-v]'), dl = e.target.closest('[data-d]');
-        if(v){ const o = document.createElement('div'); o.className = 'kt-mjv'; o.innerHTML = `<img src="${D.bills[v.dataset.v].img}" alt="">`; o.onclick = () => o.remove(); document.body.appendChild(o); return; }
+        if(v){ const o = document.createElement('div'); o.className = 'kt-mjv'; o.innerHTML = `<img src="${kI(D.bills[v.dataset.v].img)}" alt="">`; o.onclick = () => o.remove(); document.body.appendChild(o); return; }
         if(dl && confirm('تمسح هالفاتورة؟')){ D.bills.splice(dl.dataset.d, 1); save(); draw(); }
       };
       calc(); draw();
@@ -14967,7 +15026,7 @@ window.AID = {
           M.map((x, i) => { const q = num(x.qty) || 1, pr = num(x.price);
             return `<div class="kt-row kt-mjr ${x.done ? 'ok' : ''}"><button class="kt-okck" data-i="${i}">${x.done ? '✓' : ''}</button>
               <div class="kt-t" data-e="${i}"><b>${esc(x.t)}</b><small>${pr ? `${q} × ${mjS(pr, x.cur)} = ${mjS(pr * q, x.cur)}${x.cur && x.cur !== 'KWD' ? ` ≈ ${mjK(x).toFixed(3)} د.ك` : ' د.ك'}` : (q > 1 ? 'الكمية ' + q : 'بدون سعر')}${x.who ? ' · ' + esc(x.who) : ''}</small></div>
-              ${x.img ? `<img class="kt-mji" data-v="${i}" src="${x.img}" alt="صورة السعر">` : ''}<button class="kt-del" data-d="${i}" aria-label="حذف">✕</button></div>`; }).join('')
+              ${x.img ? `<img class="kt-mji" data-v="${i}" src="${kI(x.img)}" alt="صورة السعر">` : ''}<button class="kt-del" data-d="${i}" aria-label="حذف">✕</button></div>`; }).join('')
           : '<p class="kt-empty">ما فيه أغراض للحين. اختر صنف من فوق وضيفه.</p>';
         clearTimeout(shT); if(M.length) shT = setTimeout(shotPrep, 600);
       };
@@ -15010,8 +15069,8 @@ window.AID = {
       $('[data-a]').onclick = add; P.onkeydown = e => { if(e.key === 'Enter') add(); };
       L.onclick = e => {
         const ck = e.target.closest('[data-i]'), dl = e.target.closest('[data-d]'), v = e.target.closest('[data-v]'), ed = e.target.closest('[data-e]');
-        if(v){ const o = document.createElement('div'); o.className = 'kt-mjv'; o.innerHTML = `<img src="${D.majla[v.dataset.v].img}" alt="">`; o.onclick = () => o.remove(); document.body.appendChild(o); return; }
-        if(ed){ const x = D.majla[edit = +ed.dataset.e]; T.value = x.t; P.value = x.price || ''; CU.value = x.cur || 'KWD'; K.value = x.qty || '1'; W.value = x.who || ''; syncW(); img = ''; ocrBox(x.img ? `<img src="${x.img}" alt=""><span>صورة السعر المحفوظة</span>` : '');
+        if(v){ const o = document.createElement('div'); o.className = 'kt-mjv'; o.innerHTML = `<img src="${kI(D.majla[v.dataset.v].img)}" alt="">`; o.onclick = () => o.remove(); document.body.appendChild(o); return; }
+        if(ed){ const x = D.majla[edit = +ed.dataset.e]; T.value = x.t; P.value = x.price || ''; CU.value = x.cur || 'KWD'; K.value = x.qty || '1'; W.value = x.who || ''; syncW(); img = ''; ocrBox(x.img ? `<img src="${kI(x.img)}" alt=""><span>صورة السعر المحفوظة</span>` : '');
           $('[data-a]').textContent = 'حفظ التعديل'; chips(); c.scrollTo({top:0, behavior:'smooth'}); return; }
         if(ck){ const x = D.majla[ck.dataset.i]; x.done = !x.done; }
         else if(dl){ D.majla.splice(dl.dataset.d, 1); if(edit >= 0) reset(); } else return;
@@ -15135,7 +15194,7 @@ window.AID = {
   const saveCk = () => { try{ localStorage.setItem(CK, ckJSON()); }catch(e){} drawCk(); homeCk(); };
   const okLists = () => C.lists.map((l, i) => [l, i]).filter(([l]) => l.ok).sort((a, b) => b[0].ok - a[0].ok);
   const ckName = l => l.n || 'قائمة بدون اسم';
-  const ckThumb = (x, cls) => x.img ? `<img class="${cls}" src="${x.img}" alt="">` : '';
+  const ckThumb = (x, cls) => x.img ? `<img class="${cls}" src="${kI(x.img)}" alt="">` : '';
   /* الرئيسية: بس القوائم اللي اخترت «تطلع بالرئيسية» */
   function ckInner(){
     return okLists().filter(([L]) => L.home).map(([L, li]) => {
@@ -15195,8 +15254,8 @@ window.AID = {
     ck.innerHTML = `<div class="ck-card">
         <div class="ck-hd"><input class="ck-name" data-nm value="${esc(L.n || '')}" placeholder="اسم القائمة" enterkeyhint="done"><span>${all ? (d === all ? 'كل شي جاهز' : d + ' من ' + all) : 'فاضية'}</span></div>
         <div class="ck-bar"><i style="width:${pc}%"></i></div>
-        <div class="ck-items">${L.items.map((x, i) => `<div class="ck-row ${x.d ? 'ok' : ''}"><button class="ck-box" data-i="${i}" aria-label="${x.d ? 'شيل الصح' : 'صح'}">${x.d ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</button><span class="ck-t" data-i="${i}">${esc(x.t)}</span><button class="ck-pic ${x.img ? 'has' : ''}" data-p="${i}" aria-label="${x.img ? 'الصورة' : 'أضف صورة'}">${x.img ? `<img src="${x.img}" alt="">` : PHOTO}</button><button class="ck-del" data-d="${i}" aria-label="حذف">✕</button></div>`).join('') || '<p class="ck-empty">أضف أول غرض تحت.</p>'}</div>
-        <div class="ck-add"><button class="ck-apic ${ckPend ? 'has' : ''}" data-ap aria-label="صورة للغرض">${ckPend ? `<img src="${ckPend}" alt="">` : PHOTO}</button><input data-t placeholder="أضف غرض…" enterkeyhint="done"><button data-a aria-label="أضف">+</button></div>
+        <div class="ck-items">${L.items.map((x, i) => `<div class="ck-row ${x.d ? 'ok' : ''}"><button class="ck-box" data-i="${i}" aria-label="${x.d ? 'شيل الصح' : 'صح'}">${x.d ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</button><span class="ck-t" data-i="${i}">${esc(x.t)}</span><button class="ck-pic ${x.img ? 'has' : ''}" data-p="${i}" aria-label="${x.img ? 'الصورة' : 'أضف صورة'}">${x.img ? `<img src="${kI(x.img)}" alt="">` : PHOTO}</button><button class="ck-del" data-d="${i}" aria-label="حذف">✕</button></div>`).join('') || '<p class="ck-empty">أضف أول غرض تحت.</p>'}</div>
+        <div class="ck-add"><button class="ck-apic ${ckPend ? 'has' : ''}" data-ap aria-label="صورة للغرض">${ckPend ? `<img src="${kI(ckPend)}" alt="">` : PHOTO}</button><input data-t placeholder="أضف غرض…" enterkeyhint="done"><button data-a aria-label="أضف">+</button></div>
         ${L.ok ? `<button class="ck-home ${L.home ? 'on' : ''}" data-hm><span class="sw"><i></i></span>تطلع بالصفحة الرئيسية</button>` : `<button class="ck-ok" data-ok>اعتمد واحفظها بكشوتي</button>`}
         <div class="ck-act"><button data-reset ${d ? '' : 'disabled'}>إرجاع الكل</button><button data-rm class="bad">حذف اللستة</button></div>
       </div><input type="file" accept="image/*" data-pf hidden>`;
@@ -15212,7 +15271,7 @@ window.AID = {
   function ckSafe(){ try{ localStorage.setItem(CK, ckJSON()); drawCk(); homeCk(); }catch(_){ alert('ذاكرة الجهاز امتلت، جرّب تشيل صور قديمة'); try{ C = JSON.parse(localStorage.getItem(CK)); }catch(e){} drawCk(); } }
   function ckPicView(it){
     const o = document.createElement('div'); o.className = 'kt-mjv ck-view';
-    o.innerHTML = `<div><img src="${it.img}" alt=""><b>${esc(it.t)}</b><div class="ck-vb"><button data-vc>غيّر الصورة</button><button data-vr class="bad">شيل الصورة</button><button data-vx>سكّر</button></div></div>`;
+    o.innerHTML = `<div><img src="${kI(it.img)}" alt=""><b>${esc(it.t)}</b><div class="ck-vb"><button data-vc>غيّر الصورة</button><button data-vr class="bad">شيل الصورة</button><button data-vx>سكّر</button></div></div>`;
     o.onclick = e => { if(e.target.closest('[data-vc]')){ o.remove(); ckPicFor = it; ck.querySelector('[data-pf]').click(); return; }
       if(e.target.closest('[data-vr]')){ delete it.img; o.remove(); ckSafe(); return; }
       if(e.target === o || e.target.closest('[data-vx]') || e.target.tagName === 'IMG') o.remove(); };
@@ -15394,7 +15453,7 @@ const KMSG = (function(){
   const MKS = [['pickup', 'بيك أب'], ['jeep', 'جيب'], ['arrow', 'سهم'], ['dot', 'نقطة'], ['photo', 'صورتي']];
   function carHTML(k){
     const body = k === 'jeep' ? TOP4x4 : k === 'arrow' ? ARROW : k === 'dot' ? '<span class="tm-dot"></span>'
-      : k === 'photo' ? `<span class="tm-pho">${PHOTO ? `<img src="${PHOTO}" alt="">` : ''}</span>` : PICKUP;
+      : k === 'photo' ? `<span class="tm-pho">${PHOTO ? `<img src="${kI(PHOTO)}" alt="">` : ''}</span>` : PICKUP;
     return `<div class="tmk tmk-${k}">${CONE}${body}</div>`;
   }
 
