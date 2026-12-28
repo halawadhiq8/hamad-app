@@ -2,7 +2,7 @@
    الملف ينطلب بس لما ينفتح القسم. الخط ينزل لما تختاره. الفلاتر حسابية (ctx.filter ما يشتغل بالآيفون) */
 export default async function start(host, VER){
   let pj = null; // المشروع المفتوح
-  const [FONTS, {LOOKS, GROUPS, process:gradePx, prep, seed, has, regist, unregist, drop}, {default:home}, PJ, {gpu}, {tuner, tuned, tkey, neutral, autoWB, D0}, {default:logos}, {default:stickers}, {default:presets}] = await Promise.all([fetch('./design/fonts.json?v=' + VER).then(r => r.json()), import('./looks.js?v=' + VER), import('./home.js?v=' + VER), import('./proj.js?v=' + VER), import('./gpu.js?v=' + VER), import('./tune.js?v=' + VER), import('./logo.js?v=' + VER), import('./stickers.js?v=' + VER), import('./presets.js?v=' + VER)]);
+  const [FONTS, {LOOKS, GROUPS, process:gradePx, prep, seed, has, regist, unregist, drop, fxOf}, {default:home}, PJ, {gpu}, {tuner, tuned, tkey, neutral, autoWB, D0}, {default:logos}, {default:stickers}, {default:presets}] = await Promise.all([fetch('./design/fonts.json?v=' + VER).then(r => r.json()), import('./looks.js?v=' + VER), import('./home.js?v=' + VER), import('./proj.js?v=' + VER), import('./gpu.js?v=' + VER), import('./tune.js?v=' + VER), import('./logo.js?v=' + VER), import('./stickers.js?v=' + VER), import('./presets.js?v=' + VER)]);
   const I = {
     photo:'<path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/>',
     undo:'<path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>',
@@ -118,7 +118,7 @@ export default async function start(host, VER){
 
   /* ---------- الفلاتر ---------- */
   // الوصفات ومحرك التلوين بملف looks.js
-  let lgroup = 'cin'; const params = (key, k, adj) => [key, k, adj];
+  let lgroup = 'cin'; const params = (key, k, adj) => [key, k, fxOf(key, k, adj)];
   function process(g, w, h, p){ const im = g.getImageData(0, 0, w, h); if(gradePx(im.data, w, h, ...p)) g.putImageData(im, 0, 0); }
 
   /* ---------- إزالة الـ Noise: على الصورة الأصلية بكامل دقتها، موزعة على شرايح وعدة Workers (dn.js) ---------- */
