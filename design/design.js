@@ -48,6 +48,14 @@ export default async function start(host, VER){
   const files = f => [f.ar && ['ar', R_AR], f.la && ['la', R_LA]].filter(Boolean).map(([s, r]) => ['./design/fonts/' + f.id + '-' + s + '.woff2', r]);
   // سفاري يعيد ترتيب الصفحة كلها مع كل خط ينضاف: نجهز الملفات قبل (faces) ونضيفها دفعة وحدة وقت الاختيار
   const faces = {}, getFaces = id => faces[id] || (faces[id] = Promise.all(files(byId[id]).map(([u, r]) => new FontFace('dz-' + id, 'url(' + u + ')', {unicodeRange:r, weight:byId[id].w ? byId[id].w.join(' ') : '400'}).load())).catch(e => { delete faces[id]; throw e; }));
+  // كل الخطوط تنحفظ بالجوال بهدوء بعد أول فتحة للقسم بالنت (~16 ميقا مرة وحدة)، عشان تشتغل كلها بالبر بدون نت
+  async function keepFonts(){
+    if(!('caches' in window) || !navigator.onLine || navigator.connection?.saveData) return;
+    try{ const c = await caches.open('kashkoli-fonts-v1'), abs = u => new URL(u, location.href).href, have = new Set((await c.keys()).map(r => r.url)), todo = FONTS.filter(f => !f.own).flatMap(files).map(([u]) => abs(u)).filter(u => !have.has(u)); if(!todo.length) return;
+      let bad = 0; await Promise.all([0, 1, 2, 3].map(async () => { while(todo.length && bad < 8){ const u = todo.shift(); try{ const r = await fetch(u); if(r.status !== 200) throw 0; await c.put(u, r); }catch(e){ bad++; } } }));
+      if(!bad) say('الخطوط انحفظت بجوالك، تشتغل بدون نت'); }catch(e){}
+  }
+  setTimeout(keepFonts, 4000); addEventListener('online', () => setTimeout(keepFonts, 3000));
   function loadFont(id){
     const f = byId[id]; if(!f) return Promise.resolve(); if(f.own) return loadOwn(id);
     return ready[id] || (ready[id] = getFaces(id).then(l => { l.forEach(x => document.fonts.add(x)); fontGen++; if(S.img) dirty(); }).catch(e => { delete ready[id]; throw e; }));
@@ -323,7 +331,7 @@ export default async function start(host, VER){
   let pickN = 0;
   async function setFont(id){ const o = L(); if(!o) return; const n = ++pickN, mark = x => P.querySelectorAll('.dz-f').forEach(b => b.classList.toggle('on', b.dataset.f === x)); mark(id);
     const b = P.querySelector('[data-f="' + id + '"]'), slow = setTimeout(() => b && b.classList.add('ld'), 120);
-    try{ await loadFont(id); if(n === pickN){ o.font = id; const f = byId[id]; if(f.w) o.w = clamp(o.w, f.w[0], f.w[1]); dirty(); favB();
+    try{ await Promise.race([loadFont(id), new Promise((_, no) => setTimeout(no, 12000))]); if(n === pickN){ o.font = id; const f = byId[id]; if(f.w) o.w = clamp(o.w, f.w[0], f.w[1]); dirty(); favB();
       if((f.g[0] === 'e' || f.l === 'en') && /[\u0600-\u06FF]/.test(o.t)) say('هالخط إنجليزي، اكتب الكلمة بالإنجليزي'); } }
     catch(e){ if(n === pickN) mark(o.font); say('هالخط ما نزل بعد، يحتاج نت أول مرة'); } clearTimeout(slow); if(b) b.classList.remove('ld'); }
 

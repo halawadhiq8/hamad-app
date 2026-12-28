@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rihala-cache-v111';
+const CACHE_NAME = 'rihala-cache-v112';
 // كاشات ثابتة ما تنمسح مع تحديث التطبيق عشان كل شي يشتغل بدون نت:
 //  kashkoli-models-v1: إزالة الخلفية ونماذجها ومكتبات CDN · kashkoli-assets-v1: ملفات التطبيق اللي تتحمل مسبقاً
 //  kashkoli-live-v1: آخر بيانات طقس وخرائط (تنعرض بدون نت لين يرجع)
@@ -41,6 +41,7 @@ self.addEventListener('activate', function(event){
 const okResp = function(r){ return r && (r.status === 200 || r.type === 'opaque'); };
 // beta 248: ندوّر بكاشات محددة بس. caches.match بدون تحديد يمر على كل الكاشات، ومنها خرايط TRACK ME (عشرات آلاف الصور)، فكان فتح التطبيق يبطّئ وايد
 const ASSETS = 'kashkoli-assets-v1';
+const FONTS_CACHE = 'kashkoli-fonts-v1';
 const inCaches = function(req, names, opt){ return names.reduce(function(p, n){ return p.then(function(hit){ return hit || caches.open(n).then(function(c){ return c.match(req, opt); }); }); }, Promise.resolve(undefined)); };
 // ملفات سيرفر كشكولي الكبيرة (حزم الخرايط، الارتفاعات، صور الغيوم): التطبيق يحفظها بنفسه، فالـSW ما يلمسها (قبل كانت تنحفظ مرتين)
 const PASS = /kashkoli-wx\.workers\.dev\/(m|dem|eum)\//;
@@ -74,6 +75,13 @@ self.addEventListener('fetch', function(event){
   }
   if(url.origin !== self.location.origin) return;
   if(url.pathname.indexOf('/design/stk/') !== -1) return;
+  // خطوط قسم تصميم: مخزن ثابت ما ينمسح ولا ينسخ مع التحديثات (الملف ما يتغير، إذا تغيّر الخط نغيّر اسمه)
+  if(/\/design\/fonts\/[^/]+\.woff2$/.test(url.pathname)){
+    event.respondWith(inCaches(req, [FONTS_CACHE, CACHE_NAME], {ignoreVary:true, ignoreSearch:true}).then(function(hit){
+      return hit || fetch(req).then(function(resp){ if(resp && resp.status === 200){ const c = resp.clone(); caches.open(FONTS_CACHE).then(function(cache){ return cache.put(req.url, c); }).catch(function(){}); } return resp; });
+    }));
+    return;
+  }
 
   // ملفات التطبيق: النسخة المحفوظة بالجهاز على طول، والتحديث ينزل بالخلفية ويطلع بالفتحة الجاية.
   // قبل كنا ننتظر النت (الصفحة 2 ميقا) فكان الفتح يبطئ، وبالبر مع نت ضعيف يعلّق
