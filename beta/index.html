@@ -4406,9 +4406,17 @@ html.tm-ls .tabbar,html.tm-ls body>div[style*="z-index:3000;"]{visibility:hidden
 .tm.ls .tm-cmp{gap:4px}.tm.ls .tm-cmp svg{width:min(52vw,calc(100vh - 130px))}.tm.ls .tm-cmp .tm-note{display:none}
 /* زر «كل الأماكن» + قائمة الكشتة */
 .tm-side button.on,.tm-lb.on{color:#F4B860;border-color:rgba(244,184,96,.6)}
-.tm-apin{position:relative}
-.tm-apin img{width:34px;height:34px;opacity:.92}
-.tm-apin span{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 10.5px/1.2 inherit;color:#fff;background:rgba(10,10,10,.72);padding:2px 6px;border-radius:7px;margin-top:1px;pointer-events:none}
+.tm-apin .u{position:relative;width:var(--n);height:var(--n);transform:rotate(calc(-1 * var(--mr,0deg)));transform-origin:50% var(--oy);transition:transform .7s linear}
+#tmRoot.tw .tm-apin .u{transition:none}
+.tm-apin img{display:block;width:var(--n);height:var(--n)}
+.tm-apin .nm{position:absolute;box-sizing:border-box;width:max-content;max-width:164px;padding:4px 9px 5px;border-radius:9px;background:rgba(14,14,14,.86);border:1px solid rgba(255,255,255,.16);box-shadow:0 2px 8px rgba(0,0,0,.4);text-align:center;direction:rtl;visibility:hidden}
+.tm-apin .nm b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:500 12.5px/1.45 var(--tf);color:#ececec;overflow-wrap:anywhere}
+.tm-apin .nm i{display:block;font:400 10.5px/1.3 var(--tf);color:#a9a9a9}
+.tm-apin.me .nm{border-color:rgba(244,184,96,.75)}
+.tm-apin .nm[data-p=b]{visibility:visible;top:calc(100% + 1px);left:50%;transform:translateX(-50%)}
+.tm-apin .nm[data-p=t]{visibility:visible;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%)}
+.tm-apin .nm[data-p=r]{visibility:visible;left:calc(100% + 1px);top:50%;transform:translateY(-50%)}
+.tm-apin .nm[data-p=l]{visibility:visible;right:calc(100% + 1px);top:50%;transform:translateY(-50%)}
 .tm-kn button{display:flex;align-items:center;justify-content:center;gap:6px}
 .tm-kn .pi{width:18px;height:18px;flex:none}
 .tm-pren{margin:0 0 10px}
@@ -16260,7 +16268,7 @@ const KMSG = (function(){
     map.attributionControl.setPrefix(false);
     sat = makeLayer().addTo(map);
     setLyr(S.cfg.lyr || 'sat', true);
-    map.on('moveend', drawFuel);
+    map.on('moveend', drawFuel); map.on('moveend', placeNames); if(document.fonts && document.fonts.ready) document.fonts.ready.then(placeNames);
     addLabels(); addEventListener('online', addLabels);
     if(S.cfg.fuel) loadFuel().then(drawFuel);
     L.control.scale({imperial:false, position:'bottomleft'}).addTo(map);
@@ -16279,24 +16287,45 @@ const KMSG = (function(){
     if(!map) return; drawAll();
     ['kashta', 'entry'].forEach(k => {
       if(pins[k]){ pins[k].remove(); delete pins[k]; }
-      if(S[k]) pins[k] = L.marker([S[k].lat, S[k].lng], {icon:pinIcon(k), zIndexOffset:500}).addTo(map).on('click', () => openPoint(k));
+      if(S[k]) pins[k] = L.marker([S[k].lat, S[k].lng], {icon:showAll && campOf() ? namePin(campOf(), k, 46) : pinIcon(k), zIndexOffset:500}).addTo(map).on('click', () => openPoint(k));
     });
+    placeNames();
   }
   /* زر «كل الأماكن»: كل الكشتات والدخلات المحفوظة مع بعض على الخريطة. تضغط على وحدة تصير هي المختارة وتفتح صفحتها */
-  let showAll = false, allLyr = null;
+  let showAll = false, allLyr = null, allPins = [];
   function drawAll(){
-    if(allLyr){ allLyr.remove(); allLyr = null; }
+    if(allLyr){ allLyr.remove(); allLyr = null; } allPins = [];
     root.querySelectorAll('[data-a="all"]').forEach(b => b.classList.toggle('on', showAll));
     if(!map || !showAll) return;
     allLyr = L.layerGroup().addTo(map);
     S.camps.forEach(c => ['kashta', 'entry'].forEach(k => { if(!c[k] || (c.id === S.act)) return;
-      L.marker([c[k].lat, c[k].lng], {icon:L.divIcon({className:'tm-pin tm-apin', html:`<img src="${ICO}${S.cfg.ic}-${k}.webp" alt="">${k === 'entry' && c.kashta ? '' : `<span>${esc(c.name)}</span>`}`, iconSize:[34, 34], iconAnchor:[17, S.cfg.ic === 'or' ? 32 : 17]}), zIndexOffset:300})
-        .addTo(allLyr).on('click', () => { S.act = c.id; syncActive(); save(); drawPins(); drawBars(); kashTile(); openPoint(k); }); }));
+      allPins.push(L.marker([c[k].lat, c[k].lng], {icon:namePin(c, k, 34), zIndexOffset:300})
+        .addTo(allLyr).on('click', () => { S.act = c.id; syncActive(); save(); drawPins(); drawBars(); kashTile(); openPoint(k); })); }));
+  }
+  /* اسم المكان جنب كل علامة. العلامة والاسم يبقون معدولين حتى لو الخريطة ملفوفة */
+  function namePin(c, k, n){ const or = S.cfg.ic === 'or';
+    return L.divIcon({className:'tm-pin tm-apin' + (n > 40 ? ' me' : ''), html:`<div class="u" style="--n:${n}px;--oy:${or ? n - 2 : n / 2}px"><img src="${ICO}${S.cfg.ic}-${k}.webp" alt=""><span class="nm"><b>${esc(c.name)}</b>${k === 'entry' ? '<i>الدخلة</i>' : ''}</span></div>`, iconSize:[n, n], iconAnchor:[n / 2, or ? n - 2 : n / 2]}); }
+  /* نختار مكان الاسم (تحت، يمين، يسار، فوق) بحيث ما يركب على اسم أو علامة ثانية. الزحمة: يختفي الاسم ويرجع مع التقريب */
+  function placeNames(){
+    if(!map || !showAll) return;
+    const t = mapRot * Math.PI / 180, co = Math.cos(t), si = Math.sin(t), c0 = map.latLngToLayerPoint(map.getCenter()), W = root.clientWidth / 2, H = root.clientHeight / 2, or = S.cfg.ic === 'or';
+    const P = [pins.kashta, pins.entry].filter(Boolean).concat(allPins).map(m => { const el = m.getElement(), sp = el && el.querySelector('.nm'); if(!sp) return null;
+      const d = map.latLngToLayerPoint(m.getLatLng()).subtract(c0), n = el.classList.contains('me') ? 46 : 34;
+      return {sp, n, x:d.x * co - d.y * si, y:d.x * si + d.y * co - (or ? n / 2 - 2 : 0), w:sp.offsetWidth, h:sp.offsetHeight}; }).filter(p => p && p.w);
+    const rr = root.getBoundingClientRect(), ui = [...root.querySelectorAll('.tm-side,.tm-lcol,.tm-lyr,.tm-bot,.tm-north')].map(e => e.getBoundingClientRect()).filter(b => b.width && b.width < rr.width * .98 && (b.height < rr.height * .6)).map(b => [b.left - rr.left - W, b.top - rr.top - H, b.right - rr.left - W, b.bottom - rr.top - H]);
+    const box = [], hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    P.forEach(p => { const q = p.n / 2 - 5; p.pb = [p.x - q, p.y - q, p.x + q, p.y + q]; });
+    P.forEach(p => { const g = p.n / 2 + 1, R = {b:[p.x - p.w / 2, p.y + g, p.x + p.w / 2, p.y + g + p.h], r:[p.x + g, p.y - p.h / 2, p.x + g + p.w, p.y + p.h / 2], l:[p.x - g - p.w, p.y - p.h / 2, p.x - g, p.y + p.h / 2], t:[p.x - p.w / 2, p.y - g - p.h, p.x + p.w / 2, p.y - g]};
+      const was = p.sp.dataset.p, ks = (was && R[was] ? [was] : []).concat(['b', 'r', 'l', 't']);
+      const free = k => !box.some(b => hit(R[k], b)) && !P.some(o => o !== p && hit(R[k], o.pb)), seen = Math.abs(p.x) < W && Math.abs(p.y) < H;
+      const k = (seen && ks.find(k => R[k][0] > 4 - W && R[k][2] < W - 4 && !ui.some(b => hit(R[k], b)) && free(k))) || ks.find(free);
+      p.sp.dataset.p = k || ''; if(k) box.push([R[k][0] - 3, R[k][1] - 2, R[k][2] + 3, R[k][3] + 2]); });
+    placeNames.r = mapRot;
   }
   function toggleAll(){
     const pts = []; S.camps.forEach(c => ['kashta', 'entry'].forEach(k => { if(c[k]) pts.push([c[k].lat, c[k].lng]); }));
     if(!showAll && !pts.length) return toast('ما فيه أماكن محفوظة. احفظ كشتة أو دخلة أول');
-    showAll = !showAll; drawAll(); if(!showAll) return toast('انشالت باقي الأماكن من الخريطة');
+    showAll = !showAll; drawPins(); if(!showAll) return toast('انشالت باقي الأماكن من الخريطة');
     /* الأماكن تطلع على نفس الخريطة اللي قدامك: بدون زوم أوت وبدون ما يوقف التتبع */
     toast('كل الأماكن على الخريطة · ' + S.camps.filter(c => c.kashta).length + ' كشتة · ' + S.camps.filter(c => c.entry).length + ' دخلة');
   }
@@ -16370,14 +16399,14 @@ const KMSG = (function(){
         else if(!root.classList.contains('rot')){ if(map.touchZoom) map.touchZoom._zooming = false; const c = map.getCenter(); root.classList.add('rot'); map.invalidateSize({pan:false}); map.setView(c, map.getZoom(), {reset:true}); }
         return;
       }
-      mapRot = tw.r + d; root.style.setProperty('--mr', mapRot.toFixed(1) + 'deg');
+      mapRot = tw.r + d; root.style.setProperty('--mr', mapRot.toFixed(1) + 'deg'); if(Math.abs(mapRot - (placeNames.r || 0)) > 8) placeNames();
     }, {passive:true});
-    mc.addEventListener('touchend', e => { if(e.touches.length < 2 && tw){ still.hold = false; if(tw.on) root.classList.remove('tw'); tw = null; } }, {passive:true});
+    mc.addEventListener('touchend', e => { if(e.touches.length < 2 && tw){ still.hold = false; if(tw.on){ root.classList.remove('tw'); placeNames(); } tw = null; } }, {passive:true});
   }
   function turnMap(){
     if(!follow || head == null) return;
     let d = ((-head - mapRot) % 360 + 540) % 360 - 180; if(Math.abs(d) < 1.5) return;
-    mapRot += d; root.style.setProperty('--mr', mapRot.toFixed(1) + 'deg');
+    mapRot += d; root.style.setProperty('--mr', mapRot.toFixed(1) + 'deg'); if(Math.abs(mapRot - (placeNames.r || 0)) > 8) placeNames();
     if(guide && me && map && !pinching && !map._animatingZoom) map.panTo(followLL(map.getZoom()), {animate:true, duration:.7, easeLinearity:1});
   }
   function refreshCar(){ if(car){ car.remove(); car = null; } placeCar(false); }
@@ -16940,7 +16969,7 @@ const KMSG = (function(){
       if(q('[data-rens]')){ const c = campOf(), i = root.querySelector('[data-renin]'), v = i && i.value.trim(); if(c && v){ c.name = v; save(); kashTile(); drawPins(); toast('صار اسمها «' + v + '»'); } }
       return openPoint(k); }
     if((x = q('[data-renx]'))){ renId = null; if(renE){ renE = false; return openEntries(); } return openLog(); }
-    if((x = q('[data-rens]'))){ const c = cBy(x.dataset.rens) || S.tracks.find(t => String(t.id) === x.dataset.rens), i = root.querySelector('[data-renin]'), v = i && i.value.trim(); if(c && v){ c.name = v; save(); kashTile(); } renId = null; if(renE){ renE = false; return openEntries(); } return openLog(); }
+    if((x = q('[data-rens]'))){ const c = cBy(x.dataset.rens) || S.tracks.find(t => String(t.id) === x.dataset.rens), i = root.querySelector('[data-renin]'), v = i && i.value.trim(); if(c && v){ c.name = v; save(); kashTile(); if(showAll) drawPins(); } renId = null; if(renE){ renE = false; return openEntries(); } return openLog(); }
     if((x = q('[data-cdel]'))){ const i = S.camps.findIndex(c => c.id === x.dataset.cdel), c = S.camps[i]; if(!c || !arm(x, 'تأكيد الحذف')) return;
       S.camps.splice(i, 1); if(S.act === c.id){ S.act = null; syncActive(); if(guide){ guide = null; drawGuide(); } drawPins(); kashTile(); }
       save(); drawBars(); openLog(); toast('انحذفت «' + c.name + '»'); return; }
