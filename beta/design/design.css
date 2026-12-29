@@ -386,3 +386,6 @@ body.dz-home #dz{position:relative;background:#141414}
 #dz .dz-fr.pk{border-bottom:1px solid rgba(255,255,255,.07);padding:0 4px;color:var(--text)}.dz-fr.pk i{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);display:grid;place-items:center}#dz .dz-fr.pk i svg{width:16px;height:16px;opacity:0}.dz-fr.pk.on i{background:var(--accent);border-color:var(--accent);color:#111}#dz .dz-fr.pk.on i svg{opacity:1}
 .dz-fs h4{margin:18px 0 6px;font-size:13px;font-weight:600;color:var(--muted);text-align:start}.dz-fi{display:flex;gap:8px;margin-bottom:12px}.dz-fi input{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);padding:0 13px;font:500 16px 'Readex Pro',sans-serif;-webkit-user-select:text;user-select:text}#dz .dz-fi button{height:46px;background:#f2f2f2;color:#111!important}
 #dz .dz-fs .dz-fd{width:100%;min-height:48px;margin-top:12px;border-radius:13px;background:rgba(255,75,69,.1);color:#ff7a74!important;font-size:14px;font-weight:600}#dz .dz-fs .dz-fd.sure{background:#c4473a;color:#fff!important}
+
+/* الرسائل تبان فوق نافذة أقسام الفلاتر */
+#dz:has(.dz-fs) .dz-hint,body:has(.dz-fs) .dz-hint{position:fixed!important;z-index:3300!important;top:auto!important;bottom:calc(30px + env(safe-area-inset-bottom))!important}
